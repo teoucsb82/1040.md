@@ -1,0 +1,79 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+    "guide": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+    "codes": "https://www.oregon.gov/dor/forms/FormsPubs/Publication_OR-CODES_101-432_2025.pdf",
+    "adjustments": "https://www.oregon.gov/dor/forms/FormsPubs/sch_or-asc_or-asc-np-inst_101-063-1_2025.pdf",
+    "itemized": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-a-inst_101-007-1_2025.pdf",
+    "care": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-wfhdc-inst_101-195-1_2025.pdf",
+    "care_tables": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-wfhdc-tb_101-458_2025.pdf",
+    "kicker": "https://www.oregon.gov/dor/programs/individuals/Pages/kicker.aspx",
+    "underpayment": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-10-instructions_101-031-1_2025.pdf",
+    "statewide_transit": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-sti-instructions_101-071-1_2025.pdf",
+    "trimet": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-tm-instructions_555-001-1_2025.pdf",
+    "lane": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-ltd-instructions_560-001-1_2025.pdf",
+    "portland_area": "https://www.portland.gov/revenue/personal-tax",
+    "tax_law": "https://www.oregonlegislature.gov/bills_laws/ors/ors316.html"
+  },
+  "federal_tax": {
+    "single": [[125000, 8500], [130000, 6800], [135000, 5100], [140000, 3400], [145000, 1700]],
+    "other": [[250000, 8500], [260000, 6800], [270000, 5100], [280000, 3400], [290000, 1700]]
+  },
+  "standard_deduction": {"single": 2835, "mfj": 5670, "hoh": 4560, "qss": 5670},
+  "age_or_blind": {"born_by": "1961-01-01", "single": 1200, "hoh": 1200, "other": 1000},
+  "dependent_deduction": {"add": 450, "least": 1350},
+  "itemized": {"medical_floor_percent": 7.5, "tax_cap": 40000},
+  "tax_table": {
+    "first_rows": [0, 20, 50, 100],
+    "row": 100,
+    "under": 50000,
+    "single": [{"over": 11100, "base": 661, "percent": 8.75}, {"over": 4400, "base": 209, "percent": 6.75}, {"over": 0, "base": 0, "percent": 4.75}],
+    "other": [{"over": 22200, "base": 1323, "percent": 8.75}, {"over": 8800, "base": 418, "percent": 6.75}, {"over": 0, "base": 0, "percent": 4.75}]
+  },
+  "tax_chart": {
+    "single": [{"over": 125000, "base": 10627, "percent": 9.9}, {"over": 50000, "base": 4065, "percent": 8.75}],
+    "other": [{"over": 250000, "base": 21256, "percent": 9.9}, {"over": 50000, "base": 3756, "percent": 8.75}]
+  },
+  "medical_subtraction": {"age": 66, "single": [[25000, 1800], [50000, 1400], [100001, 1000]], "other": [[50000, 1800], [100000, 1400], [200001, 1000]]},
+  "other_military_pay": 6000,
+  "exemption": {"each": 256, "agi": {"single": 100000, "other": 200000}, "extra_agi": 100000, "child_age": 21},
+  "political": {"agi": {"mfj": 150000, "other": 75000}, "most": {"mfj": 100, "other": 50}},
+  "cultural_trust": {"mfj": 1000, "other": 500},
+  "retirement": {"age": 62, "percent": 9, "social_security": {"mfj": 15000, "other": 7500}, "income": {"mfj": 45000, "other": 22500}, "base": {"mfj": 30000, "other": 15000}},
+  "eic_percent": {"young": 12, "other": 9, "under_age": 3},
+  "kids": {"oldest": 5, "each": 1050, "from": 26550, "over": 5000, "end": 31550, "losses": 20000, "most": 5},
+  "savings": {"most": {"mfj": 360, "other": 180}, "percent": [[30000, 100], [70000, 50], [100000, 25], [250000, 10]], "above": 5},
+  "care": {
+    "most": {"one": 12000, "two": 24000},
+    "step": {"2": 2115, "3": 2665, "4": 3215, "5": 3765, "6": 4315, "7": 4865, "8": 5415},
+    "rows": [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24, 25, 26, 28, 30],
+    "percent": {
+      "under 3": [10, 20, 30, 40, 50, 55, 60, 65, 70, 75, 71, 66, 61, 55, 50, 47, 45, 40, 35, 30, 20, 10, 6, 4],
+      "3 to 5": [8, 18, 28, 38, 48, 53, 58, 63, 68, 73, 69, 64, 59, 53, 48, 45, 43, 38, 33, 28, 18, 8, 6, 4],
+      "6 to 17": [5, 15, 25, 35, 45, 50, 55, 60, 65, 70, 66, 61, 56, 50, 45, 42, 40, 35, 30, 25, 15, 5, 4, 4],
+      "18 or older": [5, 5, 10, 20, 30, 35, 40, 45, 50, 55, 50, 45, 39, 33, 28, 25, 22, 20, 15, 10, 5, 5, 4, 4]
+    }
+  },
+  "kicker_percent": 9.863,
+  "underpayment_over": 1000,
+  "no_payment_under": 2,
+  "transit": {"statewide_percent": 0.1, "TriMet": ["Form OR-TM", 0.8237], "Lane": ["Form OR-LTD", 0.8], "earnings_over": 400},
+  "portland_area_over": {"single": 125000, "other": 200000},
+  "mail": {
+    "refund": ["REFUND", "Oregon Department of Revenue", "PO Box 14700", "Salem OR 97309-0930"],
+    "payment": ["Oregon Department of Revenue", "PO Box 14555", "Salem OR 97309-0940"]
+  },
+  "forms": {
+    "or-40": {"url": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40_101-040_2025.pdf", "sha256": "eaa5ca450083c7717e46846ce69d1b71ea64bcc58ae48d7f9c25ed9c8e9a56e6"},
+    "or-a": {"url": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-a_101-007_2025.pdf", "sha256": "f4a342d9dc71178ad4094cca71ab7753c431d1e512a1f10602ca378254d4f204"},
+    "or-asc": {"url": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-asc_101-063_2025.pdf", "sha256": "9fd4842a70033f6a78788cd3433000308a66c65d3ec2df12d7ded6f346907f7f"},
+    "or-add-dep": {"url": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-add-dep_101-187_2025.pdf", "sha256": "99102d8a52491c4c7d800c4437b78bd7689040de939ab21134f3c350ef5c0aeb"},
+    "or-wfhdc": {"url": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-wfhdc_101-195_2025.pdf", "sha256": "0d57ddfe2a7d3c9906e836e6c4450e1cdb51b8fc5f079018a6a43540bab019a6"},
+    "instructions": {"url": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf", "sha256": "4ee45bad719499e2b69977b0db15de75ed063ac631b151fdefe3db081fa1eaeb", "searchable": "Oregon Form OR-40 instructions"},
+    "guide": {"url": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf", "sha256": "3ccfb6b46d9e221cefa0f3f867d0799bb53192005486b90446d9205f2b9cc7f6", "searchable": "Oregon Publication OR-17"},
+    "schedule-a-instructions": {"url": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-a-inst_101-007-1_2025.pdf", "sha256": "c4958f22af09353c4714ae16f8b40e3f84f8414328ecdd8e4c67fe9489503ad4", "searchable": "Oregon Schedule OR-A instructions"},
+    "care-instructions": {"url": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-wfhdc-inst_101-195-1_2025.pdf", "sha256": "5c82c574aeaf1a4c1b65a9220126f753e8384d96c3c12a2cb89a61c24b79419c", "searchable": "Oregon Schedule OR-WFHDC instructions"}
+  }
+}

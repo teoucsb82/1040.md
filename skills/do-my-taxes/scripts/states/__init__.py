@@ -8,7 +8,8 @@ from states.il import Illinois
 from states.nj import NewJersey
 from states.ny import NewYork
 from states.oh import Ohio
+from states.or_ import Oregon
 from states.pa import Pennsylvania
 from states.va import Virginia
 
-STATES = {s.CODE: s() for s in (California, Illinois, NewJersey, NewYork, Ohio, Pennsylvania, Virginia)}
+STATES = {s.CODE: s() for s in (California, Illinois, NewJersey, NewYork, Ohio, Oregon, Pennsylvania, Virginia)}

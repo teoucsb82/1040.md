@@ -52,3 +52,7 @@ What went wrong so far:
 - Some credits can't be combined with other breaks. Work the return out both ways and keep the cheaper one, as Virginia's does.
 - A state can change its instructions after filing season starts. Virginia reissued its booklet in May 2026. Check the revision date.
 - An answer named `account` sets off the check for private numbers. Use another name.
+- A booklet can say more than the law does. Oregon's denies the standard deduction to everyone without a green card, and the statute only names nonresidents. When a rule looks harsh, read the statute. If they disagree, stop and say so.
+- A form can ask for "actual size" printing or capital letters at the top of page 1. Put it on the mailing page.
+- `or` can't be a Python module name, so Oregon's file is `or_.py`. Indiana's needs the same.
+- A shared test may use your state as its example of one that isn't supported. Pick another.
