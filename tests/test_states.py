@@ -2,6 +2,7 @@
 import copy
 import json
 import sys
+import re
 import unittest
 from datetime import date
 from io import BytesIO
@@ -116,7 +117,8 @@ class EveryState(unittest.TestCase):
                 st = x["states"][code]
                 text = " ".join(pages[at + 1:])
                 amount = st["refund"] or st["owed"]
-                self.assertTrue(f"{amount:,}" in text or f"{amount}00" in "".join(text.split()), amount)       # New Jersey has a box for each digit
+                boxes = r"(?<!\S)" + r"\s+".join(str(amount)) + r"(?!\S)"       # New Jersey and Virginia have a box for each digit
+                self.assertTrue(f"{amount:,}" in text or re.search(boxes, text), amount)
                 self.assertNotIn("000-12-3456", pages[at])
 
 

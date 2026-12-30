@@ -49,3 +49,6 @@ What went wrong so far:
 - Some forms have a box for each digit, cents included. Fill them from the right, and look at the printed page to see that every digit sits in its box.
 - New Jersey's table and its rate schedule subtract slightly different amounts in one bracket. Copy both as printed, and test every row of the table.
 - OpenTaxSolver has mistakes too. When it disagrees, find the line in the state's instructions before changing anything.
+- Some credits can't be combined with other breaks. Work the return out both ways and keep the cheaper one, as Virginia's does.
+- A state can change its instructions after filing season starts. Virginia reissued its booklet in May 2026. Check the revision date.
+- An answer named `account` sets off the check for private numbers. Use another name.
