@@ -86,16 +86,6 @@
     "AR1000ADJ instructions": "2025 isn't on the first pages"
    }
   },
-  "CO": {
-   "name": "Colorado",
-   "plan": "blocked",
-   "why": "the site refuses automatic downloads, so the links still have to be found in a browser",
-   "agency": "Colorado Department of Revenue",
-   "proof": "https://leg.colorado.gov/agencies/legislative-council-staff/individual-income-tax%C2%A0",
-   "forms_page": "https://tax.colorado.gov/individual-income-tax-forms",
-   "paper_rules": "not read: site blocks curl",
-   "notes": "GAP. tax.colorado.gov answers curl with 403 for pages and PDFs, so nothing here was opened. Web search shows these official addresses, NOT fetched and to be opened by hand in a browser: https://tax.colorado.gov/sites/default/files/documents/DR0104_2025.pdf , https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf . Forms to look for: DR 0104, DR 0104AD (subtractions), DR 0104CR (credits), DR 0104CN (child credits), DR 0104CH (contributions), DR 0347 (child care), DR 0900 (payment). Search text says DR 0104US was dropped in favor of DR 0252."
-  },
   "DC": {
    "name": "District of Columbia",
    "plan": "read the paper rules first",
