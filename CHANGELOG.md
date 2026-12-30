@@ -2,6 +2,17 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.8.0 (2026-12-29)
+
+Checks a 2025 return that was filed or prepared elsewhere, and prepares amended returns.
+
+- `filed.py` compares a return with one rebuilt from the documents, line by line, and finds totals that don't add up
+- `prepare.py --amend` writes Form 1040-X (December 2025 revision), the corrected Form 1040 and mailing steps. Federal only
+- Stops when part of the refund went to the next year, when the filed return had other refundable credits, and before the due date
+- New guide, `check-or-amend.md`, with what a check can't prove and when to see a tax attorney
+- The IRS instructions for Form 1040-X are now searchable
+- [ROADMAP.md](ROADMAP.md) lists what's coming and in what order
+
 ## 0.7.0 (2026-12-29)
 
 Makes draft returns for tax year 2026, adds up receipts, and looks for deductions you may have missed.

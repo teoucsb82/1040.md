@@ -13,8 +13,9 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import KeepTogether, ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from xml.sax.saxutils import escape
 
+from common import InputError
 from engine import SKILL, dollars, money
-from formmap import LATER, MAPS
+from formmap import EXPLANATION_BOX, LATER, MAPS
 
 STATUS_NAME = {"single": "Single", "mfj": "Married filing jointly", "hoh": "Head of household", "qss": "Qualifying surviving spouse"}
 INK, GRAY, LINE, TINT = colors.HexColor("#1d2733"), colors.HexColor("#5a6572"), colors.HexColor("#c9d0d8"), colors.HexColor("#eef2f6")
@@ -138,6 +139,17 @@ def lines(d, zeros=()):
     return {k: v for k, v in d.items() if v or (k in zeros and v == 0)}
 
 
+def dependents(fd, private):
+    """The dependents section, which Forms 1040 and 1040-X share."""
+    v, numbers = {}, private.get("dependent_ssns") or []
+    for i, d in enumerate(fd["deps"]):
+        lived = d["lived_with_you_over_half_year"]
+        v.update({f"dep{i}_first": d["first"], f"dep{i}_last": d["last"], f"dep{i}_ssn": numbers[i] if i < len(numbers) else "",
+                  f"dep{i}_rel": d["relationship"], f"dep{i}_lived": lived, f"dep{i}_us": lived and d["in_us"],
+                  f"dep{i}_student": d["full_time_student"], f"dep{i}_disabled": d["disabled"], f"dep{i}_{d['_credit']}": True})
+    return v
+
+
 def federal_forms(ret, fd, private):
     folder = SKILL / "forms" / str(ret["tax_year"])
     F, people, status = fd["f1040"], fd["people"], fd["status"]
@@ -157,12 +169,7 @@ def federal_forms(ret, fd, private):
                   "sp_blind": sp["blind"], "sp_occupation": sp["occupation"]})
     if status in ("hoh", "qss"):
         v["qualifying_person"] = ret.get("qualifying_person_name")
-    dep_ssn = private.get("dependent_ssns") or []
-    for i, d in enumerate(fd["deps"]):
-        v.update({f"dep{i}_first": d["first"], f"dep{i}_last": d["last"], f"dep{i}_ssn": dep_ssn[i] if i < len(dep_ssn) else "",
-                  f"dep{i}_rel": d["relationship"], f"dep{i}_lived": d["lived_with_you_over_half_year"], f"dep{i}_us":
-                  d["lived_with_you_over_half_year"] and d["in_us"], f"dep{i}_student": d["full_time_student"],
-                  f"dep{i}_disabled": d["disabled"], f"dep{i}_{d['_credit']}": True})
+    v.update(dependents(fd, private))
     if F["35a"] and private.get("routing"):
         v.update({"routing": private["routing"], "account": private["account"], private["account_type"]: True})
     names = " & ".join(full_name(p) for p in people.values())
@@ -540,6 +547,118 @@ def california_steps(ret, fd, cd, pages, names, private, today):
     story += [steps(s), para("Mail to", H2), address_box(data["mail"]["amount_due" if L["111"] else "refund_or_zero"]), Spacer(1, 9),
               para("Many people can e-file free with CalFile instead: ftb.ca.gov/calfile. It uses the numbers in this packet.", SMALL)]
     return make_pdf(story, "Instructions. Do not mail this page.")
+
+
+def form_1040x(ret, fd, change, private):
+    people, L, addr = fd["people"], change["lines"], ret["address"]
+    you, sp = people["taxpayer"], people.get("spouse")
+    v = {"year": str(ret["tax_year"]), "first": given(you), "last": surname(you), "ssn": private.get("taxpayer_ssn"), "street": addr["street"],
+         "apt": addr.get("apt"), "city": addr["city"], "state": addr["state"], "zip": addr["zip"], fd["status"]: True, "method": L["method"],
+         "from_8812": bool(L["15"][0] or L["15"][2]), "lived_apart": ret.get("married_but_lived_apart"), "occupation": you["occupation"],
+         "phone": you.get("phone"), "email": you.get("email")}
+    if sp:
+        v.update(sp_first=given(sp), sp_last=surname(sp), sp_ssn=private.get("spouse_ssn"), sp_occupation=sp["occupation"])
+    if fd["status"] in ("hoh", "qss"):
+        v["qualifying_person"] = ret.get("qualifying_person_name")
+    for line, x in L.items():
+        if isinstance(x, tuple):
+            if any(x):
+                v.update({f"{line}_A": x[0], f"{line}_C": x[2]})
+                if x[1]:
+                    v[f"{line}_B"] = x[1]
+        elif line not in ("method", "20", "21"):
+            v[line] = x
+    v["20" if L["20"] else "21"] = L["20"] or L["21"]
+    if L["21"]:
+        v["22"] = L["21"]
+    v.update(dependents(fd, private))
+    pages = fill(SKILL / "forms" / str(ret["tax_year"]) / "f1040x.pdf", "f1040x", v)
+    x0, y0, x1, y1 = EXPLANATION_BOX
+    for size in (10, 9, 8, 7):
+        text = Paragraph(escape(change["why"]).replace("\n", "<br/>"), ParagraphStyle("why", fontName="Helvetica", fontSize=size, leading=size * 1.3))
+        _, high = text.wrap(x1 - x0 - 8, y1 - y0)
+        if high <= y1 - y0 - 6:
+            break
+    else:
+        raise InputError("amend.explanation is too long for the form. Shorten it.")
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=letter)
+    text.drawOn(c, x0 + 4, y1 - high - 3)
+    c.save()
+    pages[1].merge_page(PdfReader(io.BytesIO(buf.getvalue())).pages[0])
+    return pages
+
+
+def amended_cover(ret, fd, change, today):
+    L, year = change["lines"], ret["tax_year"]
+    t = Table([[tile("Federal, extra", L["21"], L["20"])]], colWidths=[504])
+    t.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 1, LINE), ("BACKGROUND", (0, 0), (-1, -1), TINT), ("TOPPADDING", (0, 0), (-1, -1), 9),
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 11)]))
+    story = [para(f"Your amended {year} tax return at a glance", H1),
+             para(f"{escape(' and '.join(full_name(p) for p in fd['people'].values()))}. Prepared {today:%B} {today.day}, {today.year}.", SMALL),
+             Spacer(1, 10), t, para("What changed", H2)]
+    names = (("1", "Adjusted gross income"), ("2", "Standard or itemized deduction"), ("4a", "Business income deduction"), ("4b", "Schedule 1-A deductions"),
+             ("5", "Taxable income"), ("6", "Tax"), ("7", "Credits"), ("10", "Other taxes"), ("11", "Total tax"), ("12", "Withheld"),
+             ("13", "Estimated payments"), ("14", "Earned income credit"), ("15", "Refundable child tax credit"))
+    rows = [[para(x, ROW) for x in ("Form 1040-X line", "As filed", "Change", "Corrected")]]
+    rows += [[para(f"{name} (line {n})", ROW)] + [para(f'<para align="right">{amount(x)}</para>', ROW) for x in L[n]] for n, name in names if L[n][1]]
+    table = Table(rows, colWidths=[264, 80, 80, 80])
+    table.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE), ("TOPPADDING", (0, 0), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
+    notes = [f"To get money back, the IRS generally has to receive this by {change['refund_deadline']:%B} {change['refund_deadline'].day}, "
+             f"{change['refund_deadline'].year}, or within 2 years after the tax was paid if that's later."] if L["21"] else [
+             "The IRS charges interest from the original due date, and may add penalties. This packet doesn't include them. Paying sooner costs less."]
+    if change["changed_since"]:
+        notes.append("You said the IRS changed this return, or you amended it before. The \"as filed\" column has to show the numbers after that change.")
+    notes += ["If you filed a state return, it probably needs amending too. That isn't in this packet. "
+              "California uses a corrected Form 540 marked as amended, with Schedule X.",
+              "You are responsible for what you sign, so compare each number with your own documents first. No tax professional has reviewed this.",
+              "Keep this sheet, a copy of what you mail, and your records for at least three years."]
+    story += [table, para("Read before you file", H2), ListFlowable([ListItem(para(escape(n), FINE), spaceAfter=2) for n in notes], bulletType="bullet", leftIndent=14)]
+    return make_pdf(story, "Keep for your records. Do not mail this page.")
+
+
+def amended_steps(ret, fd, change, pages, names, private):
+    L, year = change["lines"], ret["tax_year"]
+    group = next(g for g in fd["data"]["amended_mail"] if ret["address"]["state"] in g["states"])
+    both = "Both spouses must sign both forms. " if "spouse" in fd["people"] else ""
+    s = [f"<b>Print packet pages {pages}.</b> Use plain white letter paper. Don't mail the cover sheet or this page.",
+         "<b>Check every number</b> against your own forms, and check column A against the return you filed.",
+         "<b>Read Part II on Form 1040-X, page 2.</b> It should say what changed and why, in your words."]
+    s += by_hand(private, fd["people"], fd["deps"], "", "They go near the top of Forms 1040-X and 1040, in both dependents sections, and at the top of each schedule."
+                 + (" Each child's number also goes on Schedule EIC, line 2." if fd["eic"]["children"] else ""),
+                 not all(child_ssn(c, ret, fd, private) for c in fd["eic"]["children"]))
+    s += ["<b>Sign and date Form 1040-X, page 2, and Form 1040, page 2,</b> in ink. " + both,
+          "<b>Attach any W-2 or W-2c that supports a change</b> to the front of Form 1040-X. Add a 1099-R only if tax was withheld.",
+          f"<b>Stack the forms in this order:</b> {', '.join(names)}. Put supporting statements last. Don't attach a copy of the original return."]
+    if L["20"]:
+        s.append(f"<b>Pay {usd(L['20'])}.</b> The easiest way is online at irs.gov/payments. To pay by check, make it out to \"United States Treasury\", write your "
+                 f"name, address, phone number, Social Security number and \"{year} Form 1040-X\" on it, and put it in the envelope without stapling it.")
+    else:
+        s.append("<b>Expect a check.</b> The IRS doesn't use direct deposit for amended returns filed on paper.")
+    s += ["<b>Make a copy</b> of the signed return for yourself.", "<b>Mail it with USPS Certified Mail</b> so you can prove the date."]
+    story = [para("How to file your amended return by mail", H1), para(f"Tax year {year}. Internal Revenue Service.", SMALL), Spacer(1, 8), steps(s),
+             para("Mail to", H2), address_box(group["address"]), Spacer(1, 9),
+             para("If you're answering an IRS notice, mail it to the address on the notice instead. You can also e-file an amended return with software "
+                  "that supports it.", SMALL)]
+    return make_pdf(story, "Instructions. Do not mail this page.")
+
+
+def build_amended(ret, result, change, private, today=None):
+    today, fd = today or date.today(), result["federal"]
+    private = {k: v for k, v in private.items() if k not in ("routing", "account", "account_type")}      # paper amendments get a check
+    forms = [("Form 1040-X", form_1040x(ret, fd, change, private))] + federal_forms(ret, fd, private)
+    first = amended_cover(ret, fd, change, today)
+
+    def layout(n):
+        start = len(first) + n + 1
+        return amended_steps(ret, fd, change, f"{start} to {start + sum(len(p) for _, p in forms) - 1}", [n for n, _ in forms], private)
+    out = PdfWriter()
+    for page in first + layout(len(layout(1))) + [p for _, x in forms for p in x]:
+        out.add_page(page)
+    out.add_metadata({"/Title": f"Amended {ret['tax_year']} tax return packet"})
+    buf = io.BytesIO()
+    out.write(buf)
+    return buf.getvalue()
 
 
 def build_draft(ret, result, today=None):

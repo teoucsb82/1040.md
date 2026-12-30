@@ -154,6 +154,22 @@ F540CA.update({f"p2_{_k}": _s(_n) for _k, _n in (
 MAPS = {"f1040s1": F1040S1, "f1040sc": F1040SC, "f1040sse": F1040SSE, "f8995": F8995, "f1040s2": F1040S2, "f1040sa": F1040SA, "f1040sd": F1040SD, "f8949": F8949, "f8959": F8959, "f8960": F8960, "f1040": F1040, "f1040s1a": F1040S1A, "f1040sb": F1040SB, "f1040sei": F1040SEI, "f1040s8": F1040S8, "540": F540, "540-ca": F540CA}
 
 
+# Form 1040-X, December 2025 revision. Columns A, B and C are "/A", "/B" and "/C" here, joined with "_".
+F1040X = {"year": "f1_01", "first": "f1_03", "last": "f1_04", "ssn": "f1_05", "sp_first": "f1_06", "sp_last": "f1_07", "sp_ssn": "f1_08",
+          "street": "f1_09", "apt": "f1_10", "city": "f1_11", "state": "f1_12", "zip": "f1_13", "single": "c1_3/1", "mfj": "c1_3/2", "hoh": "c1_3/4",
+          "qss": "c1_3/5", "qualifying_person": "f1_17", "method": "f1_36", "from_8812": "c1_6/1", "16": "f1_68", "17": "f1_69", "18": "f1_70",
+          "19": "f1_71", "20": "f1_72", "21": "f1_73", "22": "f1_74", "lived_apart": "c2_22/1", "occupation": "f2_36", "sp_occupation": "f2_38",
+          "phone": "f2_40", "email": "f2_41"}
+for _line, _page, _n in (("1", 1, 18), ("2", 1, 21), ("3", 1, 24), ("4a", 1, 27), ("4b", 1, 30), ("5", 1, 33), ("6", 1, 37), ("7", 1, 40), ("8", 1, 43),
+                         ("10", 1, 49), ("11", 1, 52), ("12", 1, 55), ("13", 1, 58), ("14", 1, 61), ("15", 1, 65), ("25", 2, 4), ("27", 2, 10)):
+    F1040X.update({f"{_line}_{_c}": f"f{_page}_{_n + _i:02d}" for _i, _c in enumerate("ABC")})
+for _i in range(4):
+    F1040X.update({f"dep{_i}_first": f"f2_{19 + _i}", f"dep{_i}_last": f"f2_{23 + _i}", f"dep{_i}_ssn": f"f2_{27 + _i}", f"dep{_i}_rel": f"f2_{31 + _i}",
+                   f"dep{_i}_lived": f"c2_{2 + 2 * _i}/1", f"dep{_i}_us": f"c2_{3 + 2 * _i}/1", f"dep{_i}_student": f"c2_{10 + 2 * _i}/1",
+                   f"dep{_i}_disabled": f"c2_{11 + 2 * _i}/1", f"dep{_i}_child": f"c2_{18 + _i}/1", f"dep{_i}_other": f"c2_{18 + _i}/2"})
+MAPS["f1040x"] = F1040X
+EXPLANATION_BOX = (65, 216, 576, 388)
+
 # ---------------------------------------------------------------- 2026
 
 def _like(old, **changes):

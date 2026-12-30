@@ -29,6 +29,8 @@ Then try:
 - **"do my taxes"**
 - **"here's a folder of W-2s, 1099s and receipts, find every deduction"**
 - **"what would my 2026 refund be?"**
+- **"review this 2025 return and tell me what looks wrong"**
+- **"help me amend my 2025 taxes"**
 
 ## Try it with a made-up person
 
@@ -102,11 +104,13 @@ If your return needs something else, it stops and says so.
 
 **Receipts, photos and emails:** the AI lists them, you confirm what each was for, and a script adds them up. It holds back likely duplicates and anything without proof. Another script then looks for savings you may have missed.
 
+**A return you already filed:** it rebuilds the return from your documents and shows each line that differs. If something needs fixing, it prepares Form 1040-X for 2025 (federal only). It can't certify that a return is legal.
+
 **Your finance app:** say "check my finances app" if your AI is connected to one. It only looks, and it uses what it finds as questions to ask you.
 
 **TurboTax Desktop:** you also get a `.txf` file to import. It doesn't carry everything, so the skill lists what to type in yourself. TurboTax Online can't read it. Not tested in TurboTax itself yet, so [tell us](https://github.com/teoucsb82/1040.md/issues) how it goes.
 
-**Coming next:** filing for tax year 2026, corporations and LLCs, more states.
+**Coming next:** filing for tax year 2026, then retirement income, HSAs and other common stops, then corporations and LLCs. The [roadmap](ROADMAP.md) has the full list.
 
 ## Before you use it
 
@@ -126,9 +130,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 ## Changelog
 
 <!-- auto:changelog -->
+- **0.8.0 (2026-12-29):** Checks a 2025 return that was filed or prepared elsewhere, and prepares amended returns.
 - **0.7.0 (2026-12-29):** Makes draft returns for tax year 2026, adds up receipts, and looks for deductions you may have missed.
 - **0.6.0 (2026-12-29):** Adds side income (gig work, freelancing, reselling) and crypto.
-- **0.5.0 (2026-12-29):** Sorts a folder of tax documents, works with a finance app you connect, exports a TurboTax Desktop import file, and asks which states you need.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->

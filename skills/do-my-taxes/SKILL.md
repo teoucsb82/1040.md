@@ -1,10 +1,10 @@
 ---
 name: do-my-taxes
-description: Prepares a US federal tax return (Form 1040) and a California return (Form 540) from W-2s and 1099s, with side income (gig work, freelancing, reselling), crypto, itemized deductions and stock sales, using tested code for the math. Produces a ready-to-mail PDF packet with a cover sheet, completed IRS forms, and print, sign and mail steps, plus exports for other tax software. Covers tax year 2025, and makes drafts for 2026. Can read last year's IRS transcript, sort a folder of tax PDFs, add up receipts and photos, look for missed deductions, and use a finance app the user connects. Also answers US tax questions from a bundled copy of the tax code and IRS instructions. Use when someone says "do my taxes", "help process these PDFs into taxes", "find every deduction", "file my taxes", "help with my tax return", "fill out my 1040", "how much will my refund be", or asks a US income tax question.
+description: Prepares a US federal tax return (Form 1040) and a California return (Form 540) from W-2s and 1099s, with side income (gig work, freelancing, reselling), crypto, itemized deductions and stock sales, using tested code for the math. Produces a ready-to-mail PDF packet with completed IRS forms and mailing steps, plus exports for other tax software. Covers tax year 2025, and makes drafts for 2026. Can read last year's IRS transcript, sort a folder of tax PDFs, add up receipts and photos, look for missed deductions, and use a finance app the user connects. Can check a 2025 return prepared elsewhere against the documents, and prepare an amended return (Form 1040-X). Also answers US tax questions from a bundled copy of the tax code. Use when someone says "do my taxes", "do my taxes for this year", "help me amend last year's taxes", "review these taxes", "help process these PDFs into taxes", "find every deduction", "file my taxes", "fill out my 1040", "how much will my refund be", or asks a US income tax question.
 license: MIT
 compatibility: Needs Python 3.9 or later with pypdf and reportlab. Works offline, except for one download of California forms.
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
   tax-years: "2025, 2026 (draft only)"
 ---
 
@@ -13,6 +13,15 @@ metadata:
 You interview the taxpayer and explain things. The scripts do all the math. The taxpayer checks, signs and files.
 
 Paths below are relative to this skill's folder. Tax years covered: **2025** (returns that were due April 15, 2026), and **2026 as a draft only**. Ask which year first. For 2026, also read [references/year-2026.md](references/year-2026.md) before anything else.
+
+## What they're asking for
+
+| They say | Do this |
+|---|---|
+| "Do my taxes", "for this year" | The steps below. "This year" and "last year" can mean the year they earned the money or the year they file, so name the tax year and get a yes |
+| "Review these taxes", "did I miss anything", "did I do anything illegal" | [references/check-or-amend.md](references/check-or-amend.md), checking part |
+| "Help me amend last year's taxes" | The same guide. Check first, then amend. Tax year 2025 only |
+| A tax question | "Answering tax questions" at the end |
 
 ## Rules
 

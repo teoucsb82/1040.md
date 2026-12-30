@@ -22,7 +22,7 @@ from redact import CantRead, read, redact  # noqa: E402
 MAX_FILES = 300
 READABLE = {".pdf", ".txt", ".csv", ".tsv"}
 PICTURES = {".jpg", ".jpeg", ".png", ".heic", ".tif", ".tiff", ".gif", ".webp"}
-SKIP = re.compile(r"-DRAFT-do-not-file\.pdf$|-tax-packet\.pdf$|-line-by-line\.csv$|-opentaxsolver-1040\.txt$|-turbotax\.txf$|^(?:return|receipts|prior-year|private.*)\.json$", re.I)
+SKIP = re.compile(r"-DRAFT-do-not-file\.pdf$|-amended-packet\.pdf$|-tax-packet\.pdf$|-line-by-line\.csv$|-opentaxsolver-1040\.txt$|-turbotax\.txf$|^(?:return|filed|receipts|prior-year|private.*)\.json$", re.I)
 
 # name: (number, words from the official title, what to do with it)
 FORMS = {

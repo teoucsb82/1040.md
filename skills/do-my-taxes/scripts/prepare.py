@@ -6,6 +6,9 @@
   python3 prepare.py return.json --check --compare prior-year.json
                                                          also show last year's lines, from import_transcript.py
 
+  python3 prepare.py return.json --amend filed.json --out OUTPUT_FOLDER
+                                                         write Form 1040-X and the corrected return instead
+
 Social Security and bank numbers are optional and never printed. Three ways to handle them:
   (default)                 leave the boxes blank and write them in by hand
   --ask-private             type them at a hidden prompt in your own terminal
@@ -25,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import engine  # noqa: E402
 import export  # noqa: E402
+import filed  # noqa: E402
 import redact  # noqa: E402
 import setup_california  # noqa: E402
 
@@ -178,6 +182,7 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--compare", metavar="PRIOR_YEAR_JSON")
+    ap.add_argument("--amend", metavar="FILED_JSON")
     ap.add_argument("--private")
     ap.add_argument("--ask-private", action="store_true")
     a = ap.parse_args()
@@ -185,6 +190,8 @@ def main():
         ret = json.loads(Path(a.return_file).read_text(encoding="utf-8"))
         stop_if_private(ret)
         prior = load_prior(a.compare) if a.compare else None
+        old = json.loads(Path(a.amend).read_text(encoding="utf-8")) if a.amend else None
+        stop_if_private(old)
         result = engine.compute(ret)
         waiting = result["federal"]["data"].get("estimate_only")
         if waiting:
@@ -192,6 +199,11 @@ def main():
         summary(result)
         if prior:
             compare(ret["tax_year"], result["federal"]["f1040"], prior)
+        change = filed.amend(ret, result["federal"], old, date.today()) if old else None
+        if change:
+            L = change["lines"]
+            print(f"\nAmending: total tax goes {'down' if L['11'][1] < 0 else 'up'} by ${abs(L['11'][1]):,}. " + (f"They'd owe ${L['20']:,} more." if L["20"] else f"They'd get ${L['21']:,} more back."))
+            print("This packet is federal only. A state return they filed probably needs amending too.")
         if a.check or not a.out:
             return 0
         if waiting:
@@ -201,7 +213,7 @@ def main():
             write(out / f"{ret['tax_year']}-DRAFT-do-not-file.pdf", packet.build_draft(ret, result))
             print("Keep return.json. Once the forms are out, update the skill and run this again to get the packet you can mail.")
             return 0
-        if result["california"] and setup_california.ready(ret["tax_year"]):
+        if result["california"] and not change and setup_california.ready(ret["tax_year"]):
             print("\nCalifornia forms aren't downloaded yet. Run setup_california.py, then run this again.")
             return 3
         private = {}
@@ -214,6 +226,9 @@ def main():
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
         year = ret["tax_year"]
+        if change:
+            write(out / f"{year}-amended-packet.pdf", packet.build_amended(ret, result, change, private))
+            return 0
         txf, by_hand = export.turbotax_txf(ret, result, date.today())
         files = {f"{year}-tax-packet.pdf": packet.build(ret, result, private, setup_california.folder(year)),
                  f"{year}-line-by-line.csv": export.line_sheet(result).encode(),

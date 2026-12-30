@@ -15,6 +15,7 @@
     "schedule_c": "https://www.irs.gov/pub/irs-prior/i1040sc--2025.pdf",
     "schedule_se": "https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf",
     "form_8995": "https://www.irs.gov/pub/irs-prior/i8995--2025.pdf",
+    "form_1040x": "https://www.irs.gov/pub/irs-prior/i1040x--2025.pdf",
     "form_6251": "https://www.irs.gov/pub/irs-prior/f6251--2025.pdf"
   },
   "standard_deduction": {"single": 15750, "mfj": 31500, "qss": 31500, "hoh": 23625},
@@ -79,6 +80,13 @@
        "with_payment": ["Internal Revenue Service","P.O. Box 931000","Louisville, KY 40293-1000"]}
     ]
   },
+  "amended_mail": [
+    {"states": ["AL","AR","FL","GA","LA","MS","OK","TX"], "address": ["Department of the Treasury","Internal Revenue Service","Austin, TX 73301-0052"]},
+    {"states": ["AK","AZ","CA","CO","HI","ID","IA","KS","MI","MT","NE","NV","NM","ND","OH","OR","SD","UT","WA","WY"],
+     "address": ["Department of the Treasury","Internal Revenue Service","Ogden, UT 84201-0052"]},
+    {"states": ["CT","DE","DC","IL","IN","KY","ME","MD","MA","MN","MO","NH","NJ","NY","NC","PA","RI","SC","TN","VT","VA","WV","WI"],
+     "address": ["Department of the Treasury","Internal Revenue Service","Kansas City, MO 64999-0052"]}
+  ],
   "charity_letter_from": 250,
   "home_and_car_credits": [
     {"what": "Efficient windows, doors, insulation, heat pumps and similar", "source": "26 USC 25C", "when": "Ended for anything installed after December 31, 2025."},

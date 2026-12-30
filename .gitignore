@@ -8,6 +8,8 @@ private*.json
 return.json
 prior-year.json
 receipts.json
+filed.json
+*-amended-packet.pdf
 *-DRAFT-do-not-file.pdf
 *-tax-packet.pdf
 *-line-by-line.csv

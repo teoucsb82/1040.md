@@ -27,6 +27,7 @@ IRS_DOCS = {
     "i8959": "Instructions for Form 8959, Additional Medicare Tax",
     "i8960": "Instructions for Form 8960, Net Investment Income Tax",
     "i8995": "Instructions for Form 8995, Qualified Business Income Deduction",
+    "i1040x": "Instructions for Form 1040-X, Amended Return",
     "p17": "Publication 17, Your Federal Income Tax",
     "p334": "Publication 334, Tax Guide for Small Business",
     "p501": "Publication 501, Dependents, Standard Deduction, and Filing Information",
