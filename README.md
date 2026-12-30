@@ -4,6 +4,9 @@ I got tired of paying TurboTax, then paying fees on top of the fees. So I made t
 
 It's a free skill for Claude and other AI agents. Say "do my taxes", hand over your PDFs, and answer some questions. You get your finished return as a PDF to print, sign and mail.
 
+> [!WARNING]
+> **Use this at your own risk.** I'm not a tax professional and this isn't tax advice. It can make mistakes, and you're responsible for the return you sign. If you get audited or owe tax, penalties or interest, I'm not liable. Check every number.
+
 | Your summary | The form you mail |
 |---|---|
 | ![Sample cover sheet](docs/images/quickstart-cover.png) | ![Sample Form 1040 with made-up data](docs/images/quickstart-1040.png) |
@@ -63,9 +66,6 @@ It doesn't do LLC or corporate returns yet. If your return needs something it ca
 The rules come from the federal tax code, IRS instructions and California tax law. It's all public, and [every source is listed](NOTICE.md). Ask a tax question and it names the section or page, so you can check it yourself. The math is plain Python code, not the AI guessing.
 
 ## Before you file
-
-> [!WARNING]
-> **Use this at your own risk.** I'm not a tax professional and this isn't tax advice. It can make mistakes, and you're responsible for the return you sign. If you get audited or owe tax, penalties or interest, I'm not liable. Check every number.
 
 - Your AI provider sees whatever you share. The skill tries to mask private numbers in PDFs, but it can miss some and can't read scans, so cover them first. [More on privacy](SECURITY.md).
 - You write your Social Security number on the form by hand.
