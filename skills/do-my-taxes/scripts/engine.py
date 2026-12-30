@@ -3,19 +3,21 @@
 compute(ret) takes the return described in references/return-format.md and gives back
 every form line, or raises Unsupported when the return is outside what this skill covers.
 """
-import json
+import sys
 from datetime import date
 from decimal import Decimal as D, ROUND_HALF_UP
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import business  # noqa: E402
+from common import SKILL, InputError, Unsupported, by_status, day, dollars, flag, load, money  # noqa: E402,F401
+
 STATUSES = ("single", "mfj", "hoh", "qss")
 
 # Every question must be answered, and every answer must be false. Each one is a situation
 # that needs a form this skill does not fill in yet.
 SCREENING = {
-    "self_employment_or_1099_work": "Self-employment or 1099 work (Schedules C and SE)",
-    "sold_home_crypto_or_special_property": "Sales of a home, crypto, collectibles, business property, futures, or shares from incentive stock options",
+    "sold_home_or_special_property": "Sales of a home, collectibles, business property, futures, or shares from incentive stock options",
     "retirement_or_social_security_income": "IRA, pension, 401(k) or Social Security income",
     "unemployment_or_state_payments": "Unemployment, paid family leave or other 1099-G income",
     "rental_or_k1_income": "Rental, royalty, partnership, trust or S corporation income",
@@ -40,58 +42,6 @@ SCREENING = {
 
 # Box 12 codes that change nothing else on a basic return.
 BOX12_OK = {"C", "D", "E", "G", "S", "AA", "BB", "DD", "EE", "FF", "V"}
-
-
-class InputError(Exception):
-    """The return file is incomplete or inconsistent."""
-
-
-class Unsupported(Exception):
-    """The return needs a form or rule this skill does not handle."""
-
-
-def load(year, name):
-    path = SKILL / "data" / str(year) / f"{name}.json"
-    if not path.exists():
-        have = sorted(p.name for p in (SKILL / "data").iterdir() if p.is_dir())
-        raise Unsupported(f"Tax year {year} is not supported yet. Available: {', '.join(have)}.")
-    return json.loads(path.read_text(encoding="utf-8"), parse_float=D)
-
-
-def money(x, what="amount"):
-    if x in (None, ""):
-        return D(0)
-    if isinstance(x, bool):
-        raise InputError(f"{what} should be a number, not {x}.")
-    try:
-        v = D(str(x).replace(",", "").replace("$", ""))
-    except Exception:
-        raise InputError(f"{what} is not a number: {x!r}") from None
-    if not v.is_finite() or v < 0:
-        raise InputError(f"{what} must be zero or more: {x!r}")
-    return v
-
-
-def dollars(x):
-    return int(D(x).quantize(D(1), ROUND_HALF_UP))
-
-
-def day(text, what):
-    try:
-        return date.fromisoformat(text)
-    except (TypeError, ValueError):
-        raise InputError(f"{what} must be a date like 1990-05-31.") from None
-
-
-def by_status(table, status):
-    return table.get(status, table.get("other"))
-
-
-def flag(obj, key, where):
-    v = obj.get(key)
-    if not isinstance(v, bool):
-        raise InputError(f"{where}.{key} must be true or false. Ask the taxpayer; don't guess.")
-    return v
 
 
 # ---------------------------------------------------------------- tax tables
@@ -188,8 +138,6 @@ def check_input(ret, fed):
         raise Unsupported("Only addresses in the 50 states and DC are supported.")
     flag(ret, "main_home_in_us_over_half_year", "return")
     flag(ret, "digital_assets", "return")
-    if ret["digital_assets"]:
-        raise Unsupported("Digital asset transactions need Form 8949 or extra income lines.")
 
     deps = ret.get("dependents") or []
     if len(deps) > 4:
@@ -212,8 +160,8 @@ def check_input(ret, fed):
         raise InputError("qss needs a dependent child, or qualifying_person_name.")
 
     w2s = ret.get("w2s") or []
-    if not w2s:
-        raise Unsupported("This version needs at least one W-2.")
+    if not w2s and not ret.get("businesses"):
+        raise Unsupported("This version needs at least one W-2 or a business.")
     for i, w in enumerate(w2s, 1):
         name = f"W-2 #{i}"
         if w.get("owner") not in people:
@@ -340,7 +288,7 @@ def schedule_1a(ret, agi, status, people, w2s, fed):
     return L if L["38"] else None
 
 
-def schedule_8812(agi, status, deps, tax, earned, w2s, fed, eic=0):
+def schedule_8812(agi, status, deps, tax, earned, w2s, fed, eic=0, half_se=0):
     c = fed["child_credit"]
     born_after = date.fromisoformat(c["child_born_after"])
     kids = [d for d in deps if d["qualifying_child"] and d["_born"] > born_after]
@@ -376,8 +324,9 @@ def schedule_8812(agi, status, deps, tax, earned, w2s, fed, eic=0):
     if not L["16b_big"] or L["20"] >= L["17"]:
         L["27"] = min(L["17"], L["20"])
         return L
-    L["21"] = L["23"] = dollars(sum(money(w["box4"]) + money(w["box6"]) for w in w2s))
-    L["22"], L["24"] = 0, eic
+    L["21"] = dollars(sum((money(w["box4"]) + money(w["box6"]) for w in w2s), D(0)))
+    L["22"], L["24"] = half_se, eic
+    L["23"] = L["21"] + L["22"]
     L["25"] = max(0, L["23"] - L["24"])
     L["26"] = max(L["20"], L["25"])
     L["27"] = min(L["17"], L["26"])
@@ -537,11 +486,18 @@ def sale_row(s, i, year):
     reported = flag(s, "basis_reported_to_irs", name)
     if reported and not on_form:
         raise InputError(f"{name}: the basis can't have been reported to the IRS without a 1099-B.")
+    digital = s.get("digital", False)
+    if not isinstance(digital, bool):
+        raise InputError(f"{name}: digital must be true or false.")
+    if digital and flag(s, "collectible", name):
+        raise Unsupported(f"{name}: collectibles, including some NFTs, can be taxed at a higher rate and need an extra worksheet.")
+    if digital and wash:
+        raise InputError(f"{name}: wash_sale_loss is for stocks. Check that this belongs on a crypto sale.")
     fixed = s.get("correct_cost")
     fixed = None if fixed is None else dollars(money(fixed, f"{name} correct_cost"))
     if reported and not wash and fixed in (None, cost):
         return s["term"], None, proceeds, cost
-    box = {"short": "ABC", "long": "DEF"}[s["term"]][0 if reported else 1 if on_form else 2]
+    box = {"short": "GHI" if digital else "ABC", "long": "JKL" if digital else "DEF"}[s["term"]][0 if reported else 1 if on_form else 2]
     row = {"box": box, "d": proceeds, "e": cost, "g": wash, "f": "W" if wash else ""}
     if s.get("see_statement"):
         if fixed is not None:
@@ -592,7 +548,7 @@ def schedule_d(ret, distributions, fed):
         term, row, proceeds, cost = sale_row(s, i, fed["year"])
         if row:
             rows.append(row)
-            line = {"A": "1b", "B": "2", "C": "3", "D": "8b", "E": "9", "F": "10"}[row["box"]]
+            line = {"A": "1b", "B": "2", "C": "3", "D": "8b", "E": "9", "F": "10"}[chr(ord(row["box"]) - 6) if row["box"] > "F" else row["box"]]
             cells = {k: row[k] for k in "degh"}
         else:
             line = "1a" if term == "short" else "8a"
@@ -623,14 +579,21 @@ def loss_carryover(sd, taxable):
     return short, long
 
 
-def form_8959(w2s, status, fed):
+def form_8959(w2s, ses, status, fed):
     r = fed["additional_medicare"]
+    earnings = sum(se["6"] for se in ses.values())
     wages = dollars(sum(money(w["box5"]) for w in w2s))
     limit = by_status(fed["additional_medicare_threshold"], status)
-    if wages <= limit and all(money(w["box5"]) <= r["withheld_over"] for w in w2s):
+    if wages + earnings <= limit and all(money(w["box5"]) <= r["withheld_over"] for w in w2s):
         return None
     L = {"1": wages, "4": wages, "5": limit, "6": max(0, wages - limit)}
-    L["7"] = L["18"] = dollars(D(L["6"]) * D(r["rate"]) / 100)
+    L["7"] = dollars(D(L["6"]) * D(r["rate"]) / 100)
+    if earnings:
+        L["8"], L["9"], L["10"] = earnings, limit, wages
+        L["11"] = max(0, limit - wages)
+        L["12"] = max(0, earnings - L["11"])
+        L["13"] = dollars(D(L["12"]) * D(r["rate"]) / 100)
+    L["18"] = L["7"] + L.get("13", 0)
     L["19"], L["20"] = dollars(sum(money(w["box6"]) for w in w2s)), wages
     L["21"] = dollars(D(wages) * D("0.0145"))
     L["22"] = L["24"] = max(0, L["19"] - L["21"])
@@ -691,8 +654,6 @@ def federal(ret, notes):
             raise InputError(f"{d['payer']}: qualified dividends can't be more than ordinary dividends.")
         if money(d.get("foreign_tax_paid")):
             notes.append(f"{d['payer']}: foreign tax was paid. This skill doesn't claim the foreign tax credit, so the tax may be slightly high.")
-        if money(d.get("section_199a")):
-            notes.append(f"{d['payer']}: section 199A (REIT) dividends can give a small extra deduction on Form 8995 that this skill doesn't claim.")
 
     def total(items, key):
         return dollars(sum((money(x.get(key), key) for x in items), D(0)))
@@ -706,9 +667,14 @@ def federal(ret, notes):
     distributions = total(dividends, "capital_gain_distributions")
     sd, sale_rows = schedule_d(ret, distributions, fed)
     F["7a"] = distributions if sd is None else sd["16"] if sd["16"] >= 0 else -sd["21"]
-    F["9"] = F["1z"] + F["2b"] + F["3b"] + F["7a"]
-    F["11a"] = F["11b"] = agi = F["9"]
-    earned, investment = F["1z"], F["2b"] + F["3b"] + max(0, F["7a"])
+    if any(s.get("digital") for s in ret["sales"]) and not ret["digital_assets"]:
+        raise InputError("There are crypto sales, so digital_assets has to be true.")
+    side = business.side_income(ret, fed, people, w2s, notes)
+    s1 = side["s1"] or {}
+    F["8"], F["10"] = s1.get("10", 0), s1.get("26", 0)
+    F["9"] = F["1z"] + F["2b"] + F["3b"] + F["7a"] + F["8"]
+    F["11a"] = F["11b"] = agi = F["9"] - F["10"]
+    earned, investment = F["1z"] + s1.get("3", 0) - F["10"], F["2b"] + F["3b"] + max(0, F["7a"])
     if agi > fed["max_agi_supported"]:
         raise Unsupported(f"Income over ${fed['max_agi_supported']:,} brings in extra limits this skill doesn't handle.")
     claimed = any(p["can_be_claimed_as_dependent"] for p in people.values())
@@ -733,20 +699,24 @@ def federal(ret, notes):
 
     s1a = schedule_1a(ret, agi, status, people, w2s, fed)
     F["13b"] = s1a["38"] if s1a else 0
-    F["14"] = F["12e"] + F["13b"]
-    F["15"] = max(0, F["11b"] - F["14"])
     gain = F["7a"] if sd is None else max(0, min(sd["15"], sd["16"]))
+    s8995 = business.business_income_deduction(ret, side, dividends, max(0, F["11b"] - F["12e"] - F["13b"]), F["3a"] + gain, status, fed, notes)
+    F["13a"] = s8995["15"] if s8995 else 0
+    F["14"] = F["12e"] + F["13a"] + F["13b"]
+    F["15"] = max(0, F["11b"] - F["14"])
     if sd and not sd.get("20_yes"):
         sd["22_yes" if F["3a"] else "22_no"] = True
     pref = F["3a"] + gain
     F["16"] = (qualified_dividend_tax(F["15"], pref, status, fed) if pref else federal_tax(F["15"], status, fed))
     F["18"] = F["16"]
     check_amt(F, s1a, sa if itemized else None, pref, status, fed)
-    s8959 = form_8959(w2s, status, fed)
+    s8959 = form_8959(w2s, side["se"], status, fed)
     s8960 = form_8960(F, sa if itemized else None, status, fed)
-    s2 = {"11": (s8959 or {}).get("18", 0), "12": (s8960 or {}).get("17", 0)}
-    s2["21"] = s2["11"] + s2["12"]
-    s8812 = schedule_8812(agi, status, deps, F["18"], earned, w2s, fed, eic["27a"])
+    if s8960 and s1.get("8v"):
+        notes.append("Crypto rewards are not counted in the net investment income tax (Form 8960). The rules for them aren't clear, so ask a tax professional.")
+    s2 = {"4": sum(se["12"] for se in side["se"].values()), "11": (s8959 or {}).get("18", 0), "12": (s8960 or {}).get("17", 0)}
+    s2["21"] = s2["4"] + s2["11"] + s2["12"]
+    s8812 = schedule_8812(agi, status, deps, F["18"], earned, w2s, fed, eic["27a"], F["10"])
     F["19"] = (s8812 or {}).get("14", 0)
     F["21"] = F["19"]
     F["22"] = max(0, F["18"] - F["21"])
@@ -785,6 +755,7 @@ def federal(ret, notes):
     return {"status": status, "people": people, "deps": deps, "w2s": w2s, "data": fed, "f1040": F, "s1a": s1a,
             "s8812": s8812, "eic": eic, "sb": sb, "earned": earned, "investment": investment, "claimed": claimed,
             "dependent_deduction_base": dep_base, "sa": sa, "itemized": itemized,
+            "s1": side["s1"], "sc": side["c"], "se": side["se"], "s8995": s8995 if s8995 and (s8995["15"] or side["c"]) else None,
             "sd": sd, "sales": sale_rows, "s2": s2 if s2["21"] else None, "s8959": s8959, "s8960": s8960, "carryover": left, "interest": interest, "dividends": dividends}
 
 
@@ -922,12 +893,13 @@ def california(ret, fd, notes):
         notes.append("California may add an underpayment penalty. Line 113 is left blank and the state will bill you if one applies.")
     sca = None
     if treasury or itemized:
-        sca = {"1a": F["1a"], "1z": F["1z"], "2b": F["2b"], "2b_B": treasury, "3a": F["3a"], "3b": F["3b"], "7a": F["7a"],
-               "10": F["9"], "10_B": treasury, "27": F["9"], "27_B": treasury}
+        s1 = fd["s1"] or {}
+        sca = {"b3": s1.get("3", 0), "8v": s1.get("8v", 0), "9a": s1.get("9", 0), "15": F["10"], "26": F["10"], "1a": F["1a"], "1z": F["1z"], "2b": F["2b"], "2b_B": treasury, "3a": F["3a"], "3b": F["3b"], "7a": F["7a"],
+               "10": F["9"], "10_B": treasury, "27": agi, "27_B": treasury}
     if itemized:
         sca.update({f"p2_{k}": v for k, v in part2.items()}, itemized_only_here=not fd["itemized"])
     return {"data": ca, "f540": L, "sca": sca, "itemized": itemized,
-            "attach_federal": any((fd["s1a"], fd["s8812"], fd["eic"]["children"], fd["sd"], fd["s2"], fd["s8959"]))}
+            "attach_federal": any((fd["s1a"], fd["s8812"], fd["eic"]["children"], fd["sd"], fd["s1"], fd["s2"], fd["s8959"], fd["s8995"]))}
 
 
 RESIDENCY = ("full_year", "part_year", "nonresident")

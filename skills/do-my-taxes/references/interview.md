@@ -38,8 +38,7 @@ Every key in `screening` needs a real answer. "Yes" to any of them means this ve
 
 | Ask | Key |
 |---|---|
-| Any gig, freelance or self-employed work, or a 1099-NEC or 1099-K? | `self_employment_or_1099_work` |
-| Sold a home, crypto, gold or collectibles, business property, futures, or shares from incentive stock options? | `sold_home_crypto_or_special_property` |
+| Sold a home, gold or personal collectibles, business property, futures, or shares from incentive stock options? | `sold_home_or_special_property` |
 | Got money from an IRA, 401(k), pension or Social Security? | `retirement_or_social_security_income` |
 | Unemployment, paid family leave, or any other 1099-G? | `unemployment_or_state_payments` |
 | Rental, royalty, partnership, trust or S corporation income? | `rental_or_k1_income` |
@@ -51,7 +50,7 @@ Every key in `screening` needs a real answer. "Yes" to any of them means this ve
 | Health insurance from the Marketplace or Covered California (Form 1095-A)? | `marketplace_insurance` |
 | Paid for child or dependent care, or have an amount in W-2 box 10? | `child_or_dependent_care` |
 | Paid college tuition or student loan interest? | `education_costs` |
-| Put money in a traditional IRA, or have teacher expenses or other adjustments? | `ira_or_other_adjustments` |
+| Put money in a traditional IRA, pay for their own health insurance or a SEP while self-employed, or have teacher expenses or other adjustments? | `ira_or_other_adjustments` |
 | Saved for retirement on a lower income? See below. | `retirement_savers_credit` |
 | Bought solar, heat pumps, efficient windows or a clean vehicle? | `energy_or_vehicle_credits` |
 | Paid a nanny, housekeeper or caregiver as an employee? | `household_employee` |
@@ -107,6 +106,36 @@ Ask everyone: "Did you sell any stock, ETFs or mutual funds, including ones an a
 - **Wash sales:** 1099-B box 1g goes in `wash_sale_loss`. Ask if they bought the same stock in another account within 30 days before or after selling at a loss, because brokers don't track that.
 - **Inherited shares** are always long-term, and the cost is usually the value on the date of death. For shares received as a gift, look up the rule first.
 - **Losses left over from last year:** ask even if nothing was sold.
+
+### Side income
+
+Ask everyone: "Did you earn anything outside a regular job? Driving, deliveries, freelancing, reselling, tutoring, content?" It counts even with no 1099. Each business is one entry in `businesses`.
+
+- **Business, hobby or old belongings?** Work it out before entering anything.
+  1. **Business:** done regularly, to make a profit. It goes in `businesses`.
+  2. **Hobby:** the income still counts, but it isn't covered here. Answer yes to `other_income`.
+  3. **Selling their own used things:** a loss can't be deducted, and a gain isn't covered. If a 1099-K includes these sales, the return needs an entry this skill doesn't make yet, so answer yes to `other_income`.
+- **Start from gross sales, not deposits.** eBay, Uber and Stripe pay out after taking fees. Use the 1099-K or the platform's yearly report for `gross_receipts`, then enter the fees as an expense. Don't count a sale twice when it's on a 1099-K and in the bank.
+- **Go through every kind of expense.** This is where people lose money: platform fees, supplies, shipping, software, phone (business part), ads, insurance, licenses, repairs, travel, and half of business meals. Enter meals in full, because the script takes half.
+- **Reselling:** what they paid for items they sold is `inventory`, not an expense. They need the stock at the start of the year, what they bought, and the stock left at the end, all at cost.
+- **Car:** business miles from a written log. Driving from home to a regular workplace doesn't count. No log means no deduction.
+- **Home office:** only space used regularly and only for the business, all year. The script uses the simplified method.
+- **Business code:** six digits, from the list at the end of the Schedule C instructions (`search.py "principal business code" --in irs`).
+- **Losses:** ask whether they really run it to make a profit. `search.py "not-for-profit"`.
+- **Records:** every expense needs a receipt or statement. A guess isn't a record.
+- `qbi_loss_carryforward`: line 16 of last year's Form 8995. A new business has 0.
+- Not covered: employees, equipment that has to be depreciated, actual car expenses, and any LLC with more than one owner or taxed as a corporation. A one-owner LLC goes on Schedule C, but California also wants Form 568 and a yearly tax, which this skill doesn't prepare. Say so.
+
+### Crypto
+
+`digital_assets` is true if they received crypto as a reward or payment, or sold, swapped or spent any. Only buying with dollars or holding is false.
+
+- **Every sale, swap or purchase made with crypto is a sale.** Enter each one in `sales` with `digital: true`. `on_1099b` means it's on a 1099-DA.
+- **Cost:** what they paid, including fees. Exchanges often don't report it to the IRS. For coins earned as rewards, the cost is the value that was taxed when they arrived.
+- **Cost is tracked wallet by wallet.** They can't use the cost of coins held somewhere else. Moving coins between their own wallets isn't a sale.
+- **Rewards** (mining, staking, referral bonuses): the dollar value on the day each one arrived, added up by source, in `digital_income`. If mining is run as a business, use `businesses`.
+- **A loss still has to be entered,** and it lowers their tax.
+- NFTs treated as collectibles aren't covered. Set `collectible` to true and the script stops.
 
 ## 4. Extra deductions, new for 2025
 

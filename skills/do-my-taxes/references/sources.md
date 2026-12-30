@@ -42,8 +42,8 @@ This can be a budgeting app, an accounting program, a spreadsheet, or something 
 | Paychecks | A W-2 from each employer |
 | Interest or dividends | A 1099-INT or 1099-DIV from each bank or broker |
 | Transfers to or from a broker | A 1099-B, and whether anything was sold |
-| Deposits from Venmo, PayPal, Stripe, eBay, Uber and so on | Side income. Personal items sold at a loss are different from a business, so ask what it was |
-| Crypto, mining or staking rewards | `digital_assets` and crypto sales. Not covered |
+| Deposits from Venmo, PayPal, Stripe, eBay, Uber and so on | Side income, for `businesses`. Personal items sold at a loss are different, so ask what it was. Deposits are after fees, so get the platform's yearly report |
+| Crypto, mining or staking rewards | `digital_assets`, `digital_income` and crypto `sales` |
 | Rent received, unemployment, Social Security, retirement money | The matching screening question. Not covered |
 | Mortgage payments | Form 1098. The payment isn't the interest |
 | Property tax, donations, medical bills | `itemized_deductions`. Ask for the receipt or bill |

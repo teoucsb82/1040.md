@@ -1,10 +1,10 @@
 ---
 name: do-my-taxes
-description: Prepares a US federal tax return (Form 1040) and a California return (Form 540) from W-2s and 1099s, with itemized deductions and stock sales, using tested code for the math. Produces a ready-to-mail PDF packet with a cover sheet, completed IRS forms, and print, sign and mail steps, plus exports for other tax software. Can read last year's IRS transcript, sort a folder of tax PDFs, and use a finance app the user connects. Also answers US tax questions from a bundled copy of the tax code and IRS instructions. Use when someone says "do my taxes", "help process these PDFs into taxes", "file my taxes", "help with my tax return", "fill out my 1040", "how much will my refund be", or asks a US income tax question.
+description: Prepares a US federal tax return (Form 1040) and a California return (Form 540) from W-2s and 1099s, with side income (gig work, freelancing, reselling), crypto, itemized deductions and stock sales, using tested code for the math. Produces a ready-to-mail PDF packet with a cover sheet, completed IRS forms, and print, sign and mail steps, plus exports for other tax software. Can read last year's IRS transcript, sort a folder of tax PDFs, and use a finance app the user connects. Also answers US tax questions from a bundled copy of the tax code and IRS instructions. Use when someone says "do my taxes", "help process these PDFs into taxes", "file my taxes", "help with my tax return", "fill out my 1040", "how much will my refund be", or asks a US income tax question.
 license: MIT
 compatibility: Needs Python 3.9 or later with pypdf and reportlab. Works offline, except for one download of California forms.
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
   tax-years: "2025"
 ---
 

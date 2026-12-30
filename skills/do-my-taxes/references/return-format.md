@@ -1,6 +1,6 @@
 # return.json
 
-Complete examples are in the repository's `examples/` folder: [family.json](https://github.com/teoucsb82/1040.md/blob/main/examples/family.json) and [single.json](https://github.com/teoucsb82/1040.md/blob/main/examples/single.json).
+Complete examples are in the repository's `examples/` folder: [family.json](https://github.com/teoucsb82/1040.md/blob/main/examples/family.json), [single.json](https://github.com/teoucsb82/1040.md/blob/main/examples/single.json) and, with a side business and crypto, [reseller.json](https://github.com/teoucsb82/1040.md/blob/main/examples/reseller.json).
 
 Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or-no answers are `true` or `false`, and a missing one is an error. **Never put Social Security or bank numbers in this file.** `prepare.py` stops if it finds one, or an entry named like `ssn`, `routing` or `account`.
 
@@ -38,6 +38,8 @@ Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or
      "description": "50 sh Example Co (RSU)", "acquired": "2025-02-10", "sold": "2025-06-03"}
   ],
   "capital_loss_carryover": {"short": 0, "long": 0},
+  "businesses": [],
+  "digital_income": [],
   "estimated_payments": {"federal": 0, "california": 0},
   "extra_deductions": {
     "qualified_tips": [{"employer": "must match a W-2", "amount": 0}],
@@ -78,6 +80,16 @@ Notes:
   - A sale that needs Form 8949 also needs `description`, `acquired` and `sold`. That's any sale without basis reported to the IRS, with a wash sale, or with a wrong cost. `acquired` can be `VARIOUS` or `INHERITED`.
   - `see_statement`: true enters one total for many trades, with the broker's list attached. It replaces those three.
   - `cost` is what the 1099-B shows. `correct_cost` is only for a cost that's wrong there. `wash_sale_loss` is box 1g.
+  - `digital`: true for crypto. Then `on_1099b` means it's on a 1099-DA, and `collectible` is required.
+- `digital_income`: required. `[]` means no crypto rewards. Each entry has a `source` and an `amount`, the value in dollars when received.
+- `businesses`: required. `[]` means no self-employed work. Each entry:
+  - Required: `owner`, `what`, `code` (6 digits), `started_this_year`, `cash_method`, `materially_participates`, `employees_or_equipment`, `paid_contractors_600`, `gross_receipts`. If contractors were paid $600 or more, add `filed_1099s`. If it lost money, add `all_at_risk`.
+  - Optional: `name`, `returns`, `other_income`, `meals` (the full cost), `other_expenses` (a list of `description` and `amount`).
+  - `expenses`: `advertising`, `commissions_and_fees`, `contract_labor`, `insurance_not_health`, `business_loan_interest`, `legal_and_professional`, `office`, `rent_equipment`, `rent_property`, `repairs`, `supplies`, `taxes_and_licenses`, `travel`, `utilities`.
+  - `inventory`: `start`, `purchases` and `end`, plus `materials` and `other` if there are any. All at cost.
+  - `vehicle`: `business_miles` (a list with one number for each mileage rate that year, so one number for 2025), `commuting_miles`, `other_miles`, `in_service`, `personal_use_off_duty`, `another_vehicle`, `has_mileage_log`, `log_is_written`, `standard_mileage_not_allowed`.
+  - `home_office`: `home_square_feet`, `office_square_feet`, `regular_exclusive_all_year`.
+- `qbi_loss_carryforward`: required with a business. Line 16 of last year's Form 8995, or 0.
 - `capital_loss_carryover`: required, as positive numbers. `same_capital_loss_carryover` is needed for California if either isn't 0.
 - `disability_insurance`: CASDI or SDI from W-2 box 14.
 - `mailing_address_is_home`: if false, the home address on Form 540 Side 1 must be written in by hand.

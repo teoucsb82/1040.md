@@ -145,8 +145,7 @@
     "use_tax": 0
   },
   "screening": {
-    "self_employment_or_1099_work": false,
-    "sold_home_crypto_or_special_property": false,
+    "sold_home_or_special_property": false,
     "retirement_or_social_security_income": false,
     "unemployment_or_state_payments": false,
     "rental_or_k1_income": false,
@@ -173,5 +172,7 @@
   "capital_loss_carryover": {
     "short": 0,
     "long": 0
-  }
+  },
+  "businesses": [],
+  "digital_income": []
 }

@@ -2,12 +2,16 @@ section	heading	file
 i1040gi	Instructions for Form 1040 (and Schedules 1, 1-A, 2 and 3)	i1040gi.md
 i1040s8	Instructions for Schedule 8812	i1040s8.md
 i1040sb	Instructions for Schedule B	i1040sb.md
+i1040sc	Instructions for Schedule C, Profit or Loss From Business	i1040sc.md
+i1040sse	Instructions for Schedule SE, Self-Employment Tax	i1040sse.md
 i1040sca	Instructions for Schedule A, Itemized Deductions	i1040sca.md
 i1040sd	Instructions for Schedule D, Capital Gains and Losses	i1040sd.md
 i8949	Instructions for Form 8949, Sales of Capital Assets	i8949.md
 i8959	Instructions for Form 8959, Additional Medicare Tax	i8959.md
 i8960	Instructions for Form 8960, Net Investment Income Tax	i8960.md
+i8995	Instructions for Form 8995, Qualified Business Income Deduction	i8995.md
 p17	Publication 17, Your Federal Income Tax	p17.md
+p334	Publication 334, Tax Guide for Small Business	p334.md
 p501	Publication 501, Dependents, Standard Deduction, and Filing Information	p501.md
 p505	Publication 505, Tax Withholding and Estimated Tax	p505.md
 p596	Publication 596, Earned Income Credit	p596.md

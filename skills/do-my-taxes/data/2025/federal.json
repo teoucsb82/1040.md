@@ -12,6 +12,9 @@
     "form_8949": "https://www.irs.gov/pub/irs-prior/i8949--2025.pdf",
     "form_8959": "https://www.irs.gov/pub/irs-prior/f8959--2025.pdf",
     "form_8960": "https://www.irs.gov/pub/irs-prior/i8960--2025.pdf",
+    "schedule_c": "https://www.irs.gov/pub/irs-prior/i1040sc--2025.pdf",
+    "schedule_se": "https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf",
+    "form_8995": "https://www.irs.gov/pub/irs-prior/i8995--2025.pdf",
     "form_6251": "https://www.irs.gov/pub/irs-prior/f6251--2025.pdf"
   },
   "standard_deduction": {"single": 15750, "mfj": 31500, "qss": 31500, "hoh": 23625},
@@ -53,6 +56,8 @@
   "max_agi_supported": 500000,
   "kiddie_tax_unearned_limit": 2700,
   "schedule_b_threshold": 1500,
+  "schedule_c": {"mileage": [{"through": "2025-12-31", "cents": 70}], "meals_percent": 50, "home_office_feet": 300, "home_office_rate": 5},
+  "qbi_threshold": {"mfj": 394600, "other": 197300},
   "schedule_a": {"medical_floor_percent": 7.5, "salt_cap": 40000, "noncash_without_form_8283": 500, "charity_unlimited_percent": 20},
   "capital_loss_limit": 3000,
   "additional_medicare": {"rate": 0.9, "withheld_over": 200000},

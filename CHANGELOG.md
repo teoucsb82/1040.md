@@ -2,6 +2,20 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.6.0 (2026-12-29)
+
+Adds side income (gig work, freelancing, reselling) and crypto.
+
+- Schedule C with expenses, cost of goods sold, business miles, meals and the simplified home office. Schedule SE and the deduction for half of it
+- Qualified business income deduction (Form 8995)
+- Crypto sales on Form 8949 with the 2025 digital asset boxes, and rewards on Schedule 1
+- Self-employment income now counts toward the earned income credit, child tax credit and Additional Medicare Tax
+- Checked against OpenTaxSolver on 400 random returns, most with side income. One California return differed by $2 from rounding. Some with negative income differed on Schedule A or Form 8995, line 11, with no effect on the tax. Returns mixing stock and crypto sales weren't compared, because OpenTaxSolver drops one of the two
+- Stops for employees, depreciation, actual car expenses, and income over the Form 8995 limit
+- A W-2 is no longer required
+- The IRS instructions for Schedules C and SE and Form 8995, and Publication 334, are now searchable
+- `return.json` changes: `businesses` and `digital_income` are required, and `qbi_loss_carryforward` with a business. The screening key `self_employment_or_1099_work` is gone, and `sold_home_crypto_or_special_property` is now `sold_home_or_special_property`
+
 ## 0.5.0 (2026-12-29)
 
 Sorts a folder of tax documents, works with a finance app you connect, exports a TurboTax Desktop import file, and asks which states you need.

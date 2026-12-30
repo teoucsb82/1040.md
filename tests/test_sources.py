@@ -60,7 +60,7 @@ class Folder(unittest.TestCase):
         self.assertIn("W-2 (1), 1099-DIV (1), 1099-B (1), 1099-NEC (1), 1099-INT (1)", out)
         self.assertIn("never mentions 2025", out)
         self.assertIn("use only the corrected one", out)
-        self.assertIn("Not covered: self_employment_or_1099_work", out)
+        self.assertIn("Covered. Goes in businesses", out)
         self.assertIn("A picture", out)
 
     def test_private_number_in_a_file_name(self):

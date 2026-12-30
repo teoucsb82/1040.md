@@ -145,7 +145,7 @@ def federal_forms(ret, fd, private):
     v = lines(F, ("9", "11a", "11b", "15", "16", "18", "22", "24", "25d", "33"))
     v.update({"first": given(you), "last": surname(you), "ssn": private.get("taxpayer_ssn"), "street": addr["street"],
               "apt": addr.get("apt"), "city": addr["city"], "state": addr["state"], "zip": addr["zip"],
-              "us_home": ret["main_home_in_us_over_half_year"], status: True, "digital_no": True, "7b": F["7a"] > 0 and not fd["sd"],
+              "us_home": ret["main_home_in_us_over_half_year"], status: True, "digital_no": not ret["digital_assets"], "digital_yes": ret["digital_assets"], "7b": F["7a"] > 0 and not fd["sd"],
               "claim_you": you["can_be_claimed_as_dependent"], "old": you["birth_date"] < cutoff, "blind": you["blind"],
               "occupation": you["occupation"], "phone": you.get("phone"), "email": you.get("email"),
               "lived_apart": ret.get("married_but_lived_apart"), "designee_no": True, "27c": fd["eic"]["27c"]})
@@ -166,6 +166,8 @@ def federal_forms(ret, fd, private):
     names = " & ".join(full_name(p) for p in people.values())
     head = {"name": names, "ssn": ssn(private.get("taxpayer_ssn"))}
     out = [("Form 1040", fill(folder / "f1040.pdf", "f1040", v))]
+    if fd["s1"]:
+        out.append(("Schedule 1", fill(folder / "f1040s1.pdf", "f1040s1", {**lines(fd["s1"]), **head})))
     if fd["s1a"]:
         out.append(("Schedule 1-A", fill(folder / "f1040s1a.pdf", "f1040s1a", {**lines(fd["s1a"], fd["s1a"]), **head})))
     if fd["s2"]:
@@ -180,10 +182,16 @@ def federal_forms(ret, fd, private):
         w.update(lines({k: b[k] for k in ("2", "4", "6")}))
         w.update({"7a_no": True, "8_no": True})
         out.append(("Schedule B", fill(folder / "f1040sb.pdf", "f1040sb", w)))
+    numbers = {"taxpayer": ssn(private.get("taxpayer_ssn")), "spouse": ssn(private.get("spouse_ssn"))}
+    for c in fd["sc"]:
+        out.append(("Schedule C", schedule_c_pages(c, folder, {"name": full_name(people[c["owner"]]), "ssn": numbers[c["owner"]]})))
     if fd["sd"]:
         out.append(("Schedule D", fill(folder / "f1040sd.pdf", "f1040sd", {**lines(fd["sd"], ("7", "15", "16")), **head, "no_qof": True})))
     if fd["sales"]:
         out.append(("Form 8949", form_8949(fd["sales"], folder, head)))
+    for who, se in fd["se"].items():
+        out.append(("Schedule SE", fill(folder / "f1040sse.pdf", "f1040sse", {**lines({k: x for k, x in se.items() if k != "7"}),
+                                                                           "name": full_name(people[who]), "ssn": numbers[who]})))
     kids = fd["eic"]["children"]
     if kids:
         w = dict(head)
@@ -206,7 +214,21 @@ def federal_forms(ret, fd, private):
         out.append(("Form 8959", fill(folder / "f8959.pdf", "f8959", {**lines(fd["s8959"], ("6", "7", "18", "22", "24")), **head})))
     if fd["s8960"]:
         out.append(("Form 8960", fill(folder / "f8960.pdf", "f8960", {**lines(fd["s8960"]), **head})))
+    if fd["s8995"]:
+        q = fd["s8995"]
+        w = {**lines({k: x for k, x in q.items() if k != "rows"}, ("4", "10", "11", "13", "14", "15")), **head}
+        for i, (name, who, amt) in enumerate(q["rows"]):
+            w[f"row{i}_name"], w[f"row{i}_id"], w[f"row{i}_amt"] = name, numbers[who], amt
+        out.append(("Form 8995", fill(folder / "f8995.pdf", "f8995", w)))
     return out
+
+
+def schedule_c_pages(c, folder, head):
+    v = lines({k: x for k, x in c.items() if k not in ("owner", "other", "43")}, ("7", "28", "29", "31"))
+    for i, (what, amt) in enumerate(c["other"]):
+        v[f"other{i}_what"], v[f"other{i}_amt"] = what, amt
+    v.update({f"43_{i}": x for i, x in enumerate(c.get("43", ()))})
+    return fill(folder / "f1040sc.pdf", "f1040sc", {**v, **head})
 
 
 def schedule_a_pages(fd, folder, head):
@@ -216,7 +238,7 @@ def schedule_a_pages(fd, folder, head):
 def form_8949(rows, folder, head):
     """One sheet has a short-term side and a long-term side. Each side holds 11 rows for one box."""
     sides = {1: [], 2: []}
-    for side, boxes in ((1, "ABC"), (2, "DEF")):
+    for side, boxes in ((1, "ABCGHI"), (2, "DEFJKL")):
         for box in boxes:
             mine = [r for r in rows if r["box"] == box]
             sides[side] += [(box, mine[i:i + 11]) for i in range(0, len(mine), 11)]
@@ -336,17 +358,24 @@ def cover(ret, result, index, today):
     t.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 1, LINE), ("INNERGRID", (0, 0), (-1, -1), 1, LINE), ("BACKGROUND", (0, 0), (-1, -1), TINT),
                            ("TOPPADDING", (0, 0), (-1, -1), 9), ("BOTTOMPADDING", (0, 0), (-1, -1), 11)]))
     story.append(t)
-    rows = [("Wages", F["1a"])]
+    rows = [("Wages", F["1a"])] if fd["w2s"] else []
     rows += [(n, F[k]) for n, k in (("Interest", "2b"), ("Dividends", "3b"), ("Capital gain or loss" if fd["sd"] else "Capital gain distributions", "7a")) if F[k]]
+    if fd["s1"]:
+        rows += [(n, fd["s1"][k]) for n, k in (("Business profit or loss (Schedule C)", "3"), ("Crypto rewards", "8v")) if fd["s1"][k]]
+        if fd["s1"]["26"]:
+            rows.append(("Half of self-employment tax, deducted", -fd["s1"]["26"]))
     rows += [("Adjusted gross income (line 11a)", F["11a"]), (("Itemized" if fd["itemized"] else "Standard") + " deduction (line 12e)", F["12e"])]
     if fd["s1a"]:
         rows += [(n, fd["s1a"].get(k, 0)) for n, k in (("Tips deduction", "13"), ("Overtime deduction", "21"), ("Car loan interest deduction", "30"),
                                                        ("Senior deduction", "37")) if fd["s1a"].get(k)]
+    if F.get("13a"):
+        rows.append(("Qualified business income deduction (line 13a)", F["13a"]))
     rows += [("Taxable income (line 15)", F["15"]), ("Tax before credits (line 16)", F["16"])]
     if F["19"]:
         rows.append(("Child and dependent credits (line 19)", F["19"]))
     if F["23"]:
-        rows.append(("Medicare and investment surtaxes (line 23)", F["23"]))
+        extra = [n for n, k in (("self-employment", "4"), ("extra Medicare", "11"), ("investment income", "12")) if fd["s2"].get(k)]
+        rows.append((f"Other taxes: {', '.join(extra)} (line 23)", F["23"]))
     rows += [("Total tax (line 24)", F["24"]), ("Tax already withheld (line 25d)", F["25d"])]
     if F["26"]:
         rows.append(("Estimated payments (line 26)", F["26"]))
@@ -399,13 +428,16 @@ def federal_steps(ret, fd, pages, names, private, today):
     joint = "spouse" in fd["people"]
     year = ret["tax_year"]
     s = [f"<b>Print packet pages {pages}.</b> Use plain white letter paper. Don't mail the cover sheet or this page.",
-         "<b>Check every number</b> against your W-2s and other forms."]
+         "<b>Check every number</b> against your own forms and records."]
     s += by_hand(private, fd["people"], fd["deps"], "on Form 1040 page 2, lines 35b to 35d" if F["34"] else "",
                  "They go near the top of Form 1040, in the dependents section, and at the top of each schedule."
                  + (" Each child's number also goes on Schedule EIC, line 2." if fd["eic"]["children"] else ""),
                  not all(child_ssn(c, ret, fd, private) for c in fd["eic"]["children"]))
     s.append("<b>Sign and date Form 1040, page 2,</b> in ink. " + ("Both spouses must sign. " if joint else "") + "An unsigned return gets sent back.")
-    s.append("<b>Attach the federal copy (Copy B) of every W-2</b> to the front of Form 1040. Attach any 1099 that shows federal tax withheld.")
+    if fd["w2s"]:
+        s.append("<b>Attach the federal copy (Copy B) of every W-2</b> to the front of Form 1040. Attach any 1099 that shows federal tax withheld.")
+    else:
+        s.append("<b>Attach any 1099 that shows federal tax withheld</b> to the front of Form 1040.")
     if any("M" in r["f"] for r in fd["sales"]):
         s.append("<b>Add your broker's list of trades</b> behind Form 8949, because the form points to it.")
     if len(names) > 1:
@@ -434,10 +466,13 @@ def california_steps(ret, fd, cd, pages, names, private, today):
     joint = "spouse" in fd["people"]
     year = ret["tax_year"]
     s = [f"<b>Print packet pages {pages}.</b> California needs all six sides of Form 540, even blank ones. Don't mail this page.",
-         "<b>Check every number</b> against your W-2s and other forms."]
+         "<b>Check every number</b> against your own forms and records."]
     s += by_hand(private, fd["people"], fd["deps"], "on Side 5, line 116" if L["115"] else "", "They go at the top of every side of Form 540, and in the dependents section on Side 2.")
     s.append("<b>Sign and date Form 540 on Side 6,</b> in ink. " + ("Both spouses must sign." if joint else ""))
-    s.append("<b>Attach the state copy of every W-2</b> to the lower front of Form 540. Attach any 1099 that shows California tax withheld.")
+    if fd["w2s"]:
+        s.append("<b>Attach the state copy of every W-2</b> to the lower front of Form 540. Attach any 1099 that shows California tax withheld.")
+    else:
+        s.append("<b>Attach any 1099 that shows California tax withheld</b> to the lower front of Form 540.")
     s.append(f"<b>Stack the forms in this order:</b> {', '.join(names)}." + (
         " California wants the federal copy because your federal return includes extra schedules." if cd["attach_federal"] else
         " California wants Schedule A because you itemize there and not on the federal return." if cd["itemized"] and not fd["itemized"] else ""))

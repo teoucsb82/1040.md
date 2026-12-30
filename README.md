@@ -57,7 +57,7 @@ Open `sample/2025-tax-packet.pdf`. It should look like this:
 
 ## What it covers
 
-W-2 jobs, interest and dividends, stock and fund sales, standard or itemized deductions, the child tax credit, the earned income credit, and the new 2025 deductions for tips, overtime, car loan interest and age 65+. It asks which states you lived or worked in. So far it can prepare California, for full-year residents with income over $32,900. If you need another state, or split the year between two, you still get the federal return.
+W-2 jobs, gig work, freelancing and reselling, crypto sales and rewards, interest and dividends, stock and fund sales, standard or itemized deductions, the child tax credit, the earned income credit, and the new 2025 deductions for tips, overtime, car loan interest and age 65+. It asks which states you lived or worked in. So far it can prepare California, for full-year residents with income over $32,900. If you need another state, or split the year between two, you still get the federal return.
 
 If your return needs something else, it stops and says so.
 
@@ -65,8 +65,7 @@ If your return needs something else, it stops and says so.
 <summary>What makes it stop</summary>
 
 <!-- auto:stops -->
-- Self-employment or 1099 work (Schedules C and SE)
-- Sales of a home, crypto, collectibles, business property, futures, or shares from incentive stock options
+- Sales of a home, collectibles, business property, futures, or shares from incentive stock options
 - IRA, pension, 401(k) or Social Security income
 - Unemployment, paid family leave or other 1099-G income
 - Rental, royalty, partnership, trust or S corporation income
@@ -99,7 +98,7 @@ If your return needs something else, it stops and says so.
 
 **TurboTax Desktop:** you also get a `.txf` file to import. It doesn't carry everything, so the skill lists what to type in yourself. TurboTax Online can't read it. Not tested in TurboTax itself yet, so [tell us](https://github.com/teoucsb82/1040.md/issues) how it goes.
 
-**Coming next:** tax year 2026, gig work, LLCs, more states.
+**Coming next:** tax year 2026, sorting receipts and photos to find every deduction, corporations and LLCs, more states.
 
 ## Before you use it
 
@@ -119,9 +118,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 ## Changelog
 
 <!-- auto:changelog -->
+- **0.6.0 (2026-12-29):** Adds side income (gig work, freelancing, reselling) and crypto.
 - **0.5.0 (2026-12-29):** Sorts a folder of tax documents, works with a finance app you connect, exports a TurboTax Desktop import file, and asks which states you need.
 - **0.4.0 (2026-12-29):** Adds itemized deductions, stock and fund sales, and the two extra taxes on higher incomes (Forms 8959 and 8960).
-- **0.3.0 (2026-12-29):** Imports last year's return from an IRS transcript, and keeps private numbers away from the AI.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->
