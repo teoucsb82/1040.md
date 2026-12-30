@@ -22,7 +22,7 @@ The rest of this page is the maintainer's own checklist.
 
 Each state is one file in `scripts/states` that inherits from `State` in `base.py` and changes only what's different there. Illinois is the simple example and New York the hard one.
 
-1. Check the blank forms first. Open each one with pypdf, run `pdfinfo` to see if it's encrypted, and search the instructions for "substitute", "facsimile" and "handwritten". If the state locks its forms or won't take ones filled this way, stop there. North Carolina and Michigan do: their PDFs are encrypted and don't allow changes.
+1. Look the state up in `tools/state_forms.json`. It has tested links to the official forms and instructions, the state's rules for paper returns, and what's known to go wrong. Then check the blank forms yourself. Open each one with pypdf, run `pdfinfo` to see if it's encrypted, and search the instructions for "substitute", "facsimile" and "handwritten". If the state locks its forms or won't take ones filled this way, stop there. North Carolina and Michigan do: their PDFs are encrypted and don't allow changes.
 2. Download the official instructions, every form a full-year resident might need, and the printed tax tables. Read all of it before writing code.
 3. Put every amount in `data/YEAR/<state>.json`, with its sources, and each form's address and checksum.
 4. Write `scripts/states/xx.py`: `compute()` for the math, `forms()` for the paper, `filing()` for the mailing page. Then add it to the index in `states/__init__.py`. Work test first: take the expected number from the official instructions, write the test, watch it fail, then write the code. Never copy an expected number from the code's own output.

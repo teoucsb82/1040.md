@@ -1,0 +1,1390 @@
+{
+ "about": "Official 2025 documents for states that still need to be built. Checked 2026-12-29 with check_state_forms.py. Remove a state once it ships: its data file has the links from then on.",
+ "states": {
+  "AK": {
+   "name": "Alaska",
+   "plan": "no wage tax",
+   "why": "no return on wages",
+   "agency": "Alaska Department of Revenue",
+   "proof": "https://courts.alaska.gov/shc/probate/tax-matters.htm",
+   "notes": "No personal income tax. The tax agency site (tax.alaska.gov) blocks curl with a 403, so the proof is the state court system page."
+  },
+  "AL": {
+   "name": "Alabama",
+   "plan": "numbers only",
+   "why": "locks its fillable forms against changes",
+   "agency": "Alabama Department of Revenue",
+   "proof": "https://www.revenue.alabama.gov/individual-income/",
+   "forms_page": "https://www.revenue.alabama.gov/forms/",
+   "main_form": {
+    "Form 40 package (locked, fillable, 45 pages, holds the schedules)": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40.pdf",
+    "Form 40 print version (unlocked, no boxes, 2 pages)": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40blk.pdf"
+   },
+   "schedules": {
+    "Schedule W-2 (print version, no boxes)": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schw2blk.pdf",
+    "Schedule CR (tax paid to other states, print version)": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schcr_blk.pdf",
+    "Schedule RS (retirement income, print version)": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schrsblk.pdf",
+    "Schedule ATP (print version)": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schatpblk.pdf",
+    "Form 4952A (investment interest, print version)": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f4952ablk.pdf"
+   },
+   "instructions": {
+    "Form 40 booklet": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf"
+   },
+   "tax_tables": {
+    "Tax table": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40taxtable.pdf"
+   },
+   "paper_rules": "Booklet p.17: \"You may not use your own version of a tax form unless it meets the requirements of the Alabama Department of Revenue. All privately designed and printed substitute tax forms must be approved by the Alabama Department of Revenue.\" p.12: sign in black ink only. p.7: round to the nearest whole dollar. p.32: the fillable Form 40 prints its own 2-D barcode; it can still be mailed.",
+   "free_efile": "https://myalabamataxes.alabama.gov/",
+   "notes": "The fillable Form 40 is locked (encrypted, no changes allowed), so a builder cannot fill it without breaking protection. It is a 45-page JavaScript package that also contains Schedules A, B, DC, D, E, OC, CR, RS, W-2, HBC, ATP. Unlocked print versions have no boxes: text would have to be drawn on top. Missing as separate links: Schedules A/B/DC, D/E, OC, HBC, DS and Form 40V (seen on the forms page by search only; the page's 2025 filter runs in the browser and curl can't work it). The tax table has no year printed. Form 40A (short form) also exists.",
+   "link_problems": {
+    "Form 40 package (locked, fillable, 45 pages, holds the schedules)": "locked against changes",
+    "Form 40 print version (unlocked, no boxes, 2 pages)": "no boxes to fill",
+    "Schedule W-2 (print version, no boxes)": "no boxes to fill",
+    "Schedule CR (tax paid to other states, print version)": "no boxes to fill",
+    "Schedule RS (retirement income, print version)": "no boxes to fill",
+    "Schedule ATP (print version)": "no boxes to fill",
+    "Form 4952A (investment interest, print version)": "no boxes to fill",
+    "Tax table": "2025 isn't on the first pages"
+   }
+  },
+  "AR": {
+   "name": "Arkansas",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Arkansas Department of Finance and Administration",
+   "proof": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+   "forms_page": "https://www.dfa.arkansas.gov/office/taxes/income-tax-administration/individual-income-tax/forms/2025-tax-forms/",
+   "main_form": {
+    "AR1000F": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_FullYearResidentIndividualIncomeTaxReturn_1.pdf"
+   },
+   "schedules": {
+    "AR1000ADJ (adjustments)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000ADJ_AdjustmentsSchedule.pdf",
+    "AR3 (itemized deductions)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR3_ItemizedDeduction.pdf",
+    "AR4 (interest and dividends)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR4_Interest_and_Dividend.pdf",
+    "AR1000D (capital gains)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000D_CapitalGains.pdf",
+    "AR1000TC (tax credits, other state tax)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TC_Schedule_of_TaxCredits_andBusiness_IncentiveCredits.pdf",
+    "AR2441 (child and dependent care)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR2441_Child_andDependentCareExpenses.pdf",
+    "AR1075 (tuition deduction)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1075.pdf",
+    "Additional Tax Credit for Qualified Individuals": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_Final_AdditionalTaxCreditforQualifiedIndividuals_FI.pdf",
+    "AR1000TD (lump-sum distributions)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TD_LumpSumDistributionAveraging.pdf",
+    "AR2210 (estimated tax underpayment)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR2210_Penalty_for_Underpayment_of_EstimatedTax_1.pdf",
+    "AR1000V payment voucher": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000V_IndividualIncomeTaxPaymentVoucher.pdf"
+   },
+   "instructions": {
+    "AR1000F/AR1000NR booklet": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+    "AR1000ADJ instructions": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000ADJ_AdjustmentsSchedule_Instructions.pdf",
+    "AR1000TC instructions": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TC_Instructions.pdf",
+    "AR2441 instructions": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR2441_Instructions.pdf",
+    "AR2210 instructions": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR2210_Instructions.pdf"
+   },
+   "tax_tables": {
+    "Tax tables": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_TaxTables.pdf"
+   },
+   "paper_rules": "Booklet p.12: staple the state copy of each W-2 to the return. Nothing found on substitute forms, commas or ink.",
+   "notes": "The forms page blocks curl (403). The PDFs all opened at first, then the site began answering 403 for them too after many requests: download slowly and keep local copies. Missing links: AR-OI (other income), AR1000-CO (check-off), AR1000-DD (disability certificate), AR1055-IT (extension); the booklet names them but their links could not be read. The AR1000ADJ instructions have no year printed. AR2210 has two files; the _1 file is newer.",
+   "link_problems": {
+    "AR1000ADJ instructions": "2025 isn't on the first pages"
+   }
+  },
+  "AZ": {
+   "name": "Arizona",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Arizona Department of Revenue",
+   "proof": "https://azdor.gov/individual-income-tax-information",
+   "forms_page": "https://azdor.gov/forms/individual",
+   "main_form": {
+    "Form 140": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140_f.pdf"
+   },
+   "schedules": {
+    "Schedule A, itemized deduction adjustments": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140SCHA_f.pdf",
+    "Form 301 (nonrefundable credits summary)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_301_f.pdf",
+    "Form 309 (tax paid to other states)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_309_f.pdf",
+    "Form 310 (solar energy)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_310_f.pdf",
+    "Form 321 (qualifying charities)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_321_f.pdf",
+    "Form 322 (public schools)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_322_f.pdf",
+    "Form 323 (private school tuition organizations)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_323_f.pdf",
+    "Form 348 (certified school tuition organizations)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_348_f.pdf",
+    "Form 340 (military family relief)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_340_f.pdf",
+    "Form 140PTC (property tax refund)": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PTC_f.pdf",
+    "Form 201 (renter certificate)": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_201_f.pdf",
+    "Form 140ET (excise tax credit, non-filers)": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140ET_f.pdf",
+    "Form 221 (estimated tax underpayment)": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_221_f.pdf",
+    "Form 204 (extension)": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_204_f.pdf",
+    "AZ-140V payment voucher": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_AZ-140V_f.pdf"
+   },
+   "instructions": {
+    "Form 140 instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+    "Form 140 booklet": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140Booklet.pdf",
+    "Schedule A instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140SCHAi.pdf",
+    "Form 301 instructions": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_301_i.pdf",
+    "Form 309 instructions": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_309_i.pdf",
+    "Form 310 instructions": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_310_i.pdf",
+    "Form 321 instructions": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_321_i.pdf",
+    "Form 322 instructions": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_322_i.pdf",
+    "Form 323 instructions": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_323_i.pdf",
+    "Form 348 instructions": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_348_i.pdf",
+    "Form 140PTC instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PTCi.pdf",
+    "Form 201 instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_201i.pdf",
+    "Form 140ET instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140ETi.pdf",
+    "Form 221 instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_221i.pdf",
+    "Form 204 instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_204i.pdf"
+   },
+   "paper_rules": "Form 140 instructions p.4: \"Complete your return using black ink.\" p.30: \"Do not staple your return.\" Nothing found on substitute forms or commas.",
+   "free_efile": "https://azdor.gov/e-file-process/free-electronic-filing-individuals",
+   "notes": "No tax tables for 2025: the flat rate replaced them (the site's tables stop at 2022). File names end _f for fillable. Forms 140A and 140EZ are shorter versions of the same return.",
+   "link_problems": {
+    "Form 204 instructions": "looks like the 2026 version"
+   }
+  },
+  "CO": {
+   "name": "Colorado",
+   "plan": "blocked",
+   "why": "the site refuses automatic downloads, so the links still have to be found in a browser",
+   "agency": "Colorado Department of Revenue",
+   "proof": "https://leg.colorado.gov/agencies/legislative-council-staff/individual-income-tax%C2%A0",
+   "forms_page": "https://tax.colorado.gov/individual-income-tax-forms",
+   "paper_rules": "not read: site blocks curl",
+   "notes": "GAP. tax.colorado.gov answers curl with 403 for pages and PDFs, so nothing here was opened. Web search shows these official addresses, NOT fetched and to be opened by hand in a browser: https://tax.colorado.gov/sites/default/files/documents/DR0104_2025.pdf , https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf . Forms to look for: DR 0104, DR 0104AD (subtractions), DR 0104CR (credits), DR 0104CN (child credits), DR 0104CH (contributions), DR 0347 (child care), DR 0900 (payment). Search text says DR 0104US was dropped in favor of DR 0252."
+  },
+  "CT": {
+   "name": "Connecticut",
+   "plan": "no boxes",
+   "why": "unlocked, but text has to be placed by position",
+   "agency": "Connecticut Department of Revenue Services",
+   "proof": "https://portal.ct.gov/drs/drs-forms/2025-forms/individual-income-tax-forms",
+   "forms_page": "https://portal.ct.gov/drs/drs-forms/2025-forms/individual-income-tax-forms",
+   "main_form": {
+    "CT-1040": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040_1225.pdf"
+   },
+   "schedules": {
+    "Schedule CT-1040WH (withholding)": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-1040wh_1225.pdf",
+    "Schedule CT-EITC (earned income credit)": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-eitc_1225.pdf",
+    "Schedule CT-Dependent": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-dependent_1225.pdf",
+    "Schedule CT-CHET (refund to college savings)": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-chet_1225.pdf",
+    "Schedule CT-IT Credit": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-it-credit_1225.pdf",
+    "Schedule CT-PE (pass-through entity credit)": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-pe_1225.pdf",
+    "CT-6251 (alternative minimum tax)": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-6251_1225.pdf",
+    "CT-2210 (estimated tax underpayment)": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-2210_1225.pdf",
+    "CT-1040 EXT (extension)": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-ext_1225.pdf",
+    "CT-1040V payment voucher (for e-filed returns)": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040v_1225.pdf"
+   },
+   "instructions": {
+    "CT-1040 booklet": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf"
+   },
+   "tax_tables": {
+    "CT-1040 TCS (tax calculation schedule)": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+    "Income tax tables to $102,000": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-income-tax-tables.pdf"
+   },
+   "paper_rules": "Form CT-1040 p.1: \"Clip check here. Do not use staples.\" \"Complete return in blue or black ink only. Please note that each form is year specific.\" Nothing found on substitute forms or commas.",
+   "notes": "No fillable versions: every CT PDF has zero boxes, so text would have to be drawn on top. The tables PDF has no year printed (pdftotext finds none); it sits in the 2025 folder. The \"current year\" page already links 2026 tables.",
+   "link_problems": {
+    "CT-1040": "no boxes to fill",
+    "Schedule CT-1040WH (withholding)": "no boxes to fill",
+    "Schedule CT-EITC (earned income credit)": "no boxes to fill",
+    "Schedule CT-Dependent": "no boxes to fill",
+    "Schedule CT-CHET (refund to college savings)": "no boxes to fill",
+    "Schedule CT-IT Credit": "no boxes to fill",
+    "Schedule CT-PE (pass-through entity credit)": "no boxes to fill",
+    "CT-6251 (alternative minimum tax)": "no boxes to fill",
+    "CT-2210 (estimated tax underpayment)": "no boxes to fill",
+    "CT-1040 EXT (extension)": "no boxes to fill",
+    "CT-1040V payment voucher (for e-filed returns)": "no boxes to fill",
+    "Income tax tables to $102,000": "2025 isn't on the first pages"
+   }
+  },
+  "DC": {
+   "name": "District of Columbia",
+   "plan": "read the paper rules first",
+   "why": "the forms can be filled, but the state limits computer-made forms or copies. Work out if that covers its own PDF, filled in",
+   "agency": "DC Office of Tax and Revenue",
+   "proof": "https://otr.cfo.dc.gov/page/individual-income-tax-forms",
+   "forms_page": "https://otr.cfo.dc.gov/page/individual-income-tax-forms",
+   "main_form": {
+    "D-40 (fill-in)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Form_0002_030526.pdf"
+   },
+   "schedules": {
+    "Schedule S (dependents, supplemental)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_S_0002_030526.pdf",
+    "Schedule H (property tax and renter credit)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_H_0002_021226.pdf",
+    "Schedule U (credits and contributions)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_U_0002_021226.pdf",
+    "Schedule I (additions and subtractions)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_I_0002_021226.pdf",
+    "Schedule N (non-custodial parent earned income credit)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_N_0002_021226.pdf",
+    "Schedule ELC (child care credit)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_ELC_0002_021226.pdf",
+    "Schedule HSR (health coverage)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_HSR_0002_021226.pdf",
+    "Schedule L (lower income homeowner credit)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule%20L_0002_012626.pdf",
+    "D-2440 (disability income exclusion)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D-2440_0002_012626.pdf",
+    "D-2210 (estimated tax underpayment)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D-2210_0002_021226.pdf",
+    "FR-127 (extension)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_FR-127_0002_021226.pdf",
+    "D-40P payment voucher": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D-40P_0002_021226.pdf"
+   },
+   "instructions": {
+    "D-40 booklet": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf"
+   },
+   "paper_rules": "Booklet p.8: \"You may file your DC tax return using a computer-prepared or computer-generated substitute form, provided the form is approved in advance by the Office of Tax and Revenue (OTR).\" p.11: \"Use black ink. Print in CAPITAL letters.\" \"Do not enter cents.\" \"Do not print outside the boxes.\" p.15: staple W-2 and 1099 forms to the front; do not damage the bar code.",
+   "free_efile": "https://mytax.dc.gov/",
+   "notes": "Use the _0002_ files, those are the fill-in versions. Tax tables are in the booklet, p.93-102. D-2441 is only for part-year residents. The booklet was reissued in 08/2026. Some fill-in PDFs use fonts that text tools read as garbage, so the checker finds no year on Schedule HSR and FR-127; both come from the page's 2025 list.",
+   "link_problems": {
+    "Schedule HSR (health coverage)": "2025 isn't on the first pages",
+    "FR-127 (extension)": "2025 isn't on the first pages"
+   }
+  },
+  "DE": {
+   "name": "Delaware",
+   "plan": "blocked",
+   "why": "the site refuses automatic downloads, so the links still have to be found in a browser",
+   "agency": "Delaware Division of Revenue",
+   "proof": "https://delcode.delaware.gov/title30/c011/index.html",
+   "forms_page": "https://revenue.delaware.gov/personal-income-tax-forms/",
+   "paper_rules": "not read: site blocks curl",
+   "notes": "GAP. revenue.delaware.gov and revenuefiles.delaware.gov answer curl with \"Request Rejected\", so nothing here was opened. Web search shows these official addresses, NOT fetched and to be opened by hand in a browser: https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf , https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-RSA_2025-01_PaperInteractiveIPM.pdf . Forms to look for: PIT-RES, PIT-RSS (schedules), PIT-RSA (itemized), PIT-RSW, PIT-UND."
+  },
+  "FL": {
+   "name": "Florida",
+   "plan": "no wage tax",
+   "why": "no return on wages",
+   "agency": "Florida Department of Revenue",
+   "proof": "https://floridarevenue.com/Forms_library/current/brochure/gt800025.pdf",
+   "notes": "No personal income tax (brochure GT-800025 says so)."
+  },
+  "GA": {
+   "name": "Georgia",
+   "plan": "numbers only",
+   "why": "locks its fillable forms against changes",
+   "agency": "Georgia Department of Revenue",
+   "proof": "https://dor.georgia.gov/taxes/years-individual-income-tax-forms",
+   "forms_page": "https://dor.georgia.gov/taxes/years-individual-income-tax-forms",
+   "main_form": {
+    "Form 500 (print version, locked; holds Schedules 1-4 and the IND-CR pages)": "https://dor.georgia.gov/document/document/2025-500-individual-income-tax-return-blank-form-printing/download"
+   },
+   "schedules": {
+    "500 UET (estimated tax underpayment)": "https://dor.georgia.gov/document/document/beginning-or-after-january-1-2025-500-uet-underpayment-estimated-tax-individuals/download",
+    "IT-560 (extension payment)": "https://dor.georgia.gov/document/document/2025-it-560-extension-payment-voucher/download",
+    "525-TV payment voucher": "https://dor.georgia.gov/document/document/2025-525-payment-voucher-and-instructions/download"
+   },
+   "instructions": {
+    "IT-511 booklet": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download"
+   },
+   "paper_rules": "Booklet p.8: \"Do complete and submit Form 500 Pages 1-5.\" \"Do not include cents on your return.\" \"Do not staple your W-2(s), 1099(s) and other forms to your return.\" Print numbers in black or blue ink. p.6: the state's own web form prints a 2-D barcode. Nothing found on substitute forms or commas.",
+   "free_efile": "https://dor.georgia.gov/taxes/free-file-alliance",
+   "notes": "The Form 500 PDF is locked (AES-256, no changes allowed) and meant for printing by hand. The only fillable version is a web app (apps.dor.ga.gov/FillableFormsV2), not a PDF. Schedules and IND-CR credit forms are inside the 27-page Form 500 PDF. The separate IND-CR page stops at 2015. Form 500EZ is gone for 2025. The tax tables page stops at 2023; 2025 is a flat rate. The 525-TV PDF has no year in its text; it is the one the site labels 2025.",
+   "link_problems": {
+    "Form 500 (print version, locked; holds Schedules 1-4 and the IND-CR pages)": "locked against changes",
+    "525-TV payment voucher": "2025 isn't on the first pages"
+   }
+  },
+  "HI": {
+   "name": "Hawaii",
+   "plan": "numbers only",
+   "why": "locks its fillable forms against changes",
+   "agency": "Hawaii Department of Taxation",
+   "proof": "https://tax.hawaii.gov/forms/a1_b1_1income/",
+   "forms_page": "https://tax.hawaii.gov/forms/a1_b1_1income/",
+   "main_form": {
+    "N-11 (fillable, locked)": "https://files.hawaii.gov/tax/forms/2025/n11_f.pdf",
+    "N-11 (print version, unlocked, no boxes)": "https://files.hawaii.gov/tax/forms/2025/n11_i.pdf"
+   },
+   "schedules": {
+    "Schedule CR (credits)": "https://files.hawaii.gov/tax/forms/2025/schcr_f.pdf",
+    "Schedule X (household credits, child care, renters)": "https://files.hawaii.gov/tax/forms/2025/schx_i.pdf",
+    "N-311 (refundable food/excise credit)": "https://files.hawaii.gov/tax/forms/2025/n311_i.pdf",
+    "Schedule J (annuities)": "https://files.hawaii.gov/tax/forms/2025/schj_i.pdf",
+    "Schedule D-1 (business property)": "https://files.hawaii.gov/tax/forms/2025/schd1_i.pdf",
+    "N-103 (sale of home)": "https://files.hawaii.gov/tax/forms/2025/n103_i.pdf",
+    "N-139 (moving expenses)": "https://files.hawaii.gov/tax/forms/2025/n139_i.pdf",
+    "N-152 (lump-sum distributions)": "https://files.hawaii.gov/tax/forms/2025/n152_i.pdf",
+    "N-158 (investment interest)": "https://files.hawaii.gov/tax/forms/2025/n158_i.pdf",
+    "N-210 (estimated tax underpayment)": "https://files.hawaii.gov/tax/forms/2025/n210_i.pdf",
+    "N-200V payment voucher": "https://files.hawaii.gov/tax/forms/2025/n200v_f.pdf"
+   },
+   "instructions": {
+    "N-11 booklet": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+    "Schedule CR instructions": "https://files.hawaii.gov/tax/forms/2025/schcrins.pdf",
+    "Schedule D-1 instructions": "https://files.hawaii.gov/tax/forms/2025/schd1ins.pdf",
+    "N-103 instructions": "https://files.hawaii.gov/tax/forms/2025/n103ins.pdf",
+    "N-152 instructions": "https://files.hawaii.gov/tax/forms/2025/n152ins.pdf",
+    "N-210 instructions": "https://files.hawaii.gov/tax/forms/2025/n210ins.pdf"
+   },
+   "paper_rules": "N-11 booklet p.4, \"Scannable Forms\": \"Use only a black or dark blue ink pen. Do not use red ink, pencils, felt tip pens, or erasable pens.\" \"print your numbers inside the boxes\" \"Do NOT print outside the boxes.\" \"Do NOT enter cents.\" \"Do NOT use dollar signs, slashes, dashes, or parentheses in the boxes.\" \"Do NOT photocopy this form.\" \"Please use a color printer and print in color.\" Nothing found on substitute forms.",
+   "notes": "The fillable N-11 is locked (no changes allowed); it prints a taxpayer-specific 2-D barcode per the forms page. The unlocked N-11 has no boxes. Schedule CR, Schedule X, N-311 and the voucher are unlocked and fillable. The /2025/ folder is permanent; /current/ will turn into 2026. The site limits fast downloads (HTTP 429): wait between files. N-11SF (simplified return, unlocked and fillable) is at the same folder as n11sf_f.pdf.",
+   "link_problems": {
+    "N-11 (fillable, locked)": "locked against changes",
+    "N-11 (print version, unlocked, no boxes)": "no boxes to fill"
+   }
+  },
+  "IA": {
+   "name": "Iowa",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Iowa Department of Revenue",
+   "proof": "https://revenue.iowa.gov/media/4435/download?inline",
+   "forms_page": "https://revenue.iowa.gov/forms/common-forms/individual-income-tax",
+   "main_form": {
+    "IA 1040 (fillable)": "https://revenue.iowa.gov/media/4401/download?inline",
+    "IA 1040 (print version, no boxes)": "https://revenue.iowa.gov/media/4400/download?inline"
+   },
+   "schedules": {
+    "IA 130 other-state credit": "https://revenue.iowa.gov/media/4383/download?inline",
+    "IA 148 credits": "https://revenue.iowa.gov/media/4412/download?inline",
+    "IA 2440 disability exclusion": "https://revenue.iowa.gov/media/4384/download?inline",
+    "IA 4562A/B depreciation": "https://revenue.iowa.gov/media/4407/download?inline",
+    "IA 177 adoption": "https://revenue.iowa.gov/media/4422/download?inline",
+    "IA 2210 underpayment": "https://revenue.iowa.gov/media/4399/download?inline",
+    "Alternate tax worksheet": "https://revenue.iowa.gov/media/4386/download?inline",
+    "Tax reduction worksheet": "https://revenue.iowa.gov/media/4387/download?inline"
+   },
+   "instructions": {
+    "Expanded instructions": "https://revenue.iowa.gov/media/4435/download?inline",
+    "IA 148 instructions": "https://revenue.iowa.gov/media/4420/download?inline"
+   },
+   "tax_tables": {
+    "School district surtax rates": "https://revenue.iowa.gov/media/4382/download?inline"
+   },
+   "paper_rules": "p.97: 'Do not staple the IA 1040 or any supporting documentation.' Ink, substitute forms, commas: nothing found.",
+   "free_efile": "https://revenue.iowa.gov/taxes/file-my-taxes/individual-taxes/file-free",
+   "notes": "Media numbers carry no year: 4401 = 2025 fillable, 4400 = 2025 print version, 4402 = a one-page menu PDF titled '2025 IA 1040 - Form Options', not the return. 4643 is the 2026 listing. Schedule 1 is inside the IA 1040. Payment voucher IA 1040V: the state's link now redirects to its online payment page, so no voucher PDF found.",
+   "link_problems": {
+    "IA 1040 (print version, no boxes)": "no boxes to fill"
+   }
+  },
+  "ID": {
+   "name": "Idaho",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Idaho State Tax Commission",
+   "proof": "https://tax.idaho.gov/taxes/income-tax/individual-income/",
+   "forms_page": "https://tax.idaho.gov/taxes/income-tax/individual-income/forms/",
+   "main_form": {
+    "Form 40": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00089/EFO00089_03-02-2026.pdf"
+   },
+   "schedules": {
+    "Form 39R (additions, subtractions, credits, other state tax)": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00088/EFO00088_03-02-2026.pdf",
+    "Form CG (capital gains deduction)": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00093/EFO00093_09-18-2025.pdf",
+    "Idaho Worksheet 1-A (federal Schedule 1-A deductions)": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00341/EFO00341_03-02-2026.pdf",
+    "Itemized Deduction Worksheet": "https://tax.idaho.gov/wp-content/uploads/forms/EIS00407/EIS00407_04-29-2025.pdf",
+    "ID-VP payment voucher": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00316/EFO00316_09-18-2025.pdf"
+   },
+   "instructions": {
+    "Individual income tax booklet": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf"
+   },
+   "paper_rules": "Booklet p.8: round to whole dollars. p.15: \"Don't staple your check to your return.\" p.29 and p.35 (form pages): \"Don't Staple.\" Nothing found on ink, commas or substitute forms.",
+   "free_efile": "https://tax.idaho.gov/online-services/e-filing-your-income-taxes-for-free/",
+   "notes": "Forms were reissued 03-02-2026; the date is in the file name, so older 2025 copies exist. The Form 40 and 39R PDFs also contain instructions. The booklet itself has fillable boxes. Form 51 (extension estimate) is not linked here."
+  },
+  "IN": {
+   "name": "Indiana",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Indiana Department of Revenue",
+   "proof": "https://www.in.gov/dor/tax-forms/individual/individual-prior-year/2025-individual-tax-forms",
+   "forms_page": "https://www.in.gov/dor/tax-forms/individual/individual-prior-year/2025-individual-tax-forms",
+   "main_form": {
+    "IT-40": "https://forms.in.gov/Download.aspx?id=16914"
+   },
+   "schedules": {
+    "Schedule 1 (add-backs)": "https://forms.in.gov/Download.aspx?id=16932",
+    "Schedule 2 (deductions)": "https://forms.in.gov/Download.aspx?id=16933",
+    "Schedule 3 (exemptions)": "https://forms.in.gov/Download.aspx?id=16936",
+    "Schedule IN-DEP (dependents)": "https://forms.in.gov/Download.aspx?id=16958",
+    "Schedule IN-DEP-A": "https://forms.in.gov/Download.aspx?id=16959",
+    "Schedule 4 (other taxes)": "https://forms.in.gov/Download.aspx?id=16938",
+    "Schedule 5 and IN-DONATE (credits, withholding)": "https://forms.in.gov/Download.aspx?id=16939",
+    "Schedule 6 (offset credits)": "https://forms.in.gov/Download.aspx?id=16940",
+    "Schedule 7 (residency, signature)": "https://forms.in.gov/Download.aspx?id=16942",
+    "Schedule CT-40 (county tax)": "https://forms.in.gov/Download.aspx?id=16902",
+    "Schedule IN-W (withholding)": "https://forms.in.gov/Download.aspx?id=16964",
+    "Schedule IN-EIC (earned income credit)": "https://forms.in.gov/Download.aspx?id=16909",
+    "IN-529 (college savings credit)": "https://forms.in.gov/Download.aspx?id=16907",
+    "IN-CR (credit recapture)": "https://forms.in.gov/Download.aspx?id=16957",
+    "IT-2440 (disability deduction)": "https://forms.in.gov/Download.aspx?id=16965",
+    "IN-OCC (other certified credits)": "https://forms.in.gov/Download.aspx?id=16963",
+    "SC-40 (elderly credit, simple claim)": "https://forms.in.gov/Download.aspx?id=16931",
+    "IT-2210 (estimated tax underpayment)": "https://forms.in.gov/Download.aspx?id=16926",
+    "IT-9 (extension)": "https://forms.in.gov/Download.aspx?id=16912"
+   },
+   "instructions": {
+    "IT-40 booklet": "https://forms.in.gov/Download.aspx?id=16915"
+   },
+   "tax_tables": {
+    "County tax rates and codes 2025": "https://www.in.gov/dor/files/2025-county-tax-rates-and-codes.pdf"
+   },
+   "paper_rules": "Booklet p.6: \"Do not use commas when entering amounts. For instance, express 1,000 as 1000.\" \"Use only DOR-issued or DOR-permitted forms and schedules.\" Negative sign for losses (-125). p.5: must round to whole dollars. \"If you are filling out the form by hand, please use black or blue ink.\" Do not staple or paper clip.",
+   "free_efile": "https://www.in.gov/dor/i-am-a/individual/infreefile",
+   "notes": "Download links carry an id number, not a year: re-check the year before use. IT-9 trips the checker because it is due in 2026; it is the 9-25 revision. Schedules 3, 7 and CT-40 always go with the IT-40. Put schedules in sequence-number order.",
+   "link_problems": {
+    "IT-9 (extension)": "looks like the 2026 version"
+   }
+  },
+  "KS": {
+   "name": "Kansas",
+   "plan": "read the paper rules first",
+   "why": "the forms can be filled, but the state limits computer-made forms or copies. Work out if that covers its own PDF, filled in",
+   "agency": "Kansas Department of Revenue",
+   "proof": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+   "forms_page": "https://www.ksrevenue.gov/forms-ii.html",
+   "main_form": {
+    "K-40": "https://www.ksrevenue.gov/pdf/k-4025.pdf"
+   },
+   "schedules": {
+    "Schedule S": "https://www.ksrevenue.gov/pdf/schs25.pdf",
+    "Schedule A itemized": "https://www.ksrevenue.gov/pdf/scha25.pdf",
+    "K-40V voucher": "https://www.ksrevenue.gov/pdf/k-40v25.pdf",
+    "K-210 underpayment": "https://www.ksrevenue.gov/pdf/k-21025.pdf",
+    "K-40H homestead (separate claim)": "https://www.ksrevenue.gov/pdf/k-40h25.pdf",
+    "K-40PT senior property tax (separate claim)": "https://www.ksrevenue.gov/pdf/k-40pt25.pdf",
+    "K-40SVR (separate claim)": "https://www.ksrevenue.gov/pdf/k-40svr25.pdf"
+   },
+   "instructions": {
+    "Income tax booklet": "https://www.ksrevenue.gov/pdf/ip25.pdf"
+   },
+   "paper_rules": "p.4: 'only an original preprinted form or an approved computer-generated version of the K-40, Schedule S, Schedule A and K-40V should be filed. Do not send... a copy of your form.' Same page says forms without colored ink can be downloaded from the state site. p.20-21 (form): whole dollars only, DO NOT STAPLE. p.25: black ink only on K-40V. Commas: nothing found.",
+   "free_efile": "https://www.kansas.gov/webfile/",
+   "notes": "Two-digit year in the file name (k-4025 = K-40 for 2025). K-40H, K-40PT and K-40SVR are separate claims, not part of the K-40; their names were guessed and then fetched. See paper_rules on approved computer versions."
+  },
+  "KY": {
+   "name": "Kentucky",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Kentucky Department of Revenue",
+   "proof": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+   "forms_page": "https://revenue.ky.gov/Get-Help/Pages/Forms.aspx",
+   "main_form": {
+    "Form 740": "https://revenue.ky.gov/Forms/740%20(2025).pdf"
+   },
+   "schedules": {
+    "Schedule M": "https://revenue.ky.gov/Forms/Schedule%20M%20(2025).pdf",
+    "Schedule A": "https://revenue.ky.gov/Forms/740%20Schedule%20A%20(2025).pdf",
+    "Schedule ITC": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",
+    "Schedule P pension": "https://revenue.ky.gov/Forms/Schedule%20P%20(2025).pdf",
+    "Schedule KW-2 withholding": "https://revenue.ky.gov/Forms/Schedule%20KW-2%20(2025).pdf",
+    "8863-K education": "https://revenue.ky.gov/Forms/8863-K%20(2025).pdf",
+    "Schedule J farm averaging": "https://revenue.ky.gov/Forms/Schedule%20J%20(2025).pdf",
+    "2210-K underpayment": "https://revenue.ky.gov/Forms/2210-K%20(2025).pdf",
+    "740-V voucher": "https://revenue.ky.gov/Forms/740-V%20(2025).pdf"
+   },
+   "instructions": {
+    "740 packet instructions": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf"
+   },
+   "paper_rules": "p.5: approved software prints a 2-D barcode at the upper right; no ban on returns without one found. Ink, handwriting, commas: nothing found.",
+   "free_efile": "https://revenue.ky.gov/Individual/Pages/Free-Electronic-Filing.aspx",
+   "notes": "The booklet link has no year in its name: it is 2025 today and could be replaced. 8863-K fails the checker as '2026', but its header says 2025 (rev 10-25), so it is the right one. The forms page fills its list by script, so names were guessed or found by search and then fetched.",
+   "link_problems": {
+    "8863-K education": "looks like the 2026 version"
+   }
+  },
+  "LA": {
+   "name": "Louisiana",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Louisiana Department of Revenue",
+   "proof": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "forms_page": "https://revenue.louisiana.gov/tax-forms/individuals/",
+   "main_form": {
+    "IT-540": "https://dam.ldr.la.gov/taxforms/IT540WEB-BC-2025-F.pdf"
+   },
+   "schedules": {
+    "R-10606 other-state tax worksheet": "https://dam.ldr.la.gov/taxforms/10606-1-26-F.pdf",
+    "R-90158 bonus depreciation": "https://dam.ldr.la.gov/taxforms/90158-1-26-F.pdf",
+    "R-210R underpayment": "https://dam.ldr.la.gov/taxforms/210R-1-26-F.pdf",
+    "R-540V e-file payment voucher": "https://dam.ldr.la.gov/taxforms/540V-SL-1-26-F.pdf",
+    "R-2868V extension voucher": "https://dam.ldr.la.gov/taxforms/2868V-SL-1-26-F.pdf"
+   },
+   "instructions": {
+    "IT-540 instructions (revised 7-26)": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+    "R-210R instructions": "https://dam.ldr.la.gov/taxforms/210Ri-1-26.pdf"
+   },
+   "paper_rules": "p.2-3: 'Use only a pen with black ink.' 'Because this form is read by a machine, enter your numbers inside the boxes.' Don't write over the pre-printed cents zeros. p.5: 'DO NOT SUBMIT A PHOTOCOPY OF THE RETURN.' Substitute forms, commas: nothing found.",
+   "free_efile": "https://revenue.louisiana.gov/individuals/e-services/file-pay-online/",
+   "notes": "IT-540 is one 17-page PDF. Use the instructions revised 7-26: earlier 2025 versions are still online. R-10606 has no printed tax year (rev 1/26); the state lists it as January 2025 to present. R-540V is labelled for e-filed returns.",
+   "link_problems": {
+    "R-10606 other-state tax worksheet": "2025 isn't on the first pages"
+   }
+  },
+  "MA": {
+   "name": "Massachusetts",
+   "plan": "blocked",
+   "why": "the site refuses automatic downloads, so the links still have to be found in a browser",
+   "agency": "Massachusetts Department of Revenue",
+   "paper_rules": "not checked, booklet not opened",
+   "notes": "GAP. mass.gov returns 403 'Not allowed' to curl for pages and PDFs, so nothing was opened. Search results show 2025 files exist. Missing: Form 1, Schedules HC, Y, B, C, D, INC, DI, CB and others, Form 1 instructions, voucher. income_tax is from search results, unproven here. A person must download these in a browser."
+  },
+  "MD": {
+   "name": "Maryland",
+   "plan": "read the paper rules first",
+   "why": "the forms can be filled, but the state limits computer-made forms or copies. Work out if that covers its own PDF, filled in",
+   "agency": "Comptroller of Maryland",
+   "proof": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+   "forms_page": "https://services.marylandcomptroller.gov/taxes?id=kb_article_view&sysparm_article=KB0010134",
+   "main_form": {
+    "Form 502": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502.pdf"
+   },
+   "schedules": {
+    "502B dependents": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502b.pdf",
+    "502SU subtractions": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502su.pdf",
+    "502CR credits (incl. other-state tax, child care, child tax credit)": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf",
+    "502R retirement income": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502r.pdf",
+    "502LU legislative updates": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502lu.pdf",
+    "502TP tax preference": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502tp.pdf",
+    "502UP underpayment": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502up.pdf",
+    "502INJ injured spouse": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502inj.pdf",
+    "502V vehicle donation/use": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502v.pdf",
+    "502AC artist": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502ac.pdf",
+    "502AE military overseas": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502ae.pdf",
+    "502S heritage credit": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502s.pdf",
+    "502CG": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cg.pdf",
+    "500DM decoupling": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/500dm.pdf",
+    "588 direct deposit split": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/588.pdf",
+    "PV payment voucher": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/PV.pdf"
+   },
+   "instructions": {
+    "Resident booklet": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf"
+   },
+   "paper_rules": "p.9: computer-generated substitute forms allowed 'provided the form is approved in advance by the Revenue Administration Division'. 'You must write legibly using blue or black ink... DO NOT use pencil or red ink. Submit the original return, not a photocopy.' Leave blank lines blank, no 'none' or 'zero'. p.6: no colored paper, don't staple the barcode. Commas: nothing found.",
+   "free_efile": "https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/default.asp",
+   "notes": "File names are mixed case: 502.pdf, 588.pdf, PV.pdf upper case, letters lower case elsewhere (502b.pdf). 502B.pdf is a 404. No separate itemized deduction or W-2 form was looked for beyond this list. Forms page needs JavaScript to show its links."
+  },
+  "ME": {
+   "name": "Maine",
+   "plan": "blocked",
+   "why": "the site refuses automatic downloads, so the links still have to be found in a browser",
+   "agency": "Maine Revenue Services",
+   "paper_rules": "not checked, booklet not opened",
+   "notes": "GAP. maine.gov returns 403 (CloudFront 'Request blocked') to curl for pages and PDFs, so nothing was opened. Search results show a 2025 forms page and a fillable 1040ME. Missing: 1040ME, Schedules 1A, 1S, 2, A, PTFC/STFC, others, general instructions, voucher. income_tax is from search results, unproven here. A person must download these in a browser."
+  },
+  "MI": {
+   "name": "Michigan",
+   "plan": "numbers only",
+   "why": "locks its fillable forms against changes",
+   "agency": "Michigan Department of Treasury",
+   "proof": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+   "forms_page": "https://www.michigan.gov/taxes/iit-forms/2025-individual-income-tax-forms",
+   "main_form": {
+    "MI-1040": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040.pdf"
+   },
+   "schedules": {
+    "Schedule 1 (additions and subtractions)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/Schedule-1.pdf",
+    "Schedule W (withholding)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/Schedule-W.pdf",
+    "MI-1040CR (homestead property tax credit)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040CR.pdf",
+    "MI-1040CR-2 (homestead property tax credit, veterans and blind)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040CR2.pdf",
+    "Form 4884 (retirement and pension)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4884.pdf",
+    "Form 4973 (retirement and pension continuation)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4973.pdf",
+    "Form 4642 (voluntary contributions)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4642.pdf",
+    "Form 5049 (married filing separately and divorced)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/5049.pdf",
+    "Form 5792 (first-time home buyer savings)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/5792.pdf",
+    "Form 777 (credit for Canadian province tax)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/777.pdf",
+    "Schedule 5674 (net operating loss deduction)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/5674.pdf",
+    "MI-1040D (capital gains)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040D.pdf",
+    "MI-8949": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-8949.pdf",
+    "MI-4797": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-4797.pdf",
+    "MI-1040H (apportionment)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040H.pdf",
+    "MI-2210 (underpayment)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-2210.pdf",
+    "MI-1040-V (payment voucher)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040V.pdf",
+    "Form 4976 (home heating credit supplement)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4976.pdf",
+    "Schedule AMD, Form 5530 (amended)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/5530.pdf"
+   },
+   "instructions": {
+    "MI-1040 booklet": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+    "Schedule 1 instructions": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/Schedule-1-Instr.pdf",
+    "MI-1040CR instructions": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040CR-Instr.pdf",
+    "MI-1040CR-2 booklet": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040CR-2-Book.pdf",
+    "Form 4884 instructions": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4884-Instr.pdf"
+   },
+   "paper_rules": "MI-1040 booklet p.5: 'Use black or blue ink. Do not use pencil, red ink, or felt tip pens.' Capital letters, [X] in check boxes, leave zero lines blank, no 'cents, dashes, decimal points, commas, or dollar signs', whole dollars, do not staple. Nothing found on substitute forms.",
+   "notes": "LOCKED: every form is encrypted and refuses changes, so numbers only. Missing: MI-1040CR-7 (home heating credit) and its booklet. Michigan took them down because the 2025 deadline passed; only the 4976 supplement is left. State page: https://www.michigan.gov/taxes/iit/tax-guidance/credits-exemptions/home-heating-credit/hhc-deadline . MI-1040ES in the same TY2025 folder is for 2026. 5049 is dated Rev. 03-24.",
+   "link_problems": {
+    "MI-1040": "locked against changes",
+    "Schedule 1 (additions and subtractions)": "locked against changes",
+    "Schedule W (withholding)": "locked against changes",
+    "MI-1040CR (homestead property tax credit)": "locked against changes",
+    "MI-1040CR-2 (homestead property tax credit, veterans and blind)": "locked against changes",
+    "Form 4884 (retirement and pension)": "locked against changes",
+    "Form 4973 (retirement and pension continuation)": "locked against changes",
+    "Form 4642 (voluntary contributions)": "locked against changes",
+    "Form 5049 (married filing separately and divorced)": "locked against changes",
+    "Form 5792 (first-time home buyer savings)": "locked against changes",
+    "Form 777 (credit for Canadian province tax)": "locked against changes",
+    "Schedule 5674 (net operating loss deduction)": "locked against changes",
+    "MI-1040D (capital gains)": "locked against changes",
+    "MI-8949": "locked against changes",
+    "MI-4797": "locked against changes",
+    "MI-1040H (apportionment)": "locked against changes",
+    "MI-2210 (underpayment)": "locked against changes",
+    "MI-1040-V (payment voucher)": "locked against changes",
+    "Form 4976 (home heating credit supplement)": "locked against changes",
+    "Schedule AMD, Form 5530 (amended)": "locked against changes"
+   }
+  },
+  "MN": {
+   "name": "Minnesota",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Minnesota Department of Revenue",
+   "proof": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+   "forms_page": "https://www.revenue.state.mn.us/find-form",
+   "main_form": {
+    "Form M1": "https://www.revenue.state.mn.us/sites/default/files/2026-03/m1-25.pdf"
+   },
+   "schedules": {
+    "M1W withholding": "https://www.revenue.state.mn.us/sites/default/files/2026-03/m1w-25.pdf",
+    "M1M additions/subtractions": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
+    "M1MB business additions/subtractions": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1mb-25.pdf",
+    "M1SA itemized": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-25_0.pdf",
+    "M1C nonrefundable credits": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1c-25.pdf",
+    "M1REF refundable credits": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1ref-25.pdf",
+    "M1DQC dependents": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1dqc-25.pdf",
+    "M1CWFC child and working family": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf",
+    "M1CD child care": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cd-25.pdf",
+    "M1ED K-12": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1ed-25.pdf",
+    "M1RENT renter": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1rent-25.pdf",
+    "M1MA marriage": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1ma-25.pdf",
+    "M1LTI long-term care": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1lti-25.pdf",
+    "M1529 education savings": "https://www.revenue.state.mn.us/sites/default/files/2026-08/m1529-25.pdf",
+    "M1UE employee expenses": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1ue-25.pdf",
+    "M1CR other-state tax": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cr-25.pdf",
+    "M1RCR Wisconsin tax": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1rcr-25.pdf",
+    "M1MT AMT": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1mt-25.pdf",
+    "NIIT": "https://www.revenue.state.mn.us/sites/default/files/2025-12/niit-25.pdf",
+    "M15 underpayment": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m15-25.pdf",
+    "M1PR homestead refund (separate return)": "https://www.revenue.state.mn.us/sites/default/files/2026-06/m1pr-25.pdf",
+    "M1NC federal adjustments": "https://www.revenue.state.mn.us/system/files/filefield_paths/m1nc_25.pdf"
+   },
+   "instructions": {
+    "M1 instructions": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+    "M1PR instructions": "https://www.revenue.state.mn.us/sites/default/files/2026-06/m1pr-inst-25.pdf"
+   },
+   "paper_rules": "p.9: 'Use capital letters and black ink.' 'Do not write extra numbers, symbols, or notes on your return, such as cents, dashes, decimal points, or dollar signs.' p.10: 'Do not staple or tape anything to your return.' Substitute forms, commas: nothing found.",
+   "free_efile": "https://www.revenue.state.mn.us/free-tax-preparation-sites",
+   "notes": "State reissues 2025 files in new month folders, so links can go stale. M1 instructions are the 2026-10 reissue; an older 2026-07 copy also exists. Whole return is flattened into many schedules."
+  },
+  "MO": {
+   "name": "Missouri",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Missouri Department of Revenue",
+   "proof": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+   "forms_page": "https://dor.mo.gov/forms/",
+   "main_form": {
+    "MO-1040 (named Print Only, but has unlocked boxes)": "https://dor.mo.gov/forms/MO-1040%20Print%20Only_2025.pdf",
+    "MO-1040 (calculating, locked)": "https://dor.mo.gov/forms/MO-1040%20Fillable%20Calculating_2025.pdf"
+   },
+   "schedules": {
+    "MO-A adjustments, itemized, pension": "https://dor.mo.gov/forms/MO-A_2025.pdf",
+    "MO-CR other-state tax": "https://dor.mo.gov/forms/MO-CR_2025.pdf",
+    "MO-TC credits": "https://dor.mo.gov/forms/MO-TC_2025.pdf",
+    "MO-WFTC working family credit": "https://dor.mo.gov/forms/MO-WFTC_2025.pdf",
+    "MO-PTS property tax credit": "https://dor.mo.gov/forms/MO-PTS_2025.pdf",
+    "MO-PTC property tax claim, no return (print only)": "https://dor.mo.gov/forms/MO-PTC%20Print%20Only_2025.pdf",
+    "MO-PTC (calculating, locked)": "https://dor.mo.gov/forms/MO-PTC%20Fillable%20Calculating_2025.pdf",
+    "MO-CRP rent paid": "https://dor.mo.gov/forms/MO-CRP_2025.pdf",
+    "MO-1040A short form (print only)": "https://dor.mo.gov/forms/MO-1040A%20Print%20Only_2025.pdf",
+    "MO-1040A short form (calculating, locked)": "https://dor.mo.gov/forms/MO-1040A%20Fillable%20Calculating_2025.pdf",
+    "MO-2210 underpayment": "https://dor.mo.gov/forms/MO-2210_2025.pdf",
+    "MO-1040V voucher": "https://dor.mo.gov/forms/MO-1040V_2025.pdf"
+   },
+   "instructions": {
+    "MO-1040 instructions": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+    "MO-1040A instructions": "https://dor.mo.gov/forms/MO-1040A%20Instructions_2025.pdf",
+    "MO-PTC instructions": "https://dor.mo.gov/forms/MO-PTC%20Instructions_2025.pdf"
+   },
+   "tax_tables": {
+    "2025 Tax Chart": "https://dor.mo.gov/forms/2025%20Tax%20Chart_2025.pdf",
+    "MO-PTC claim chart": "https://dor.mo.gov/forms/MO-PTC%20Claim%20Chart_2025.pdf"
+   },
+   "paper_rules": "p.22 (form): 'Print in BLACK ink only and DO NOT STAPLE.' p.4: 'Rounding is required on your tax return.' p.2: 2-D barcode returns go to a different PO box. Substitute forms, commas: nothing found.",
+   "free_efile": "https://dor.mo.gov/taxation/individual/tax-types/income/efile.html",
+   "notes": "The 'Fillable Calculating' MO-1040, MO-1040A and MO-PTC are locked against changes. The 'Print Only' versions are not locked and MO-1040 and MO-1040A do have boxes: use those. MO-PTC Print Only has no boxes, so that form has no unlocked fillable version. Links have spaces (%20). The forms page also lists 2026 files.",
+   "link_problems": {
+    "MO-1040 (calculating, locked)": "locked against changes",
+    "MO-PTC property tax claim, no return (print only)": "no boxes to fill",
+    "MO-PTC (calculating, locked)": "locked against changes",
+    "MO-1040A short form (calculating, locked)": "locked against changes"
+   }
+  },
+  "MS": {
+   "name": "Mississippi",
+   "plan": "read the paper rules first",
+   "why": "the forms can be filled, but the state limits computer-made forms or copies. Work out if that covers its own PDF, filled in",
+   "agency": "Mississippi Department of Revenue",
+   "proof": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+   "main_form": {
+    "80-105": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80105258%201.pdf"
+   },
+   "schedules": {
+    "80-107 income/withholding": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80107258%201.pdf",
+    "80-108 itemized, interest, other": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80108258%201.pdf",
+    "80-106 voucher": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80106258%201.pdf",
+    "80-160 other-state tax": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80160258%201.pdf",
+    "80-155 NOL": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80155258%201.pdf",
+    "80-320 underpayment": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80320258%201.pdf",
+    "80-401 credits": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80401258%201.pdf"
+   },
+   "instructions": {
+    "80-100 booklet": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf"
+   },
+   "paper_rules": "p.3: 'Use black ink when preparing the return.' 'Copies or reproductions of the official tax forms are not acceptable.' No staple in the barcode area. Form 80-108 says 'Duplex and Photocopies NOT acceptable'. Commas: nothing found.",
+   "free_efile": "https://tap.dor.ms.gov/",
+   "notes": "The site's web pages return 403 to curl (Cloudflare) but PDFs download normally, so forms_page is empty and the schedule list can't be checked against the state's index. 80-106 and 80-160 don't print 2025; form code 80-1xx-25-8 rev 09/25 marks them as 2025.",
+   "link_problems": {
+    "80-106 voucher": "2025 isn't on the first pages",
+    "80-160 other-state tax": "2025 isn't on the first pages"
+   }
+  },
+  "MT": {
+   "name": "Montana",
+   "plan": "numbers only",
+   "why": "locks its fillable forms against changes",
+   "agency": "Montana Department of Revenue",
+   "proof": "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+   "forms_page": "https://revenue.mt.gov/publications/montana-individual-income-tax-return-form-2",
+   "main_form": {
+    "Form 2": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2025_Montana_Individual_Income_Tax_Return_Form_2.pdf"
+   },
+   "schedules": {
+    "Schedule I": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/Form_2_2025_Schedule_I.pdf",
+    "Schedule II": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/Form_2_2025_Schedule_II.pdf",
+    "Schedule III": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/Form_2_2025_Schedule_III.pdf",
+    "Schedule IV": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/Form_2_2025_Schedule_IV.pdf",
+    "Schedule V": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/Form_2_2025_Schedule_V.pdf",
+    "Form IIT payment voucher": "https://revenue.mt.gov/files/Forms/Montana_Individual_Income_Tax_Payment_Voucher_Form_IIT.pdf",
+    "Schedule 2EC elderly homeowner/renter": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/Form_2_2025_Schedule_2EC.pdf"
+   },
+   "instructions": {
+    "Form 2 instructions": "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf"
+   },
+   "paper_rules": "p.9: 'Use blue or black ink to complete Montana Form 2.' 'Please Do Not Use Staples.' 'Include only the pages of Form 2 on which you entered information.' Substitute forms, commas: nothing found.",
+   "free_efile": "https://tap.dor.mt.gov/",
+   "notes": "Form 2, every schedule, the voucher and the instructions are all locked (AES-256, change:no, copy:no). No unlocked version found. The checker can't count boxes in encrypted files. The voucher has its own undated file name.",
+   "link_problems": {
+    "Form 2": "locked against changes",
+    "Schedule I": "locked against changes",
+    "Schedule II": "locked against changes",
+    "Schedule III": "locked against changes",
+    "Schedule IV": "locked against changes",
+    "Schedule V": "locked against changes",
+    "Form IIT payment voucher": "2025 isn't on the first pages; locked against changes",
+    "Schedule 2EC elderly homeowner/renter": "locked against changes"
+   }
+  },
+  "NC": {
+   "name": "North Carolina",
+   "plan": "numbers only",
+   "why": "locks its fillable forms against changes",
+   "agency": "North Carolina Department of Revenue",
+   "proof": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+   "forms_page": "https://www.ncdor.gov/taxes-forms/individual-income-tax/individual-income-tax-forms-instructions",
+   "main_form": {
+    "Form D-400 (web-fill)": "https://www.ncdor.gov/2025-d-400-web-filled-version/open",
+    "Form D-400 (handwritten)": "https://www.ncdor.gov/2025-d-400-handwritten-version/open"
+   },
+   "schedules": {
+    "Schedule S (additions and deductions) (web-fill)": "https://www.ncdor.gov/2025-d-400-schedule-s-web-fill-version/open",
+    "Schedule S (additions and deductions) (handwritten)": "https://www.ncdor.gov/2025-d-400-schedule-s-handwritten-version/open",
+    "Schedule A (itemized deductions) (web-fill)": "https://www.ncdor.gov/2025-d-400-schedule-web-fill-version/open",
+    "Schedule A (itemized deductions) (handwritten)": "https://www.ncdor.gov/2025-d-400-schedule-handwritten-version/open",
+    "Form D-400TC (tax credits) (web-fill)": "https://www.ncdor.gov/2025-d-400tc-web-fill-version/open",
+    "Form D-400TC (tax credits) (handwritten)": "https://www.ncdor.gov/2025-d-400tc-handwritten-version/open",
+    "Form D-422 (underpayment)": "https://www.ncdor.gov/2025-form-d-422-underpayment-estimated-tax-individuals/open"
+   },
+   "instructions": {
+    "D-401 booklet": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open"
+   },
+   "paper_rules": "D-401 p.4: 'Do not submit photocopies of the return. Submit original forms only.' 'Use black or blue ink only.' 'Do not use dollar signs ($), commas, decimal points'. Whole dollars, capital letters. 'Do not mix the different versions.' p.7: 'Any facsimile or substitute form must be approved by the Department of Revenue prior to its use.'",
+   "free_efile": "https://www.ncdor.gov/file-pay/efile-resources-taxpayers/nc-free-file",
+   "notes": "LOCKED: every form is encrypted and refuses changes, so numbers only. Two versions of each form (web-fill and handwritten); never mix them in one return. Negative numbers: fill the circle on the web version, minus sign on the web-fill version. D-400V voucher is only a web page: https://eservices.dor.nc.gov/vouchers/d400v.jsp?year=2025 (it did not answer curl). Links end in /open but serve PDFs.",
+   "link_problems": {
+    "Form D-400 (web-fill)": "locked against changes",
+    "Form D-400 (handwritten)": "locked against changes",
+    "Schedule S (additions and deductions) (web-fill)": "locked against changes",
+    "Schedule S (additions and deductions) (handwritten)": "locked against changes",
+    "Schedule A (itemized deductions) (web-fill)": "locked against changes",
+    "Schedule A (itemized deductions) (handwritten)": "locked against changes",
+    "Form D-400TC (tax credits) (web-fill)": "locked against changes",
+    "Form D-400TC (tax credits) (handwritten)": "locked against changes",
+    "Form D-422 (underpayment)": "locked against changes"
+   }
+  },
+  "ND": {
+   "name": "North Dakota",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "North Dakota Office of State Tax Commissioner",
+   "proof": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+   "forms_page": "https://www.tax.nd.gov/forms",
+   "main_form": {
+    "Form ND-1": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28702-form-nd-1-2025.pdf",
+    "Form ND-EZ": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28745-nd-ez-2025.pdf"
+   },
+   "schedules": {
+    "Schedule ND-1SA (statutory adjustments)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28710-schedule-nd-1sa-2025.pdf",
+    "Schedule ND-1TC (tax credits)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28742-schedule-nd-1tc-2025.pdf",
+    "Schedule ND-1CR (tax paid to another state)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28721-schedule-nd-cr-2025.pdf",
+    "Schedule ND-1FC (family member care)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28731-schedule-nd-1fc-2025.pdf",
+    "Schedule ND-1AC (adoption credit)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28743-schedule-nd-1ac-2025.pdf",
+    "Schedule ND-1FA (farm income averaging)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28727-schedule-nd-1fa-2025.pdf",
+    "Schedule ND-1PSC (private school credit)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28741-schedule-nd-1psc-2025.pdf",
+    "Schedule ND-1QEC (endowment credit)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28708-schedule-nd-1qec-2025.pdf",
+    "Schedule ND-1PG (planned gift credit)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28705-schedule-nd-1pg-2025.pdf",
+    "Schedule ND-1UT (underpayment)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28704-schedule-nd-1ut-2025.pdf",
+    "Form ND-1PRV (voucher for paper returns)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28756-form-nd-1prv-2025.pdf"
+   },
+   "instructions": {
+    "ND-1 booklet": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf"
+   },
+   "tax_tables": {
+    "ND-1 tax tables": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/tax-tables-2025.pdf"
+   },
+   "paper_rules": "ND-1 booklet p.30: 'Leave documents loose in envelope; do not staple them.' Nothing found on ink, commas, handwriting or substitute forms.",
+   "free_efile": "https://www.tax.nd.gov/e-file-individuals",
+   "notes": "Paper filers use the ND-1PRV voucher; ND-1V is for e-filed returns. The 2025-iit folder also holds 2026 forms (ND-1ES). Form ND-EZ is the short return."
+  },
+  "NE": {
+   "name": "Nebraska",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Nebraska Department of Revenue",
+   "proof": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+   "forms_page": "https://revenue.nebraska.gov/about/2025-income-tax-forms",
+   "main_form": {
+    "Form 1040N": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_1040N.pdf"
+   },
+   "schedules": {
+    "Schedules I, II, III": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_1040N_Schs.pdf",
+    "2441N child care": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_2441N.pdf",
+    "PTC property tax credit": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_PTC.pdf",
+    "4797N": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_4797N.pdf",
+    "CDN community dev.": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_CDN.pdf",
+    "NOL": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_NOL_and_SchI.pdf",
+    "2210N underpayment": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_2210N.pdf",
+    "1040N-EB": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_1040N-EB.pdf",
+    "1040N-V voucher": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_1040N-V.pdf"
+   },
+   "instructions": {
+    "Booklet": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf"
+   },
+   "tax_tables": {
+    "Tax table": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/2025_Tax_Tables.pdf",
+    "School district codes": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/2025_Public_High_School_District_Codes.pdf"
+   },
+   "paper_rules": "p.6: 'Enter All Amounts as Whole Dollars... Do not change the pre-printed zeros in the cents column.' Leave unused lines blank except line 5. Ink, substitute forms, commas: nothing found.",
+   "free_efile": "https://revenue.nebraska.gov/individuals/nebfile-individuals",
+   "notes": "The main individual forms page now shows 2026; use the 2025 page given here."
+  },
+  "NH": {
+   "name": "New Hampshire",
+   "plan": "check",
+   "why": "likely no wage tax, but the site refused the page that would prove it",
+   "agency": "New Hampshire Department of Revenue Administration",
+   "notes": "GAP: proof only. revenue.nh.gov returns 403 to curl for pages and PDFs. Search results from the state site say the Interest and Dividends Tax is repealed for periods beginning after December 31, 2024; they don't mention wages. income_tax false is unproven here."
+  },
+  "NJ": {
+   "name": "New Jersey",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "New Jersey Division of Taxation",
+   "proof": "https://www.nj.gov/treasury/taxation/prntgit.shtml",
+   "forms_page": "https://www.nj.gov/treasury/taxation/prntgit.shtml",
+   "main_form": {
+    "NJ-1040": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040.pdf"
+   },
+   "schedules": {
+    "Schedule NJ-HCC (health coverage, required above filing threshold)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/schedule-njhcc.pdf",
+    "Schedule NJ-BUS-1 (business income summary)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/resbus1.pdf",
+    "Schedule NJ-BUS-2 (alternative business calculation)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/resbus2.pdf",
+    "Schedule NJ-COJ (tax paid to other jurisdictions)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/schedulenjcoj.pdf",
+    "Schedules NJ-DOP and NJ-WWC (property gains, wounded warrior caregivers)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/schedulenjdop-wcc.pdf",
+    "NJ-2450 (excess UI/DI/FLI credit)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/2450.pdf",
+    "NJ-2210 (estimated tax underpayment)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/2210.pdf",
+    "NJ-1040-HW (property tax credit and wounded warrior application, non-filers)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040hw.pdf",
+    "NJ-1040-V payment voucher": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040v.pdf",
+    "NJ-1040-O (e-file opt-out)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040opt.pdf",
+    "NJ-630 (extension)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/630.pdf",
+    "NJ-2440 (accident and health insurance exclusion)": "https://www.nj.gov/treasury/taxation/pdf/current/2440.pdf"
+   },
+   "instructions": {
+    "NJ-1040 booklet": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+    "NJ-1040-HW instructions": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040hwi.pdf"
+   },
+   "paper_rules": "Booklet p.6: \"Use only a 2025 return for the 2025 Tax Year. Use only blue or black ink. ... Do not use dollar signs or dashes. ... If a line does not apply to you, leave it blank\" (exception: Use Tax, line 51). Rounding to whole dollars allowed. p.49: do not staple, paper clip or tape. p.48: photocopied signatures not accepted. Nothing found on substitute forms or commas.",
+   "free_efile": "https://www.njportal.com/Taxation/NJ1040/",
+   "notes": "Use the /other_forms/tgi-ee/2025/ links; /pdf/current/ is already 2026 for most forms. NJ-2440 has no year printed and only exists under /pdf/current/. NJ-1040X (2025) is only under /pdf/current/. Property tax relief (ANCHOR, Senior Freeze) is a separate application, not part of the NJ-1040.",
+   "link_problems": {
+    "NJ-2440 (accident and health insurance exclusion)": "2025 isn't on the first pages"
+   }
+  },
+  "NM": {
+   "name": "New Mexico",
+   "plan": "no boxes",
+   "why": "unlocked, but text has to be placed by position",
+   "agency": "New Mexico Taxation and Revenue Department",
+   "proof": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+   "forms_page": "https://www.tax.newmexico.gov/individuals/online-services-overview/personal-income-tax-forms/",
+   "main_form": {
+    "PIT-1": "https://realfile.tax.newmexico.gov/2025pit-1.pdf"
+   },
+   "schedules": {
+    "PIT-ADJ": "https://realfile.tax.newmexico.gov/2025pit-adj.pdf",
+    "PIT-RC rebates and credits": "https://realfile.tax.newmexico.gov/2025pit-rc.pdf",
+    "PIT-S dependents": "https://realfile.tax.newmexico.gov/2025pit-s.pdf",
+    "PIT-B apportionment": "https://realfile.tax.newmexico.gov/2025pit-b.pdf",
+    "PIT-CR business credits": "https://realfile.tax.newmexico.gov/2025pit-cr.pdf",
+    "PIT-D refund donations": "https://realfile.tax.newmexico.gov/2025pit-d.pdf",
+    "PIT-PV voucher": "https://realfile.tax.newmexico.gov/2025pit-pv.pdf"
+   },
+   "instructions": {
+    "PIT-1 instructions": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+    "PIT-ADJ instructions": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+    "PIT-RC instructions": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+    "PIT-B instructions": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",
+    "PIT-CR instructions": "https://realfile.tax.newmexico.gov/2025pit-cr-ins.pdf"
+   },
+   "paper_rules": "p.8: 'Always submit Personal Income Tax Returns on official state forms provided by or approved by the Department. Never submit a return with a form that has been photocopied'. 'Submit only high-quality, printed, original PIT' forms. p.21: 'Type or print using blue or black ink. Do not use a pencil.' p.36: no staples or tape. Commas: nothing found.",
+   "free_efile": "https://tap.state.nm.us/",
+   "notes": "No fillable version found: PIT-1, all schedules and the 136-page packet have zero boxes. Text would have to be drawn on, and the state wants high-quality originals. PIT-PV prints no year. Rate tables are in the PIT-1 instructions (page T-1). PIT-1 names were partly guessed, then fetched.",
+   "link_problems": {
+    "PIT-1": "no boxes to fill",
+    "PIT-ADJ": "no boxes to fill",
+    "PIT-RC rebates and credits": "no boxes to fill",
+    "PIT-S dependents": "no boxes to fill",
+    "PIT-B apportionment": "no boxes to fill",
+    "PIT-CR business credits": "no boxes to fill",
+    "PIT-D refund donations": "no boxes to fill",
+    "PIT-PV voucher": "2025 isn't on the first pages; no boxes to fill"
+   }
+  },
+  "NV": {
+   "name": "Nevada",
+   "plan": "no wage tax",
+   "why": "no return on wages",
+   "agency": "Nevada Department of Taxation",
+   "proof": "https://tax.nv.gov/about-nevada-department-of-taxation/income-tax-in-nevada/",
+   "notes": "Page says residents 'do not pay state tax on income earned from salaries, wages, or similar compensation.'"
+  },
+  "OK": {
+   "name": "Oklahoma",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Oklahoma Tax Commission",
+   "proof": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf",
+   "forms_page": "https://oklahoma.gov/tax/forms.html",
+   "main_form": {
+    "Form 511 (inside the 511 packet)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf"
+   },
+   "schedules": {
+    "511-CR (other credits)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-CR-2025.pdf",
+    "511-EIC (earned income credit)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-EIC-2025.pdf",
+    "511-TX (tax paid to another state)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-TX-2025.pdf",
+    "538-S (sales tax relief credit)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-S-2025.pdf",
+    "538-H (property tax credit)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-H-2025.pdf",
+    "561 (capital gain deduction)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/561-2025.pdf",
+    "573 (farm income averaging)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/573-2025.pdf",
+    "574 (allocation of refund)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/574-2025.pdf",
+    "511-NOL (net operating loss)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NOL-2025.pdf",
+    "OW-8-P (underpayment)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/OW-8-P-2025.pdf",
+    "511-V (payment voucher)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-V-2025.pdf"
+   },
+   "instructions": {
+    "511 packet": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf"
+   },
+   "paper_rules": "511 packet p.3: 'round all amounts to the nearest whole dollar'. p.26: 'Do not staple your return. Use a paper clip if necessary.' Nothing found on ink, commas, handwriting or substitute forms.",
+   "free_efile": "https://oktap.tax.ok.gov/oktap/Web?link=okiit",
+   "notes": "Form 511 has no file of its own in the 2025 folder: it is inside the 511 packet from about PDF page 42, with the fill-in boxes there (318 in the file). 538-S is in the packet and also separate. The forms page lists nothing to curl (it is built by script). /individuals/current/ already holds 2026; use /past-year/2025/. No 511-W for 2025 was found there."
+  },
+  "OR": {
+   "name": "Oregon",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Oregon Department of Revenue",
+   "proof": "https://www.oregon.gov/dor/programs/individuals/Pages/pit.aspx",
+   "forms_page": "https://www.oregon.gov/dor/forms/Pages/2025.aspx",
+   "main_form": {
+    "Form OR-40": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40_101-040_2025.pdf"
+   },
+   "schedules": {
+    "Schedule OR-ASC (additions, subtractions, credits)": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-asc_101-063_2025.pdf",
+    "Schedule OR-A (itemized deductions)": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-a_101-007_2025.pdf",
+    "Schedule OR-ADD-DEP (more dependents)": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-add-dep_101-187_2025.pdf",
+    "Schedule OR-WFHDC (child and dependent care credit)": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-wfhdc_101-195_2025.pdf",
+    "Schedule OR-WFHDC-ST (students)": "https://www.oregon.gov/dor/forms/FormsPubs/sch-or-wfhdc-st-101-459_2025.pdf",
+    "Schedule OR-WFHDC-PR (prior year expenses)": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-wfhdc-pr_101-197_2025.pdf",
+    "Schedule OR-EIC-ITIN (earned income credit, ITIN filers)": "https://www.oregon.gov/dor/forms/FormsPubs/sch-or-eic-itin-101-500_2025.pdf",
+    "Schedule OR-DONATE": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-donate_101-058_2025.pdf",
+    "Schedule OR-529 (refund to college savings)": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-529_101-068_2025.pdf",
+    "Schedule OR-PTE-FY (reduced rate, qualified business income)": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-pte-fy_101-365_2025.pdf",
+    "Schedule OR-DEPR (depreciation)": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-depr_101-025_2025.pdf",
+    "Form OR-10 (estimated tax underpayment)": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-10_101-031_2025.pdf",
+    "Form OR-STI (statewide transit tax, if not withheld)": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-sti_101-071_2025.pdf",
+    "Form OR-TM (TriMet self-employment tax)": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-tm_555-001_2025.pdf",
+    "Form OR-LTD (Lane County self-employment tax)": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-ltd_560-001_2025.pdf",
+    "Schedule OR-TSE-AP (transit apportionment)": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-tse-ap_500-051_2025.pdf",
+    "Form OR-40-V payment voucher": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-v_101-172.pdf",
+    "Form OR-STI-V payment voucher": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-sti-v_101-072.pdf",
+    "Form OR-PS (care provider statement)": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-ps_101-190.pdf"
+   },
+   "instructions": {
+    "OR-40 booklet (OR-40-FY)": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+    "Publication OR-17 (tax guide)": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+    "Publication OR-CODES (adjustment codes)": "https://www.oregon.gov/dor/forms/FormsPubs/Publication_OR-CODES_101-432_2025.pdf",
+    "OR-ASC instructions": "https://www.oregon.gov/dor/forms/FormsPubs/sch_or-asc_or-asc-np-inst_101-063-1_2025.pdf",
+    "OR-A instructions": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-a-inst_101-007-1_2025.pdf",
+    "OR-WFHDC instructions": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-wfhdc-inst_101-195-1_2025.pdf",
+    "OR-WFHDC-ST instructions": "https://www.oregon.gov/dor/forms/FormsPubs/sch-or-wfhdc-st_instructions-101-459-1_2025.pdf",
+    "OR-EIC-ITIN instructions": "https://www.oregon.gov/dor/forms/FormsPubs/sch-or-eic-itin-instructions-101-500-1_2025.pdf",
+    "OR-529 instructions": "https://www.oregon.gov/dor/forms/FormsPubs/sch-or-529-inst_101-068-1_2025.pdf",
+    "OR-PTE instructions": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-pte-instructions_101-368_2025.pdf",
+    "OR-DEPR instructions": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-depr-instructions_101-025-1_2025.pdf",
+    "OR-10 instructions": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-10-instructions_101-031-1_2025.pdf",
+    "OR-STI instructions": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-sti-instructions_101-071-1_2025.pdf",
+    "OR-TM instructions": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-tm-instructions_555-001-1_2025.pdf",
+    "OR-LTD instructions": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-ltd-instructions_560-001-1_2025.pdf",
+    "OR-40-V instructions": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-v-instructions_101-172-1.pdf"
+   },
+   "tax_tables": {
+    "OR-WFHDC tables": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-wfhdc-tb_101-458_2025.pdf"
+   },
+   "paper_rules": "Form OR-40 p.1 has its own print rules (uppercase, blue or black ink, print at actual size). Booklet p.11: \"Use blue or black ink only\"; the scanners can't read gel ink. p.28: \"Don't use staples, paperclips, tape, or other fasteners. Don't submit photocopies.\" p.24: whole dollars. Nothing found on substitute forms.",
+   "free_efile": "https://www.oregon.gov/dor/programs/individuals/Pages/direct_file_OR.aspx",
+   "notes": "All links are from the department's own FormsPubs list. Payment vouchers (OR-40-V, OR-STI-V), OR-PS and the OR-40-V instructions carry no tax year in the file and are undated or reused: the filer writes the year. OR-17 and OR-PTE fail the checker only because their text mentions 2026 more; both files are the 2025 ones. The 2025 booklet was reissued 01-29-26 with corrections (line 1 and Oregon Kids Credit worksheet): use this link, not a printed copy. Portland Metro/Multnomah local income taxes are filed elsewhere and not covered.",
+   "link_problems": {
+    "Form OR-40-V payment voucher": "2025 isn't on the first pages",
+    "Form OR-STI-V payment voucher": "2025 isn't on the first pages",
+    "Form OR-PS (care provider statement)": "2025 isn't on the first pages",
+    "Publication OR-17 (tax guide)": "looks like the 2026 version",
+    "OR-PTE instructions": "looks like the 2026 version",
+    "OR-40-V instructions": "looks like the 2026 version"
+   }
+  },
+  "RI": {
+   "name": "Rhode Island",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Rhode Island Division of Taxation",
+   "proof": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+   "forms_page": "https://tax.ri.gov/forms/individual-tax-forms/personal-income-tax-forms",
+   "main_form": {
+    "RI-1040 with Schedules W and E": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025_1040WE_w.pdf"
+   },
+   "schedules": {
+    "RI Schedule M (modifications)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Schedule%20M_w.pdf",
+    "RI Schedule CR (other credits)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Schedule%20CR_w.pdf",
+    "RI Schedule U (use tax)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Schedule%20U_w.pdf",
+    "RI-1040H (property tax relief)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%201040H_w.pdf",
+    "RI-1040MU (tax paid to several states)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%201040MU_w.pdf",
+    "RI-6238 (lead abatement credit)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI-6238_w.pdf",
+    "RI Schedule HR1 - Individual": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Schedule%20HR1%20-%20Individual_w.pdf",
+    "RI-2210 (underpayment)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI-2210_w.pdf",
+    "RI-1040V (payment voucher)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI-1040V_w.pdf"
+   },
+   "instructions": {
+    "RI-1040 resident instructions": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf"
+   },
+   "tax_tables": {
+    "Tax rate and worksheets": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20Tax%20Rate%20and%20Worksheets.pdf"
+   },
+   "paper_rules": "nothing found in the RI-1040 instructions on ink, commas, handwriting or substitute forms",
+   "notes": "The forms page and other tax.ri.gov web pages answer curl with a browser check (403); the PDFs open fine. So this list could not be compared with the state's own list. Files ending _w are final; names with _d, _bd or VENDOR are drafts. Schedules I, II (tax paid to another state), EIC, W and E are inside the RI-1040 file (5 pages). Schedule 174A is named in the instructions but was not found. No free filing link could be checked."
+  },
+  "SC": {
+   "name": "South Carolina",
+   "plan": "no boxes",
+   "why": "unlocked, but text has to be placed by position",
+   "agency": "South Carolina Department of Revenue",
+   "proof": "https://dor.sc.gov/sites/dor/files/forms/IITPacket_2025.pdf",
+   "forms_page": "https://dor.sc.gov/iit/iit-file-pay-options/iit-forms",
+   "main_form": {
+    "SC1040": "https://dor.sc.gov/sites/dor/files/forms/SC1040_2025.pdf"
+   },
+   "schedules": {
+    "SC1040TC (tax credits)": "https://dor.sc.gov/sites/dor/files/forms/SC1040TC_2025.pdf",
+    "I-319 (tuition tax credit)": "https://dor.sc.gov/sites/dor/files/forms/I319_2025.pdf",
+    "I-330 (contributions for check-offs)": "https://dor.sc.gov/sites/dor/files/forms/I330_2025.pdf",
+    "I-335 (active trade or business income)": "https://dor.sc.gov/sites/dor/files/forms/I335_2025.pdf",
+    "I-360 (classroom teacher expenses credit)": "https://dor.sc.gov/sites/dor/files/forms/I360_2025.pdf",
+    "I-361 (parental refundable credit)": "https://dor.sc.gov/sites/dor/files/forms/I361_2025.pdf",
+    "SC1040V (payment voucher)": "https://dor.sc.gov/sites/dor/files/forms/SC1040V_2025.pdf",
+    "SC2210 (underpayment)": "https://dor.sc.gov/sites/dor/files/forms/SC2210_2025.pdf",
+    "SC4972 (lump-sum distributions)": "https://dor.sc.gov/sites/dor/files/forms/SC4972_2025.pdf"
+   },
+   "instructions": {
+    "SC1040 instructions": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+    "IIT booklet (forms and instructions)": "https://dor.sc.gov/sites/dor/files/forms/IITPacket_2025.pdf",
+    "General instructions": "https://dor.sc.gov/sites/dor/files/forms/Geninfo_2025.pdf"
+   },
+   "tax_tables": {
+    "SC1040TT": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf"
+   },
+   "paper_rules": "SC1040 instructions p.5: 'Round all amounts to the nearest whole dollar.' SC1040V: 'If you file by paper, use only black ink on the SC1040-V form and on your check.' Nothing found on commas, handwriting or substitute forms.",
+   "free_efile": "https://dor.sc.gov/iit/iit-file-pay-options/iit-free-online-filing-options",
+   "notes": "NOT FILLABLE: the SC PDFs are unlocked but have no form boxes, so text must be placed by position. Revision dates differ by form. Use the _2025 file names; undated names are not year-specific.",
+   "link_problems": {
+    "SC1040": "no boxes to fill",
+    "SC1040TC (tax credits)": "no boxes to fill",
+    "I-319 (tuition tax credit)": "no boxes to fill",
+    "I-330 (contributions for check-offs)": "no boxes to fill",
+    "I-335 (active trade or business income)": "no boxes to fill",
+    "I-360 (classroom teacher expenses credit)": "no boxes to fill",
+    "I-361 (parental refundable credit)": "no boxes to fill",
+    "SC1040V (payment voucher)": "no boxes to fill",
+    "SC2210 (underpayment)": "no boxes to fill",
+    "SC4972 (lump-sum distributions)": "no boxes to fill"
+   }
+  },
+  "SD": {
+   "name": "South Dakota",
+   "plan": "no wage tax",
+   "why": "no return on wages",
+   "agency": "South Dakota Department of Revenue",
+   "proof": "https://dor.sd.gov/individuals/taxes/",
+   "notes": "Page says South Dakota 'does not impose a state income tax'."
+  },
+  "TN": {
+   "name": "Tennessee",
+   "plan": "no wage tax",
+   "why": "no return on wages",
+   "agency": "Tennessee Department of Revenue",
+   "proof": "https://www.tn.gov/revenue/taxes/hall-income-tax.html",
+   "notes": "Never taxed wages. The Hall tax was only on interest and dividends, repealed for periods beginning January 1, 2021 or later."
+  },
+  "TX": {
+   "name": "Texas",
+   "plan": "no wage tax",
+   "why": "no return on wages",
+   "agency": "Texas Comptroller of Public Accounts",
+   "proof": "https://comptroller.texas.gov/economy/fiscal-notes/industry/2025/small-biz-info/",
+   "notes": "Page says 'Texas has no state income tax'."
+  },
+  "UT": {
+   "name": "Utah",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Utah State Tax Commission",
+   "proof": "https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf",
+   "forms_page": "https://tax.utah.gov/forms-pubs/",
+   "main_form": {
+    "TC-40": "https://files.tax.utah.gov/tax/forms/2025/tc-40.pdf"
+   },
+   "schedules": {
+    "TC-40A (additions, subtractions, credits)": "https://files.tax.utah.gov/tax/forms/2025/tc-40a.pdf",
+    "TC-40S (tax paid to another state)": "https://files.tax.utah.gov/tax/forms/2025/tc-40s.pdf",
+    "TC-40W (withholding)": "https://files.tax.utah.gov/tax/forms/2025/tc-40w.pdf",
+    "TC-40 full packet": "https://files.tax.utah.gov/tax/forms/2025/tc-40full.pdf",
+    "TC-90CB (renter refund)": "https://files.tax.utah.gov/tax/forms/current/tc-90cb.pdf",
+    "TC-547 (payment coupon)": "https://files.tax.utah.gov/tax/forms/current/tc-547.pdf"
+   },
+   "instructions": {
+    "TC-40 instructions": "https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf"
+   },
+   "paper_rules": "TC-40 instructions p.3: 'Use black or dark blue ink only. Do not use felt tip pen.' 'Enter only whole dollar amounts - no cents.' 'Do not use dollar signs, commas or parentheses.' 'If entering a loss, use a minus sign'. 'Sign and mail the original return'. p.8: do not staple the check. Nothing found on substitute forms.",
+   "notes": "The forms page (tax.utah.gov) and incometax.utah.gov answer curl with a browser check (403), so the list of forms could not be read there; PDFs on files.tax.utah.gov open fine. /forms/2025/ is the permanent folder, /current/ will move to 2026. TC-40A, TC-40S and TC-40W print no year in their text, but come from the 2025 folder. TC-90CB and TC-547 exist only under /current/: TC-90CB is for rent year 2025, TC-547 is undated by tax year (Rev. 10/26). The state has a free filing site (TAP), not listed because its pages could not be read.",
+   "link_problems": {
+    "TC-40A (additions, subtractions, credits)": "2025 isn't on the first pages",
+    "TC-40S (tax paid to another state)": "2025 isn't on the first pages",
+    "TC-40W (withholding)": "2025 isn't on the first pages",
+    "TC-547 (payment coupon)": "2025 isn't on the first pages"
+   }
+  },
+  "VA": {
+   "name": "Virginia",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Virginia Department of Taxation",
+   "proof": "https://www.tax.virginia.gov/individual-income-tax-filing",
+   "forms_page": "https://www.tax.virginia.gov/forms/search?category=1&year=657",
+   "main_form": {
+    "Form 760": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/760-2025.pdf"
+   },
+   "schedules": {
+    "Schedule ADJ (additions, subtractions, deductions, low-income/EITC)": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/schedule-adj-2025.pdf",
+    "Schedule ADJS (ADJ overflow)": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/schedule-adjs-2025.pdf",
+    "Schedule A (itemized deductions)": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/schedule-2025.pdf",
+    "Schedule OSC (tax paid to other states)": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/schedule-osc-2025.pdf",
+    "Schedule CR (credits)": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/schedule-cr-2025.pdf",
+    "Schedule VAC (contributions, 529)": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/schedule-vac-2025.pdf",
+    "Schedule VACS (VAC overflow)": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/schedule-vacs-2025.pdf",
+    "Schedule HCI (health coverage information)": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/schedule-hci-2025.pdf",
+    "760-PMT payment voucher": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/760-pmt-2025.pdf",
+    "760IP (extension payment)": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/760ip-2025.pdf",
+    "760C (estimated tax underpayment)": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/760c-2025.pdf",
+    "760F (underpayment, farmers and fishers)": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/760f-2025.pdf",
+    "760-PFF (farmers and fishers payment)": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/760-pff-2025.pdf"
+   },
+   "instructions": {
+    "760 booklet": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+    "Schedule A instructions": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-sch-a-instructions.pdf",
+    "Schedule CR instructions": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-sch-cr-instructions.pdf",
+    "760C instructions": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760c-instructions.pdf"
+   },
+   "tax_tables": {
+    "Income Tax Table": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/tax-table-2025.pdf"
+   },
+   "paper_rules": "Booklet p.9: \"Use our online fillable forms: download, type in your filing information, then print.\" \"Please use black ink and not pencil.\" p.13: \"enclose the original Virginia Form 760, Schedule ADJ, Schedule VAC, Schedule OSC, and Schedule CR. Do not send photocopies of these forms.\" \"Do not use staples.\" Nothing found on substitute forms or commas.",
+   "free_efile": "https://www.tax.virginia.gov/free-file",
+   "notes": "The 2025 booklet was reissued (Rev. 05/26) and the Schedule A instructions were changed after 2026 legislation on the SALT cap (they cite Tax Bulletin 26-1). Do not use older copies or the early-release drafts. The checker calls the Schedule A instructions 2026; they are headed 2025. The Schedule A file is named schedule-2025.pdf. The tax table is a separate PDF. Low-income/EITC credit is on Schedule ADJ. No separate W-2 schedule in the forms list.",
+   "link_problems": {
+    "Schedule A instructions": "looks like the 2026 version"
+   }
+  },
+  "VT": {
+   "name": "Vermont",
+   "plan": "read the paper rules first",
+   "why": "the forms can be filled, but the state limits computer-made forms or copies. Work out if that covers its own PDF, filled in",
+   "agency": "Vermont Department of Taxes",
+   "proof": "https://tax.vermont.gov/sites/tax/files/documents/Income-Booklet-2025.pdf",
+   "forms_page": "https://tax.vermont.gov/personal-income-tax",
+   "main_form": {
+    "IN-111": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-2025.pdf"
+   },
+   "schedules": {
+    "IN-112 (adjustments and credits)": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-2025.pdf",
+    "IN-113 (income adjustment calculations)": "https://tax.vermont.gov/sites/tax/files/documents/IN-113-2025.pdf",
+    "IN-116 (payment voucher)": "https://tax.vermont.gov/sites/tax/files/documents/IN-116-2025.pdf",
+    "IN-117 (tax paid to other state)": "https://tax.vermont.gov/sites/tax/files/documents/IN-117-2025.pdf",
+    "IN-119 (adjustments and nonrefundable credits)": "https://tax.vermont.gov/sites/tax/files/documents/IN-119-2025.pdf",
+    "IN-153 (capital gains exclusion)": "https://tax.vermont.gov/sites/tax/files/documents/IN-153-2025.pdf",
+    "HS-122 and HI-144 (homestead, property tax credit, household income)": "https://tax.vermont.gov/sites/tax/files/documents/HS-122-2025.pdf",
+    "RCC-146 (renter credit)": "https://tax.vermont.gov/sites/tax/files/documents/RCC-146-2025.pdf",
+    "IN-152 (underpayment)": "https://tax.vermont.gov/sites/tax/files/documents/IN-152-2025.pdf"
+   },
+   "instructions": {
+    "Income tax return booklet (forms and instructions)": "https://tax.vermont.gov/sites/tax/files/documents/Income-Booklet-2025.pdf",
+    "IN-111 instructions": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+    "IN-112 instructions": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+    "IN-113 instructions": "https://tax.vermont.gov/sites/tax/files/documents/IN-113-Instr-2025.pdf",
+    "IN-117 instructions": "https://tax.vermont.gov/sites/tax/files/documents/IN-117-Instr-2025.pdf",
+    "IN-119 instructions": "https://tax.vermont.gov/sites/tax/files/documents/IN-119-Instr-2025.pdf",
+    "IN-153 instructions": "https://tax.vermont.gov/sites/tax/files/documents/IN-153-Instr-2025.pdf",
+    "HS-122 instructions": "https://tax.vermont.gov/sites/tax/files/documents/HS-122-Instr-2025.pdf",
+    "RCC-146 instructions": "https://tax.vermont.gov/sites/tax/files/documents/RCC-146-Instr-2025.pdf"
+   },
+   "tax_tables": {
+    "Tax rate schedules": "https://tax.vermont.gov/sites/tax/files/documents/TaxRateSched-2025.pdf"
+   },
+   "paper_rules": "IN-111 instructions p.3: 'use only blue or black ink', 'nearest whole dollar', cents preprinted as zeros. The same page lists forms that cannot be processed, including 'forms not pre-approved by the Department, photocopies of forms, reduced or enlarged forms ... forms generated from different sources'.",
+   "free_efile": "https://tax.vermont.gov/free-file",
+   "notes": "HS-122 trips the year check but is right: the 2025 file is titled '2026 Form HS-122' because the homestead declaration is for 2026, and it is filed with the 2025 return. IN-111 and HS-122 instructions also mention 2026 dates often; they are the 2025 editions. IN-152 has no fill-in boxes. The booklet PDF has no boxes, so fill the separate forms. IN-114 on the same page is for 2026.",
+   "link_problems": {
+    "HS-122 and HI-144 (homestead, property tax credit, household income)": "looks like the 2026 version",
+    "IN-152 (underpayment)": "no boxes to fill",
+    "IN-111 instructions": "looks like the 2026 version",
+    "HS-122 instructions": "looks like the 2026 version"
+   }
+  },
+  "WA": {
+   "name": "Washington",
+   "plan": "no wage tax",
+   "why": "no return on wages",
+   "agency": "Washington State Department of Revenue",
+   "proof": "https://dor.wa.gov/taxes-rates/income-tax",
+   "notes": "No wage tax for 2025. There IS a capital gains tax: https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax . That return must be filed electronically (My DOR or tax software) unless a waiver is granted before filing, so there is no paper return to fill in. A 9.9% income tax above $1 million starts Jan. 1, 2028."
+  },
+  "WI": {
+   "name": "Wisconsin",
+   "plan": "ready",
+   "why": "unlocked forms with boxes, and no rule found against filling them in",
+   "agency": "Wisconsin Department of Revenue",
+   "proof": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+   "forms_page": "https://www.revenue.wi.gov/Pages/Form/2025Individual.aspx",
+   "main_form": {
+    "Form 1 (fill-in)": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1f.pdf"
+   },
+   "schedules": {
+    "Schedule AD (additions to income)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleADf.pdf",
+    "Schedule SB (subtractions from income)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSBf.pdf",
+    "Schedule M (additions and subtractions, Form 1NPR)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleMf.pdf",
+    "Schedule I (adjustments to federal income)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleIf.pdf",
+    "Schedule WD (capital gains and losses)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWDf.pdf",
+    "Schedule CR (other credits)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleCRf.pdf",
+    "Schedule OS (tax paid to another state)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleOSf.pdf",
+    "Schedule WI-2441 (additional child and dependent care credit)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWI-2441f.pdf",
+    "Schedule H (homestead credit)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleHf.pdf",
+    "Schedule H-EZ (homestead credit, easy form)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-EZf.pdf",
+    "Rent Certificate": "https://www.revenue.wi.gov/TaxForms2025/2025-RentCertificatef.pdf",
+    "Schedule CS (college savings)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleCSf.pdf",
+    "Schedule PS (private school tuition)": "https://www.revenue.wi.gov/TaxForms2025/2025-SchedulePSf.pdf",
+    "Schedule 2440W (disability income exclusion)": "https://www.revenue.wi.gov/TaxForms2025/2025-Schedule2440Wf.pdf",
+    "Schedule GL (sale of home)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleGLf.pdf",
+    "Schedule T (transitional adjustments)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleTf.pdf",
+    "Schedule U (underpayment)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleUf.pdf",
+    "Schedule FC (farmland preservation)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleFCf.pdf",
+    "Schedule FC-A (farmland preservation, acreage)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleFC-Af.pdf",
+    "Schedule AR (amended return)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleARf.pdf"
+   },
+   "instructions": {
+    "Form 1 booklet": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+    "Schedule AD instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleAD-Inst.pdf",
+    "Schedule SB instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
+    "Schedule I instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleI-Inst.pdf",
+    "Schedule WD instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWD-Inst.pdf",
+    "Schedule CR instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleCR-Inst.pdf",
+    "Schedule OS instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleOS-Inst.pdf",
+    "Schedule WI-2441 instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWI-2441-Inst.pdf",
+    "Schedule H instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-Inst.pdf",
+    "Schedule H-EZ instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-EZ-Inst.pdf",
+    "Schedule CS instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleCS-Inst.pdf",
+    "Schedule U instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleU-Inst.pdf"
+   },
+   "paper_rules": "Form 1 booklet p.5: 'Send original copies', 'Use black ink', 'Do not use commas and dollar signs as they can be misread when scanned', 'Round amounts to whole dollars', 'use a negative sign (for example, -8300 not (8300))', do not staple. p.12: no pencil or red ink. Nothing found on software-made or substitute forms.",
+   "free_efile": "https://www.revenue.wi.gov/Pages/WisTax/home.aspx",
+   "notes": "File names ending in f are the fill-in versions; the same name without f is the flat one. Cents are preprinted as zeros, so write whole dollars only. File all five pages of Form 1. Schedule AD and SB replace Schedule M for Form 1 filers (M is for 1NPR). No separate Schedule PS instructions. No blank payment voucher PDF: Form PV is an interactive web page and its instructions say it is only for e-filed returns. The forms list loads by script; the PDF names are in the page source."
+  },
+  "WV": {
+   "name": "West Virginia",
+   "plan": "numbers only",
+   "why": "locks its fillable forms against changes",
+   "agency": "West Virginia Tax Division",
+   "proof": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+   "forms_page": "https://tax.wv.gov/Individuals/Pages/Individuals.aspx",
+   "main_form": {
+    "IT-140 (inside the forms and instructions booklet)": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf"
+   },
+   "schedules": {
+    "Schedule M (modifications)": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-M.2025.pdf",
+    "IT-140 RECAP (tax credit recap)": "https://tax.wv.gov/Documents/PIT/2025/it140.RECAP.2025.pdf",
+    "Schedule E (tax paid to another state)": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-E.2025.pdf",
+    "Schedule HEPTC-1 (homestead excess property tax)": "https://tax.wv.gov/Documents/PIT/2025/it140.HEPTC-1.2025.pdf",
+    "Schedule FTC-1 (family tax credit)": "https://tax.wv.gov/Documents/PIT/2025/it140.FTC-1.2025.pdf",
+    "Schedule H (disability)": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-H.2025.pdf",
+    "Schedule UT (use tax)": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-UT.2025.pdf",
+    "Schedule VFTC-1 (volunteer firefighter credit)": "https://tax.wv.gov/Documents/PIT/2025/it140.VFTC-1.2025.pdf",
+    "Schedule F (deceased taxpayer refund)": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-F.2025.pdf",
+    "IT-210 (underpayment)": "https://tax.wv.gov/Documents/PIT/2025/it210.Worksheet.2025.pdf",
+    "DV-1 (disabled veteran property tax credit)": "https://tax.wv.gov/Documents/PropertyTax/2025/dv1.2025.pdf",
+    "IT-140V (payment voucher)": "https://tax.wv.gov/Documents/TaxForms/2021/it140v.pdf"
+   },
+   "instructions": {
+    "IT-140 booklet": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+    "DV-1 instructions": "https://tax.wv.gov/Documents/PropertyTax/2025/dv1.instructions.2025.pdf",
+    "Schedule VFTC-1 instructions": "https://tax.wv.gov/Documents/PIT/2025/it140.VFTC-1.2025.instructions.pdf"
+   },
+   "tax_tables": {
+    "Tax table": "https://tax.wv.gov/Documents/PIT/2025/it140.TaxTable.2025.pdf",
+    "Tax rate schedules": "https://tax.wv.gov/Documents/PIT/2025/it140.TaxRateSchedules.2025.pdf"
+   },
+   "paper_rules": "IT-140 booklet p.18: 'Use BLACK INK. Do not use pencils, colored ink, or markers.' 'Do not submit photocopies.' 'NEVER USE COMMAS when filling in dollar amounts.' 'WHOLE DOLLARS - NO CENTS'. No staples, block capitals, leave unused lines blank. Nothing found on substitute returns.",
+   "free_efile": "https://tax.wv.gov/Individuals/ElectronicFiling/Pages/FreeFileOptions.aspx",
+   "notes": "LOCKED: all the WV PDFs are encrypted and refuse changes, so numbers only, like NC and MI. The state says there will not be a fillable 2025 IT-140 (https://tax.wv.gov/Individuals/TaxFilingSeason/Pages/TaxFilingSeason.aspx). No separate IT-140 file found: it is PDF pages 3-4 of the booklet. VFTC-1 and its instructions are Rev. 07/2024 and cover periods from January 1, 2023. IT-140V is an undated 2021 file still linked by the state.",
+   "link_problems": {
+    "Schedule M (modifications)": "locked against changes",
+    "IT-140 RECAP (tax credit recap)": "locked against changes",
+    "Schedule E (tax paid to another state)": "locked against changes",
+    "Schedule HEPTC-1 (homestead excess property tax)": "locked against changes",
+    "Schedule FTC-1 (family tax credit)": "locked against changes",
+    "Schedule H (disability)": "locked against changes",
+    "Schedule UT (use tax)": "locked against changes",
+    "Schedule VFTC-1 (volunteer firefighter credit)": "2025 isn't on the first pages; locked against changes",
+    "Schedule F (deceased taxpayer refund)": "locked against changes",
+    "IT-210 (underpayment)": "locked against changes",
+    "DV-1 (disabled veteran property tax credit)": "locked against changes",
+    "IT-140V (payment voucher)": "2025 isn't on the first pages; locked against changes",
+    "DV-1 instructions": "2025 isn't on the first pages",
+    "Schedule VFTC-1 instructions": "2025 isn't on the first pages"
+   }
+  },
+  "WY": {
+   "name": "Wyoming",
+   "plan": "no wage tax",
+   "why": "no return on wages",
+   "agency": "Wyoming Department of Revenue",
+   "proof": "https://www.wyo.gov/about-wyoming",
+   "notes": "State page says Wyoming 'does not possess an individual or corporate income tax'. This is the state's main site, not the revenue agency's."
+  }
+ }
+}
