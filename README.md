@@ -1,17 +1,14 @@
-# 1040.md: have Claude do your taxes
+# Do your own taxes, free
 
-A free, open source tax skill for Claude and other AI agents. Say "do my taxes", answer some questions, and get a completed federal Form 1040 (plus California Form 540 if you want it) as a PDF that's ready to print, sign and mail. The AI only asks the questions. Tested Python code does the math, and the tax code comes built in.
+I got tired of paying TurboTax, then paying fees on top of the fees. So I made this.
 
-**Website:** [install](https://teoucsb82.github.io/1040.md/install.html), [guide](https://teoucsb82.github.io/1040.md/guide.html) and [FAQ](https://teoucsb82.github.io/1040.md/faq.html). It's free, and you can [donate](https://teoucsb82.github.io/1040.md/donate.html) if it helped
+It's a free skill for Claude and other AI agents. Say "do my taxes", hand over your PDFs, and answer some questions. You get your finished return as a PDF to print, sign and mail.
 
-[![tests](https://github.com/teoucsb82/1040.md/actions/workflows/test.yml/badge.svg)](https://github.com/teoucsb82/1040.md/actions/workflows/test.yml)
+| Your summary | The form you mail |
+|---|---|
+| ![Sample cover sheet](docs/images/quickstart-cover.png) | ![Sample Form 1040 with made-up data](docs/images/quickstart-1040.png) |
 
-> [!WARNING]
-> **Use this at your own risk.** This is free software, not tax advice, and I'm not a tax professional. It can make mistakes. You are responsible for everything on the return you sign. If you use this skill and get audited, or end up owing tax, penalties or interest, **I am not liable**. Check every number before you file, and see a tax professional if you're unsure.
-
-> **Tax year 2026: drafts only, for now.** The IRS is still posting its 2026 forms. Start your draft today, and the same answers become the return you mail once they're out. Tax year 2025 is ready to file, for anyone late.
-
-## Install
+## Get started
 
 In Claude Code:
 
@@ -20,19 +17,62 @@ In Claude Code:
 /plugin install do-my-taxes@1040md
 ```
 
-In other agents: `npx skills add teoucsb82/1040.md`
+Using another agent? Run `npx skills add teoucsb82/1040.md`.
 
-You also need Python 3.9 or later: `python3 -m pip install pypdf 'reportlab<5'`
+You also need Python 3.9 or later, plus `python3 -m pip install pypdf 'reportlab<5'`.
 
-Then try:
+Then say **"do my taxes"**. New to this? Start with the [install steps](https://teoucsb82.github.io/1040.md/install.html), the [guide](https://teoucsb82.github.io/1040.md/guide.html) or the [FAQ](https://teoucsb82.github.io/1040.md/faq.html).
 
-- **"do my taxes"**
-- **"here's a folder of W-2s, 1099s and receipts, find every deduction"**
-- **"what would my 2026 refund be?"**
-- **"review this 2025 return and tell me what looks wrong"**
-- **"help me amend my 2025 taxes"**
+## What it can do today
 
-## Try it with a made-up person
+- Federal Form 1040 for 2025, ready to file. For 2026 it makes drafts until the IRS posts the final forms.
+- California Form 540 for 2025, if you lived there all year and made more than $32,900. No other states yet.
+- Income from W-2 jobs, gig work, freelancing, stocks, crypto, retirement, Social Security and unemployment
+- Standard or itemized deductions, and the new ones for tips and overtime
+- Credits for kids, child care, college, Marketplace insurance and lower incomes
+- Sort a folder of tax PDFs, add up receipts, and look for savings you missed
+- Check a 2025 return you already filed, and prepare a federal amendment (Form 1040-X)
+
+It doesn't do LLC or corporate returns yet. If your return needs something it can't handle, it stops and tells you.
+
+<details>
+<summary>What makes it stop</summary>
+
+<!-- auto:stops -->
+- Sales of a home, collectibles, business property, futures, or shares from incentive stock options
+- Rental, royalty, partnership, trust or S corporation income
+- Other income: gambling, prizes, jury pay, canceled debt, alimony and so on
+- Foreign bank accounts, foreign trusts or foreign income
+- Self-employed health insurance or retirement plans, alimony paid, an early withdrawal penalty from a bank, or military moving costs
+- A missed required withdrawal, too much put into a retirement account, or a taxable 529, Coverdell or ABLE withdrawal (Form 5329)
+- Home energy or clean vehicle credits
+- Paid a nanny or other household employee (Schedule H)
+- Tips not reported to an employer (Form 4137)
+- Someone on the return lacks a Social Security number valid for work
+- Nonresident or dual-status for any part of the year
+- In a registered domestic partnership
+- An IRS notice about this return, or a prior credit was disallowed (Form 8862)
+<!-- /auto:stops -->
+
+</details>
+
+**Coming next:** filing for 2026, then corporations and LLCs, then more states. See the [roadmap](ROADMAP.md).
+
+## Where the numbers come from
+
+The rules come from the federal tax code, IRS instructions and California tax law. It's all public, and [every source is listed](NOTICE.md). Ask a tax question and it names the section or page, so you can check it yourself. The math is plain Python code, not the AI guessing.
+
+## Before you file
+
+> [!WARNING]
+> **Use this at your own risk.** I'm not a tax professional and this isn't tax advice. It can make mistakes, and you're responsible for the return you sign. If you get audited or owe tax, penalties or interest, I'm not liable. Check every number.
+
+- Your AI provider sees whatever you share. The skill tries to mask private numbers in PDFs, but it can miss some and can't read scans, so cover them first. [More on privacy](SECURITY.md).
+- You write your Social Security number on the form by hand.
+- It can't e-file. Mail the PDF, or type the numbers into e-file software. There's also an import file for TurboTax Desktop, not yet tested in TurboTax itself.
+
+<details>
+<summary>Try it on a made-up person first</summary>
 
 ```bash
 git clone https://github.com/teoucsb82/1040.md && cd 1040.md
@@ -57,69 +97,14 @@ The TurboTax file can't carry everything. Enter these there by hand:
 ```
 <!-- /auto:quickstart -->
 
-Open `sample/2025-tax-packet.pdf`. It should look like this:
-
-| Page 1: your summary | Page 3: the form you mail |
-|---|---|
-| ![Sample cover sheet](docs/images/quickstart-cover.png) | ![Sample Form 1040 with made-up data](docs/images/quickstart-1040.png) |
-
-## What it covers
-
-W-2 jobs, gig work, freelancing and reselling, crypto sales and rewards, interest and dividends, stock and fund sales, retirement income, Social Security, unemployment, health savings accounts, standard or itemized deductions, student loan interest, IRA contributions, college and child care credits, Marketplace insurance (Form 1095-A), the saver's credit, the child tax credit, the earned income credit, and the new 2025 deductions for tips, overtime, car loan interest and age 65+. It asks which states you lived or worked in. So far it can prepare California, for full-year residents with income over $32,900. If you need another state, or split the year between two, you still get the federal return.
-
-If your return needs something else, it stops and says so.
-
-<details>
-<summary>What makes it stop</summary>
-
-<!-- auto:stops -->
-- Sales of a home, collectibles, business property, futures, or shares from incentive stock options
-- Rental, royalty, partnership, trust or S corporation income
-- Other income: gambling, prizes, jury pay, canceled debt, alimony and so on
-- Foreign bank accounts, foreign trusts or foreign income
-- Self-employed health insurance or retirement plans, alimony paid, an early withdrawal penalty from a bank, or military moving costs
-- A missed required withdrawal, too much put into a retirement account, or a taxable 529, Coverdell or ABLE withdrawal (Form 5329)
-- Home energy or clean vehicle credits
-- Paid a nanny or other household employee (Schedule H)
-- Tips not reported to an employer (Form 4137)
-- Someone on the return lacks a Social Security number valid for work
-- Nonresident or dual-status for any part of the year
-- In a registered domestic partnership
-- An IRS notice about this return, or a prior credit was disallowed (Form 8862)
-<!-- /auto:stops -->
-
 </details>
 
-**Last year's return:** download your free Tax Return Transcript from [irs.gov/account](https://www.irs.gov/account), and the skill lists what may carry over and what to ask you. You confirm everything.
+## Help out
 
-**A pile of PDFs:** say "help process this folder into taxes". It sorts them, says what's covered and what may be missing, and you confirm the amounts.
+Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issues) with the form, the line and a link to the official rule. Want to add a state? See [CONTRIBUTING.md](CONTRIBUTING.md). Never post real tax data. If it saved you money, you can [donate](https://teoucsb82.github.io/1040.md/donate.html).
 
-**Receipts, photos and emails:** the AI lists them, you confirm what each was for, and a script adds them up. It holds back likely duplicates and anything without proof. Another script then looks for savings you may have missed.
-
-**A return you already filed:** it rebuilds the return from your documents and shows each line that differs. If something needs fixing, it prepares Form 1040-X for 2025 (federal only). It can't certify that a return is legal.
-
-**Your finance app:** say "check my finances app" if your AI is connected to one. It only looks, and it uses what it finds as questions to ask you.
-
-**TurboTax Desktop:** you also get a `.txf` file to import. It doesn't carry everything, so the skill lists what to type in yourself. TurboTax Online can't read it. Not tested in TurboTax itself yet, so [tell us](https://github.com/teoucsb82/1040.md/issues) how it goes.
-
-**Coming next:** filing for tax year 2026, then corporations and LLCs, then more states. The [roadmap](ROADMAP.md) has the full list.
-
-## Before you use it
-
-- **Your AI provider sees what you share with it.** The skill masks Social Security, employer ID and account numbers in PDFs before the AI reads them, but it can miss some and can't read scans. To be sure, cover the numbers first. [SECURITY.md](SECURITY.md) has the details.
-- **Your Social Security number stays blank** for you to write in. If one turns up in your answers file, the skill stops.
-- **It can't e-file.** Mail the PDF, or type the numbers into e-file software.
-
-## Fork it or contribute
-
-1. [Fork the repo](https://github.com/teoucsb82/1040.md/fork) and clone your copy.
-2. Make your change. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a state or a tax year.
-3. Run `python3 -m unittest discover tests`.
-4. Open a pull request. Never include real tax data.
-
-Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issues) with the form, the line and a link to the official rule.
-
-## Changelog
+<details>
+<summary>Recent changes</summary>
 
 <!-- auto:changelog -->
 - **0.10.0 (2026-12-29):** Covers college, child care and Marketplace insurance, for 2025 returns and 2026 drafts.
@@ -129,4 +114,6 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->
 
-[MIT license](LICENSE): provided as is, with no warranty and no liability. Not affiliated with the IRS, the State of California or Anthropic. Sources are in [NOTICE.md](NOTICE.md).
+</details>
+
+[MIT license](LICENSE). Not affiliated with the IRS, the State of California, Anthropic or TurboTax.
