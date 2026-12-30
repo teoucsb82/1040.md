@@ -1,0 +1,71 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+    "school_districts": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/All-Years/School-District-Code.pdf",
+    "year_guidance": "https://www.michigan.gov/taxes/iit/tax-guidance/tax-year-info/tax-year-2025-guidance",
+    "retirement": "https://www.michigan.gov/taxes/iit/tax-guidance/tax-situations/retirement-and-pension-benefits",
+    "rate": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-51",
+    "income_and_exemptions": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30",
+    "earned_income_credit": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-272",
+    "property_tax_credit": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-522",
+    "property_tax_credit_limits": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-520",
+    "law_of_october_2025": "https://www.legislature.mi.gov/documents/2025-2026/publicact/pdf/2025-PA-0024.pdf",
+    "law_of_july_2026": "https://www.legislature.mi.gov/documents/2025-2026/publicact/pdf/2026-PA-0039.pdf"
+  },
+  "rate_percent": 4.25,
+  "exemptions": {"each": 5800, "special": 3400, "veteran": 500, "stillbirth": 5800, "claimed": 1500, "disabled_not_if_born_by": "1959-03-01"},
+  "no_return_agi_under": 1500,
+  "savings_limit": {"mfj": 10000, "other": 5000},
+  "retirement": {
+    "tier_1_born_by": "1945-12-31",
+    "tier_2_born_by": "1952-12-31",
+    "turned_67_born_by": "1959-01-01",
+    "turned_62_born_by": "1964-01-01",
+    "phase_in_born_by": "1966-12-31",
+    "private_limit": {"mfj": 131794, "other": 65897},
+    "standard": {"mfj": 40000, "other": 20000},
+    "exempt_each": 15000,
+    "phase_in_percent": 75,
+    "standard_age": 67
+  },
+  "investment_income": {"mfj": 29376, "other": 14688},
+  "investment_income_age": 65,
+  "us_interest_statement_over": 5000,
+  "schedule_b_over": 5000,
+  "organ_donation_limit": 10000,
+  "eitc_percent": 30,
+  "use_tax": {"rows": [[10000, 2], [20000, 6], [30000, 10], [40000, 14], [50000, 18], [75000, 25], [100000, 35]], "percent_above": 0.04, "percent": 6},
+  "property_tax_credit": {
+    "born_by_for_65": "1961-01-01",
+    "taxable_value_limit": 165400,
+    "resources_limit": 71500,
+    "gifts_free": 300,
+    "rent_percent": 23,
+    "service_fee_percent": 10,
+    "mobile_home_tax_a_month": 3,
+    "most": 1900,
+    "percent_of_resources": 3.2,
+    "low_income_percent": [[3000, 0], [4000, 1], [5000, 2], [6000, 3]],
+    "senior_percent": [[21000, 100], [22000, 96], [23000, 92], [24000, 88], [25000, 84], [26000, 80], [27000, 76], [28000, 72], [29000, 68], [30000, 64], [71500, 60]],
+    "other_percent": 60,
+    "phase_out": [[62500, 100], [63500, 90], [64500, 80], [65500, 70], [66500, 60], [67500, 50], [68500, 40], [69500, 30], [70500, 20], [71500, 10]],
+    "renter_65_percent_of_resources": 40
+  },
+  "no_payment_under": 1,
+  "underpayment_note_over": 500,
+  "mail": {
+    "no_payment": ["Michigan Department of Treasury", "Lansing, MI 48956"],
+    "with_payment": ["Michigan Department of Treasury", "Lansing, MI 48929"]
+  },
+  "forms": {},
+  "blank_forms": {
+    "MI-1040": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040.pdf",
+    "Schedule 1": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/Schedule-1.pdf",
+    "MI-1040CR": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040CR.pdf",
+    "Schedule W": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/Schedule-W.pdf",
+    "Form 4884": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4884.pdf",
+    "Form 4973": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4973.pdf"
+  }
+}

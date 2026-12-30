@@ -38,7 +38,7 @@ North Carolina and Michigan encrypt their PDFs and don't allow changes. For a st
 - Set `PRINTS = False` and leave `MAPS` empty. In the data file, `blank_forms` has a link for each form, by the same name used in `sheets`.
 - `sheets` needs every line someone has to type, in the form's order, counts and percentages included.
 - `filing()` also returns `fill_in`: circles, checkboxes, codes, and a reminder to type the Social Security numbers.
-- Some booklets don't allow copying their text either. Leave `forms` empty for those, and link to the booklet.
+- Some booklets don't allow copying their text either (`copy:no` in `pdfinfo`). Leave `forms` empty for those, and link to the booklet.
 
 What went wrong so far:
 
@@ -62,7 +62,7 @@ What went wrong so far:
 - A state can change its instructions after filing season starts. Virginia reissued its booklet in May 2026. Check the revision date.
 - A law passed after the booklet was printed can change it. North Carolina's of July 2026 raised the property tax limit and added a deduction for 2025. Check the state's notices page and read the statute as it is today.
 - Printed tables can say "at least" and "less than", so the top of a row belongs to the next one.
-- An answer named `account` sets off the check for private numbers. Use another name.
+- An answer named `account` sets off the check for private numbers, and so does one with `social_security` in it. Use another name. Only `prepare.py` runs that check, so run the example through it and not just the engine.
 - A booklet can say more than the law does. Oregon's denies the standard deduction to everyone without a green card, and the statute only names nonresidents. When a rule looks harsh, read the statute. If they disagree, stop and say so.
 - A form can ask for "actual size" printing or capital letters at the top of page 1. Put it on the mailing page.
 - `or` can't be a Python module name, so Oregon's file is `or_.py`. Indiana's needs the same.

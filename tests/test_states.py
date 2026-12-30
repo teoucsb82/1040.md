@@ -126,7 +126,7 @@ class EveryState(unittest.TestCase):
                 st = x["states"][code]
                 text = " ".join(pages[at + 1:])
                 amount = st["refund"] or st["owed"]
-                boxes = r"(?<!\S)" + r"\s+".join(str(amount)) + r"(?!\S)"       # New Jersey and Virginia have a box for each digit
+                boxes = r"(?<!\S)" + (r"\s+" if s.PRINTS else "").join(str(amount)) + r"(?!\S)"       # New Jersey and Virginia have a box for each digit, and a list to type from has no commas
                 self.assertTrue(f"{amount:,}" in text or re.search(boxes, text), amount)
                 self.assertNotIn("000-12-3456", pages[at])
 
@@ -176,6 +176,14 @@ class NumbersOnly(unittest.TestCase):
         for url in self.st["data"]["blank_forms"].values():
             self.assertIn(url, text)
         self.assertIn("Fill the circle for Single.", text)
+
+    def test_no_stranded_heading(self):
+        """Each form's name is on the same page as the start of its table, however long the form before it is."""
+        st = self.st
+        for n in range(1, 45):
+            sheets = {"Form A": {str(i): ("Line", i) for i in range(1, n + 1)}, "Form B": {"900": ("Its first line", 901)}}
+            pages = [p.extract_text() for p in packet.numbers(example("IL"), {"people": {}}, dict(st, sheets=sheets), mock.Mock(NAME="Illinois", filing=lambda *a: {}), {})]
+            self.assertTrue(all(("Form B" in t) == ("Its first line" in t) for t in pages), n)
 
     def test_nobody_mails_the_list(self):
         self.assertIn("no Illinois form", self.pages[self.at])
