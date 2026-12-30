@@ -34,7 +34,7 @@ Personal returns, in waves. After each wave, the shared parts get rebuilt from w
 
 A state only ships after its printed tax tables or worked examples match. California also still needs part-year residents, its earned income credit (CalEITC) and amended returns.
 
-Want yours sooner? [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add it.
+Want yours sooner? [Open an issue](https://github.com/teoucsb82/1040.md/issues/new/choose) and ask for it.
 
 ## 5. Less common situations
 

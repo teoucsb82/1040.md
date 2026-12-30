@@ -2,7 +2,7 @@
 
 ## What the code does, and how it's checked
 
-The tests for these are in `tests/test_privacy.py` and `tests/test_import.py`. They run on every pull request and every push to `main`.
+The tests for these are in `tests/test_privacy.py` and `tests/test_import.py`. They run on every push to `main`.
 
 - **No networking code, with one exception.** `setup_california.py` downloads California's blank forms from ftb.ca.gov. Each skill has its own copy. The tests read every other script in both skills and fail if one imports a networking or process module, or calls the downloader. This covers our scripts, not pypdf, reportlab or Python itself.
 - **Private numbers in `return.json` or `company.json` stop the run.** `prepare.py` stops before doing any math if it finds a number shaped like a Social Security number, or an entry named like `ssn`, `routing` or `account`. It says where, and doesn't repeat the number. A bare 9-digit number in the ZIP code field is allowed.

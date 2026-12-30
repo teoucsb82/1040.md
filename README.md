@@ -103,7 +103,7 @@ The TurboTax file can't carry everything. Enter these there by hand:
 
 ## Help out
 
-Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issues/new/choose) with the form, the line and a link to the official rule. Pull requests are welcome too: [CONTRIBUTING.md](CONTRIBUTING.md) has the steps. Never post real tax data. If it saved you money, you can [donate](https://teoucsb82.github.io/1040.md/donate.html).
+Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issues/new/choose) with the form, the line and a link to the official rule. Issues only, please: this repo doesn't take pull requests. Never post real tax data. If it saved you money, you can [donate](https://teoucsb82.github.io/1040.md/donate.html).
 
 <details>
 <summary>Recent changes</summary>

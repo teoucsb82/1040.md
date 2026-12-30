@@ -2,27 +2,13 @@
 
 Found a problem, or want something added? [Open an issue](https://github.com/teoucsb82/1040.md/issues/new/choose) and pick a form. Wrong numbers get fixed first.
 
-**Use made-up names and amounts. Never post a real return, W-2 or Social Security number.** Issues and pull requests are public.
+**Use made-up names and amounts. Never post a real return, W-2 or Social Security number.** Issues are public.
 
-## Open a pull request
+## No pull requests
 
-For anything bigger than a small fix, open an issue first so you don't build something that won't be merged.
+This repo only takes issues. Pull requests are turned off for everyone except the maintainer. Want a state, a form or a fix? Open an issue and link the official rule.
 
-1. [Fork the repo](https://github.com/teoucsb82/1040.md/fork), clone your copy and make a branch.
-2. Install what it needs: `python3 -m pip install pypdf 'reportlab<5'`
-3. Make one change per pull request. [AGENTS.md](AGENTS.md) says where things go, and it's useful for people too.
-4. Run `python3 -m unittest discover tests`.
-5. Open the pull request and fill in the template.
-
-What gets it merged:
-
-- Every amount and rule links to an official source. Blogs don't count, and neither does an AI's answer.
-- New math has a test.
-- If a case isn't handled, the return stops with `Unsupported` instead of guessing.
-
-Using AI to write the code is fine. You still have to check it against the official form.
-
-Nothing merges automatically. I make the final call on what goes in.
+The rest of this page is the maintainer's own checklist.
 
 ## Add a tax year
 
