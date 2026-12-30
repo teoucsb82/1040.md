@@ -23,9 +23,11 @@ Personal returns, in waves. After each wave, the shared parts get rebuilt from w
 2. ~~Move California onto the base the other two share~~ Done
 3. ~~Pennsylvania, Ohio, New Jersey, Virginia and Oregon~~ Done, in 0.13.0
 4. North Carolina and Michigan as numbers only. Both lock their PDFs against changes, so the skill will do the math and list what to type on each line of the state's own form. Then rebuild the shared parts from what these states taught us
-5. Ten more, then another update
-6. Ten more, then another update
-7. The rest
+5. Massachusetts, Colorado, Maryland, Georgia, Minnesota, Arizona, Connecticut, Utah, Wisconsin and Indiana, then another update
+6. District of Columbia, New Hampshire, South Carolina, Kansas, Hawaii, Vermont, Rhode Island, Alabama, Maine and Nebraska, then another update
+7. Montana, Iowa, Kentucky, Louisiana, Delaware, Idaho, New Mexico, Arkansas, North Dakota, Mississippi and West Virginia, then Oklahoma and Missouri
+
+The order goes by population and by the share of adults with a college degree, counted equally ([2025 population](https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/) and [2024 education](https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/1YRData/) from the Census Bureau). Texas, Florida, Washington and the other states without a tax on wages don't need a return for them.
 
 A state only ships after its printed tax tables or worked examples match. Part-year residents, people with income in two states, and amended state returns aren't covered anywhere yet. California also still needs its earned income credit (CalEITC).
 

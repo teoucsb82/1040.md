@@ -22,7 +22,7 @@ The rest of this page is the maintainer's own checklist.
 
 Each state is one file in `scripts/states` that inherits from `State` in `base.py` and changes only what's different there. Illinois is the simple example and New York the hard one.
 
-1. Look the state up in `tools/state_forms.json`. It has tested links to the official forms and instructions, the state's rules for paper returns, and what's known to go wrong. Then check the blank forms yourself. Open each one with pypdf, run `pdfinfo` to see if it's encrypted, and search the instructions for "substitute", "facsimile" and "handwritten". If the state locks its forms or won't take ones filled this way, stop there. North Carolina and Michigan do: their PDFs are encrypted and don't allow changes.
+1. Look the state up in `tools/state_forms.json`. It has tested links to the official forms and instructions, the state's rules for paper returns, and what's known to go wrong. Then check the blank forms yourself. Open each one with pypdf, run `pdfinfo` to see if it's encrypted, and search the instructions for "substitute", "facsimile" and "handwritten". If the state locks its forms or won't take ones filled this way, never work around that. Do it as numbers only, below.
 2. Download the official instructions, every form a full-year resident might need, and the printed tax tables. Read all of it before writing code.
 3. Put every amount in `data/YEAR/<state>.json`, with its sources, and each form's address and checksum.
 4. Write `scripts/states/xx.py`: `compute()` for the math, `forms()` for the paper, `filing()` for the mailing page. Then add it to the index in `states/__init__.py`. Work test first: take the expected number from the official instructions, write the test, watch it fail, then write the code. Never copy an expected number from the code's own output.
@@ -30,6 +30,15 @@ Each state is one file in `scripts/states` that inherits from `State` in `base.p
 6. `tests/test_states.py` then checks the new state by itself. Add `tests/test_state_xx.py` with numbers worked out by hand from the instructions.
 7. Compare every row of the printed tax table, and random returns against OpenTaxSolver if it does that state. When they differ, the state's instructions decide.
 8. Print packets that use every form, and look at every page. Tests can't tell when a number is in the wrong box.
+
+### Numbers only
+
+North Carolina and Michigan encrypt their PDFs and don't allow changes. For a state like that the skill does all the math, and the packet lists what to type on each line of the state's own form. `nc.py` is the example.
+
+- Set `PRINTS = False` and leave `MAPS` empty. In the data file, `blank_forms` has a link for each form, by the same name used in `sheets`.
+- `sheets` needs every line someone has to type, in the form's order, counts and percentages included.
+- `filing()` also returns `fill_in`: circles, checkboxes, codes, and a reminder to type the Social Security numbers.
+- Some booklets don't allow copying their text either. Leave `forms` empty for those, and link to the booklet.
 
 What went wrong so far:
 
@@ -51,6 +60,8 @@ What went wrong so far:
 - OpenTaxSolver has mistakes too. When it disagrees, find the line in the state's instructions before changing anything.
 - Some credits can't be combined with other breaks. Work the return out both ways and keep the cheaper one, as Virginia's does.
 - A state can change its instructions after filing season starts. Virginia reissued its booklet in May 2026. Check the revision date.
+- A law passed after the booklet was printed can change it. North Carolina's of July 2026 raised the property tax limit and added a deduction for 2025. Check the state's notices page and read the statute as it is today.
+- Printed tables can say "at least" and "less than", so the top of a row belongs to the next one.
 - An answer named `account` sets off the check for private numbers. Use another name.
 - A booklet can say more than the law does. Oregon's denies the standard deduction to everyone without a green card, and the statute only names nonresidents. When a rule looks harsh, read the statute. If they disagree, stop and say so.
 - A form can ask for "actual size" printing or capital letters at the top of page 1. Put it on the mailing page.

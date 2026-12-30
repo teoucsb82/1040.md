@@ -5,6 +5,7 @@ To add one: write xx.py with a class that inherits from base.State, add data/YEA
 from states.base import FEDERAL_COPY, SCHEDULE_A_COPY  # noqa: F401
 from states.ca import California
 from states.il import Illinois
+from states.nc import NorthCarolina
 from states.nj import NewJersey
 from states.ny import NewYork
 from states.oh import Ohio
@@ -12,4 +13,4 @@ from states.or_ import Oregon
 from states.pa import Pennsylvania
 from states.va import Virginia
 
-STATES = {s.CODE: s() for s in (California, Illinois, NewJersey, NewYork, Ohio, Oregon, Pennsylvania, Virginia)}
+STATES = {s.CODE: s() for s in (California, Illinois, NewJersey, NewYork, NorthCarolina, Ohio, Oregon, Pennsylvania, Virginia)}

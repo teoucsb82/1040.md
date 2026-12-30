@@ -562,8 +562,15 @@ def mailing(ret, fd, code, st, pages, names, private, today):
     state, x, year = states.STATES[code], states.STATES[code].filing(ret, fd, st, private), ret["tax_year"]
     due = date.fromisoformat(st["data"]["due_date"])
     paper = x.get("print") or "Use plain white letter paper, one side only."
-    s = [f"<b>Print packet pages {pages}.</b> {escape(paper)} Don't mail this page.", "<b>Check every number</b> against your own forms and records."]
-    s += by_hand(private, fd["people"], fd["deps"], x.get("bank_where") or "", x["ssn_where"])
+    if state.PRINTS:
+        s = [f"<b>Print packet pages {pages}.</b> {escape(paper)} Don't mail this page."]
+    else:
+        names = [n for n in st["data"]["blank_forms"] if n in st["sheets"]] + names
+        s = [f"<b>Open the state's own forms.</b> There's no {state.NAME} form in this packet, because the state locks its blank forms so that programs can't fill them. The links are on packet {pages}.",
+             f"<b>Type in the numbers</b> from packet {pages}, line by line. Then print the forms. {escape(paper)}"]
+    s.append("<b>Check every number</b> against your own forms and records.")
+    if state.PRINTS:
+        s += by_hand(private, fd["people"], fd["deps"], x.get("bank_where") or "", x["ssn_where"])
     s += [bold(t) for t in x.get("write") or []]
     s.append(f"<b>Sign and date {x['sign']},</b> in ink. " + ("Both spouses must sign." if "spouse" in fd["people"] else ""))
     s += [bold(t) for t in x.get("attach") or []]
@@ -582,6 +589,22 @@ def mailing(ret, fd, code, st, pages, names, private, today):
     return make_pdf(story, "Instructions. Do not mail this page.")
 
 
+def numbers(ret, fd, st, state, private):
+    """For a state that locks its forms: a table of what to type on each line."""
+    links, story = st["data"]["blank_forms"], [para(f"{state.NAME} numbers to copy", H1), para("Type these on the state's own forms. Leave a line empty if it isn't listed.", SMALL)]
+    fill_in = state.filing(ret, fd, st, private).get("fill_in") or []
+    if fill_in:
+        story += [para("Boxes that don't hold an amount", H2), ListFlowable([ListItem(para(bold(t), FINE), spaceAfter=2) for t in fill_in], bulletType="bullet", leftIndent=14)]
+    for form in sorted(st["sheets"], key=lambda f: list(links).index(f) if f in links else len(links)):
+        rows = [[para(escape(str(x)), ROW) for x in (line, label, "" if n is None else n)] for line, (label, n) in st["sheets"][form].items()]
+        t = Table([[para(f"<b>{h}</b>", ROW) for h in ("Line", "What it is", "Type this")]] + rows, colWidths=[54, 336, 114], repeatRows=1)
+        t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE), ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 1.5),
+                               ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5), ("LEFTPADDING", (0, 0), (-1, -1), 2), ("RIGHTPADDING", (0, 0), (-1, -1), 2)]))
+        where = f'Blank form: <link href="{escape(links[form])}">{escape(links[form])}</link>' if form in links else "A worksheet. Keep it with your records."
+        story += [para(escape(form), H2), para(where, SMALL), Spacer(1, 3), t]
+    return make_pdf(story, "Numbers to copy. Do not mail this page.")
+
+
 def build(ret, result, private, folder, today=None):
     """Returns PDF bytes. folder("illinois") is where a state's blank forms are.
 
@@ -590,7 +613,7 @@ def build(ret, result, private, folder, today=None):
     fd = result["federal"]
     fed = federal_forms(ret, fd, private)
     copy = [p for _, pages in fed for p in pages]
-    parts = []                                      # (state's name, its forms, its mailing page)
+    parts = []                                      # (state's name, its numbers to copy, its forms, its mailing page)
     copies = {states.FEDERAL_COPY: copy}
     if any(st.get("itemized") for st in result["states"].values()) and not fd["itemized"]:
         head = {"name": " & ".join(full_name(p) for p in fd["people"].values()), "ssn": ssn(private.get("taxpayer_ssn"))}
@@ -598,7 +621,7 @@ def build(ret, result, private, folder, today=None):
     for code, st in result["states"].items():
         state = states.STATES[code]
         forms = [(n, copies[n] if p is None else p) for n, p in state.forms(ret, fd, st, private, folder(state.KEY))]
-        parts.append((state.NAME, forms, lambda r, forms, code=code, st=st: mailing(ret, fd, code, st, r, [n for n, _ in forms], private, today)))
+        parts.append((state.NAME, [] if state.PRINTS else numbers(ret, fd, st, state, private), forms, lambda r, forms, code=code, st=st: mailing(ret, fd, code, st, r, [n for n, _ in forms], private, today)))
 
     def count(forms):
         return sum(len(p) for _, p in forms)
@@ -610,18 +633,28 @@ def build(ret, result, private, folder, today=None):
         index = ["Page 1: this summary", f"Page {sizes[0] + 1}: how to file your federal return", f"Pages {r1}: federal forms to mail"]
         at += count(fed)
         pages = []
-        for (name, forms, steps_for), size in zip(parts, sizes[2:]):
-            r = f"{at + size} to {at + size + count(forms) - 1}"
-            index += [f"Page {at}: how to file your {name} return", f"Pages {r}: {name} forms to mail"]
+        for (name, table, forms, steps_for), size in zip(parts, sizes[2:]):
+            index.append(f"Page {at}: how to file your {name} return")
+            at += size
+            r = f"{at} to {at + count(forms) - 1}"
+            if table:
+                t = f"{at} to {at + len(table) - 1}" if len(table) > 1 else str(at)
+                r = f"page{'s' if len(table) > 1 else ''} {t}"
+                index.append(f"Page{'s' if len(table) > 1 else ''} {t}: {name} numbers to copy")
+            else:
+                index.append(f"Pages {r}: {name} forms to mail")
+            at += len(table)
+            if table and forms:
+                index.append(f"Pages {at} to {at + count(forms) - 1}: what to mail with your {name} forms")
             pages.append(steps_for(r, forms))
-            at += size + count(forms)
+            at += count(forms)
         return [cover(ret, result, index, today), federal_steps(ret, fd, r1, [n for n, _ in fed], private, today)] + pages
     text = layout([1] * (2 + len(parts)))
     text = layout([len(p) for p in text])
     out = PdfWriter()
     order = text[0] + text[1] + copy
-    for steps_pages, (_, forms, _) in zip(text[2:], parts):
-        order += steps_pages + [p for _, x in forms for p in x]
+    for steps_pages, (_, table, forms, _) in zip(text[2:], parts):
+        order += steps_pages + table + [p for _, x in forms for p in x]
     for page in order:
         out.add_page(page)
     out.add_metadata({"/Title": f"{ret['tax_year']} tax return packet"})

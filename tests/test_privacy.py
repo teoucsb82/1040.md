@@ -74,8 +74,8 @@ class Offline(unittest.TestCase):
         for path in (SCRIPTS.parent / "data").glob("*/*.json"):
             data = json.loads(path.read_text(encoding="utf-8"))
             if "mail" in data and path.stem != "federal":
-                self.assertTrue(data["forms"], path)
-                urls += [f["url"] for f in data["forms"].values()]
+                self.assertTrue(data["forms"] or data.get("blank_forms"), path)
+                urls += [f["url"] for f in data["forms"].values()] + list(data.get("blank_forms", {}).values())
         self.assertGreater(len(urls), 5)
         for url in urls:
             parts = urlsplit(url)

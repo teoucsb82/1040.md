@@ -1,0 +1,40 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+    "law_changed_in_2026": "https://www.ncdor.gov/important-notice-impact-recently-enacted-laws-north-carolina-individual-and-corporate-income-tax",
+    "questions_about_the_change": "https://www.ncdor.gov/faqs-regarding-recent-session-law-changes",
+    "deductions": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_105/GS_105-153.5.html",
+    "tax_rate": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_105/GS_105-153.7.html",
+    "counties": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-10.html",
+    "forms": "https://www.ncdor.gov/taxes-forms/individual-income-tax/individual-income-tax-forms-instructions",
+    "voucher": "https://eservices.dor.nc.gov/vouchers/d400v.jsp?year=2025"
+  },
+  "rate_percent": 4.25,
+  "standard_deduction": {"mfj": 25500, "qss": 25500, "hoh": 19125, "single": 12750},
+  "child_deduction": {
+    "mfj": [[40000, 3000], [60000, 2500], [80000, 2000], [100000, 1500], [120000, 1000], [140000, 500]],
+    "qss": [[40000, 3000], [60000, 2500], [80000, 2000], [100000, 1500], [120000, 1000], [140000, 500]],
+    "hoh": [[30000, 3000], [45000, 2500], [60000, 2000], [75000, 1500], [90000, 1000], [105000, 500]],
+    "single": [[20000, 3000], [30000, 2500], [40000, 2000], [50000, 1500], [60000, 1000], [70000, 500]]
+  },
+  "itemized": {"home_limit": 20000, "real_estate_limit": 40000, "booklet_real_estate_limit": 10000, "medical_floor_percent": 7.5},
+  "use_tax": {"rows": [[2199, 1], [3699, 2], [5199, 3], [6699, 4], [8099, 5], [9599, 6], [11099, 7], [12599, 8], [14099, 9], [15599, 10], [16999, 11], [18499, 12], [19999, 13], [21499, 14], [22999, 15], [24399, 16], [25899, 17], [27399, 18], [28899, 19], [30399, 20], [31899, 21], [33299, 22], [34799, 23], [36299, 24], [37799, 25], [39299, 26], [40699, 27], [42199, 28], [43699, 29], [45199, 30]], "percent_above": 0.0675},
+  "use_tax_rates": [{"percent": 7.5, "counties": ["Durham", "Orange"]}, {"percent": 7.25, "counties": ["Mecklenburg", "Wake"]}, {"percent": 7, "counties": ["Alexander", "Alleghany", "Anson", "Ashe", "Bertie", "Buncombe", "Cabarrus", "Catawba", "Chatham", "Cherokee", "Clay", "Cumberland", "Davidson", "Duplin", "Edgecombe", "Forsyth", "Gaston", "Graham", "Greene", "Halifax", "Harnett", "Haywood", "Hertford", "Jackson", "Jones", "Lee", "Lincoln", "Madison", "Martin", "Montgomery", "Moore", "New Hanover", "Onslow", "Pasquotank", "Pitt", "Randolph", "Robeson", "Rockingham", "Rowan", "Rutherford", "Sampson", "Stanly", "Surry", "Swain", "Washington", "Wilkes"]}],
+  "use_tax_other_counties_percent": 6.75,
+  "counties": ["Alamance", "Alexander", "Alleghany", "Anson", "Ashe", "Avery", "Beaufort", "Bertie", "Bladen", "Brunswick", "Buncombe", "Burke", "Cabarrus", "Caldwell", "Camden", "Carteret", "Caswell", "Catawba", "Chatham", "Cherokee", "Chowan", "Clay", "Cleveland", "Columbus", "Craven", "Cumberland", "Currituck", "Dare", "Davidson", "Davie", "Duplin", "Durham", "Edgecombe", "Forsyth", "Franklin", "Gaston", "Gates", "Graham", "Granville", "Greene", "Guilford", "Halifax", "Harnett", "Haywood", "Henderson", "Hertford", "Hoke", "Hyde", "Iredell", "Jackson", "Johnston", "Jones", "Lee", "Lenoir", "Lincoln", "Macon", "Madison", "Martin", "McDowell", "Mecklenburg", "Mitchell", "Montgomery", "Moore", "Nash", "New Hanover", "Northampton", "Onslow", "Orange", "Pamlico", "Pasquotank", "Pender", "Perquimans", "Person", "Pitt", "Polk", "Randolph", "Richmond", "Robeson", "Rockingham", "Rowan", "Rutherford", "Sampson", "Scotland", "Stanly", "Stokes", "Surry", "Swain", "Transylvania", "Tyrrell", "Union", "Vance", "Wake", "Warren", "Washington", "Watauga", "Wayne", "Wilkes", "Wilson", "Yadkin", "Yancey"],
+  "underpayment_note_from": 1000,
+  "mail": {
+    "refund": ["N.C. DEPT. OF REVENUE", "PO BOX R", "RALEIGH, NC 27634-0001"],
+    "payment": ["N.C. DEPT. OF REVENUE", "PO BOX 25000", "RALEIGH, NC 27640-0640"]
+  },
+  "blank_forms": {
+    "Form D-400": "https://www.ncdor.gov/2025-d-400-web-filled-version/open",
+    "Form D-400 Schedule S": "https://www.ncdor.gov/2025-d-400-schedule-s-web-fill-version/open",
+    "Form D-400 Schedule A": "https://www.ncdor.gov/2025-d-400-schedule-web-fill-version/open"
+  },
+  "forms": {
+    "d401": {"url": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open", "file": "d401.pdf", "sha256": "ceaade9246b24d4f7e504919fafd74787ebec17db6d6bbcf1c954f71cfdc185b", "searchable": "2025 North Carolina Form D-400 instructions"}
+  }
+}

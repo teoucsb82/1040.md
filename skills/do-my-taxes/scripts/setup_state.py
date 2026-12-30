@@ -27,12 +27,17 @@ def folder(year, key):
     return Path(base) / str(year) / key
 
 
+def file_name(form):
+    """Most links end in the file's name. When one doesn't, the data file names it."""
+    return form.get("file") or form["url"].rsplit("/", 1)[-1]
+
+
 def ready(year, code):
     """Names of files that are missing or don't match."""
     forms = json.loads((SKILL / "data" / str(year) / f"{KEYS[code]}.json").read_text(encoding="utf-8"))["forms"]
     bad = {}
     for name, f in forms.items():
-        path = folder(year, KEYS[code]) / f["url"].rsplit("/", 1)[-1]
+        path = folder(year, KEYS[code]) / file_name(f)
         if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != f["sha256"]:
             bad[name] = (f, path)
     return bad
@@ -51,10 +56,19 @@ def make_searchable(pdf, title, url):
     """Save the instructions as text next to the PDF so search.py can use them."""
     try:
         from pypdf import PdfReader
+        from pypdf.errors import DependencyError
     except ModuleNotFoundError:
         print("Install pypdf to make the instructions searchable: python3 -m pip install pypdf 'reportlab<5'")
         return
-    pages = [f"\n[[page {i}]]\n{p.extract_text()}\n" for i, p in enumerate(PdfReader(str(pdf)).pages, 1)]
+    try:
+        texts = [p.extract_text() for p in PdfReader(str(pdf)).pages]
+    except DependencyError:             # encrypted, though anyone may open it and copy its text
+        if not shutil.which("pdftotext"):
+            print(f"The instructions are encrypted, so they aren't searchable here. Read {pdf}, or install pdftotext (part of poppler) and run this again after deleting that file.")
+            return
+        out = subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, check=True).stdout.decode("utf-8", "replace")
+        texts = out.rstrip("\f").split("\f")
+    pages = [f"\n[[page {i}]]\n{t}\n" for i, t in enumerate(texts, 1)]
     pdf.with_suffix(".md").write_text(f"# {title}\n\nSource: {url}\n" + "".join(pages), encoding="utf-8")
 
 

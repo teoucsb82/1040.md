@@ -26,6 +26,7 @@ class State:
     OPTIONAL = ()           # answers in its section that can be left out
     WANTS_EMPLOYER_IDS = True   # does a form there ask for each employer's tax number?
     FULL_NAMES = False      # the PDFs' box names have periods, so MAPS needs each box's whole name
+    PRINTS = True           # False when the state locks its blank forms: the packet then lists what to type on each line (see "Numbers only" in CONTRIBUTING.md)
     WRITE = staticmethod(pdfkit.amount)     # 1,234 and (500). Use str for a state that wants 1234 and -500
     PART_YEAR = "Part-year residents and nonresidents file a different form there, which this skill doesn't prepare yet."
 
@@ -36,12 +37,16 @@ class State:
         raise NotImplementedError
 
     def forms(self, ret, fd, st, private, folder):
-        """[(form name, pages)] in mailing order. (FEDERAL_COPY, None) adds the federal return, and (SCHEDULE_A_COPY, None) only its Schedule A."""
-        raise NotImplementedError
+        """[(form name, pages)] in mailing order. (FEDERAL_COPY, None) adds the federal return, and (SCHEDULE_A_COPY, None) only its Schedule A.
+        With PRINTS = False, only what's mailed besides the state's own forms."""
+        if self.PRINTS:
+            raise NotImplementedError
+        return []
 
     def filing(self, ret, fd, st, private):
         """What the mailing page says: sign, ssn_where, address, and optionally print, bank_where, write, attach, stack, pay, online, warning.
-        A step in write or attach is text, or (the part in bold, the rest). ssn_where can be that too, for a state that doesn't take handwritten numbers."""
+        A step in write or attach is text, or (the part in bold, the rest). ssn_where can be that too, for a state that doesn't take handwritten numbers.
+        With PRINTS = False also fill_in: what to put in the boxes that don't hold an amount, one step each."""
         raise NotImplementedError
 
     # ------------------------------------------------ the same for every state

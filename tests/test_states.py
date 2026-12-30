@@ -1,17 +1,21 @@
 """Checks every state in the index the same way. A state's own numbers are in test_state_xx.py."""
 import copy
 import json
-import sys
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 from datetime import date
 from io import BytesIO
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills/do-my-taxes"
 sys.path.insert(0, str(SKILL / "scripts"))
 from pypdf import PdfReader  # noqa: E402
+from pypdf.errors import DependencyError  # noqa: E402
 
 import engine  # noqa: E402
 import export  # noqa: E402
@@ -37,7 +41,9 @@ class EveryState(unittest.TestCase):
                 data = json.loads((SKILL / f"data/2025/{s.KEY}.json").read_text())
                 self.assertTrue(data["sources"] and data["due_date"] and data["mail"])
                 self.assertEqual(set(s.MAPS), {k for k, f in data["forms"].items() if not f.get("searchable")})
-                self.assertTrue(any(f.get("searchable") for f in data["forms"].values()))
+                self.assertTrue(any(f.get("searchable") for f in data["forms"].values()) or not s.PRINTS)      # some locked booklets don't allow copying their text
+                self.assertEqual("blank_forms" in data, not s.PRINTS)
+                self.assertTrue(all(url.startswith("https://") for url in data.get("blank_forms", {}).values()))
                 self.assertIn(s.NAME, (SKILL / f"references/states/{code.lower()}.md").read_text())
                 self.assertTrue((ROOT / f"tests/test_state_{code.lower()}.py").exists())
                 self.assertEqual(example(code)["states"], [{"state": code, "residency": "full_year"}])
@@ -53,6 +59,8 @@ class EveryState(unittest.TestCase):
                 self.assertIn(s.NAME, " ".join(export.turbotax_txf(r, x, date(2026, 3, 1))[1]))
                 sheet = export.line_sheet(x)
                 self.assertTrue(all(form in sheet for form in st["sheets"]))
+                if not s.PRINTS:        # the number people came for has to be on the list they copy from
+                    self.assertIn(st["refund"] or st["owed"], [n for rows in st["sheets"].values() for _, n in rows.values()])
                 r["states"] = []
                 self.assertEqual(engine.compute(r)["federal"]["f1040"], x["federal"]["f1040"])
 
@@ -114,12 +122,67 @@ class EveryState(unittest.TestCase):
                 pages = [p.extract_text() for p in PdfReader(BytesIO(packet.build(r, x, private, lambda key: setup_state.folder(2025, key), date(2026, 3, 1)))).pages]
                 at = next(i for i, t in enumerate(pages) if f"How to file your {s.NAME} return" in t)
                 self.assertIn(s.AGENCY, pages[at])
+                self.assertEqual("to copy" in pages[at + 1], not s.PRINTS)
                 st = x["states"][code]
                 text = " ".join(pages[at + 1:])
                 amount = st["refund"] or st["owed"]
                 boxes = r"(?<!\S)" + r"\s+".join(str(amount)) + r"(?!\S)"       # New Jersey and Virginia have a box for each digit
                 self.assertTrue(f"{amount:,}" in text or re.search(boxes, text), amount)
                 self.assertNotIn("000-12-3456", pages[at])
+
+
+class Setup(unittest.TestCase):
+    def test_encrypted_instructions(self):
+        """Not being able to make the instructions searchable isn't a reason to fail. The PDF is still there to read."""
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("pypdf.PdfReader", side_effect=DependencyError("cryptography is required")):
+            pdf = Path(tmp) / "book.pdf"
+            for tool, saved in ((None, False), ("/usr/bin/pdftotext", True)):
+                out = subprocess.CompletedProcess([], 0, stdout=b"first page\fsecond page\f")
+                with self.subTest(tool), mock.patch("shutil.which", return_value=tool), mock.patch("subprocess.run", return_value=out), mock.patch("builtins.print") as said:
+                    setup_state.make_searchable(pdf, "Title", "https://example.gov/book")
+                    self.assertEqual(pdf.with_suffix(".md").exists(), saved)
+                    self.assertEqual(said.called, not saved)
+            self.assertIn("[[page 2]]\nsecond page", pdf.with_suffix(".md").read_text())
+
+
+class NumbersOnly(unittest.TestCase):
+    """A state whose blank forms can't be filled by a program: the packet lists what to type on each line instead."""
+
+    def setUp(self):
+        class Locked(type(STATES["IL"])):
+            PRINTS = False
+            MAPS = {}
+
+            def forms(self, *a):
+                return []
+
+            def filing(self, *a):
+                return dict(super().filing(*a), fill_in=["Fill the circle for Single."])
+        r = example("IL")
+        with mock.patch.dict(STATES, {"IL": Locked()}):
+            x = engine.compute(r)
+            self.st = x["states"]["IL"]
+            self.st["data"] = dict(self.st["data"], blank_forms={f: f"https://example.gov/{i}" for i, f in enumerate(self.st["sheets"])})
+            pdf = packet.build(r, x, prepare.clean_private(PRIVATE, x["federal"]["deps"]), lambda key: Path("/nowhere"), date(2026, 3, 1))
+        self.pages = [" ".join(p.extract_text().split()) for p in PdfReader(BytesIO(pdf)).pages]
+        self.at = next(i for i, t in enumerate(self.pages) if "How to file your Illinois return" in t)
+
+    def test_every_line_is_listed(self):
+        text = " ".join(self.pages[self.at + 1:])
+        for form, rows in self.st["sheets"].items():
+            self.assertIn(form, text)
+            for line, (label, x) in rows.items():
+                self.assertIn(f"{line} {label} {x}", text)
+        for url in self.st["data"]["blank_forms"].values():
+            self.assertIn(url, text)
+        self.assertIn("Fill the circle for Single.", text)
+
+    def test_nobody_mails_the_list(self):
+        self.assertIn("no Illinois form", self.pages[self.at])
+        self.assertNotIn("Illinois forms to mail", self.pages[0])
+        self.assertIn("Illinois numbers to copy", self.pages[0])
+        self.assertTrue(all("Do not mail this page" in t for t in self.pages[self.at:]))
+        self.assertNotIn("000-12-3456", " ".join(self.pages[self.at:]))
 
 
 if __name__ == "__main__":

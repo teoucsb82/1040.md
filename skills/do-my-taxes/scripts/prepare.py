@@ -127,7 +127,7 @@ def summary(result):
     print(f"Federal: AGI ${F['11a']:,}, taxable income ${F['15']:,}, total tax ${F['24']:,}, payments ${F['33']:,}")
     print(f"  {'Refund' if F['34'] else 'Owe'}: ${F['34'] or F['37']:,}")
     for st in result["states"].values():
-        print(f"{st['name']}: " + ", ".join(f"{name} ${x:,}" for name, x in st["cover"]))
+        print(f"{st['name']}: " + ", ".join(f"{name} {'-' if x < 0 else ''}${abs(x):,}" for name, x in st["cover"]))
         print(f"  {'Refund' if st['refund'] else 'Owe'}: ${st['refund'] or st['owed']:,}")
     for state, why in result["state_stops"].items():
         print(f"{state} state return NOT prepared: {why}")
