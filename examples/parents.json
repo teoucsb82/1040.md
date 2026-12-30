@@ -1,0 +1,289 @@
+{
+  "tax_year": 2025,
+  "filing_status": "mfj",
+  "taxpayer": {
+    "first": "Priya",
+    "middle_initial": "K",
+    "last": "Example",
+    "birth_date": "1985-04-12",
+    "occupation": "Dental assistant",
+    "blind": false,
+    "can_be_claimed_as_dependent": false,
+    "phone": "555-555-0100",
+    "email": "priya@example.com"
+  },
+  "spouse": {
+    "first": "Daniel",
+    "last": "Example",
+    "birth_date": "1983-09-30",
+    "occupation": "Line cook",
+    "blind": false,
+    "can_be_claimed_as_dependent": false
+  },
+  "address": {
+    "street": "25 Sample Avenue",
+    "city": "Fresno",
+    "state": "CA",
+    "zip": "93721",
+    "county": "Fresno"
+  },
+  "states": [
+    {
+      "state": "CA",
+      "residency": "full_year"
+    }
+  ],
+  "main_home_in_us_over_half_year": true,
+  "digital_assets": false,
+  "dependents": [
+    {
+      "first": "Mia",
+      "last": "Example",
+      "relationship": "Daughter",
+      "birth_date": "2020-03-08",
+      "qualifying_child": true,
+      "lived_with_you_over_half_year": true,
+      "in_us": true,
+      "full_time_student": false,
+      "disabled": false
+    },
+    {
+      "first": "Sam",
+      "last": "Example",
+      "relationship": "Son",
+      "birth_date": "2006-06-15",
+      "qualifying_child": true,
+      "lived_with_you_over_half_year": true,
+      "in_us": true,
+      "full_time_student": true,
+      "disabled": false
+    }
+  ],
+  "w2s": [
+    {
+      "owner": "taxpayer",
+      "employer": "Example Dental Group",
+      "box1": 46400,
+      "box2": 2900,
+      "box3": 47600,
+      "box4": 2951.2,
+      "box5": 47600,
+      "box6": 690.2,
+      "box10": 2000,
+      "box12": {
+        "D": 1200
+      },
+      "state": [
+        {
+          "state": "CA",
+          "wages": 46400,
+          "tax": 980,
+          "disability_insurance": 571.2
+        }
+      ]
+    },
+    {
+      "owner": "spouse",
+      "employer": "Sample Bistro LLC",
+      "box1": 30600,
+      "box2": 1300,
+      "box3": 30600,
+      "box4": 1897.2,
+      "box5": 30600,
+      "box6": 443.7,
+      "box10": 0,
+      "box12": {},
+      "state": [
+        {
+          "state": "CA",
+          "wages": 30600,
+          "tax": 390,
+          "disability_insurance": 367.2
+        }
+      ]
+    }
+  ],
+  "interest": [
+    {
+      "payer": "Example Credit Union",
+      "amount": 64.2
+    }
+  ],
+  "dividends": [],
+  "estimated_payments": {
+    "federal": 0,
+    "california": 0
+  },
+  "extra_deductions": {},
+  "california": {
+    "full_year_health_coverage": true,
+    "other_state_credits": false,
+    "qualifies_for_renters_credit": true,
+    "use_tax": 0,
+    "all_care_in_california": true,
+    "other_household_money": []
+  },
+  "screening": {
+    "sold_home_or_special_property": false,
+    "rental_or_k1_income": false,
+    "other_income": false,
+    "foreign_accounts_or_income": false,
+    "other_adjustments": false,
+    "retirement_account_penalty": false,
+    "energy_or_vehicle_credits": false,
+    "household_employee": false,
+    "unreported_tips": false,
+    "itin_or_no_work_ssn": false,
+    "nonresident_or_dual_status": false,
+    "registered_domestic_partner": false,
+    "identity_protection_pin_or_notice": false
+  },
+  "itemized_deductions": {},
+  "sales": [],
+  "capital_loss_carryover": {
+    "short": 0,
+    "long": 0
+  },
+  "businesses": [],
+  "digital_income": [],
+  "retirement_income": [],
+  "ssa_1099": [],
+  "unemployment": [],
+  "tax_exempt_interest": [],
+  "hsa": [],
+  "state_refund": {},
+  "education": [
+    {
+      "student": "dependent 2",
+      "paid": 2900,
+      "other_books": 640,
+      "tax_free_help": 500,
+      "half_time_in_degree_program": true,
+      "finished_four_years_before": false,
+      "earlier_american_opportunity_years": 0,
+      "drug_felony": false,
+      "schools": [
+        {
+          "name": "Example City College",
+          "address": "1 College Way, Fresno, CA 93704",
+          "ein": "00-1234567",
+          "form_1098t_this_year": true,
+          "form_1098t_last_year_box_7": false
+        }
+      ]
+    }
+  ],
+  "care": {
+    "providers": [
+      {
+        "name": "Little Sample Preschool",
+        "address": "88 Example Road, Fresno, CA 93722",
+        "household_employee": false,
+        "relative_who_cannot_count": false,
+        "paid": 6200,
+        "kind": "organization",
+        "phone": "555-555-0142",
+        "care_address": "88 Example Road, Fresno, CA 93722"
+      }
+    ],
+    "people": [
+      {
+        "who": "dependent 1",
+        "expenses": 6200,
+        "cannot_care_for_self": false
+      }
+    ],
+    "benefits": {
+      "carried_in": 0,
+      "forfeited": 0,
+      "expenses_incurred": 6200
+    }
+  },
+  "marketplace": {
+    "policies": [
+      {
+        "months": [
+          [
+            1180,
+            1240,
+            1010
+          ],
+          [
+            1180,
+            1240,
+            1010
+          ],
+          [
+            1180,
+            1240,
+            1010
+          ],
+          [
+            1180,
+            1240,
+            1010
+          ],
+          [
+            1180,
+            1240,
+            1010
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "shared_with_another_family": false,
+    "other_coverage_offered": false,
+    "changes_not_reported": false,
+    "someone_not_lawfully_present": false,
+    "married_this_year": false,
+    "dependents_income": 0
+  },
+  "adjustments": {},
+  "retirement_savings": {
+    "taxpayer": {
+      "full_time_student": false,
+      "distributions": 0,
+      "other_contributions": 0
+    },
+    "spouse": {
+      "full_time_student": false,
+      "distributions": 0,
+      "other_contributions": 0
+    }
+  }
+}

@@ -53,7 +53,7 @@ This can be a budgeting app, an accounting program, a spreadsheet, or something 
 | Payments to the IRS or the state | `estimated_payments`. Check the dates and which year each was for |
 | State tax refund | `state_refund` |
 | Student loan payments, or money put into an IRA or health savings account | `adjustments` and `hsa`. Ask for the 1098-E or 5498 |
-| Tuition, daycare, health insurance | The matching screening question |
+| Tuition, daycare, Marketplace premiums | `education`, `care`, `marketplace`. Ask for the 1098-T, the provider's receipts and the 1095-A |
 
 **When the app and an answer disagree, stop and ask.** If they said no to side income and the app shows some, show them what you found. Don't change the answer yourself, and don't carry on until it's settled. Income counts even when no form was sent for it.
 

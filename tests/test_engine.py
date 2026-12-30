@@ -430,11 +430,10 @@ class Stops(unittest.TestCase):
         del r["taxpayer"]["blind"]
         self.stops(r, "blind", e.InputError)
 
-    def test_two_jobs_over_the_social_security_limit(self):
+    def test_one_employer_over_the_social_security_limit(self):
         r = example("single")
-        w = dict(r["w2s"][0], box1=95000, box2=9000, box3=95000, box4=5890, box5=95000, box6=1377.5)
-        r["w2s"] = [w, dict(w, employer="Second Job")]
-        self.stops(r, "Social Security tax was withheld")
+        r["w2s"][0].update(box1=190000, box2=36000, box3=176100, box4=11780, box5=190000, box6=2755)
+        self.stops(r, "One employer withheld too much")
 
     def test_states_are_asked_not_assumed(self):
         r = example()

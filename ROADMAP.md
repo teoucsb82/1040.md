@@ -11,10 +11,9 @@ This one goes first whenever the forms come out.
 
 ## 2. Common reasons a return stops
 
-- Tuition and education credits
-- Child care credit and the saver's credit
-- Marketplace health insurance
 - Retirement money that needs Form 5329 or Form 8606: exceptions to the early withdrawal tax, Roth conversions and nondeductible IRA contributions
+- Self-employed health insurance and retirement plans
+- Marketplace policies shared between two families, or for people who married during the year
 
 ## 3. Businesses
 

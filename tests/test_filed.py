@@ -75,9 +75,29 @@ class TestAmend(unittest.TestCase):
                 amended(self.new, as_filed(self.old, **change))
         with self.assertRaises(Unsupported):
             amended(self.new, self.f, date(2026, 4, 1))
-        self.f["lines"].update({"32": 100, "33": 5300, "34": 465})
-        with self.assertRaises(Unsupported):
+        self.f["lines"].update({"31": 100, "32": 100, "33": 5300, "34": 465})
+        self.f["amend"]["schedule_3"] = {"9": 0, "11": 0}
+        with self.assertRaisesRegex(Unsupported, "besides lines 9 and 11"):
             amended(self.new, self.f)
+
+    def test_other_refundable_credits_have_to_add_up(self):
+        self.f["lines"].update({"32": 100, "33": 5300, "34": 465})
+        with self.assertRaisesRegex(InputError, "lines 29 and 31"):
+            amended(self.new, self.f)
+        self.f["lines"]["31"] = 100
+        with self.assertRaisesRegex(InputError, "schedule_3 is missing"):
+            amended(self.new, self.f)
+
+    def test_adding_a_missed_education_credit(self):
+        new = example("parents")
+        old = dict(copy.deepcopy(new), education=[])
+        f = as_filed(old)
+        x = amended(new, f)
+        L = x["lines"]
+        self.assertEqual(L["15"][1], 904)                       # the refundable part
+        self.assertEqual(x["credits_from"], {"8863"})
+        self.assertEqual(L["21"], 904 + L["7"][1])              # all of it comes back
+        self.assertEqual(L["20"], 0)
 
     def test_needs_fixing(self):
         for change in ({"explanation": "oops"}, {"filed_on": "2027-01-05"}, {"dependents": {}}, {"changed_since_filing": None}):

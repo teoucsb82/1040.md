@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import business  # noqa: E402
+import credits  # noqa: E402
 import income  # noqa: E402
 from common import SKILL, InputError, Unsupported, by_status, day, dollars, flag, load, money  # noqa: E402,F401
 
@@ -22,12 +23,8 @@ SCREENING = {
     "rental_or_k1_income": "Rental, royalty, partnership, trust or S corporation income",
     "other_income": "Other income: gambling, prizes, jury pay, canceled debt, alimony and so on",
     "foreign_accounts_or_income": "Foreign bank accounts, foreign trusts or foreign income",
-    "marketplace_insurance": "Marketplace health insurance (Form 1095-A, Form 8962)",
-    "child_or_dependent_care": "Child or dependent care expenses or benefits (Form 2441)",
-    "education_costs": "College tuition, scholarships or a 1098-T (Form 8863)",
     "other_adjustments": "Self-employed health insurance or retirement plans, alimony paid, an early withdrawal penalty from a bank, or military moving costs",
     "retirement_account_penalty": "A missed required withdrawal, too much put into a retirement account, or a taxable 529, Coverdell or ABLE withdrawal (Form 5329)",
-    "retirement_savers_credit": "Eligible for the saver's credit (Form 8880)",
     "energy_or_vehicle_credits": "Home energy or clean vehicle credits",
     "household_employee": "Paid a nanny or other household employee (Schedule H)",
     "unreported_tips": "Tips not reported to an employer (Form 4137)",
@@ -161,6 +158,7 @@ def check_input(ret, fed):
 
     w2s = ret.get("w2s") or []
     income.check_present(ret)
+    credits.check_present(ret)
     for i, w in enumerate(w2s, 1):
         name = f"W-2 #{i}"
         if w.get("owner") not in people:
@@ -170,7 +168,7 @@ def check_input(ret, fed):
         for box in ("box1", "box2", "box3", "box4", "box5", "box6"):
             if box not in w:
                 raise InputError(f"{name}: {box} is missing. Enter 0 if it's blank.")
-        for box, why in (("box8", "allocated tips"), ("box10", "dependent care benefits"), ("box11", "nonqualified plans")):
+        for box, why in (("box8", "allocated tips"), ("box11", "nonqualified plans")):
             if money(w.get(box)):
                 raise Unsupported(f"{name}: {box} ({why}) isn't supported.")
         bad = sorted(set(w.get("box12") or {}) - BOX12_OK - set(fed.get("w2_deduction_codes", ())))
@@ -182,9 +180,6 @@ def check_input(ret, fed):
 
 
 def check_w2s(w2s, fed, notes):
-    base = fed["social_security_wage_base"]
-    max_ss = D(base) * D("0.062")
-    ss = {}
     for i, w in enumerate(w2s, 1):
         name = f"W-2 #{i} ({w['employer']})"
         b = {k: money(w.get(k), f"{name} {k}") for k in ("box1", "box2", "box3", "box4", "box5", "box6", "box7")}
@@ -197,11 +192,6 @@ def check_w2s(w2s, fed, notes):
             notes.append(f"{name}: box 6 is {b['box6']}, but Medicare tax on box 5 should be {want6:.2f}. Check for a typo.")
         if b["box2"] > b["box1"]:
             raise InputError(f"{name}: tax withheld (box 2) is more than wages (box 1).")
-        ss[w["owner"]] = ss.get(w["owner"], D(0)) + b["box4"]
-    for who, total in ss.items():
-        if total > max_ss + 1:
-            raise Unsupported(f"Too much Social Security tax was withheld for the {who}. Claiming it back needs "
-                              "Schedule 3, or a corrected W-2 if there was only one employer.")
 
 
 # ---------------------------------------------------------------- federal return
@@ -290,6 +280,7 @@ def schedule_1a(ret, agi, status, people, w2s, fed):
 
 
 def schedule_8812(agi, status, deps, tax, earned, w2s, fed, eic=0, half_se=0):
+    """tax is Credit Limit Worksheet A: Form 1040 line 18, less the Schedule 3 credits. eic also has any extra Social Security tax."""
     c = fed["child_credit"]
     born_after = date.fromisoformat(c["child_born_after"])
     kids = [d for d in deps if d["qualifying_child"] and d["_born"] > born_after]
@@ -308,7 +299,7 @@ def schedule_8812(agi, status, deps, tax, earned, w2s, fed, eic=0, half_se=0):
     if not L["12_yes"]:
         return L
     L["12"] = L["8"] - L["11"]
-    L["13"] = tax                       # Credit Limit Worksheet A with no Schedule 3 credits
+    L["13"] = tax
     L["14"] = min(L["12"], L["13"])
     L["16a"] = L["12"] - L["14"]
     if not L["16a"] or not kids:
@@ -669,7 +660,6 @@ def federal(ret, notes):
 
     withholders = interest + dividends + ret["retirement_income"] + ret["ssa_1099"] + ret["unemployment"]
     F = {"1a": total(w2s, "box1")}
-    F["1z"] = F["1a"]
     F["2b"], F["3a"], F["3b"] = total(interest, "amount"), total(dividends, "qualified"), total(dividends, "ordinary")
     for d in dividends:
         if any(money(d.get(k)) for k in ("box2b", "box2c", "box2d")):
@@ -682,6 +672,11 @@ def federal(ret, notes):
     side = business.side_income(ret, fed, people, w2s, notes)
     s1 = side["s1"] or {"3": 0, "8v": 0}
     half_se = s1.get("15", 0)
+    each = {who: total([w for w in w2s if w["owner"] == who], "box1") + sum(c["31"] for c in side["c"] if c["owner"] == who)
+            - side["se"].get(who, {}).get("13", 0) for who in people}
+    care = credits.care(ret, people, deps, w2s, each, status, fed, notes)
+    F["1e"] = care["taxable"] if care else 0
+    F["1z"] = F["1a"] + F["1e"]
     earned = F["1z"] + s1.get("3", 0) - half_se
     claimed = any(p["can_be_claimed_as_dependent"] for p in people.values())
     F["2a"], private_activity = income.exempt_interest(ret)
@@ -752,7 +747,9 @@ def federal(ret, notes):
         sd["22_yes" if F["3a"] else "22_no"] = True
     pref = F["3a"] + gain
     F["16"] = (qualified_dividend_tax(F["15"], pref, status, fed) if pref else federal_tax(F["15"], status, fed))
-    F["18"] = F["16"]
+    ptc = credits.marketplace(ret, F, people, deps, claimed, status, fed, notes)
+    F["17"] = (ptc or {}).get("29", 0)
+    F["18"] = F["16"] + F["17"]
     check_amt(F, s1a, sa if itemized else None, pref, status, fed, private_activity - s1["1"])
     s8959 = form_8959(w2s, side["se"], status, fed)
     s8960 = form_8960(F, sa if itemized else None, status, fed)
@@ -762,9 +759,19 @@ def federal(ret, notes):
     s2["8"] = dollars(D(sum(early.values())) * fed["retirement"]["early_percent"] / 100)
     s2["17c"] = s2["18"] = sum(x.get("17b", 0) for x in accounts.values())
     s2["21"] = s2["4"] + s2["8"] + s2["11"] + s2["12"] + s2["18"]
-    s8812 = schedule_8812(agi, status, deps, F["18"], earned, w2s, fed, eic["27a"], half_se)
+    s2.update({"1a": F["17"], "1z": F["17"], "3": F["17"]})
+    s3 = {"2": credits.care_credit(care, agi, F["18"], status, fed) if care else 0}
+    students = credits.education(ret, people, deps, status, fed, notes)
+    college = credits.education_credit(ret, students, agi, F["18"] - s3["2"], people, status, fed, notes)
+    s3["3"] = college["19"] if college else 0
+    savers = credits.savers(ret, people, w2s, agi, F["18"] - s3["2"] - s3["3"], status, claimed, fed, notes)
+    s3["4"] = savers["12"] if savers else 0
+    F["20"] = s3["8"] = s3["2"] + s3["3"] + s3["4"]
+    s3["9"], s3["11"] = (ptc or {}).get("26", 0), credits.excess_social_security(w2s, fed)
+    F["31"] = s3["15"] = s3["9"] + s3["11"]
+    s8812 = schedule_8812(agi, status, deps, F["18"] - F["20"], earned, w2s, fed, eic["27a"] + s3["11"], half_se)
     F["19"] = (s8812 or {}).get("14", 0)
-    F["21"] = F["19"]
+    F["21"] = F["19"] + F["20"]
     F["22"] = max(0, F["18"] - F["21"])
     if s8959 and "21" in (s8812 or {}):
         raise Unsupported("Schedule 8812 needs an extra worksheet when Additional Medicare Tax applies.")
@@ -777,7 +784,8 @@ def federal(ret, notes):
     F["26"] = dollars(money((ret.get("estimated_payments") or {}).get("federal"), "estimated payments"))
     F["27a"] = eic["27a"]
     F["28"] = (s8812 or {}).get("27", 0)
-    F["32"] = F["27a"] + F["28"]
+    F["29"] = college["8"] if college else 0
+    F["32"] = F["27a"] + F["28"] + F["29"] + F["31"]
     F["33"] = F["25d"] + F["26"] + F["32"]
     F["34"] = F["35a"] = max(0, F["33"] - F["24"])
     F["37"] = max(0, F["24"] - F["33"])
@@ -802,7 +810,7 @@ def federal(ret, notes):
             "s8812": s8812, "eic": eic, "sb": sb, "earned": earned, "investment": investment, "claimed": claimed, "hsa": accounts, "early": early, "withholders": withholders,
             "dependent_deduction_base": dep_base, "sa": sa, "itemized": itemized,
             "s1": side["s1"], "sc": side["c"], "se": side["se"], "s8995": s8995 if s8995 and (s8995["15"] or side["c"]) else None,
-            "sd": sd, "sales": sale_rows, "s2": s2 if s2["21"] else None, "s8959": s8959, "s8960": s8960, "carryover": left, "interest": interest, "dividends": dividends}
+            "sd": sd, "sales": sale_rows, "s2": s2 if s2["21"] or s2["3"] else None, "s3": s3 if s3["8"] or s3["15"] else None, "care": care, "s8863": college, "s8880": savers, "s8962": ptc, "s8959": s8959, "s8960": s8960, "carryover": left, "interest": interest, "dividends": dividends}
 
 
 # ---------------------------------------------------------------- California return
@@ -950,7 +958,9 @@ def california(ret, fd, notes):
     L["46"] = amount if flag(q, "qualifies_for_renters_credit", "california") and L["17"] <= cap else 0
     if q["qualifies_for_renters_credit"] and not L["46"]:
         notes.append(f"Income is over ${cap:,}, so there's no California renter's credit.")
-    L["47"] = L["46"]
+    child_care = california_care(ret, fd, ca, agi) if fd["care"] else None
+    L["40"] = child_care["12"] if child_care else 0
+    L["47"] = L["40"] + L["46"]
     L["48"] = max(0, L["35"] - L["47"])
     early = {who: {"1": x, "3": x, "4": dollars(D(x) * ca["early_withdrawal_percent"] / 100)} for who, x in fd["early"].items()}
     L["63"] = sum(x["4"] for x in early.values())
@@ -974,13 +984,56 @@ def california(ret, fd, notes):
         notes.append("California may add an underpayment penalty. Line 113 is left blank and the state will bill you if one applies.")
     sca = None
     if any(adj.values()) or itemized:
-        sca = {"b3": s1.get("3", 0), "8v": s1.get("8v", 0), "9a": s1.get("9", 0), "26": F["10"], "1a": F["1a"], "1z": F["1z"], "2b": F["2b"], "2b_B": treasury, "3a": F["3a"], "3b": F["3b"], "7a": F["7a"],
+        sca = {"b3": s1.get("3", 0), "8v": s1.get("8v", 0), "9a": s1.get("9", 0), "26": F["10"], "1a": F["1a"], "1e": F["1e"], "1z": F["1z"], "2b": F["2b"], "2b_B": treasury, "3a": F["3a"], "3b": F["3b"], "7a": F["7a"],
                "10": F["9"], "27": agi, "s1": s1.get("1", 0), "s7": s1.get("7", 0), **{k: F.get(k, 0) for k in ("2a", "4a", "4b", "5a", "5b", "6a", "6b")},
                **{k: s1.get(k, 0) for k in ("8f", "11", "13", "15", "20", "21")}, **adj}
     if itemized:
         sca.update({f"p2_{k}": v for k, v in part2.items()}, itemized_only_here=not fd["itemized"])
-    return {"data": ca, "f540": L, "sca": sca, "early": early, "itemized": itemized,
-            "attach_federal": any((fd["s1a"], fd["s8812"], fd["eic"]["children"], fd["sd"], fd["s1"], fd["s2"], fd["s8959"], fd["s8995"], fd["hsa"]))}
+    return {"data": ca, "f540": L, "sca": sca, "early": early, "care": child_care, "itemized": itemized,
+            "attach_federal": any((fd["s1a"], fd["s8812"], fd["eic"]["children"], fd["sd"], fd["s1"], fd["s2"], fd["s3"], fd["s8962"], fd["care"], fd["s8959"], fd["s8995"], fd["hsa"]))}
+
+
+def california_care(ret, fd, ca, agi):
+    """Form FTB 3506. It starts from the federal numbers, but the federal tax limit doesn't apply."""
+    x, F, q = fd["care"], fd["f1040"], ret["california"]
+    percent = next((p for top, p in ca["care_percent"] if agi <= top), 0)
+    if not percent or not x["people"] or not x["lines"]["6"]:
+        return None
+    if not flag(q, "all_care_in_california", "california"):
+        raise Unsupported("California only counts care given in California, so the costs have to be split, which this skill doesn't do.")
+    if len(x["providers"]) > 2:
+        raise Unsupported("More than two care providers needs an extra sheet with form FTB 3506.")
+    for i, p in enumerate(x["providers"], 1):
+        for k, why in (("phone", "phone number"), ("care_address", "address where the care was given, not a PO box")):
+            if not p.get(k):
+                raise InputError(f"care provider #{i}: {k} is missing. California wants the {why}.")
+        if p.get("kind") not in ("person", "organization"):
+            raise InputError(f"care provider #{i}: kind must be person or organization.")
+    custody = [p.get("custody_percent") for p in x["people"]]
+    if any(c is not None and (isinstance(c, bool) or not isinstance(c, (int, float)) or not 50 < c <= 100) for c in custody):
+        raise Unsupported("California gives no child care credit to a parent with 50% or less custody.")
+    other = q.get("other_household_money")
+    if not isinstance(other, list):
+        raise InputError("california.other_household_money is missing. California asks what else supported the home, such as child support or public assistance. "
+                         "Use [{\"source\": \"Child support\", \"amount\": 0}], or [] if nothing.")
+    s1 = fd["s1"] or {}
+    funds = [(n, a) for n, a in (("Interest", F["2b"] + F["2a"]), ("Dividends", F["3b"]), ("Pensions and IRAs", F["4b"] + F["5b"]), ("Social Security", F["6a"]),
+                                 ("Unemployment", s1.get("7", 0))) if a]
+    funds += [(str(o.get("source") or "Other"), dollars(money(o.get("amount"), "california.other_household_money"))) for o in other]
+    if len(funds) > 6:
+        raise Unsupported("California's child care form has room for six kinds of other money.")
+    f = x["lines"]
+    L = {k: f[k] for k in "3456"}
+    L["7"] = f"{credits.care_rate(agi, fd['status'], ca['care_rates'])}"
+    L["8"] = dollars(D(L["6"]) * int(L["7"]) / 100)
+    L["9"], L["10"] = str(percent), dollars(D(L["8"]) * percent / 100)
+    L["12"] = L["10"]
+    if "12" in f:       # benefits from work: the same steps with other line numbers
+        L.update({ours: f[theirs] for ours, theirs in (("13", "12"), ("14", "13"), ("15", "14"), ("16", "15"), ("17", "16"), ("18", "17"), ("19", "18"), ("20", "19"), ("21", "20"),
+                                                      ("22", "21"), ("24", "23"), ("25", "24"), ("26", "25"), ("27", "26"), ("28", "27"), ("29", "28"), ("30", "29"),
+                                                      ("31", "30"), ("32", "31"), ("33", "31"))})
+    L["funds"] = funds
+    return L
 
 
 RESIDENCY = ("full_year", "part_year", "nonresident")

@@ -1,7 +1,7 @@
 {
   "year": 2025,
   "due_date": "2026-04-15",
-  "sources": {"booklet": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf", "schedule_p": "https://www.ftb.ca.gov/forms/2025/2025-540-p.pdf"},
+  "sources": {"child_care": "https://www.ftb.ca.gov/forms/2025/2025-3506-instructions.html", "booklet": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf", "schedule_p": "https://www.ftb.ca.gov/forms/2025/2025-540-p.pdf"},
   "standard_deduction": {"single": 5706, "mfj": 11412, "hoh": 11412, "qss": 11412},
   "dependent_minimum_deduction": 1350,
   "personal_exemption": 153,
@@ -25,7 +25,10 @@
   },
   "early_withdrawal_percent": 2.5,
   "military_pay_income_limit": {"mfj": 250000, "qss": 250000, "other": 125000},
+  "care_percent": [[40000, 50], [70000, 43], [100000, 34]],
+  "care_rates": {"most": 35, "steps": [{"over": {"other": 15000}, "per": {"other": 2000}, "points": 15}]},
   "forms": {
+    "3506": {"url": "https://www.ftb.ca.gov/forms/2025/2025-3506.pdf", "sha256": "7b1c6f970da6cf8f4204741d695754cce0fb91bbd2b1d72d0d4ee0a12651856c"},
     "3805p": {"url": "https://www.ftb.ca.gov/forms/2025/2025-3805p.pdf", "sha256": "b15b7b948e9c50625db3ad7a36f218d9e91fe9575c1b8297da89d6da6fd4f5d8"},
     "540": {"url": "https://www.ftb.ca.gov/forms/2025/2025-540.pdf", "sha256": "3be81dcc5d2be3d303596f6fa528e8fdb7cda6644afac6ccf869fc5ebeb7bf1c"},
     "540-ca": {"url": "https://www.ftb.ca.gov/forms/2025/2025-540-ca.pdf", "sha256": "0927485bff61e49f21623c2df4f1e92b3b4d20ed52377814684f9bf814980660"},

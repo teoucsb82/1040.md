@@ -1,6 +1,6 @@
 # return.json
 
-Complete examples are in the repository's `examples/` folder: [family.json](https://github.com/teoucsb82/1040.md/blob/main/examples/family.json), [single.json](https://github.com/teoucsb82/1040.md/blob/main/examples/single.json) [reseller.json](https://github.com/teoucsb82/1040.md/blob/main/examples/reseller.json) with a side business and crypto, and [retiree.json](https://github.com/teoucsb82/1040.md/blob/main/examples/retiree.json) with a pension, Social Security and a health savings account.
+Complete examples are in the repository's `examples/` folder: [family.json](https://github.com/teoucsb82/1040.md/blob/main/examples/family.json), [single.json](https://github.com/teoucsb82/1040.md/blob/main/examples/single.json), [reseller.json](https://github.com/teoucsb82/1040.md/blob/main/examples/reseller.json) with a side business and crypto, [retiree.json](https://github.com/teoucsb82/1040.md/blob/main/examples/retiree.json) with a pension, Social Security and a health savings account, and [parents.json](https://github.com/teoucsb82/1040.md/blob/main/examples/parents.json) with college, child care and Marketplace insurance.
 
 Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or-no answers are `true` or `false`, and a missing one is an error. **Never put Social Security or bank numbers in this file.** `prepare.py` stops if it finds one, or an entry named like `ssn`, `routing` or `account`.
 
@@ -46,6 +46,9 @@ Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or
   "state_refund": {"amount": 0, "itemized_last_year": false},
   "tax_exempt_interest": [{"payer": "Example Fund", "amount": 0, "private_activity": 0, "california_exempt": 0}],
   "hsa": [],
+  "education": [],
+  "care": {},
+  "marketplace": {},
   "adjustments": {"student_loan_interest": 0, "educator_expenses": {"taxpayer": 0},
                   "ira": {"taxpayer": {"traditional": 0, "roth": 0, "covered_by_work_plan": false}}},
   "businesses": [],
@@ -104,6 +107,23 @@ Notes:
   - Amounts: `contributions`, `distributions`, `rolled_over`, `medical_expenses`. `disabled` is needed if some money went to anything else. `family_limit_share` splits the family limit unevenly.
   - `failed_testing_period`: true if they put in a full year's money last year because they were covered in December, then lost that coverage.
   - For California, add `hsa_interest`, `hsa_dividends` and `hsa_investments_sold` to `california`.
+- `education`: required. `[]` means none. One entry for each student:
+  - `student` is `taxpayer`, `spouse` or `dependent 1` (the first one in `dependents`).
+  - Amounts: `paid`, `other_books`, `tax_free_help`. Also `earlier_american_opportunity_years`, a number.
+  - Yes or no: `half_time_in_degree_program`, `finished_four_years_before` (before this year began), `drug_felony`.
+  - `schools`: one or two, each with `name`, `address`, `ein` (from Form 1098-T, like `12-3456789`), `form_1098t_this_year`, and `form_1098t_last_year_box_7` (last year's 1098-T from that school had box 7 checked).
+- `under_24`: only when the script asks. `full_time_student`, `earned_half_of_support` and `parent_alive`.
+- `care`: required. `{}` means none.
+  - `providers`: `name`, `address` (street, city, state and ZIP), `household_employee`, `relative_who_cannot_count`, `paid`. California also needs `kind` (`person` or `organization`), `phone` and `care_address`.
+  - `people`: `who`, `expenses`, `cannot_care_for_self`. For California, `custody_percent` if custody is shared.
+  - `benefits`: with W-2 box 10 money, `carried_in`, `forfeited` and `expenses_incurred`.
+  - `student_or_disabled`: joint returns only. The spouse who was a full-time student or disabled, with what they earned in each of those months, such as `{"spouse": [0, 0, 0, 0, 0]}`.
+- `marketplace`: required. `{}` means none.
+  - `policies`: one for each Form 1095-A, with `months`: 12 rows of `[column A, column B, column C]`, January first.
+  - Yes or no: `shared_with_another_family`, `other_coverage_offered`, `changes_not_reported`, `someone_not_lawfully_present`, `married_this_year`.
+  - `dependents_income`: with dependents, the income of any who have to file a return. `marketplace_expected_100_percent` only if the script asks.
+- `retirement_savings`: only when the script asks. For each person, `full_time_student`, `distributions`, and `other_contributions` that aren't on a W-2 or in `adjustments`.
+- `all_care_in_california` and `other_household_money` (a list of `source` and `amount`): in `california`, needed with `care`.
 - `adjustments`: required. `{}` means none. `educator_expenses` is by person. With `ira`, list every person on the return, with 0 for anyone who put nothing in.
 - `military_retirement_pay`: in `california`, needed with any retirement income.
 - `digital_income`: required. `[]` means no crypto rewards. Each entry has a `source` and an `amount`, the value in dollars when received.

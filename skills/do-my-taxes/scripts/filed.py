@@ -17,18 +17,20 @@ import engine  # noqa: E402
 from common import InputError, Unsupported, day, flag, money  # noqa: E402
 
 LINES = {
-    "1a": "Wages", "1z": "Total wages", "2a": "Tax-exempt interest", "4a": "IRA money, total", "4b": "IRA money, taxable", "5a": "Pensions, total", "5b": "Pensions, taxable",
+    "1a": "Wages", "1e": "Taxable child care benefits", "1z": "Total wages", "2a": "Tax-exempt interest", "4a": "IRA money, total", "4b": "IRA money, taxable", "5a": "Pensions, total", "5b": "Pensions, taxable",
     "6a": "Social Security, total", "6b": "Social Security, taxable", "2b": "Taxable interest", "3a": "Qualified dividends", "3b": "Ordinary dividends", "7a": "Capital gain or loss",
     "8": "Other income, from Schedule 1", "9": "Total income", "10": "Adjustments, from Schedule 1", "11a": "Adjusted gross income",
     "12e": "Standard or itemized deduction", "13a": "Qualified business income deduction", "13b": "Schedule 1-A deductions", "14": "Total deductions",
-    "15": "Taxable income", "16": "Tax", "18": "Tax plus Schedule 2, line 3", "19": "Child and dependent credits", "21": "Total credits",
+    "15": "Taxable income", "16": "Tax", "17": "Schedule 2, line 3", "18": "Tax plus Schedule 2, line 3", "19": "Child and dependent credits", "20": "Schedule 3, line 8", "21": "Total credits",
     "22": "Tax after credits", "23": "Other taxes", "24": "Total tax", "25a": "Withheld, W-2", "25b": "Withheld, 1099", "25c": "Withheld, other",
-    "25d": "Total withheld", "26": "Estimated payments", "27a": "Earned income credit", "28": "Additional child tax credit",
+    "25d": "Total withheld", "26": "Estimated payments", "27a": "Earned income credit", "28": "Additional child tax credit", "29": "Refundable education credit", "31": "Schedule 3, line 15",
     "32": "Refundable credits", "33": "Total payments", "34": "Overpaid", "37": "Amount owed"}
 CAN_BE_NEGATIVE = {"7a", "8", "9", "11a"}
 # (line, how the form says to get it, in words)
 SUMS = (
     ("11a", lambda v: v["9"] - v["10"], ("9", "10"), "line 9 minus line 10"),
+    ("18", lambda v: v["16"] + v["17"], ("16", "17"), "lines 16 and 17 added up"),
+    ("21", lambda v: v["19"] + v["20"], ("19", "20"), "lines 19 and 20 added up"),
     ("14", lambda v: v["12e"] + v["13a"] + v["13b"], ("12e", "13a", "13b"), "lines 12e, 13a and 13b added up"),
     ("15", lambda v: max(0, v["11a"] - v["14"]), ("11a", "14"), "line 11a minus line 14"),
     ("22", lambda v: max(0, v["18"] - v["21"]), ("18", "21"), "line 18 minus line 21"),
@@ -87,8 +89,19 @@ def amend(ret, fd, filed, today):
     wrong = bad_sums(v)
     if wrong:
         raise InputError("The filed lines don't add up, so check them against the return: " + " ".join(wrong))
-    if v["32"] != v["27a"] + v["28"]:
-        raise Unsupported("The filed return has refundable credits besides the earned income and child tax credits. Amending those isn't covered.")
+    for n in ("29", "31"):
+        v.setdefault(n, 0)
+    if v["32"] != v["27a"] + v["28"] + v["29"] + v["31"]:
+        raise InputError("Line 32 on the filed return should be lines 27a, 28, 29 and 31 added up. Enter lines 29 and 31 if they aren't blank. An adoption credit on line 30 isn't covered.")
+    s3 = {n: 0 for n in ("9", "11")}
+    if v["31"]:
+        given = x.get("schedule_3")
+        if not isinstance(given, dict):
+            raise InputError("amend.schedule_3 is missing. Give lines 9 (premium credit) and 11 (extra Social Security tax) from the filed Schedule 3.")
+        s3 = {n: engine.dollars(money(given.get(n), f"amend.schedule_3 line {n}")) for n in s3}
+        if sum(s3.values()) != v["31"]:
+            raise Unsupported("The filed Schedule 3 has payments or credits besides lines 9 and 11. Amending those isn't covered.")
+    now = fd["s3"] or {"9": 0, "11": 0}
     if flag(x, "applied_to_next_year", "amend"):
         raise Unsupported("Part of the original refund was applied to the next year's tax. Amending that isn't covered.")
     due, sent = day(fd["data"]["due_date"], "due_date"), day(x.get("filed_on"), "amend.filed_on")
@@ -120,10 +133,10 @@ def amend(ret, fd, filed, today):
     row("8", v["22"], F["22"])
     row("10", v["23"], F["23"])
     row("11", v["24"], F["24"])
-    row("12", v["25d"], F["25d"])
+    row("12", v["25d"] + s3["11"], F["25d"] + now["11"])
     row("13", v["26"], F["26"])
     row("14", v["27a"], F["27a"])
-    row("15", v["28"], F["28"])
+    row("15", v["28"] + v["29"] + s3["9"], F["28"] + F["29"] + now["9"])
     L["16"] = engine.dollars(money(x["paid"], "amend.paid"))
     L["17"] = sum(L[n][2] for n in ("12", "13", "14", "15")) + L["16"]
     L["18"] = v["34"]
@@ -139,7 +152,7 @@ def amend(ret, fd, filed, today):
     L["method"] = "QDCGTW" if F_gain and (F["3a"] or F["7a"] > 0) else "Table" if F["15"] < fd["data"]["tax_table_below"] else "TCW"
     start = max(sent, due)
     last = date(start.year + 3, start.month, min(start.day, 28) if (start.month, start.day) == (2, 29) else start.day)
-    return {"lines": L, "why": why, "refund_deadline": last, "changed_since": flag(x, "changed_since_filing", "amend")}
+    return {"lines": L, "credits_from": {n for n, a, b in (("8812", v["28"], F["28"]), ("8863", v["29"], F["29"]), ("8962", s3["9"], now["9"])) if a or b}, "why": why, "refund_deadline": last, "changed_since": flag(x, "changed_since_filing", "amend")}
 
 
 def report(ret, filed, today):

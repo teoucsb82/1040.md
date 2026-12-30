@@ -92,6 +92,12 @@ def questions(ret, result, today):
         ask("Did they pay interest on a student loan?", "26 USC 221. Form 1098-E shows it.")
     if not adjust.get("educator_expenses"):
         ask("Did anyone work in a school and buy their own supplies?", "26 USC 62(a)(2)(D). It takes 900 hours a year in kindergarten to grade 12.")
+    if not ret["education"] and not fd["claimed"]:
+        ask("Did they, a spouse or a dependent pay for college or a course for job skills?", "26 USC 25A. Form 1098-T shows it. Part of the credit can come back even with no tax.")
+    if not ret["care"] and any(year - d["_born"].year <= 13 for d in fd["deps"]):
+        ask("Did they pay for child care, day camp or after-school care so they could work?", "26 USC 21.")
+    if not ret["marketplace"]:
+        ask("Did anyone have insurance from HealthCare.gov or a state exchange?", "26 USC 36B. Form 1095-A shows it. If help was paid ahead, the form is required.")
     if fd["sd"] and fd["f1040"]["7a"] > 0:
         ask("Is there a loss left over from an earlier year?", "26 USC 1212(b). It goes in capital_loss_carryover.")
     for b in ret.get("businesses") or []:
@@ -112,10 +118,7 @@ def not_covered(ret, result, today):
     fd = result["federal"]
     due, year = day(fd["data"]["due_date"], "due_date"), ret["tax_year"]
     open_still = f"Can still be done for {year} until {due:%B} {due.day}, {due.year}." if today <= due else f"Too late for {year}."
-    out = [("Retirement savings credit, on a lower income", "26 USC 25B", "")]
-    if fd["deps"]:
-        out.append(("Child or dependent care, so the parents could work", "26 USC 21", ""))
-    out.append(("College tuition", "26 USC 25A", ""))
+    out = []
     if ret.get("businesses"):
         out += [("Health insurance they bought themselves while self-employed", "26 USC 162(l)", ""),
                 ("Retirement plan for the self-employed (SEP)", "26 USC 404(h) and 408(k)",

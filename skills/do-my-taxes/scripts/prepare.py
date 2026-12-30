@@ -78,6 +78,9 @@ def clean_private(p, deps):
         out[k] = re.sub(r"\D", "", str(p.get(k) or ""))
     out["dependent_ssns"] = [re.sub(r"\D", "", str(x or "")) for x in p.get("dependent_ssns") or []]
     out["other_children_ssns"] = [re.sub(r"\D", "", str(x or "")) for x in p.get("other_children_ssns") or []]
+    out["care_provider_ids"] = [re.sub(r"\D", "", str(x or "")) for x in p.get("care_provider_ids") or []]
+    if any(n and len(n) != 9 for n in out["care_provider_ids"]):
+        raise engine.InputError("A care provider's tax number in the private details doesn't have 9 digits.")
     for n in [out["taxpayer_ssn"], out["spouse_ssn"], *out["dependent_ssns"], *out["other_children_ssns"]]:
         if n and len(n) != 9:
             raise engine.InputError("A Social Security number in the private details doesn't have 9 digits.")
@@ -104,6 +107,8 @@ def ask_private(ret, fd):
     p["dependent_ssns"] = [ask(f"SSN for {d['first']}") for d in fd["deps"]]
     if fd["eic"]["children"]:
         p["other_children_ssns"] = [ask(f"SSN for {c['first']}") for c in ret["eitc"]["other_children"]]
+    if fd["care"]:
+        p["care_provider_ids"] = ["" if c.get("tax_exempt") else ask(f"SSN or EIN of {c['name']}") for c in fd["care"]["providers"]]
     p["routing"] = ask("Bank routing number for direct deposit")
     if p["routing"]:
         p["account"] = ask("Bank account number")

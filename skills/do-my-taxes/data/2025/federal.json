@@ -2,6 +2,10 @@
   "year": 2025,
   "due_date": "2026-04-15",
   "sources": {
+    "education": "https://www.irs.gov/pub/irs-prior/i8863--2025.pdf",
+    "care": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+    "savers": "https://www.irs.gov/pub/irs-prior/f8880--2025.pdf",
+    "marketplace": "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf",
     "form_8889": "https://www.irs.gov/pub/irs-prior/i8889--2025.pdf",
     "ira_amounts": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",
     "instructions": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",
@@ -102,5 +106,13 @@
   "educator_limit": 300,
   "ira": {"limit": 7000, "extra": 1000, "extra_from_age": 50, "minimum_deduction": 200, "phaseout_width": {"mfj": 20000, "qss": 20000, "other": 10000}, "spouse_covered_width": 10000, "phaseout_ends": {"mfj": 146000, "qss": 146000, "other": 89000}, "spouse_covered_ends": 246000},
   "student_loan": {"limit": 2500, "phaseout_starts": {"mfj": 170000, "other": 85000}, "phaseout_width": {"mfj": 30000, "other": 15000}},
-  "last_year": {"standard_deduction": {"single": 14600, "mfj": 29200, "qss": 29200, "hoh": 21900}, "extra_standard_deduction": {"single": 1950, "hoh": 1950, "mfj": 1550, "qss": 1550}}
+  "last_year": {"standard_deduction": {"single": 14600, "mfj": 29200, "qss": 29200, "hoh": 21900}, "extra_standard_deduction": {"single": 1950, "hoh": 1950, "mfj": 1550, "qss": 1550}},
+  "education": {"american_full": 2000, "american_part": 2000, "american_part_percent": 25, "american_years": 4, "refundable_percent": 40, "lifetime_most": 10000, "lifetime_percent": 20,
+    "phaseout_ends": {"mfj": 180000, "other": 90000}, "phaseout_width": {"mfj": 20000, "other": 10000}},
+  "care": {"one": 3000, "two_or_more": 6000, "benefits_limit": 5000, "student_month": 250,
+    "rates": {"most": 35, "steps": [{"over": {"other": 15000}, "per": {"other": 2000}, "points": 15}]}},
+  "savers": {"born_before": "2008-01-02", "most_each": 2000, "tiers": {"mfj": [[47500, 5], [51000, 2], [79000, 1]], "hoh": [[35625, 5], [38250, 2], [59250, 1]], "other": [[23750, 5], [25500, 2], [39500, 1]]}},
+  "marketplace": {"poverty": {"other": {"first": 15060, "each_more": 5380}, "alaska": {"first": 18810, "each_more": 6730}, "hawaii": {"first": 17310, "each_more": 6190}},
+    "bands": [[0, 150, 0, 0], [150, 200, 0, 2], [200, 250, 2, 4], [250, 300, 4, 6], [300, 400, 6, 8.5]], "stops_over_400": false,
+    "repayment_limits": [[200, {"single": 375, "other": 750}], [300, {"single": 975, "other": 1950}], [400, {"single": 1625, "other": 3250}]]}
 }

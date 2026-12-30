@@ -42,12 +42,8 @@ Every key in `screening` needs a real answer. "Yes" to any of them means this ve
 | Rental, royalty, partnership, trust or S corporation income? | `rental_or_k1_income` |
 | Any other income: gambling, prizes, jury pay, canceled debt, alimony? | `other_income` |
 | Foreign bank accounts, trusts or income? | `foreign_accounts_or_income` |
-| Health insurance from the Marketplace or Covered California (Form 1095-A)? | `marketplace_insurance` |
-| Paid for child or dependent care, or have an amount in W-2 box 10? | `child_or_dependent_care` |
-| Paid college tuition, got a scholarship, or have a 1098-T? Student loan interest is covered. | `education_costs` |
 | Paid for their own health insurance or a retirement plan while self-employed, paid alimony, paid a bank penalty for closing a CD early, or moved for the military? | `other_adjustments` |
 | Missed a required retirement withdrawal, put too much in a retirement account, or took taxable money from a 529, Coverdell or ABLE account? | `retirement_account_penalty` |
-| Saved for retirement on a lower income? See below. | `retirement_savers_credit` |
 | Bought solar, heat pumps, efficient windows or a clean vehicle? | `energy_or_vehicle_credits` |
 | Paid a nanny, housekeeper or caregiver as an employee? | `household_employee` |
 | Got tips that weren't reported to the employer? | `unreported_tips` |
@@ -55,8 +51,6 @@ Every key in `screening` needs a real answer. "Yes" to any of them means this ve
 | Was anyone a nonresident for US tax for any part of 2025? | `nonresident_or_dual_status` |
 | In a registered domestic partnership? | `registered_domestic_partner` |
 | Got an IRS notice about this return, use an identity protection PIN, or had a credit denied before? | `identity_protection_pin_or_notice` |
-
-**Saver's credit:** if W-2 box 12 has code D, E, G, S, AA, BB or EE, look up the 2025 income limits (`search.py "retirement savings contributions credit"`). If their income is under the limit, the answer is yes, because they'd lose money by filing without it.
 
 ## 2. People
 
@@ -140,6 +134,43 @@ These go in `adjustments`. `{}` means no to all of them.
 - **Teacher expenses:** for a kindergarten to grade 12 teacher, counselor, principal or aide who worked at least 900 hours in the school year. Enter what each person spent out of pocket.
 - **IRA contributions for 2025,** including ones made up to the April due date. The script needs traditional and Roth amounts, and `covered_by_work_plan`, which is the "Retirement plan" box on a W-2 (box 13). If only part is deductible, it says how much and stops.
 
+### College and job courses
+
+Ask everyone: "Did you, your spouse or a dependent pay for college, a trade school or a job course, or get a Form 1098-T?" One entry in `education` for each student, or `[]`.
+
+- `paid` is tuition and required fees paid this year, by anyone: them, the student, a relative or a loan. Room, board, insurance and travel don't count. Get the real figure from the school's account page, because 1098-T box 1 can be off.
+- `other_books` is books, supplies and equipment the course needs that weren't bought from the school as a condition of enrolling. It only helps the American opportunity credit.
+- `tax_free_help` is scholarships (1098-T box 5), Pell grants, and tax-free money from an employer or a 529 plan.
+- `earlier_american_opportunity_years`: how many earlier returns claimed that credit for this student, by anyone. Four is the most.
+- If a parent can claim the student, only the parent gets the credit. Set `education` to `[]` on the student's return.
+- The script picks the better credit for each student. If the taxpayer is under 24 it may also ask for `under_24`.
+- A scholarship larger than the costs can be taxable to the student: `search.py "taxable scholarship"`.
+
+### Child care and care for a disabled adult
+
+Ask anyone with a child under 13, or a spouse or dependent who can't care for themselves: "Did you pay for care so you could work or look for work?" Also fill in `care` whenever W-2 box 10 has an amount, or all of that money gets taxed.
+
+- Day care, preschool, after-school programs and day camp count. Kindergarten and up, overnight camp, summer school and tutoring don't.
+- For each provider: name, address, and whether they're a relative who can't count (a spouse, the child's parent, a dependent, or their own child under 19). A sitter who works in the taxpayer's home may be a household employee, which isn't covered.
+- Only care before the child's 13th birthday counts.
+- Both spouses need earnings. A spouse who was a full-time student or disabled counts as earning a set amount for those months, in `student_or_disabled`.
+- Provider tax numbers never go in chat or `return.json`. The form leaves them blank to write in, or `--ask-private` asks for them. Form W-10 is how to request one.
+- With W-2 box 10 money, `benefits` also needs what was carried in, what was forfeited, and the cost of care given this year.
+
+### Marketplace health insurance
+
+Ask: "Did anyone have insurance from HealthCare.gov, Covered California or another state exchange?" If so, they need **Form 1095-A** from their exchange account. They can't finish without it. Forms 1095-B and 1095-C are different, and nothing from them is entered.
+
+- Copy lines 21 to 32, columns A, B and C, into `months`, one row for each month. Use 0 for blank months.
+- Column B is often wrong or blank when they didn't report a move, a birth or a change in the family. Then look up the right plan at HealthCare.gov/tax-tool or the state exchange.
+- `other_coverage_offered` is about each month: could anyone on the policy have had a job's plan, Medicare or Medicaid?
+- `shared_with_another_family`: someone on the policy files a different return, such as a grown child or a former spouse.
+- This can mean paying money back. Tell them before they see it on the form.
+
+### Retirement saving on a lower income
+
+The script notices when the saver's credit is possible, from W-2 box 12 and IRA contributions, and asks for `retirement_savings`. For each person: full-time student during any five months, and money taken out of retirement accounts during the last few years. The error message gives the exact dates.
+
 ### Side income
 
 Ask everyone: "Did you earn anything outside a regular job? Driving, deliveries, freelancing, reselling, tutoring, content?" It counts even with no 1099. Each business is one entry in `businesses`.
@@ -205,6 +236,7 @@ Only if `states` has California for the full year.
 - **Stock losses carried over from last year:** is the California amount the same as the federal one? It's on last year's Schedule D (540). If it's different, the state return isn't covered.
 - **Military retirement pay:** with any 1099-R, ask if some of it is military retirement or survivor pay. California may leave part of it out, and this skill can't.
 - **SDI:** W-2 box 14 often shows CASDI or SDI. Put it in `disability_insurance`, because it counts as state income tax when itemizing. Leave out voluntary plan (VPDI) amounts.
+- **Child care:** was all of it given in California (`all_care_in_california`)? California also wants each provider's phone number and the address where the care was given. `other_household_money` lists other support for the home, such as child support or public assistance.
 - **Other credits:** joint custody head of household, dependent parent, senior head of household, foster youth, adoption. Any of these means the state return isn't covered.
 
 ## 7. Payments

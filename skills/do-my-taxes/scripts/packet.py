@@ -1,5 +1,6 @@
 """Builds the PDF packet: cover sheet, mailing steps, completed forms."""
 import io
+import re
 from datetime import date
 
 from pypdf import PdfReader, PdfWriter
@@ -8,6 +9,7 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.utils import simpleSplit
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen import canvas
 from reportlab.platypus import KeepTogether, ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
@@ -63,6 +65,15 @@ def draw_text(c, rect, text, maxlen, flags, right):
         for i, ch in enumerate(text[:int(maxlen)]):
             c.drawCentredString(x0 + step * (i + 0.5), y0 + 2.5, ch)
         return
+    if y1 - y0 >= 18 and stringWidth(text, "Helvetica", 6) > x1 - x0 - 4:     # tall boxes hold several lines
+        for size in (9, 8, 7, 6, 5):
+            rows = simpleSplit(text, "Helvetica", size, x1 - x0 - 4)
+            if len(rows) * size * 1.15 <= y1 - y0:
+                break
+        c.setFont("Helvetica", size)
+        for i, row in enumerate(rows):
+            c.drawString(x0 + 2, y1 - size * (1 + 1.15 * i), row)
+        return
     size = min(10, (y1 - y0) * 0.82)
     while size > 5 and stringWidth(text, "Helvetica", size) > x1 - x0 - 4:
         size -= 0.25
@@ -97,6 +108,12 @@ def fill(pdf_path, form, values):
                         c.setFont("Helvetica-Bold", 10)
                         c.drawCentredString(x, y - 3.4, "X")
                         placed.add((name, key))
+                elif isinstance(value, list):  # a box ruled into rows, one item per row
+                    step = (rect[3] - rect[1]) / len(value)
+                    for i, row in enumerate(value):
+                        if row:
+                            draw_text(c, (rect[0], rect[3] - step * (i + 1), rect[2], rect[3] - step * i), row, None, 0, False)
+                    placed.add((name, key))
                 else:
                     number = isinstance(value, int) and not isinstance(value, bool)
                     draw_text(c, rect, amount(value) if number else value, maxlen, flags, number)
@@ -135,6 +152,91 @@ def child_ssn(c, ret, fd, private):
     return ""
 
 
+def anyone_ssn(who, private):
+    """Digits for "taxpayer", "spouse" or "dependent 1"."""
+    if who in ("taxpayer", "spouse"):
+        return private.get(f"{who}_ssn") or ""
+    numbers, n = private.get("dependent_ssns") or [], int(who.split()[1])
+    return numbers[n - 1] if n <= len(numbers) else ""
+
+
+def in_three(tag, digits):
+    return {f"{tag}_{i}": x for i, x in enumerate((digits[:3], digits[3:5], digits[5:]), 1)}
+
+
+def provider_id(p, i, private):
+    numbers = private.get("care_provider_ids") or []
+    return "Tax-Exempt" if p.get("tax_exempt") else numbers[i] if i < len(numbers) else ""
+
+
+def form_8863(q, folder, head, private):
+    """Page 1 once, and page 2 for each student."""
+    out, mine = [], private.get("taxpayer_ssn") or ""
+    first = lines({k: x for k, x in q.items() if k != "students"}, ("8", "9", "18", "19"))
+    if "1" in first:
+        first.setdefault("8", 0)
+    for s in q["students"]:
+        v = {**first, "name": head["name"], **in_three("ssn", mine), "p2_name": head["name"], **in_three("p2_ssn", mine),
+             "student": f"{s['first']} {s['last']}", **in_three("student_ssn", anyone_ssn(s["student"], private)), **{k: s.get(k) for k in ("27", "28", "29", "30", "31")}}
+        for i, c in enumerate(s["schools"]):
+            v.update({f"school{i}_name": c["name"], f"school{i}_address": c["address"]})
+            for k, key in (("this", "form_1098t_this_year"), ("last", "form_1098t_last_year_box_7")):
+                v[f"school{i}_{k}_{'yes' if c[key] else 'no'}"] = True
+            v.update({f"school{i}_ein{j}": x for j, x in enumerate((c.get("ein") or "").replace("-", ""))})
+        for k, last in (("23", True), ("24", False), ("25", True), ("26", True)):
+            v[f"{k}_{'yes' if s[k] else 'no'}"] = True
+            if s[k] == last:        # this answer sends them straight to line 31
+                break
+        pages = fill(folder / "f8863.pdf", "f8863", v)
+        out += pages if not out else pages[1:]
+    return out
+
+
+def ruled(p, year):
+    """A care provider's name and address, split to fit the ruled boxes on Form 2441."""
+    m = re.fullmatch(r"(.+?), *([^,]+), *([A-Za-z]{2}) +(\d{5}(?:-\d{4})?)", p["address"].strip())
+    if not m:
+        return (p["name"], [p["address"], ""]) if year == "2025" else ([p["name"], ""], [p["address"], "", "", "", "", ""])
+    street, city, state, zip_code = m.groups()
+    if year == "2025":
+        return p["name"], [street, f"{city}, {state} {zip_code}"]
+    return [p["name"], ""], [street, "", "", city, state, zip_code]
+
+
+def form_2441(x, folder, head, private):
+    v = {**lines(x["lines"], ("3", "4", "5", "6", "11", "13", "14", "26")), **head, "deemed": x.get("deemed")}
+    if not x["providers"]:
+        v["p0_name"] = "None"
+    for i, p in enumerate(x["providers"]):
+        name, address = ruled(p, folder.name)
+        v.update({f"p{i}_name": name, f"p{i}_address": address, f"p{i}_id": provider_id(p, i, private), f"p{i}_paid": p["paid"], f"p{i}_employee_no": True})
+    for i, q in enumerate(x["people"]):
+        v.update({f"q{i}_first": q["first"], f"q{i}_last": q["last"], f"q{i}_ssn": anyone_ssn(q["who"], private), f"q{i}_cost": q["expenses"], f"q{i}_over_12": q["over_12"]})
+    return fill(folder / "f2441.pdf", "f2441", v)
+
+
+def form_8962(q, folder, head):
+    v = {**{k: x for k, x in q.items() if k != "rows" and (x or k in ("24", "25", "26"))}, **head}
+    for n, row in q["rows"].items():
+        v.update({f"{n}{c}": x for c, x in row.items()})
+    return fill(folder / "f8962.pdf", "f8962", v)
+
+
+def form_3506(x, L, folder, head, private):
+    v = {**{k: a for k, a in L.items() if k != "funds"}, **head}
+    for i, (what, a) in enumerate(L["funds"]):
+        v[f"fund{i}_what"], v[f"fund{i}_amt"] = what, a
+    for i, p in enumerate(x["providers"]):
+        v.update({f"p{i}_{k}": p[k] for k in ("name", "address", "phone", "care_address", "paid")})
+        v.update({f"p{i}_id": provider_id(p, i, private), f"p{i}_{p['kind']}": True})
+    for i, q in enumerate(x["people"]):
+        custody = q.get("custody_percent")
+        v.update({f"q{i}_first": q["first"], f"q{i}_last": q["last"], f"q{i}_ssn": anyone_ssn(q["who"], private), f"q{i}_cost": q["expenses"],
+                  f"q{i}_custody": f"{custody:g}" if custody else None})
+        v.update({f"q{i}_disabled": True} if q["cannot_care_for_self"] else {f"q{i}_born": q["_born"].strftime("%m/%d/%Y")})
+    return fill(folder / "2025-3506.pdf", "3506", v)
+
+
 def lines(d, zeros=()):
     return {k: v for k, v in d.items() if v or (k in zeros and v == 0)}
 
@@ -151,8 +253,8 @@ def dependents(fd, private):
 
 
 # The attachment sequence number printed at the top of each form.
-SEQUENCE = {"Form 1040": 0, "Schedule 1": 1, "Schedule 1-A": 1.1, "Schedule 2": 2, "Schedule A": 7, "Schedule B": 8, "Schedule C": 9, "Schedule D": 12, "Form 8949": 12.1,
-            "Schedule SE": 17, "Schedule EIC": 43, "Schedule 8812": 47, "Form 8889": 52, "Form 8995": 55, "Form 8959": 71, "Form 8960": 72}
+SEQUENCE = {"Form 1040": 0, "Schedule 1": 1, "Schedule 1-A": 1.1, "Schedule 2": 2, "Schedule 3": 3, "Schedule A": 7, "Schedule B": 8, "Schedule C": 9, "Schedule D": 12, "Form 8949": 12.1,
+            "Schedule SE": 17, "Form 2441": 21, "Schedule EIC": 43, "Schedule 8812": 47, "Form 8863": 50, "Form 8889": 52, "Form 8880": 54, "Form 8995": 55, "Form 8959": 71, "Form 8960": 72, "Form 8962": 73}
 
 
 def in_order(forms):
@@ -195,6 +297,17 @@ def federal_forms(ret, fd, private):
         out.append(("Schedule 1-A", fill(folder / "f1040s1a.pdf", "f1040s1a", {**lines(s1a, s1a), **head})))
     if fd["s2"]:
         out.append(("Schedule 2", fill(folder / "f1040s2.pdf", "f1040s2", {**lines(s2), **head, "8_box": bool(s2.get("8"))})))
+    if fd["s3"]:
+        out.append(("Schedule 3", fill(folder / "f1040s3.pdf", "f1040s3", {**lines(fd["s3"]), **head})))
+    x = fd["care"]
+    if x and (x["lines"].get("11") or "12" in x["lines"]):
+        out.append(("Form 2441", form_2441(x, folder, head, private)))
+    if fd["s8863"]:
+        out.append(("Form 8863", form_8863(fd["s8863"], folder, head, private)))
+    if fd["s8880"]:
+        out.append(("Form 8880", fill(folder / "f8880.pdf", "f8880", {**lines(fd["s8880"]), **head})))
+    if fd["s8962"]:
+        out.append(("Form 8962", form_8962(fd["s8962"], folder, head)))
     if fd["itemized"]:
         out.append(schedule_a_pages(fd, folder, head) if (folder / "f1040sa.pdf").exists() else ("Schedule A", placeholder("Schedule A", ret, [
             (n, fd["sa"].get(k, 0)) for n, k in SCHEDULE_A_NAMES if fd["sa"].get(k)])))
@@ -353,6 +466,8 @@ def california_forms(ret, fd, cd, private, folder):
     if cd["sca"]:
         out.append(("Schedule CA (540)", fill(folder / "2025-540-ca.pdf", "540-ca", {
             **lines(cd["sca"]), "1h_what": "HSA from employer" if cd["sca"]["1h_C"] else None, "name": " & ".join(full_name(p) for p in people.values()), "ssn": mine})))
+    if cd["care"]:
+        out.append(("FTB 3506", form_3506(fd["care"], cd["care"], folder, {"name": " & ".join(full_name(p) for p in people.values()), "ssn": mine}, private)))
     for who, x in cd["early"].items():
         p = people[who]
         out.append(("FTB 3805P", fill(folder / "2025-3805p.pdf", "3805p", {
@@ -429,6 +544,8 @@ def cover(ret, result, index, today, draft=False):
                            ("TOPPADDING", (0, 0), (-1, -1), 9), ("BOTTOMPADDING", (0, 0), (-1, -1), 11)]))
     story.append(t)
     rows = [("Wages", F["1a"])] if fd["w2s"] else []
+    if F["1e"]:
+        rows.append(("Child care benefits from work, taxable part", F["1e"]))
     rows += [(n, F[k]) for n, k in (("Interest", "2b"), ("Dividends", "3b"), ("Capital gain or loss" if fd["sd"] else "Capital gain distributions", "7a")) if F[k]]
     rows += [(n, F[k]) for n, k in (("IRA withdrawals, taxable part", "4b"), ("Pensions and 401(k)s, taxable part", "5b"), ("Social Security, taxable part", "6b")) if F[k]]
     if fd["s1"]:
@@ -445,8 +562,13 @@ def cover(ret, result, index, today, draft=False):
     if F.get("13a"):
         rows.append(("Qualified business income deduction (line 13a)", F["13a"]))
     rows += [("Taxable income (line 15)", F["15"]), ("Tax before credits (line 16)", F["16"])]
+    if F["17"]:
+        rows.append(("Marketplace insurance help to pay back (line 17)", F["17"]))
     if F["19"]:
         rows.append(("Child and dependent credits (line 19)", F["19"]))
+    if fd["s3"]:
+        rows += [(n, fd["s3"][k]) for n, k in (("Child care credit (Schedule 3, line 2)", "2"), ("Education credit (Schedule 3, line 3)", "3"),
+                                               ("Saver's credit (Schedule 3, line 4)", "4")) if fd["s3"][k]]
     if F["23"]:
         extra = [n for n, k in (("self-employment", "4"), ("early withdrawal", "8"), ("HSA", "18"), ("extra Medicare", "11"), ("investment income", "12")) if fd["s2"].get(k)]
         rows.append((f"Other taxes: {', '.join(extra)} (line 23)", F["23"]))
@@ -457,6 +579,10 @@ def cover(ret, result, index, today, draft=False):
         rows.append(("Earned income credit (line 27a)", F["27a"]))
     if F["28"]:
         rows.append(("Refundable child tax credit (line 28)", F["28"]))
+    if F["29"]:
+        rows.append(("Refundable education credit (line 29)", F["29"]))
+    if fd["s3"]:
+        rows += [(n, fd["s3"][k]) for n, k in (("Marketplace premium credit (Schedule 3, line 9)", "9"), ("Extra Social Security tax withheld (Schedule 3, line 11)", "11")) if fd["s3"][k]]
     if draft:       # these lines were renumbered
         rows = [(n.replace("(line 13a)", "(line 13b)").replace("(line 24)", "(line 24a)"), x) for n, x in rows]
         waiting = fd["data"]["estimate_only"]
@@ -467,6 +593,8 @@ def cover(ret, result, index, today, draft=False):
         L = cd["f540"]
         rows = [("California adjusted gross income (line 17)", L["17"]), (("Itemized" if cd["itemized"] else "Standard") + " deduction (line 18)", L["18"]),
                 ("Taxable income (line 19)", L["19"]), ("Total tax (line 64)", L["64"]), ("Tax already paid (line 78)", L["78"])]
+        if L["40"]:
+            rows.insert(3, ("Child care credit (line 40)", L["40"]))
         if L["46"]:
             rows.insert(3, ("Renter's credit (line 46)", L["46"]))
         if L["63"]:
@@ -502,6 +630,13 @@ def by_hand(private, people, deps, bank, where, more=False):
     return out
 
 
+def care_ids(fd, private, where):
+    x = fd["care"]
+    if x and not all(provider_id(p, i, private) for i, p in enumerate(x["providers"])):
+        return [f"<b>Write in each care provider's tax number</b> on {where}, and the number of each person cared for. Form W-10 or the year-end statement has it."]
+    return []
+
+
 def federal_steps(ret, fd, pages, names, private, today):
     F, data = fd["f1040"], fd["data"]
     group = next(g for g in data["mail"]["groups"] if ret["address"]["state"] in g["states"])
@@ -514,6 +649,7 @@ def federal_steps(ret, fd, pages, names, private, today):
                  "They go near the top of Form 1040, in the dependents section, and at the top of each schedule."
                  + (" Each child's number also goes on Schedule EIC, line 2." if fd["eic"]["children"] else ""),
                  not all(child_ssn(c, ret, fd, private) for c in fd["eic"]["children"]))
+    s += care_ids(fd, private, "Form 2441, line 1")
     s.append("<b>Sign and date Form 1040, page 2,</b> in ink. " + ("Both spouses must sign. " if joint else "") + "An unsigned return gets sent back.")
     if fd["w2s"]:
         s.append("<b>Attach the federal copy (Copy B) of every W-2</b> to the front of Form 1040. Attach any 1099 that shows federal tax withheld.")
@@ -549,6 +685,7 @@ def california_steps(ret, fd, cd, pages, names, private, today):
     s = [f"<b>Print packet pages {pages}.</b> California needs all six sides of Form 540, even blank ones. Don't mail this page.",
          "<b>Check every number</b> against your own forms and records."]
     s += by_hand(private, fd["people"], fd["deps"], "on Side 5, line 116" if L["115"] else "", "They go at the top of every side of Form 540, and in the dependents section on Side 2.")
+    s += care_ids(fd, private, "form FTB 3506, line 1e") if cd["care"] else []
     s.append("<b>Sign and date Form 540 on Side 6,</b> in ink. " + ("Both spouses must sign." if joint else ""))
     if fd["w2s"]:
         s.append("<b>Attach the state copy of every W-2</b> to the lower front of Form 540. Attach any 1099 that shows California tax withheld.")
@@ -577,7 +714,7 @@ def form_1040x(ret, fd, change, private):
     you, sp = people["taxpayer"], people.get("spouse")
     v = {"year": str(ret["tax_year"]), "first": given(you), "last": surname(you), "ssn": private.get("taxpayer_ssn"), "street": addr["street"],
          "apt": addr.get("apt"), "city": addr["city"], "state": addr["state"], "zip": addr["zip"], fd["status"]: True, "method": L["method"],
-         "from_8812": bool(L["15"][0] or L["15"][2]), "lived_apart": ret.get("married_but_lived_apart"), "occupation": you["occupation"],
+         **{f"from_{n}": n in change["credits_from"] for n in ("8812", "8863", "8962")}, "lived_apart": ret.get("married_but_lived_apart"), "occupation": you["occupation"],
          "phone": you.get("phone"), "email": you.get("email")}
     if sp:
         v.update(sp_first=given(sp), sp_last=surname(sp), sp_ssn=private.get("spouse_ssn"), sp_occupation=sp["occupation"])
@@ -621,8 +758,8 @@ def amended_cover(ret, fd, change, today):
              para(f"{escape(' and '.join(full_name(p) for p in fd['people'].values()))}. Prepared {today:%B} {today.day}, {today.year}.", SMALL),
              Spacer(1, 10), t, para("What changed", H2)]
     names = (("1", "Adjusted gross income"), ("2", "Standard or itemized deduction"), ("4a", "Business income deduction"), ("4b", "Schedule 1-A deductions"),
-             ("5", "Taxable income"), ("6", "Tax"), ("7", "Credits"), ("10", "Other taxes"), ("11", "Total tax"), ("12", "Withheld"),
-             ("13", "Estimated payments"), ("14", "Earned income credit"), ("15", "Refundable child tax credit"))
+             ("5", "Taxable income"), ("6", "Tax"), ("7", "Credits"), ("10", "Other taxes"), ("11", "Total tax"), ("12", "Withheld, with extra Social Security tax"),
+             ("13", "Estimated payments"), ("14", "Earned income credit"), ("15", "Other refundable credits"))
     rows = [[para(x, ROW) for x in ("Form 1040-X line", "As filed", "Change", "Corrected")]]
     rows += [[para(f"{name} (line {n})", ROW)] + [para(f'<para align="right">{amount(x)}</para>', ROW) for x in L[n]] for n, name in names if L[n][1]]
     table = Table(rows, colWidths=[264, 80, 80, 80])

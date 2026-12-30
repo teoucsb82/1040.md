@@ -54,6 +54,7 @@ Finish with three short lists: matches, differences (with dollar amounts), and w
 - `amend`: only for an amended return.
 - `filed_on`: the date they filed. `paid`: tax paid with the return or later, without penalties or interest.
 - `changed_since_filing`: true if the IRS changed the return or it was amended before. Then `lines` must hold the changed figures, not the original ones. An IRS notice or account transcript shows them.
+- Lines 29 and 31 are needed too, if they aren't blank. With line 31, add `schedule_3` to `amend`: lines 9 and 11 of the filed Schedule 3, such as `{"9": 0, "11": 862}`.
 - `dependents`: how many were on the filed return. `children` lived with them more than half the year.
 - `explanation`: what changed and why, in their words. It goes on the form, so read it back.
 
@@ -76,4 +77,4 @@ That writes `2025-amended-packet.pdf`: a cover sheet, mailing steps, Form 1040-X
 
 **State returns** aren't in the packet. If the federal return changes, the state one may too. California uses a corrected Form 540 with the amended box checked, plus Schedule X.
 
-**It stops** when part of the refund went to the next year's tax, the filed return had other refundable credits, or the due date hasn't passed. A tax professional or IRS VITA (irs.gov/vita) can help with those.
+**It stops** when part of the refund went to the next year's tax, the filed return had an adoption credit or unusual Schedule 3 payments, or the due date hasn't passed. A tax professional or IRS VITA (irs.gov/vita) can help with those.

@@ -57,12 +57,8 @@
     "rental_or_k1_income": false,
     "other_income": false,
     "foreign_accounts_or_income": false,
-    "marketplace_insurance": false,
-    "child_or_dependent_care": false,
-    "education_costs": false,
     "other_adjustments": false,
     "retirement_account_penalty": false,
-    "retirement_savers_credit": false,
     "energy_or_vehicle_credits": false,
     "household_employee": false,
     "unreported_tips": false,
@@ -183,5 +179,8 @@
   "tax_exempt_interest": [],
   "hsa": [],
   "state_refund": {},
+  "education": [],
+  "care": {},
+  "marketplace": {},
   "adjustments": {}
 }

@@ -2,6 +2,21 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.10.0 (2026-12-29)
+
+Covers college, child care and Marketplace insurance, for 2025 returns and 2026 drafts.
+
+- American opportunity and lifetime learning credits (Form 8863). The script picks one for each student
+- Child and dependent care credit, and money from a dependent care plan at work (Form 2441). California's version is form FTB 3506
+- Marketplace insurance from Form 1095-A, with the credit or the amount to pay back (Form 8962)
+- Saver's credit (Form 8880). The skill asks about it when it looks possible
+- Extra Social Security tax withheld by two or more employers now comes back, on Schedule 3
+- Amended returns can add or change these credits
+- **Saved answers from 0.9.0 need new entries:** `education`, `care` and `marketplace`. `prepare.py` names each one that's missing, and `return-format.md` describes them
+- California needs one more form, so run `setup_california.py` again
+
+It still stops for a household employee, a policy shared with another family, and months when someone could have had other coverage.
+
 ## 0.9.0 (2026-12-29)
 
 Covers retirement income, Social Security, unemployment and health savings accounts, for 2025 returns and 2026 drafts.

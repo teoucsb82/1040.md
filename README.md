@@ -65,7 +65,7 @@ Open `sample/2025-tax-packet.pdf`. It should look like this:
 
 ## What it covers
 
-W-2 jobs, gig work, freelancing and reselling, crypto sales and rewards, interest and dividends, stock and fund sales, retirement income, Social Security, unemployment, health savings accounts, standard or itemized deductions, student loan interest, IRA contributions, the child tax credit, the earned income credit, and the new 2025 deductions for tips, overtime, car loan interest and age 65+. It asks which states you lived or worked in. So far it can prepare California, for full-year residents with income over $32,900. If you need another state, or split the year between two, you still get the federal return.
+W-2 jobs, gig work, freelancing and reselling, crypto sales and rewards, interest and dividends, stock and fund sales, retirement income, Social Security, unemployment, health savings accounts, standard or itemized deductions, student loan interest, IRA contributions, college and child care credits, Marketplace insurance (Form 1095-A), the saver's credit, the child tax credit, the earned income credit, and the new 2025 deductions for tips, overtime, car loan interest and age 65+. It asks which states you lived or worked in. So far it can prepare California, for full-year residents with income over $32,900. If you need another state, or split the year between two, you still get the federal return.
 
 If your return needs something else, it stops and says so.
 
@@ -77,12 +77,8 @@ If your return needs something else, it stops and says so.
 - Rental, royalty, partnership, trust or S corporation income
 - Other income: gambling, prizes, jury pay, canceled debt, alimony and so on
 - Foreign bank accounts, foreign trusts or foreign income
-- Marketplace health insurance (Form 1095-A, Form 8962)
-- Child or dependent care expenses or benefits (Form 2441)
-- College tuition, scholarships or a 1098-T (Form 8863)
 - Self-employed health insurance or retirement plans, alimony paid, an early withdrawal penalty from a bank, or military moving costs
 - A missed required withdrawal, too much put into a retirement account, or a taxable 529, Coverdell or ABLE withdrawal (Form 5329)
-- Eligible for the saver's credit (Form 8880)
 - Home energy or clean vehicle credits
 - Paid a nanny or other household employee (Schedule H)
 - Tips not reported to an employer (Form 4137)
@@ -106,7 +102,7 @@ If your return needs something else, it stops and says so.
 
 **TurboTax Desktop:** you also get a `.txf` file to import. It doesn't carry everything, so the skill lists what to type in yourself. TurboTax Online can't read it. Not tested in TurboTax itself yet, so [tell us](https://github.com/teoucsb82/1040.md/issues) how it goes.
 
-**Coming next:** filing for tax year 2026, then education, child care and Marketplace insurance credits, then corporations and LLCs. The [roadmap](ROADMAP.md) has the full list.
+**Coming next:** filing for tax year 2026, then corporations and LLCs, then more states. The [roadmap](ROADMAP.md) has the full list.
 
 ## Before you use it
 
@@ -126,9 +122,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 ## Changelog
 
 <!-- auto:changelog -->
+- **0.10.0 (2026-12-29):** Covers college, child care and Marketplace insurance, for 2025 returns and 2026 drafts.
 - **0.9.0 (2026-12-29):** Covers retirement income, Social Security, unemployment and health savings accounts, for 2025 returns and 2026 drafts.
 - **0.8.0 (2026-12-29):** Checks a 2025 return that was filed or prepared elsewhere, and prepares amended returns.
-- **0.7.0 (2026-12-29):** Makes draft returns for tax year 2026, adds up receipts, and looks for deductions you may have missed.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->

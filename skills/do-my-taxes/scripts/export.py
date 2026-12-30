@@ -8,15 +8,15 @@ from decimal import Decimal as D
 from engine import SKILL, money
 
 LABELS = {
-    "Form 1040": ("f1040", {"1a": "Wages from W-2 box 1", "1z": "Total of lines 1a to 1h", "2a": "Tax-exempt interest", "2b": "Taxable interest", "4a": "IRA distributions, total", "4b": "IRA distributions, taxable", "5a": "Pensions and annuities, total",
+    "Form 1040": ("f1040", {"1a": "Wages from W-2 box 1", "1e": "Taxable dependent care benefits", "1z": "Total of lines 1a to 1h", "2a": "Tax-exempt interest", "2b": "Taxable interest", "4a": "IRA distributions, total", "4b": "IRA distributions, taxable", "5a": "Pensions and annuities, total",
                             "5b": "Pensions and annuities, taxable", "6a": "Social Security benefits, total", "6b": "Social Security benefits, taxable", "3a": "Qualified dividends",
                             "3b": "Ordinary dividends", "8": "Additional income from Schedule 1", "10": "Adjustments from Schedule 1",
                             "13a": "Qualified business income deduction", "7a": "Capital gain or loss. Check box 7b if there is no Schedule D", "9": "Total income",
                             "11a": "Adjusted gross income", "11b": "Adjusted gross income", "12e": "Standard or itemized deduction",
                             "13b": "Additional deductions from Schedule 1-A", "14": "Total deductions", "15": "Taxable income", "16": "Tax",
-                            "18": "Line 16 plus line 17", "19": "Child tax credit or credit for other dependents", "21": "Total credits", "22": "Tax after credits",
+                            "17": "Amount from Schedule 2, line 3", "18": "Line 16 plus line 17", "19": "Child tax credit or credit for other dependents", "20": "Credits from Schedule 3", "21": "Total credits", "22": "Tax after credits",
                             "23": "Other taxes from Schedule 2", "24": "Total tax", "25a": "Federal tax withheld, W-2s", "25b": "Federal tax withheld, 1099s", "25c": "Additional Medicare Tax withheld", "25d": "Total withheld",
-                            "26": "Estimated tax payments", "27a": "Earned income credit", "28": "Additional child tax credit", "32": "Refundable credits", "33": "Total payments",
+                            "26": "Estimated tax payments", "27a": "Earned income credit", "28": "Additional child tax credit", "29": "Refundable American opportunity credit", "31": "Payments and credits from Schedule 3", "32": "Refundable credits", "33": "Total payments",
                             "34": "Overpaid", "35a": "Refund", "37": "Amount you owe"}),
     "Schedule 1": ("s1", None),
     "Schedule 1-A": ("s1a", None),
@@ -24,13 +24,17 @@ LABELS = {
     "Schedule A": ("sa", None),
     "Schedule D": ("sd", None),
     "Schedule 8812": ("s8812", None),
+    "Schedule 3": ("s3", None),
+    "Form 8863": ("s8863", None),
+    "Form 8880": ("s8880", None),
+    "Form 8962": ("s8962", None),
     "Form 8959": ("s8959", None),
     "Form 8960": ("s8960", None),
     "Form 8995": ("s8995", None),
     "Form 540": ("f540", {"7": "Personal exemption", "8": "Blind exemption", "9": "Senior exemption", "10": "Dependent exemptions", "11": "Exemption amount",
                           "12": "State wages", "13": "Federal AGI", "14": "Subtractions from Schedule CA", "15": "Line 13 minus line 14",
                           "17": "California AGI", "18": "Standard or itemized deduction", "19": "Taxable income", "31": "Tax", "32": "Exemption credits",
-                          "33": "Tax after exemption credits", "35": "Tax", "46": "Renter's credit", "47": "Total credits", "48": "Tax after credits", "63": "Other taxes: early withdrawals (FTB 3805P)", "16": "Additions from Schedule CA",
+                          "33": "Tax after exemption credits", "35": "Tax", "40": "Child care credit (FTB 3506)", "46": "Renter's credit", "47": "Total credits", "48": "Tax after credits", "63": "Other taxes: early withdrawals (FTB 3805P)", "16": "Additions from Schedule CA",
                           "64": "Total tax", "71": "California tax withheld", "72": "Estimated payments", "78": "Total payments", "91": "Use tax",
                           "93": "Payments balance", "94": "Use tax balance", "95": "Payments after penalty", "97": "Overpaid tax", "99": "Overpaid tax available",
                           "100": "Tax due", "111": "Amount you owe", "114": "Total amount due", "115": "Refund"}),
@@ -50,7 +54,8 @@ def line_sheet(result):
     for r in fd["sales"]:
         w.writerow(["Form 8949", f"box {r['box']}", f"{r['a']}; acquired {r['b'] or 'see statement'}; sold {r['c'] or 'see statement'}; "
                     f"proceeds {r['d']}; cost {r['e']}; code {r['f'] or 'none'}; adjustment {r['g']}", r["h"]])
-    for form, parts in (("Schedule C", fd["sc"]), ("Schedule SE", fd["se"].values()), ("Form 8889", fd["hsa"].values())):
+    for form, parts in (("Schedule C", fd["sc"]), ("Schedule SE", fd["se"].values()), ("Form 8889", fd["hsa"].values()),
+                        ("Form 2441", [fd["care"]["lines"]] if fd["care"] else []), ("FTB 3506", [cd["care"]] if cd and cd["care"] else [])):
         for n, part in enumerate(parts, 1):
             title = f"{form} #{n}" if len(parts) > 1 else form
             for line, value in part.items():
@@ -58,6 +63,13 @@ def line_sheet(result):
                     w.writerow([title, line, "", value])
             for what, amount in part.get("other", ()):
                 w.writerow([title, "Part V", what, amount])
+    for s in (fd["s8863"] or {}).get("students", ()):
+        for line in ("27", "28", "29", "30", "31"):
+            if s.get(line):
+                w.writerow([f"Form 8863, {s['first']}", line, "", s[line]])
+    for n, row in (fd["s8962"] or {}).get("rows", {}).items():
+        for column, value in row.items():
+            w.writerow(["Form 8962", n, f"column {column}", value])
     for form, (key, labels) in LABELS.items():
         if key == "sa" and not (fd["itemized"] or (cd and cd["itemized"])):
             continue
@@ -120,6 +132,8 @@ def opentaxsolver_1040(ret, fd):
         values.update({f"S1_{k}": fd["s1"].get(k) for k in ("1", "3", "7", "8f", "8v", "11", "13", "15", "20")})
         values["S1_21"] = ret["adjustments"].get("student_loan_interest")       # it works out the limit itself
     values["L13a"] = F.get("13a")
+    values.update({"L1e": F["1e"], "L29": F["29"], "S2_1a": F["17"]})
+    values.update({f"S3_{k}": (fd["s3"] or {}).get(k) for k in ("2", "3", "4", "9", "11")})
     if fd["s2"]:
         values.update({f"S2_{k}": fd["s2"].get(k) for k in ("4", "8", "17c")})
         values.update({"S2_11": fd["s2"]["11"], "S2_12": fd["s2"]["12"]})
@@ -217,9 +231,12 @@ def turbotax_txf(ret, result, today):
     if fd["s1"] and fd["s1"]["8v"]:
         by_hand.append("crypto rewards (Schedule 1, line 8v)")
     for key, what in (("retirement_income", "each 1099-R"), ("ssa_1099", "Social Security (SSA-1099)"), ("unemployment", "unemployment (1099-G)"), ("state_refund", "the state tax refund"),
-                      ("tax_exempt_interest", "tax-exempt interest"), ("hsa", "health savings accounts (Form 8889)"), ("adjustments", "student loan interest, teacher expenses and IRA contributions")):
+                      ("tax_exempt_interest", "tax-exempt interest"), ("hsa", "health savings accounts (Form 8889)"), ("adjustments", "student loan interest, teacher expenses and IRA contributions"), ("education", "college costs (Form 8863)"),
+                      ("care", "child care (Form 2441)"), ("marketplace", "Marketplace insurance (Form 1095-A)")):
         if ret[key]:
             by_hand.append(what)
+    if fd["s8880"]:
+        by_hand.append("the saver's credit questions (Form 8880)")
     if fd["s1a"]:
         by_hand.append("tips, overtime, car loan and age 65+ deductions (Schedule 1-A)")
     paid = ret.get("estimated_payments") or {}
