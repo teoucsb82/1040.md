@@ -1,0 +1,74 @@
+{
+  "year": 2026,
+  "estimate_only": {
+    "why": "The IRS hasn't posted the final 2026 Form 1040 instructions, Schedule 3-A, Schedule A, Form 8949 or Form 8995 yet (checked December 29, 2026).",
+    "unknown": "Schedule 3-A can lower the earned income credit and the refundable child tax credit. Its rules aren't out, so this estimate doesn't apply it."
+  },
+  "due_date": "2027-04-15",
+  "sources": {
+    "inflation_adjusted_amounts": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "form_1040": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
+    "schedule_1a": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+    "schedule_8812": "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf",
+    "schedule_se": "https://www.irs.gov/pub/irs-pdf/f1040sse.pdf",
+    "form_8959": "https://www.irs.gov/pub/irs-pdf/f8959.pdf",
+    "new_rules_for_2026": "https://www.irs.gov/pub/irs-pdf/p505.pdf",
+    "mileage": "https://www.irs.gov/tax-professionals/standard-mileage-rates",
+    "charity": "26 USC 170(b)(1)(I) and 170(p)",
+    "mortgage_insurance": "26 USC 163(h)(3)(E) and (F)",
+    "state_tax_cap": "26 USC 164(b)(7)",
+    "minimum_business_deduction": "26 USC 199A(i)",
+    "contractor_reports": "26 USC 6041(a)"
+  },
+  "standard_deduction": {"single": 16100, "mfj": 32200, "qss": 32200, "hoh": 24150},
+  "extra_standard_deduction": {"single": 2050, "hoh": 2050, "mfj": 1650, "qss": 1650},
+  "dependent_standard_deduction": {"minimum": 1350, "earned_income_add": 450},
+  "born_before_for_65": "1962-01-02",
+  "brackets": {
+    "single": [[0, 10], [12400, 12], [50400, 22], [105700, 24], [201775, 32], [256225, 35], [640600, 37]],
+    "mfj": [[0, 10], [24800, 12], [100800, 22], [211400, 24], [403550, 32], [512450, 35], [768700, 37]],
+    "qss": [[0, 10], [24800, 12], [100800, 22], [211400, 24], [403550, 32], [512450, 35], [768700, 37]],
+    "hoh": [[0, 10], [17700, 12], [67450, 22], [105700, 24], [201750, 32], [256200, 35], [640600, 37]]
+  },
+  "tax_table_below": 100000,
+  "capital_gain_thresholds": {
+    "single": [49450, 545500], "mfj": [98900, 613700], "qss": [98900, 613700], "hoh": [66200, 579600]
+  },
+  "schedule_1a": {
+    "tips_cap": 25000, "overtime_cap": {"mfj": 25000, "other": 12500},
+    "tips_overtime_phaseout": {"mfj": 300000, "other": 150000},
+    "car_loan_cap": 10000, "car_loan_phaseout": {"mfj": 200000, "other": 100000},
+    "senior_amount": 6000, "senior_phaseout": {"mfj": 150000, "other": 75000}
+  },
+  "child_credit": {
+    "per_child": 2200, "per_other_dependent": 500, "refundable_per_child": 1700,
+    "phaseout": {"mfj": 400000, "other": 200000}, "earned_income_floor": 2500,
+    "child_born_after": "2009-12-31"
+  },
+  "eitc": {
+    "rate": [7.65, 34, 40, 45], "phaseout_rate": [7.65, 15.98, 21.06, 21.06],
+    "earned_income_amount": [8680, 13020, 18290, 18290], "maximum": [664, 4427, 7316, 8231],
+    "phaseout_starts": {"mfj": [18140, 31160, 31160, 31160], "other": [10860, 23890, 23890, 23890]},
+    "limits": {"mfj": [26820, 58863, 65899, 70244], "other": [19540, 51593, 58629, 62974]},
+    "investment_income_limit": 12200,
+    "childless_born_after": "1961-12-31", "childless_born_before": "2002-01-02"
+  },
+  "social_security_wage_base": 184500,
+  "additional_medicare_threshold": {"mfj": 250000, "other": 200000},
+  "niit_threshold": {"mfj": 250000, "qss": 250000, "other": 200000},
+  "max_agi_supported": 500000,
+  "kiddie_tax_unearned_limit": 2700,
+  "schedule_b_threshold": 1500,
+  "schedule_c": {"mileage": [{"through": "2026-06-30", "cents": 72.5}, {"through": "2026-12-31", "cents": 76}], "meals_percent": 50, "home_office_feet": 300, "home_office_rate": 5},
+  "qbi_threshold": {"mfj": 403500, "other": 201750},
+  "qbi_minimum": {"deduction": 400, "income": 1000},
+  "schedule_a": {"medical_floor_percent": 7.5, "salt_cap": 40400, "charity_floor_percent": 0.5,
+    "mortgage_insurance_phaseout": 100000, "noncash_without_form_8283": 500, "charity_unlimited_percent": 20},
+  "charity_without_itemizing": {"mfj": 2000, "other": 1000},
+  "w2_deduction_codes": {"TP": "qualified_tips", "TT": "qualified_overtime"},
+  "capital_loss_limit": 3000,
+  "additional_medicare": {"rate": 0.9, "withheld_over": 200000},
+  "niit_rate": 3.8,
+  "amt": {"exemption": {"mfj": 140200, "qss": 140200, "other": 90100}, "rate_change": 244500, "low": 26, "high": 28, "less": 4890},
+  "mail": {"groups": [{"states": ["AK","AL","AR","AZ","CA","CO","CT","DC","DE","FL","GA","HI","IA","ID","IL","IN","KS","KY","LA","MA","MD","ME","MI","MN","MO","MS","MT","NC","ND","NE","NH","NJ","NM","NV","NY","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VA","VT","WA","WI","WV","WY"]}]}
+}

@@ -214,6 +214,9 @@ def business_income_deduction(ret, side, dividends, taxable, gain, status, fed, 
     L["13"] = max(0, taxable - gain)
     L["14"] = dollars(D(L["13"]) / 5)
     L["15"] = min(L["10"], L["14"])
+    least = fed.get("qbi_minimum")
+    if least and cs and L["4"] >= least["income"]:
+        L["15"] = max(L["15"], least["deduction"])
     L["16"] = max(0, L["3"] - L["2"])
     if L["16"]:
         notes.append(f"Business loss carried forward for the business income deduction: ${L['16']:,} (Form 8995, line 16). Keep it for next year.")

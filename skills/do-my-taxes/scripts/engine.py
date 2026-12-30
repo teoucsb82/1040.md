@@ -130,6 +130,9 @@ def check_input(ret, fed):
         p["_born"] = day(p.get("birth_date"), f"{who}.birth_date")
         for k in ("blind", "can_be_claimed_as_dependent"):
             flag(p, k, who)
+        if fed["year"] >= 2026 and not flag(p, "citizen_or_authorized_to_work", who):
+            raise Unsupported("Form 1040 now asks whether each person is a US citizen, a national or authorized to work here. A \"no\" can change "
+                              "which credits are allowed, and this skill doesn't handle that.")
     addr = ret.get("address") or {}
     for k in ("street", "city", "state", "zip"):
         if not addr.get(k):
@@ -174,7 +177,7 @@ def check_input(ret, fed):
         for box, why in (("box8", "allocated tips"), ("box10", "dependent care benefits"), ("box11", "nonqualified plans")):
             if money(w.get(box)):
                 raise Unsupported(f"{name}: {box} ({why}) isn't supported.")
-        bad = sorted(set(w.get("box12") or {}) - BOX12_OK)
+        bad = sorted(set(w.get("box12") or {}) - BOX12_OK - set(fed.get("w2_deduction_codes", ())))
         if bad:
             raise Unsupported(f"{name}: box 12 code {', '.join(bad)} isn't supported.")
         if w.get("statutory_employee"):
@@ -261,6 +264,8 @@ def schedule_1a(ret, agi, status, people, w2s, fed):
         for tag, loan in zip("ab", loans):
             if len(str(loan.get("vin", ""))) != 17:
                 raise InputError("Each car loan needs the 17-character VIN.")
+            if fed["year"] >= 2026 and not (flag(loan, "first_owner", "car_loans") and flag(loan, "assembled_in_us", "car_loans")):
+                raise InputError("Car loan interest only counts for a new vehicle assembled in the US. Leave this loan out.")
             L[f"22{tag}_vin"] = loan["vin"].upper()
             L[f"22{tag}"] = dollars(money(loan.get("interest"), "car loan interest"))
         L["23"] = L["22a"] + L.get("22b", 0)
@@ -426,7 +431,7 @@ def earned_income_credit(ret, agi, earned, investment, status, people, deps, fed
 
 
 ITEMIZED = ("medical_expenses", "other_state_income_tax", "sales_tax", "real_estate_tax", "personal_property_tax",
-            "mortgage_interest", "points_not_on_1098", "charity_cash", "charity_noncash")
+            "mortgage_interest", "points_not_on_1098", "mortgage_insurance", "charity_cash", "charity_noncash")
 
 
 def schedule_a(ret, agi, w2s, payers, fed):
@@ -439,7 +444,9 @@ def schedule_a(ret, agi, w2s, payers, fed):
     if unknown:
         raise InputError(f"itemized_deductions has names this skill doesn't know: {', '.join(unknown)}.")
     v = {k: money(x.get(k), f"itemized_deductions.{k}") for k in ITEMIZED}
-    if v["mortgage_interest"] or v["points_not_on_1098"]:
+    if v["mortgage_insurance"] and "mortgage_insurance_phaseout" not in rules:
+        raise InputError(f"Mortgage insurance isn't deductible for {fed['year']}. Leave mortgage_insurance out.")
+    if v["mortgage_interest"] or v["points_not_on_1098"] or v["mortgage_insurance"]:
         if not flag(x, "mortgage_within_limits", "itemized_deductions"):
             raise Unsupported("The mortgage interest is limited, so it has to be worked out with Publication 936.")
     if v["charity_noncash"] > rules["noncash_without_form_8283"]:
@@ -461,9 +468,15 @@ def schedule_a(ret, agi, w2s, payers, fed):
     L["5d"] = L["5a"] + L["5b"] + L["5c"]
     L["5e"] = L["7"] = min(L["5d"], rules["salt_cap"])
     L["8a"], L["8c"] = dollars(v["mortgage_interest"]), dollars(v["points_not_on_1098"])
-    L["8e"] = L["10"] = L["8a"] + L["8c"]
+    if v["mortgage_insurance"]:
+        over = max(0, agi - rules["mortgage_insurance_phaseout"])
+        tenths = min(10, -(-over // 1000))                          # 10% less for each $1,000 or part of it
+        L["8d"] = dollars(v["mortgage_insurance"] * (10 - tenths) / 10)
+    L["8e"] = L["10"] = L["8a"] + L["8c"] + L.get("8d", 0)
     L["11"], L["12"] = dollars(v["charity_cash"]), dollars(v["charity_noncash"])
     L["14"] = L["11"] + L["12"]
+    if rules.get("charity_floor_percent"):
+        L["14"] = max(0, L["14"] - dollars(D(max(0, agi)) * D(rules["charity_floor_percent"]) / 100))
     L["17"] = L.get("4", 0) + L["7"] + L["10"] + L["14"]
     return L
 
@@ -693,16 +706,25 @@ def federal(ret, notes):
         std = min(dep_base, std)
     F["12e"] = std + boxes * fed["extra_standard_deduction"][status]
     sa = schedule_a(ret, agi, w2s, interest + dividends, fed)
-    itemized = sa["17"] > F["12e"]
+    gifts = 0
+    if "charity_without_itemizing" in fed:
+        gifts = min(sa["11"], by_status(fed["charity_without_itemizing"], status))
+    itemized = sa["17"] > F["12e"] + gifts
     if itemized:
-        F["12e"] = sa["17"]
+        F["12e"], gifts = sa["17"], 0
+    if gifts:
+        F["12f"] = gifts
 
+    for code, key in fed.get("w2_deduction_codes", {}).items():
+        shown = sum((money((w.get("box12") or {}).get(code)) for w in w2s), D(0))
+        if shown and key not in (ret.get("extra_deductions") or {}):
+            raise InputError(f"W-2 box 12 has code {code}, so extra_deductions.{key} is probably missing. Enter it, because it lowers the tax.")
     s1a = schedule_1a(ret, agi, status, people, w2s, fed)
     F["13b"] = s1a["38"] if s1a else 0
     gain = F["7a"] if sd is None else max(0, min(sd["15"], sd["16"]))
-    s8995 = business.business_income_deduction(ret, side, dividends, max(0, F["11b"] - F["12e"] - F["13b"]), F["3a"] + gain, status, fed, notes)
+    s8995 = business.business_income_deduction(ret, side, dividends, max(0, F["11b"] - F["12e"] - gifts - F["13b"]), F["3a"] + gain, status, fed, notes)
     F["13a"] = s8995["15"] if s8995 else 0
-    F["14"] = F["12e"] + F["13a"] + F["13b"]
+    F["14"] = F["12e"] + gifts + F["13a"] + F["13b"]
     F["15"] = max(0, F["11b"] - F["14"])
     if sd and not sd.get("20_yes"):
         sd["22_yes" if F["3a"] else "22_no"] = True
@@ -936,11 +958,15 @@ def compute(ret):
     notes = []
     fd = federal(ret, notes)
     result = {"federal": fd, "california": None, "state_stops": {}, "notes": notes}
+    if "estimate_only" in fd["data"] and (fd["f1040"]["27a"] or fd["f1040"]["28"]):
+        notes.append(fd["data"]["estimate_only"]["unknown"])
     for code, residency in check_states(ret, fd["data"], notes).items():
         try:
             if code != "CA":
                 raise Unsupported("This skill only prepares California state returns so far. The state's own tax site has the forms, "
                                   "and may have free filing.")
+            if not (SKILL / "data" / str(ret["tax_year"]) / "california.json").exists():
+                raise Unsupported(f"California hasn't posted its {ret['tax_year']} forms and amounts yet.")
             if residency != "full_year":
                 raise Unsupported("Part-year residents and nonresidents file Form 540NR, which this skill doesn't prepare yet.")
             if not isinstance(ret.get("california"), dict):

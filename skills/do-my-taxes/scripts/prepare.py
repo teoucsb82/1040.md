@@ -165,6 +165,13 @@ def compare(year, F, prior):
             print(f"{line + ' ' + name:<34}{ours:>16,}{theirs:>16,}{f'{gap:+,}' if gap else 'same':>16}")
 
 
+def write(path, data):
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+    print(f"Wrote {path}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("return_file")
@@ -179,10 +186,20 @@ def main():
         stop_if_private(ret)
         prior = load_prior(a.compare) if a.compare else None
         result = engine.compute(ret)
+        waiting = result["federal"]["data"].get("estimate_only")
+        if waiting:
+            print(f"DRAFT for {ret['tax_year']}. Don't file it. {waiting['why']}\n")
         summary(result)
         if prior:
             compare(ret["tax_year"], result["federal"]["f1040"], prior)
         if a.check or not a.out:
+            return 0
+        if waiting:
+            import packet
+            out = Path(a.out)
+            out.mkdir(parents=True, exist_ok=True)
+            write(out / f"{ret['tax_year']}-DRAFT-do-not-file.pdf", packet.build_draft(ret, result))
+            print("Keep return.json. Once the forms are out, update the skill and run this again to get the packet you can mail.")
             return 0
         if result["california"] and setup_california.ready(ret["tax_year"]):
             print("\nCalifornia forms aren't downloaded yet. Run setup_california.py, then run this again.")
@@ -204,10 +221,7 @@ def main():
                  f"{year}-turbotax.txf": txf.encode("ascii")}
         print()
         for name, data in files.items():
-            fd = os.open(out / name, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-            with os.fdopen(fd, "wb") as f:
-                f.write(data)
-            print(f"Wrote {out / name}")
+            write(out / name, data)
         print("\nThe TurboTax file can't carry everything. Enter these there by hand:\n- " + "\n- ".join(by_hand))
         return 0
     except json.JSONDecodeError as e:

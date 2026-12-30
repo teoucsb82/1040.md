@@ -13,8 +13,8 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import KeepTogether, ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from xml.sax.saxutils import escape
 
-from engine import SKILL
-from formmap import MAPS
+from engine import SKILL, dollars, money
+from formmap import LATER, MAPS
 
 STATUS_NAME = {"single": "Single", "mfj": "Married filing jointly", "hoh": "Head of household", "qss": "Qualifying surviving spouse"}
 INK, GRAY, LINE, TINT = colors.HexColor("#1d2733"), colors.HexColor("#5a6572"), colors.HexColor("#c9d0d8"), colors.HexColor("#eef2f6")
@@ -75,13 +75,15 @@ def draw_text(c, rect, text, maxlen, flags, right):
 
 def fill(pdf_path, form, values):
     """Print values onto a blank form and drop the interactive fields. Every value must land somewhere."""
-    fields = MAPS[form]
+    fields = LATER.get(pdf_path.parent.name, {}).get(form) or MAPS[form]
     todo = {}
     for key, value in values.items():
         if value is None or value is False or value == "":
             continue
-        target, _, state = fields[key].partition("/")
-        todo.setdefault(target, []).append((key, state, value))
+        spots = fields[key]
+        for spot in (spots,) if isinstance(spots, str) else spots:
+            target, _, state = spot.partition("/")
+            todo.setdefault(target, []).append((key, state, value))
     out, placed = PdfWriter(), set()
     for page in PdfReader(str(pdf_path)).pages:
         buf = io.BytesIO()
@@ -93,18 +95,18 @@ def fill(pdf_path, form, values):
                         x, y = (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
                         c.setFont("Helvetica-Bold", 10)
                         c.drawCentredString(x, y - 3.4, "X")
-                        placed.add(key)
+                        placed.add((name, key))
                 else:
                     number = isinstance(value, int) and not isinstance(value, bool)
                     draw_text(c, rect, amount(value) if number else value, maxlen, flags, number)
-                    placed.add(key)
+                    placed.add((name, key))
         c.showPage()
         c.save()
         page = out.add_page(page)
         page.merge_page(PdfReader(io.BytesIO(buf.getvalue())).pages[0])
         if "/Annots" in page:
             del page[NameObject("/Annots")]
-    lost = {k for items in todo.values() for k, _, _ in items} - placed
+    lost = {(name, k) for name, items in todo.items() for k, _, _ in items} - placed
     if lost:
         raise RuntimeError(f"{form}: no place on the form for {sorted(lost)}")
     return list(out.pages)
@@ -165,15 +167,20 @@ def federal_forms(ret, fd, private):
         v.update({"routing": private["routing"], "account": private["account"], private["account_type"]: True})
     names = " & ".join(full_name(p) for p in people.values())
     head = {"name": names, "ssn": ssn(private.get("taxpayer_ssn"))}
+    s1a, s2 = fd["s1a"], fd["s2"]
+    if ret["tax_year"] >= 2026:
+        v["you_work_yes"], v["sp_work_yes"] = True, bool(sp)
+        s1a, s2 = s1a and new_schedule_1a(ret, fd), s2 and new_schedule_2(fd)
     out = [("Form 1040", fill(folder / "f1040.pdf", "f1040", v))]
     if fd["s1"]:
         out.append(("Schedule 1", fill(folder / "f1040s1.pdf", "f1040s1", {**lines(fd["s1"]), **head})))
     if fd["s1a"]:
-        out.append(("Schedule 1-A", fill(folder / "f1040s1a.pdf", "f1040s1a", {**lines(fd["s1a"], fd["s1a"]), **head})))
+        out.append(("Schedule 1-A", fill(folder / "f1040s1a.pdf", "f1040s1a", {**lines(s1a, s1a), **head})))
     if fd["s2"]:
-        out.append(("Schedule 2", fill(folder / "f1040s2.pdf", "f1040s2", {**lines(fd["s2"]), **head})))
+        out.append(("Schedule 2", fill(folder / "f1040s2.pdf", "f1040s2", {**lines(s2), **head})))
     if fd["itemized"]:
-        out.append(schedule_a_pages(fd, folder, head))
+        out.append(schedule_a_pages(fd, folder, head) if (folder / "f1040sa.pdf").exists() else ("Schedule A", placeholder("Schedule A", ret, [
+            (n, fd["sa"].get(k, 0)) for n, k in SCHEDULE_A_NAMES if fd["sa"].get(k)])))
     if fd["sb"]:
         b, w = fd["sb"], dict(head)
         for kind, tag in (("interest", "int"), ("dividends", "div")):
@@ -188,7 +195,9 @@ def federal_forms(ret, fd, private):
     if fd["sd"]:
         out.append(("Schedule D", fill(folder / "f1040sd.pdf", "f1040sd", {**lines(fd["sd"], ("7", "15", "16")), **head, "no_qof": True})))
     if fd["sales"]:
-        out.append(("Form 8949", form_8949(fd["sales"], folder, head)))
+        out.append(("Form 8949", form_8949(fd["sales"], folder, head) if (folder / "f8949.pdf").exists() else placeholder("Form 8949", ret, [
+            (f"Box {r['box']}: {r['a']}, bought {r['b'] or 'see statement'}, sold {r['c'] or 'see statement'}. Proceeds {usd(r['d'])}, cost {usd(r['e'])}"
+             + (f", adjustment {usd(r['g'])}" if r["g"] else ""), r["h"]) for r in fd["sales"]])))
     for who, se in fd["se"].items():
         out.append(("Schedule SE", fill(folder / "f1040sse.pdf", "f1040sse", {**lines({k: x for k, x in se.items() if k != "7"}),
                                                                            "name": full_name(people[who]), "ssn": numbers[who]})))
@@ -216,11 +225,48 @@ def federal_forms(ret, fd, private):
         out.append(("Form 8960", fill(folder / "f8960.pdf", "f8960", {**lines(fd["s8960"]), **head})))
     if fd["s8995"]:
         q = fd["s8995"]
+        if not (folder / "f8995.pdf").exists():
+            return out + [("Form 8995", placeholder("Form 8995", ret, [(f"Business income: {n}", a) for n, _, a in q["rows"]] + [
+                (n, q[k]) for n, k in (("Loss carried in from last year", "3"), ("REIT dividends", "6"), ("Income limit (20%)", "14"), ("Deduction", "15")) if q.get(k)]))]
         w = {**lines({k: x for k, x in q.items() if k != "rows"}, ("4", "10", "11", "13", "14", "15")), **head}
         for i, (name, who, amt) in enumerate(q["rows"]):
             w[f"row{i}_name"], w[f"row{i}_id"], w[f"row{i}_amt"] = name, numbers[who], amt
         out.append(("Form 8995", fill(folder / "f8995.pdf", "f8995", w)))
     return out
+
+
+SCHEDULE_A_NAMES = (("Medical, over the 7.5% floor", "4"), ("State income or sales tax", "5a"), ("Real estate tax", "5b"), ("Personal property tax", "5c"),
+                    ("State and local tax allowed after the cap", "7"), ("Mortgage interest", "8a"), ("Points not on Form 1098", "8c"),
+                    ("Mortgage insurance", "8d"), ("Gifts, cash", "11"), ("Gifts, goods", "12"), ("Gifts allowed after the floor", "14"),
+                    ("Total itemized deductions", "17"))
+
+
+def placeholder(form, ret, rows):
+    """One page of numbers for a form the IRS hasn't posted yet."""
+    story = [para(f"{form}: placeholder", H1), para(f"The IRS hasn't posted the {ret['tax_year']} {form} yet. These numbers will go on it.", SMALL), Spacer(1, 10)]
+    return make_pdf(story + [money_table([(escape(str(n)), x) for n, x in rows])], "Draft. Do not file.")
+
+
+def new_schedule_1a(ret, fd):
+    """From 2026, Schedule 1-A lists tips and overtime by employer."""
+    s = dict(fd["s1a"])
+    tips = [(t["employer"], dollars(money(t["amount"]))) for t in (ret.get("extra_deductions") or {}).get("qualified_tips") or []]
+    overtime = [(w["employer"], dollars(money((w.get("box12") or {}).get("TT")))) for w in fd["w2s"] if money((w.get("box12") or {}).get("TT"))]
+    for tag, rows, total in (("tip", tips, "4c"), ("ot", overtime, "14a")):
+        if len(rows) <= 5 and sum(a for _, a in rows) == s.get(total):
+            for i, (name, a) in enumerate(rows):
+                s[f"{tag}{i}_name"], s[f"{tag}{i}_amt"] = name, a
+    for tag in "ab":
+        s[f"22{tag}_yes"] = f"22{tag}" in s
+    return s
+
+
+def new_schedule_2(fd):
+    """From 2026, Schedule 2 separates income taxes from employment taxes."""
+    s, m = dict(fd["s2"]), fd["s8959"] or {}
+    s["se_medicare"], s["wage_medicare"] = m.get("13", 0), m.get("7", 0)
+    s["income_total"] = s["4"] + s["12"] + s["se_medicare"]
+    return s
 
 
 def schedule_c_pages(c, folder, head):
@@ -345,11 +391,11 @@ def address_box(rows):
     return t
 
 
-def cover(ret, result, index, today):
+def cover(ret, result, index, today, draft=False):
     fd, cd = result["federal"], result["california"]
     F, year = fd["f1040"], ret["tax_year"]
     names = " and ".join(full_name(p) for p in fd["people"].values())
-    story = [para(f"Your {year} tax return at a glance", H1),
+    story = [para(f"{'Draft: your' if draft else 'Your'} {year} tax return at a glance", H1),
              para(f"{escape(names)}. {STATUS_NAME[fd['status']]}. Prepared {today:%B} {today.day}, {today.year}.", SMALL), Spacer(1, 10)]
     cells = [tile("Federal", F["34"], F["37"])]
     if cd:
@@ -368,6 +414,8 @@ def cover(ret, result, index, today):
     if fd["s1a"]:
         rows += [(n, fd["s1a"].get(k, 0)) for n, k in (("Tips deduction", "13"), ("Overtime deduction", "21"), ("Car loan interest deduction", "30"),
                                                        ("Senior deduction", "37")) if fd["s1a"].get(k)]
+    if F.get("12f"):
+        rows.append(("Charity without itemizing (line 12f)", F["12f"]))
     if F.get("13a"):
         rows.append(("Qualified business income deduction (line 13a)", F["13a"]))
     rows += [("Taxable income (line 15)", F["15"]), ("Tax before credits (line 16)", F["16"])]
@@ -383,6 +431,11 @@ def cover(ret, result, index, today):
         rows.append(("Earned income credit (line 27a)", F["27a"]))
     if F["28"]:
         rows.append(("Refundable child tax credit (line 28)", F["28"]))
+    if draft:       # these lines were renumbered
+        rows = [(n.replace("(line 13a)", "(line 13b)").replace("(line 24)", "(line 24a)"), x) for n, x in rows]
+        waiting = fd["data"]["estimate_only"]
+        story += [para(f"<b>Do not file this.</b> {escape(waiting['why'])} Your answers are saved in return.json. Once the forms are out, update the skill and "
+                       "run it again to get the version you can mail."), Spacer(1, 6)]
     story += [para("Federal", H2), money_table(rows)]
     if cd:
         L = cd["f540"]
@@ -403,7 +456,7 @@ def cover(ret, result, index, today):
         "Keep this sheet, a copy of the signed return, and every W-2 and 1099 for at least three years. "
         "You are responsible for what you sign, so compare each number with your own documents first. "
         "This packet was made with free software. No tax professional has reviewed it.", FINE)])]
-    return make_pdf(story, "Keep for your records. Do not mail this page.")
+    return make_pdf(story, "Draft. Do not file." if draft else "Keep for your records. Do not mail this page.")
 
 
 def late_note(due, agency):
@@ -487,6 +540,31 @@ def california_steps(ret, fd, cd, pages, names, private, today):
     story += [steps(s), para("Mail to", H2), address_box(data["mail"]["amount_due" if L["111"] else "refund_or_zero"]), Spacer(1, 9),
               para("Many people can e-file free with CalFile instead: ftb.ca.gov/calfile. It uses the numbers in this packet.", SMALL)]
     return make_pdf(story, "Instructions. Do not mail this page.")
+
+
+def build_draft(ret, result, today=None):
+    """For a year whose forms aren't all out: a cover sheet and every form that is, each page marked as a draft."""
+    fed = federal_forms(ret, result["federal"], {})
+    index = ["Page 1: this summary"] + [f"Then: {', '.join(n for n, _ in fed)}"]
+    out = PdfWriter()
+    for page in cover(ret, result, index, today or date.today(), draft=True) + [p for _, x in fed for p in x]:
+        w, h = float(page.mediabox.width), float(page.mediabox.height)
+        buf = io.BytesIO()
+        c = canvas.Canvas(buf, pagesize=(w, h))
+        c.setFillColor(colors.Color(0.75, 0.1, 0.1, alpha=0.16))
+        c.translate(w / 2, h / 2)
+        c.rotate(50)
+        c.setFont("Helvetica-Bold", 62)
+        c.drawCentredString(0, 14, "DRAFT")
+        c.drawCentredString(0, -52, "DO NOT FILE")
+        c.showPage()
+        c.save()
+        page = out.add_page(page)
+        page.merge_page(PdfReader(io.BytesIO(buf.getvalue())).pages[0])
+    out.add_metadata({"/Title": f"DRAFT {ret['tax_year']} tax return, do not file"})
+    buf = io.BytesIO()
+    out.write(buf)
+    return buf.getvalue()
 
 
 def build(ret, result, private, ca_folder, today=None):

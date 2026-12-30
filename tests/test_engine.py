@@ -493,7 +493,7 @@ class Stops(unittest.TestCase):
         self.assertIsNotNone(x["federal"])
 
     def test_other_year(self):
-        self.stops(example(tax_year=2026), "2026 is not supported")
+        self.stops(example(tax_year=2024), "2024 is not supported")
 
     def test_separate_returns(self):
         self.stops(example(filing_status="mfs"), "separately")

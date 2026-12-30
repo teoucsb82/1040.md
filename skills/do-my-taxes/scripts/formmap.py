@@ -1,4 +1,8 @@
-"""Where each line goes on the 2025 PDFs. Values are field names; "name/state" means a checkbox."""
+"""Where each line goes on the PDFs. Values are field names, and "name/state" means a checkbox.
+
+Keys are the 2025 line numbers, which engine.py uses for every year. Later years only list the forms whose fields moved.
+A tuple means the amount goes in several places, or, when empty, that the form no longer has that line.
+"""
 
 F1040 = {
     "first": "f1_14", "last": "f1_15", "ssn": "f1_16", "sp_first": "f1_17", "sp_last": "f1_18", "sp_ssn": "f1_19",
@@ -148,3 +152,45 @@ F540CA.update({f"p2_{_k}": _s(_n) for _k, _n in (
     ("26", 6031), ("28", 6034), ("29", 6035), ("30", 6036))})
 
 MAPS = {"f1040s1": F1040S1, "f1040sc": F1040SC, "f1040sse": F1040SSE, "f8995": F8995, "f1040s2": F1040S2, "f1040sa": F1040SA, "f1040sd": F1040SD, "f8949": F8949, "f8959": F8959, "f8960": F8960, "f1040": F1040, "f1040s1a": F1040S1A, "f1040sb": F1040SB, "f1040sei": F1040SEI, "f1040s8": F1040S8, "540": F540, "540-ca": F540CA}
+
+
+# ---------------------------------------------------------------- 2026
+
+def _like(old, **changes):
+    return {**old, **{k.lstrip("_"): v for k, v in changes.items()}}
+
+
+F1040_2026 = _like(
+    F1040, lived_apart="c1_34/1", you_work_yes="c1_11/1", sp_work_yes="c1_12/1", _7b="c1_45/1", _12e="f2_02", _12f="f2_03", _13b="f2_04", _13a="f2_05",
+    _14="f2_06", _15="f2_07", _16="f2_09", _18="f2_11", _19="f2_12", _21="f2_14", _22="f2_15", _23="f2_16", _24=("f2_17", "f2_19"),
+    _25a="f2_20", _25b="f2_21", _25c="f2_22", _25d="f2_23", _26="f2_24", _27a="f2_26", _27c="c2_13/1", _28="f2_27", _32=("f2_31", "f2_33"),
+    _33="f2_34", _34="f2_35", _35a="f2_36", routing="f2_37", checking="c2_15/1", savings="c2_15/2", account="f2_38", _37="f2_40",
+    designee_no="c2_16/2", occupation="f2_45", sp_occupation="f2_47", phone="f2_49", email="f2_50")
+for _i in range(4):
+    F1040_2026.update({f"dep{_i}_lived": f"c1_{14 + 2 * _i}/1", f"dep{_i}_us": f"c1_{15 + 2 * _i}/1", f"dep{_i}_student": f"c1_{22 + 2 * _i}/1",
+                       f"dep{_i}_disabled": f"c1_{23 + 2 * _i}/1", f"dep{_i}_child": f"c1_{30 + _i}/1", f"dep{_i}_other": f"c1_{30 + _i}/2"})
+
+F1040S1A_2026 = {
+    "name": "f1_01", "ssn": "f1_02", "1": "f1_03", "2e": "f1_08", "3": "f1_09", "4a": (), "4b": (), "4c": "f1_35", "6": "f1_102", "7": "f1_103",
+    "8": "f1_104", "9": "f1_105", "10": "f1_106", "11": "f1_107", "12": "f1_108", "13": "f1_109", "14a": "f2_16", "14c": "f2_38",
+    "15": "f2_39", "16": "f2_40", "17": "f2_41", "18": "f2_42", "19": "f2_43", "20": "f2_44", "21": "f2_45", "22a_vin": "f3_01", "22a": "f3_03",
+    "22b_vin": "f3_04", "22b": "f3_06", "22a_yes": ("c3_1/1", "c3_2/1"), "22b_yes": ("c3_3/1", "c3_4/1"), "23": "f3_07", "24": "f3_08", "25": "f3_09",
+    "26": "f3_10", "27": "f3_11", "28": "f3_12", "29": "f3_13", "30": "f3_14", "31": "f3_15", "32": "f3_16", "33": "f3_17", "34": "f3_18", "35": "f3_19",
+    "36a": "f3_20", "36b": "f3_21", "37": "f3_22", "38": "f3_23",
+}
+for _i in range(5):
+    F1040S1A_2026.update({f"tip{_i}_name": f"f1_{10 + 5 * _i}", f"tip{_i}_amt": (f"f1_{12 + 5 * _i}", f"f1_{14 + 5 * _i}"),
+                          f"ot{_i}_name": f"f2_{1 + 3 * _i:02d}", f"ot{_i}_amt": f"f2_{3 + 3 * _i:02d}"})
+
+# Additional Medicare Tax is split between lines 11 and 17b, so packet.py works out those lines and the subtotals.
+F1040S2_2026 = {"name": "f1_01", "ssn": "f1_02", "4": "f1_15", "12": "f1_17", "11": (), "se_medicare": "f1_22", "income_total": "f2_07",
+                "wage_medicare": ("f2_12", "f2_14", "f2_19"), "21": "f2_20"}
+
+F1040SC_2026 = {k: f"f1_{int(v[3:]) + 3}" if v.startswith("f1_") and int(v[3:]) >= 10 else v for k, v in F1040SC.items()}
+F1040SC_2026 = _like(F1040SC_2026, G_yes="c1_2/1", I_yes="c1_4/1", I_no="c1_4/2", J_yes="c1_5/1", J_no="c1_5/2", _16b="f1_31", E_street="f1_7", E_city="f1_9")
+for _k in ("17", "18", "20a", "20b", "21", "22", "23", "24a", "24b", "25", "27b", "28", "29", "30a", "30b", "30", "31"):
+    F1040SC_2026[_k] = f"f1_{int(F1040SC[_k][3:]) + 5}"
+
+F8959_2026 = _like(F8959, _7=("f1_9", "f1_14"), _8="f1_15", _9="f1_16", _10="f1_17", _11="f1_18", _12="f1_19", _13="f1_20", _18=())
+
+LATER = {"2026": {"f1040": F1040_2026, "f1040s1a": F1040S1A_2026, "f1040s2": F1040S2_2026, "f1040sc": F1040SC_2026, "f8959": F8959_2026}}
