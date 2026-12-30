@@ -256,11 +256,6 @@ def us(d):
     return d.strftime("%m%d%Y")
 
 
-def signed(values):
-    """New York wants a minus sign for a loss."""
-    return {k: f"-{-v:,}" if isinstance(v, int) and v < 0 else v for k, v in values.items()}
-
-
 def person_row(tag, p, number):
     return {f"{tag}_first": p["first"], f"{tag}_mi": p.get("middle_initial"), f"{tag}_last": p["last"], f"{tag}_suffix": p.get("suffix"), f"{tag}_ssn": ssn(number), f"{tag}_dob": us(p["_born"])}
 
@@ -273,6 +268,7 @@ def number_of(who, private):
 
 
 class NewYork(State):
+    WRITE = staticmethod(str)       # no commas, and a minus sign for a loss
     CODE, NAME, KEY, AGENCY = "NY", "New York", KEY, "New York State Department of Taxation and Finance"
     MAPS = {"it-201": IT201, "it-2": IT2, "it-1099-r": IT1099R, "it-196": IT196, "it-213": IT213, "it-215": IT215, "it-216": IT216, "it-272": IT272, "it-201-v": VOUCHER}
     OPTIONAL = ("union_dues", "home_equity_interest", "pensions")
@@ -472,7 +468,7 @@ class NewYork(State):
         L, people, home = st["L"], fd["people"], st["home"]
         you, sp, s1 = people["taxpayer"], people.get("spouse"), fd["s1"] or {}
         zeros = ("19", "33", "34", "37", "38", "39", "44", "46", "58", "59", "61", "62", "76")
-        v = signed(lines({k: x for k, x in L.items() if k not in ("49", "52", "54") or st["home"] == "new_york_city"}, zeros))
+        v = lines({k: x for k, x in L.items() if k not in ("49", "52", "54") or st["home"] == "new_york_city"}, zeros)
         v.update({k: x for k, x in self.person_values(ret, fd, private).items() if k in IT201})
         v.update({"first": you["first"], "mi": you.get("middle_initial"), "dob": us(you["_born"]), "county": st["county"], "job": you.get("occupation"), "school": st["school"]["name"],
                   "school_code": str(st["school"]["code"]), "name": couple(people), "itemized_yes": fd["itemized"], "itemized_no": not fd["itemized"], "dependent_yes": fd["claimed"],
@@ -502,7 +498,7 @@ class NewYork(State):
         out = []
 
         def add(name, form, values):
-            out.append((name, self.fill(folder, st, form, signed(values))))
+            out.append((name, self.fill(folder, st, form, values)))
         if L["80"]:
             v = {k: x for k, x in self.person_values(ret, fd, private).items() if k in VOUCHER}
             add("Form IT-201-V", "it-201-v", {**v, "year": str(st["data"]["year"]), "owed": L["80"]})
@@ -595,7 +591,7 @@ class NewYork(State):
         if st["eic"] and st["eic"]["8"]:
             write.append("If the business has its own tax number (EIN), write it on Form IT-215 under line 8 in place of the Social Security number.")
         if st["items"] and st["items"].get("44"):
-            write.append(f"On a separate sheet, write \"Itemized deduction schedule-addition adjustments\", your names and Social Security numbers, and \"K: ${st['items']['44']:,}\". Mail it with Form IT-196.")
+            write.append(f"On a separate sheet, write \"Itemized deduction schedule-addition adjustments\", your names and Social Security numbers, and \"K: {st['items']['44']}\". Mail it with Form IT-196.")
         write.append("If your permanent home isn't your mailing address, write it in the boxes near the top of Form IT-201, page 1.")
         attach.append("Don't send your W-2s or 1099-Rs. New York wants Form IT-2 instead, and it's in this packet.")
         return {"write": write, "attach": attach, "sign": "Form IT-201, page 4",

@@ -8,7 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "skills/do-my-taxes/scripts"))
 import engine  # noqa: E402
-from states import ny as module  # noqa: E402
+import setup_state  # noqa: E402
+from states import STATES, ny as module  # noqa: E402
 
 DATA = engine.load(2025, "new_york")
 
@@ -143,6 +144,18 @@ class NewYork(unittest.TestCase):
         r["w2s"][0]["employer_address"] = "Albany"
         with self.assertRaises(engine.InputError):
             engine.compute(r)
+
+
+class Writing(unittest.TestCase):
+    @unittest.skipIf(setup_state.ready(2025, "NY"), "New York forms not downloaded")
+    def test_no_commas_and_a_minus_sign(self):
+        """IT-201 instructions: no dollar signs or commas, and a minus sign right before a loss."""
+        state = STATES["NY"]
+        st = {"data": engine.load(2025, "new_york")}
+        text = " ".join(p.extract_text() for p in state.fill(setup_state.folder(2025, "new_york"), st, "it-201", {"1": 52345, "7": -1500}))
+        self.assertIn("52345", text)
+        self.assertIn("-1500", text)
+        self.assertNotIn("52,345", text)
 
 
 if __name__ == "__main__":

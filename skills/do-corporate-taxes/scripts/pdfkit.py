@@ -83,8 +83,8 @@ def draw_text(c, rect, text, maxlen, flags, right):
         c.drawString(x0 + 2, y, text)
 
 
-def fill(pdf_path, fields, values, full=False):
-    """Print values onto a blank form and drop the interactive fields. Every value must land somewhere."""
+def fill(pdf_path, fields, values, full=False, write=amount):
+    """Print values onto a blank form and drop the interactive fields. Every value must land somewhere. write turns a number into text."""
     todo, pages = {}, PdfReader(str(pdf_path)).pages
     names = {name for page in pages for name, *_ in widgets(page, full)}
     for key, value in values.items():
@@ -114,7 +114,7 @@ def fill(pdf_path, fields, values, full=False):
                     placed.add((name, key))
                 else:
                     number = isinstance(value, int) and not isinstance(value, bool)
-                    draw_text(c, rect, amount(value) if number else value, maxlen, flags, number)
+                    draw_text(c, rect, write(value) if number else value, maxlen, flags, number)
                     placed.add((name, key))
         c.showPage()
         c.save()

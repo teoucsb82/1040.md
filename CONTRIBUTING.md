@@ -22,13 +22,14 @@ The rest of this page is the maintainer's own checklist.
 
 Each state is one file in `scripts/states` that inherits from `State` in `base.py` and changes only what's different there. Illinois is the simple example and New York the hard one.
 
-1. Download the official instructions, every form a full-year resident might need, and the printed tax tables. Read all of it before writing code.
-2. Put every amount in `data/YEAR/<state>.json`, with its sources, and each form's address and checksum.
-3. Write `scripts/states/xx.py`: `compute()` for the math, `forms()` for the paper, `filing()` for the mailing page. Then add it to the index in `states/__init__.py`. Work test first: take the expected number from the official instructions, write the test, watch it fail, then write the code. Never copy an expected number from the code's own output.
-4. Write `references/states/xx.md` with only what's different from the shared README there, and a made-up family in `examples/states/xx.json`.
-5. `tests/test_states.py` then checks the new state by itself. Add `tests/test_state_xx.py` with numbers worked out by hand from the instructions.
-6. Compare every row of the printed tax table, and random returns against OpenTaxSolver if it does that state. When they differ, the state's instructions decide.
-7. Print packets that use every form, and look at every page. Tests can't tell when a number is in the wrong box.
+1. Check the blank forms first. Open each one with pypdf, run `pdfinfo` to see if it's encrypted, and search the instructions for "substitute", "facsimile" and "handwritten". If the state locks its forms or won't take ones filled this way, stop there. North Carolina and Michigan do: their PDFs are encrypted and don't allow changes.
+2. Download the official instructions, every form a full-year resident might need, and the printed tax tables. Read all of it before writing code.
+3. Put every amount in `data/YEAR/<state>.json`, with its sources, and each form's address and checksum.
+4. Write `scripts/states/xx.py`: `compute()` for the math, `forms()` for the paper, `filing()` for the mailing page. Then add it to the index in `states/__init__.py`. Work test first: take the expected number from the official instructions, write the test, watch it fail, then write the code. Never copy an expected number from the code's own output.
+5. Write `references/states/xx.md` with only what's different from the shared README there, and a made-up family in `examples/states/xx.json`.
+6. `tests/test_states.py` then checks the new state by itself. Add `tests/test_state_xx.py` with numbers worked out by hand from the instructions.
+7. Compare every row of the printed tax table, and random returns against OpenTaxSolver if it does that state. When they differ, the state's instructions decide.
+8. Print packets that use every form, and look at every page. Tests can't tell when a number is in the wrong box.
 
 What went wrong so far:
 
@@ -42,3 +43,4 @@ What went wrong so far:
 - Some blank forms have pages of instructions behind them. Keep only the form.
 - A state can owe people a credit that has no line on its form, as with the Working Pennsylvanians Tax Credit. Look at the state's list of credits too, not only its forms.
 - Not every state starts from federal income. Check each federal number before using it.
+- States have rules for how to write numbers. New York wants no commas and a minus sign for losses, and its first release printed commas. Look for "commas" in the instructions, and set `WRITE`.

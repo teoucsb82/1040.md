@@ -26,6 +26,7 @@ class State:
     OPTIONAL = ()           # answers in its section that can be left out
     WANTS_EMPLOYER_IDS = True   # does a form there ask for each employer's tax number?
     FULL_NAMES = False      # the PDFs' box names have periods, so MAPS needs each box's whole name
+    WRITE = staticmethod(pdfkit.amount)     # 1,234 and (500). Use str for a state that wants 1234 and -500
     PART_YEAR = "Part-year residents and nonresidents file a different form there, which this skill doesn't prepare yet."
 
     # ------------------------------------------------ what each state writes
@@ -142,4 +143,4 @@ class State:
 
     def fill(self, folder, st, form, values):
         """Fill one of the forms listed in the state's data file."""
-        return pdfkit.fill(folder / st["data"]["forms"][form]["url"].rsplit("/", 1)[-1], self.MAPS[form], values, self.FULL_NAMES)
+        return pdfkit.fill(folder / st["data"]["forms"][form]["url"].rsplit("/", 1)[-1], self.MAPS[form], values, self.FULL_NAMES, self.WRITE)
