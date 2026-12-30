@@ -46,7 +46,7 @@ def make_searchable(pdf, url):
     try:
         from pypdf import PdfReader
     except ModuleNotFoundError:
-        print("Install pypdf to make the booklet searchable: python3 -m pip install pypdf reportlab")
+        print("Install pypdf to make the booklet searchable: python3 -m pip install pypdf 'reportlab<5'")
         return
     pages = [f"\n[[page {i}]]\n{p.extract_text()}\n" for i, p in enumerate(PdfReader(str(pdf)).pages, 1)]
     pdf.with_suffix(".md").write_text(f"# California Form 540 booklet ({pdf.name[:4]})\n\nSource: {url}\n" + "".join(pages), encoding="utf-8")

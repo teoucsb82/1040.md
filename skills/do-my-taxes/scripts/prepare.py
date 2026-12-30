@@ -120,8 +120,8 @@ def main():
     except engine.Unsupported as e:
         print(f"STOP. {e}", file=sys.stderr)
         return 4
-    except ModuleNotFoundError as e:
-        print(f"Missing Python package: {e.name}. Run: python3 -m pip install pypdf reportlab", file=sys.stderr)
+    except ImportError as e:
+        print(f"A Python package is missing or too new ({e.name or 'reportlab'}). Run: python3 -m pip install pypdf 'reportlab<5'", file=sys.stderr)
         return 5
 
 

@@ -32,7 +32,7 @@ npx skills add teoucsb82/1040.md
 You also need Python 3.9 or later, with two packages:
 
 ```bash
-python3 -m pip install pypdf reportlab
+python3 -m pip install pypdf 'reportlab<5'
 ```
 
 Then say:

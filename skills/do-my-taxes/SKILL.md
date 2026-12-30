@@ -28,7 +28,7 @@ Paths below are relative to this skill's folder. Tax year covered: **2025** (ret
 
 ### 1. Set up
 
-- Check Python: `python3 -c "import pypdf, reportlab"`. If that fails, ask before running `python3 -m pip install pypdf reportlab`.
+- Check Python: `python3 -c "import pypdf, reportlab"`. If that fails, ask before running `python3 -m pip install pypdf 'reportlab<5'` (version 5 dropped Python 3.9, which many Macs still use).
 - Tell the taxpayer, in your own words: their documents are read by whichever AI provider they're using, the files stay on their computer, and they can cover their Social Security number or type the box amounts in.
 - Make a working folder outside any git repository, such as `~/Documents/taxes-2025`.
 
