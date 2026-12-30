@@ -1,10 +1,10 @@
 ---
 name: do-my-taxes
-description: Prepares a US federal tax return (Form 1040) and a California return (Form 540) from W-2s and 1099s, with itemized deductions and stock sales, using tested code for the math. Produces a ready-to-mail PDF packet with a cover sheet, completed IRS forms, and print, sign and mail steps, plus exports for other tax software. Can read last year's IRS transcript to see what carries over. Also answers US tax questions from a bundled copy of the tax code and IRS instructions. Use when someone says "do my taxes", "file my taxes", "help with my tax return", "fill out my 1040", "how much will my refund be", or asks a US income tax question.
+description: Prepares a US federal tax return (Form 1040) and a California return (Form 540) from W-2s and 1099s, with itemized deductions and stock sales, using tested code for the math. Produces a ready-to-mail PDF packet with a cover sheet, completed IRS forms, and print, sign and mail steps, plus exports for other tax software. Can read last year's IRS transcript, sort a folder of tax PDFs, and use a finance app the user connects. Also answers US tax questions from a bundled copy of the tax code and IRS instructions. Use when someone says "do my taxes", "help process these PDFs into taxes", "file my taxes", "help with my tax return", "fill out my 1040", "how much will my refund be", or asks a US income tax question.
 license: MIT
 compatibility: Needs Python 3.9 or later with pypdf and reportlab. Works offline, except for one download of California forms.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
   tax-years: "2025"
 ---
 
@@ -47,11 +47,13 @@ Don't open the transcript yourself. The script leaves out the name, address and 
 
 ### 3. Check that the return is covered
 
-Read [references/interview.md](references/interview.md) and ask the screening questions first, in small groups. This takes two minutes and can save an hour.
+Read [references/interview.md](references/interview.md). Ask which states they lived or worked in and which state returns they want. Never assume it from the address. Then ask the screening questions, in small groups. This takes two minutes and can save an hour.
 
 Not covered means stop. Give the reason and these options: IRS VITA (irs.gov/vita), IRS Free File (irs.gov/freefile), or a tax professional.
 
 ### 4. Collect the numbers
+
+If the taxpayer has a pile of documents, or an app with their finances, read [references/sources.md](references/sources.md) first. It covers sorting a folder and what you may look at in an app.
 
 Follow the rest of the interview guide. Write the answers to `return.json` in the working folder, using [references/return-format.md](references/return-format.md). Read each W-2 back box by box and get a yes.
 
@@ -77,7 +79,7 @@ Then show a short summary: income, deductions, tax, withholding, refund or amoun
 
 ### 6. Build the packet
 
-For a California return, run this once first:
+Only if they want a California return, run this once first:
 
 ```bash
 python3 scripts/setup_california.py
@@ -89,13 +91,16 @@ Then:
 python3 scripts/prepare.py WORKING_FOLDER/return.json --out WORKING_FOLDER
 ```
 
-It writes three files:
+It writes four files:
 
 | File | Use |
 |---|---|
 | `2025-tax-packet.pdf` | Cover sheet, mailing steps and completed forms |
 | `2025-line-by-line.csv` | Every line's value, for typing into any e-file software |
+| `2025-turbotax.txf` | Import file for TurboTax Desktop. It isn't for TurboTax Online |
 | `2025-opentaxsolver-1040.txt` | Input file for OpenTaxSolver, a free program (federal only) |
+
+**TurboTax Desktop:** open or start a return for the same year, then File > Import > From Accounting Software on Windows, or From TXF Files on a Mac. The script prints what the file can't carry. Give the taxpayer that list, and tell them to compare TurboTax's refund with the packet's. To undo the import, use File > Remove Imported Data.
 
 ### 7. Hand it over
 

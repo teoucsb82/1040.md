@@ -117,6 +117,7 @@ class PrivateNumbers(unittest.TestCase):
     def test_only_the_pdf_has_them(self):
         ret = self.example("family")
         ret.pop("california")
+        ret["states"] = []
         ret["address"].update(state="TX", zip="78701")
         for w in ret["w2s"]:
             w.pop("state", None)
@@ -129,7 +130,7 @@ class PrivateNumbers(unittest.TestCase):
         secrets = (*self.SSNS, self.BANK["routing"], self.BANK["account"])
         self.assert_clean(shown.replace(str(self.folder), ""), *secrets)
         files = sorted(out.iterdir())
-        self.assertEqual(len(files), 3)
+        self.assertEqual(len(files), 4)
         for path in files:
             if os.name == "posix":
                 self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)

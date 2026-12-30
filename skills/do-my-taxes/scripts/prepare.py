@@ -19,6 +19,7 @@ import json
 import os
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -115,8 +116,8 @@ def summary(result):
         L = cd["f540"]
         print(f"California: AGI ${L['17']:,}, taxable income ${L['19']:,}, total tax ${L['64']:,}, payments ${L['78']:,}")
         print(f"  {'Refund' if L['115'] else 'Owe'}: ${L['115'] or L['111']:,}")
-    if result["california_stop"]:
-        print("California return NOT prepared: " + result["california_stop"])
+    for state, why in result["state_stops"].items():
+        print(f"{state} state return NOT prepared: {why}")
     for n in result["notes"]:
         print("Note: " + n)
 
@@ -196,15 +197,18 @@ def main():
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
         year = ret["tax_year"]
+        txf, by_hand = export.turbotax_txf(ret, result, date.today())
         files = {f"{year}-tax-packet.pdf": packet.build(ret, result, private, setup_california.folder(year)),
                  f"{year}-line-by-line.csv": export.line_sheet(result).encode(),
-                 f"{year}-opentaxsolver-1040.txt": export.opentaxsolver_1040(ret, result["federal"]).encode()}
+                 f"{year}-opentaxsolver-1040.txt": export.opentaxsolver_1040(ret, result["federal"]).encode(),
+                 f"{year}-turbotax.txf": txf.encode("ascii")}
         print()
         for name, data in files.items():
             fd = os.open(out / name, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "wb") as f:
                 f.write(data)
             print(f"Wrote {out / name}")
+        print("\nThe TurboTax file can't carry everything. Enter these there by hand:\n- " + "\n- ".join(by_hand))
         return 0
     except json.JSONDecodeError as e:
         print(f"The file isn't valid JSON: {e}", file=sys.stderr)

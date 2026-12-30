@@ -28,6 +28,12 @@
     "zip": "95814",
     "county": "Sacramento"
   },
+  "states": [
+    {
+      "state": "CA",
+      "residency": "full_year"
+    }
+  ],
   "main_home_in_us_over_half_year": true,
   "digital_assets": false,
   "dependents": [
@@ -133,8 +139,6 @@
     ]
   },
   "california": {
-    "include": true,
-    "full_year_resident": true,
     "full_year_health_coverage": true,
     "other_state_credits": false,
     "qualifies_for_renters_credit": true,

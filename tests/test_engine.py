@@ -183,6 +183,7 @@ def investor(**changes):
     r = example("single")
     r["address"] = dict(example()["address"])
     r["california"] = dict(example()["california"], qualifies_for_renters_credit=False)
+    r["states"] = [{"state": "CA", "residency": "full_year"}]
     r["w2s"][0].update(box1=230000, box2=42000, box3=176100, box4=10918.20, box5=240000, box6=3840,
                        state=[{"state": "CA", "wages": 230000, "tax": 17000, "disability_insurance": 2800}])
     r["interest"] = [{"payer": "Bank", "amount": 1000}]
@@ -321,7 +322,7 @@ class ItemizingAndSales(unittest.TestCase):
         sd = e.compute(r)["federal"]["sd"]
         self.assertEqual((sd["7"], sd["15"], sd["16"]), (-1600, 9500, 7900))
         r["california"]["same_capital_loss_carryover"] = False
-        self.assertIn("Schedule D (540)", e.compute(r)["california_stop"])
+        self.assertIn("Schedule D (540)", e.compute(r)["state_stops"]["CA"])
 
     def test_questions_must_be_answered(self):
         for key in ("sales", "capital_loss_carryover", "itemized_deductions"):
@@ -403,6 +404,7 @@ class Returns(unittest.TestCase):
         r["address"]["state"] = "CA"
         r["w2s"][0].update(box1=50000, box3=50000, box4=3100, box5=50000, box6=725, state=[{"state": "CA", "wages": 50000, "tax": 1500}])
         r["california"] = dict(example()["california"])
+        r["states"] = [{"state": "CA", "residency": "full_year"}]
         L = e.compute(r)["california"]["f540"]
         self.assertEqual(L["46"], 60)
         self.assertEqual(L["64"], L["33"] - 60)
@@ -434,12 +436,50 @@ class Stops(unittest.TestCase):
         r["w2s"] = [w, dict(w, employer="Second Job")]
         self.stops(r, "Social Security tax was withheld")
 
+    def test_states_are_asked_not_assumed(self):
+        r = example()
+        del r["states"]
+        with self.assertRaisesRegex(e.InputError, "states is missing"):
+            e.compute(r)
+        r = example()
+        r["states"] = []
+        x = e.compute(r)
+        self.assertIsNone(x["california"])
+        self.assertEqual(x["state_stops"], {})
+        self.assertTrue(any("shows CA wages" in n for n in x["notes"]))
+
+    def test_split_year_and_other_states_keep_federal(self):
+        r = example()
+        want = e.compute(example())["federal"]["f1040"]["24"]
+        r["states"] = [{"state": "CA", "residency": "part_year"}, {"state": "NY", "residency": "part_year"}]
+        x = e.compute(r)
+        self.assertIsNone(x["california"])
+        self.assertIn("540NR", x["state_stops"]["CA"])
+        self.assertIn("only prepares California", x["state_stops"]["NY"])
+        self.assertEqual(x["federal"]["f1040"]["24"], want)
+
+    def test_california_and_a_second_state(self):
+        r = example()
+        r["states"].append({"state": "OR", "residency": "nonresident"})
+        x = e.compute(r)
+        self.assertIsNotNone(x["california"])
+        self.assertEqual(list(x["state_stops"]), ["OR"])
+
+    def test_impossible_state_answers(self):
+        full = {"state": "CA", "residency": "full_year"}
+        for bad in ([full, {"state": "NY", "residency": "full_year"}], [full, {"state": "NY", "residency": "part_year"}],
+                    [full, full], [{"state": "XX", "residency": "full_year"}], [{"state": "CA"}], ["CA"]):
+            r = example()
+            r["states"] = bad
+            with self.assertRaises(e.InputError):
+                e.compute(r)
+
     def test_california_problem_keeps_federal(self):
         r = example()
         r["california"]["full_year_health_coverage"] = False
         x = e.compute(r)
         self.assertIsNone(x["california"])
-        self.assertIn("3853", x["california_stop"])
+        self.assertIn("3853", x["state_stops"]["CA"])
         self.assertEqual(x["federal"]["f1040"]["34"], 2672)
 
     def test_california_low_income(self):
@@ -447,8 +487,9 @@ class Stops(unittest.TestCase):
         r["address"]["state"] = "CA"
         r["w2s"][0].update(box1=30000, box2=1500, box3=30000, box4=1860, box5=30000, box6=435, state=[{"state": "CA", "wages": 30000, "tax": 300}])
         r["california"] = dict(example()["california"])
+        r["states"] = [{"state": "CA", "residency": "full_year"}]
         x = e.compute(r)
-        self.assertIn("3514", x["california_stop"])
+        self.assertIn("3514", x["state_stops"]["CA"])
         self.assertIsNotNone(x["federal"])
 
     def test_other_year(self):

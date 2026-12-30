@@ -15,6 +15,7 @@ Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or
     "phone": "", "email": ""
   },
   "address": {"street": "", "apt": "", "city": "", "state": "CA", "zip": "", "county": ""},
+  "states": [{"state": "CA", "residency": "full_year"}],
   "main_home_in_us_over_half_year": true,
   "digital_assets": false,
   "eitc": {"qualifying_child_of_another": false, "other_children": []},
@@ -50,7 +51,7 @@ Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or
     "charity_cash": 0, "charity_noncash": 0
   },
   "california": {
-    "include": true, "full_year_resident": true, "full_year_health_coverage": true,
+    "full_year_health_coverage": true,
     "other_state_credits": false, "qualifies_for_renters_credit": false,
     "same_capital_loss_carryover": true, "use_tax": 0, "mailing_address_is_home": true
   },
@@ -61,6 +62,8 @@ Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or
 Notes:
 
 - `filing_status`: `single`, `mfj`, `hoh` or `qss`. For `mfj`, add a `spouse` object shaped like `taxpayer`.
+- `states`: required. One entry for each state return they want, or `[]` for none. `residency` is `full_year`, `part_year` or `nonresident`. A split year is two `part_year` entries. Only California for the full year is prepared, and the rest are listed as not prepared.
+- `california`: only needed when `states` has California for the full year.
 - `w2s`: boxes 1 to 6 are required. Enter 0 for an empty box. Also enter boxes 8, 10 and 11 if they have amounts. Leave out empty `interest`, `dividends` and `car_loans` entries.
 - `screening`: every key from [interview.md](interview.md), each answered.
 - Each dependent: `first`, `last`, `relationship`, `birth_date`, `qualifying_child`, `lived_with_you_over_half_year`, `in_us`, `full_time_student`, `disabled`.

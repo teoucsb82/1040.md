@@ -16,6 +16,22 @@ Offer this before the screening questions. It's optional.
 - If it says the IRS changed a figure, ask whether they got a letter about it.
 - The transcript has no birth dates, employers, dependents' names, state return or individual trades.
 
+## States
+
+Ask this early, and never assume it from the address: **"Which states did you live or work in during 2025, and which state returns do you want?"** It can be none, one or several. Put each one in `states`:
+
+- `full_year`: lived there all of 2025.
+- `part_year`: moved in or out during 2025. Someone who split the year has two of these, one for each state.
+- `nonresident`: didn't live there, but earned money there.
+
+Then:
+
+- **Only California full-year returns are prepared so far.** For anything else, say so now. The federal return still gets done.
+- For a state this skill can't do, point them to that state's own tax site. The IRS lists them at irs.gov/businesses/small-businesses-self-employed/state-government-websites. Don't guess whether a return is due, or say a state has no income tax, without checking there.
+- Someone who worked in one state and lived in another may need a return for both.
+- Look at W-2 box 15. If it shows a state they didn't mention, ask.
+- Only download the California forms, or ask the California questions, if they want a California return.
+
 ## 1. Screening
 
 Every key in `screening` needs a real answer. "Yes" to any of them means this version can't do the return.
@@ -74,6 +90,7 @@ Claiming this credit without qualifying can mean a ban of 2 to 10 years. If an a
 ## 3. Income
 
 - Read PDFs with `scripts/redact.py`, never directly. It masks Social Security, employer ID and account numbers. For a scan or photo, the taxpayer covers those or types the amounts in.
+- For a folder of documents or a connected finance app, follow [sources.md](sources.md).
 - Every W-2. Ask "is that all of them?", including jobs they left.
 - 1099-INT and 1099-DIV. For interest, ask how much is from US Treasury bills, bonds or savings bonds, because California doesn't tax it.
 - Money market and bond funds may also hold Treasuries. This version doesn't subtract that part for California, so say the state tax may be slightly high.
@@ -118,7 +135,8 @@ Use `{}` only after they've said no to all of it.
 
 ## 6. California
 
-- Lived in California all of 2025?
+Only if `states` has California for the full year.
+
 - Did everyone on the return have health coverage every month?
 - **Renter's credit:** go through the qualification record in the Form 540 booklet (`search.py "renter's credit" --in ca`). They need to have paid rent on their main home for at least half the year.
 - **Use tax:** did they buy anything online or out of state without paying sales tax? If yes, use the table in the booklet. Don't enter 0 without asking.

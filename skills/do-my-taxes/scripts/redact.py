@@ -3,6 +3,7 @@
 
   python3 redact.py W2.pdf
   python3 redact.py notes.txt
+  python3 redact.py transactions.csv     also hides columns headed like "Account" or "SSN"
 
 Masks Social Security numbers, ITINs and ATINs, employer IDs, bare 9-digit numbers, numbers of 11 or more
 digits, and account or routing numbers close to words like "account" and "routing".
@@ -16,6 +17,7 @@ What it can't catch:
 It would rather hide too much than too little, so a real amount is sometimes masked. Read those off the paper.
 """
 import argparse
+import csv
 import io
 import logging
 import re
@@ -52,6 +54,9 @@ BANK_NUMBER = re.compile(
     rf"|(?=[A-Za-z]*\d)[A-Za-z0-9]+(?:{DASH}[A-Za-z0-9]+)*")
 
 
+COLUMN = re.compile(r"\b(?:routing|accounts?|acct|card|iban|ssn|itin|ein|tin|tax\s*id|social\s*security)\b", re.I)
+
+
 class CantRead(Exception):
     """The file can't be read. The message is safe to show."""
 
@@ -77,6 +82,25 @@ def redact(text):
             return m.group()
         return "[number hidden]"
     return BANK_NUMBER.sub(bank, text) if near else text
+
+
+def mask_columns(text, delimiter):
+    """Hide numbers in spreadsheet columns headed like "Account" or "SSN". The heading can be far from the number."""
+    try:
+        rows = list(csv.reader(io.StringIO(text), delimiter=delimiter))
+    except csv.Error:
+        raise CantRead("This spreadsheet can't be read. Save it again as a CSV.") from None
+    private = set()
+    for row in rows:
+        named = {i for i, cell in enumerate(row) if COLUMN.search(re.sub(r"[_-]", " ", cell)) and not re.search(r"\d{4}", cell)}
+        headings = named and not any(re.search(r"\d{4}", cell) for cell in row)
+        if headings:
+            private |= named
+            continue
+        for i in private:
+            if i < len(row) and len(re.sub(r"\D", "", row[i])) >= 4:
+                row[i] = "[number hidden]"
+    return "\n".join(" | ".join(row) for row in rows) + "\n"
 
 
 def open_pdf(path):
@@ -126,7 +150,9 @@ def read(path):
         wide = data[:2] in (b"\xff\xfe", b"\xfe\xff")
         if not wide and b"\0" in data:
             raise CantRead("This isn't a PDF or a plain text file.")
-        return data.decode("utf-16" if wide else "utf-8-sig", errors="replace"), []
+        text = data.decode("utf-16" if wide else "utf-8-sig", errors="replace")
+        kind = Path(path).suffix.lower()
+        return (mask_columns(text, "\t" if kind == ".tsv" else ",") if kind in (".csv", ".tsv") else text), []
     reader = open_pdf(path)
     pages, warnings = page_texts(reader), []
     blank = [str(i) for i, t in enumerate(pages, 1) if len(re.findall(r"\w", t)) < 20]

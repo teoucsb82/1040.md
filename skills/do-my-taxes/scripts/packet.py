@@ -365,8 +365,8 @@ def cover(ret, result, index, today):
             rows.append(("Use tax (line 91)", L["91"]))
         story += [KeepTogether([para("California", H2), money_table(rows)])]
     notes = list(result["notes"])
-    if result["california_stop"]:
-        notes.insert(0, "No California return is in this packet. " + result["california_stop"])
+    for state, why in reversed(list(result["state_stops"].items())):
+        notes.insert(0, f"No {state} state return is in this packet. {why}")
     if notes:
         story += [para("Read before you file", H2), ListFlowable([ListItem(para(escape(n), FINE), spaceAfter=2) for n in notes], bulletType="bullet", leftIndent=14)]
     story += [KeepTogether([para("What's in this packet", H2)] + [para(". ".join(index) + ".", FINE)])]

@@ -87,7 +87,7 @@ class Packet(unittest.TestCase):
         from test_engine import investor, sale
         r = investor()
         del r["california"]
-        r["address"]["state"] = "NV"
+        r["address"]["state"], r["states"] = "NV", []
         # 12 trades need a second sheet, and box B can't share a side with box A.
         r["sales"] += [sale(description=f"Lot {i}", acquired="2025-01-10", sold="2025-03-01", proceeds=100 + i, cost=90,
                             basis_reported_to_irs=False) for i in range(12)]

@@ -825,8 +825,6 @@ def check_california_amt(L, part2, sa, agi, status, ca):
 def california(ret, fd, notes):
     ca = load(ret["tax_year"], "california")
     q, status, people, deps = ret["california"], fd["status"], fd["people"], fd["deps"]
-    if not flag(q, "full_year_resident", "california"):
-        raise Unsupported("Part-year residents and nonresidents file Form 540NR.")
     if not flag(q, "full_year_health_coverage", "california"):
         raise Unsupported("Anyone without health coverage all year needs form FTB 3853 for an exemption or penalty.")
     if flag(q, "other_state_credits", "california"):
@@ -932,16 +930,50 @@ def california(ret, fd, notes):
             "attach_federal": any((fd["s1a"], fd["s8812"], fd["eic"]["children"], fd["sd"], fd["s2"], fd["s8959"]))}
 
 
+RESIDENCY = ("full_year", "part_year", "nonresident")
+
+
+def check_states(ret, fed, notes):
+    """{state: residency} for every state return the taxpayer wants. Nothing is assumed from the address."""
+    asked = ret.get("states")
+    if not isinstance(asked, list):
+        raise InputError("states is missing. Ask which states they lived or worked in, and which state returns they want. "
+                         "Use [] only if they want none.")
+    known = {s for g in fed["mail"]["groups"] for s in g["states"]}
+    states = {}
+    for i, x in enumerate(asked, 1):
+        if not isinstance(x, dict) or x.get("state") not in known:
+            raise InputError(f"states #{i}: state must be a two-letter code, such as CA.")
+        if x.get("residency") not in RESIDENCY:
+            raise InputError(f"states #{i}: residency must be one of {', '.join(RESIDENCY)}.")
+        if x["state"] in states:
+            raise InputError(f"{x['state']} is in states twice.")
+        states[x["state"]] = x["residency"]
+    if sum(r == "full_year" for r in states.values()) > 1:
+        raise InputError("Someone can't normally be a full-year resident of two states. Ask where they lived, and when.")
+    if "full_year" in states.values() and "part_year" in states.values():
+        raise InputError("states has a full-year resident state and a part-year one. Ask where they lived, and when.")
+    worked = {row.get("state") for w in ret["w2s"] for row in w.get("state") or [] if money(row.get("wages")) or money(row.get("tax"))}
+    for code in sorted(c for c in worked if c and c not in states):
+        notes.append(f"A W-2 shows {code} wages or tax, but no {code} return was asked for. Check whether one is needed.")
+    return states
+
+
 def compute(ret):
-    """Returns {federal, california, california_stop, notes}. A California problem doesn't block the federal return."""
+    """Returns {federal, california, state_stops, notes}. A state problem never blocks the federal return."""
     notes = []
     fd = federal(ret, notes)
-    result = {"federal": fd, "california": None, "california_stop": None, "notes": notes}
-    if ret["address"]["state"] == "CA" and "california" not in ret:
-        raise InputError("This is a California address but there's no california section in the return file.")
-    if (ret.get("california") or {}).get("include", bool(ret.get("california"))):
+    result = {"federal": fd, "california": None, "state_stops": {}, "notes": notes}
+    for code, residency in check_states(ret, fd["data"], notes).items():
         try:
+            if code != "CA":
+                raise Unsupported("This skill only prepares California state returns so far. The state's own tax site has the forms, "
+                                  "and may have free filing.")
+            if residency != "full_year":
+                raise Unsupported("Part-year residents and nonresidents file Form 540NR, which this skill doesn't prepare yet.")
+            if not isinstance(ret.get("california"), dict):
+                raise InputError("They want a California return, but the california section is missing.")
             result["california"] = california(ret, fd, notes)
         except Unsupported as e:
-            result["california_stop"] = str(e)
+            result["state_stops"][code] = str(e)
     return result

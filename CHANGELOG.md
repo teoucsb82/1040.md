@@ -2,6 +2,17 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.5.0 (2026-12-29)
+
+Sorts a folder of tax documents, works with a finance app you connect, exports a TurboTax Desktop import file, and asks which states you need.
+
+- `sort_documents.py` says what each file in a folder seems to be, whether it's covered, and whether it's a copy or the wrong year. With last year's import, it also lists forms that may be missing. It never prints what's in a file
+- New guide for connected finance apps. The AI asks first, only looks, and uses what it finds as questions. Tax forms still supply the numbers
+- `2025-turbotax.txf` for TurboTax Desktop, written to the public TXF 042 specification. `prepare.py` lists what the file can't carry. The import hasn't been tested in TurboTax itself yet
+- State returns are asked for, never assumed from the address. A split year or a second state is recorded and listed as not prepared, and the federal return still gets done
+- `return.json` changes: `states` is required, and `california.include` and `california.full_year_resident` are gone
+- `redact.py` hides numbers in spreadsheet columns headed like "Account" or "SSN"
+
 ## 0.4.0 (2026-12-29)
 
 Adds itemized deductions, stock and fund sales, and the two extra taxes on higher incomes (Forms 8959 and 8960).

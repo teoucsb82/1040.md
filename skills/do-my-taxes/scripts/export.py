@@ -1,10 +1,11 @@
-"""Exports for people who'd rather e-file: a line-by-line sheet, and OpenTaxSolver input files."""
+"""Exports for people who'd rather e-file: a line-by-line sheet, a TurboTax import file, and an OpenTaxSolver input file."""
 import csv
 import io
 import json
 import re
+from decimal import Decimal as D
 
-from engine import SKILL
+from engine import SKILL, money
 
 LABELS = {
     "Form 1040": ("f1040", {"1a": "Wages from W-2 box 1", "1z": "Total of lines 1a to 1h", "2b": "Taxable interest", "3a": "Qualified dividends",
@@ -110,3 +111,91 @@ def opentaxsolver_1040(ret, fd):
             text = "{ blank }"          # its parser needs a comment to recognize an empty answer
         out.append(f"{label}\t{text}\t{end}".rstrip())
     return "\n".join(out) + "\n"
+
+
+# Tax Exchange Format, version 042. Codes are from the "By Form" list and the layout from the specification,
+# both at taxdataexchange.org/docs/txf/v042/index.html.
+TXF_W2 = {"taxpayer": ("466", "460", "461", "462", "480", "464"), "spouse": ("513", "506", "507", "508", "510", "511")}
+TXF_SALE = {"A": "321", "B": "711", "C": "712", "D": "323", "E": "713", "F": "714"}
+TXF_ITEMIZED = (("medical_expenses", "484"), ("other_state_income_tax", "275"), ("real_estate_tax", "276"), ("personal_property_tax", "535"),
+                ("mortgage_interest", "283"), ("points_not_on_1098", "284"), ("charity_cash", "280"), ("charity_noncash", "485"))
+
+
+def turbotax_txf(ret, result, today):
+    """(file text, [what the file can't carry]). Income is positive, and payments and deductions are negative."""
+    fd, by_hand = result["federal"], ["names, addresses, birth dates, filing status and dependents",
+                                      "the rest of each W-2: employer ID and address, and boxes 3, 5, 7, 12 and 14 to 20"]
+    out = ["V042", "A1040.md", f"D{today:%m/%d/%Y}", "^"]
+
+    def clean(text):
+        return re.sub(r"[^ -~]|\^", " ", str(text)).strip()
+
+    def record(code, copy, line, *fields, kind="S"):
+        out.extend([f"T{kind}", f"N{code}", f"C{copy}", f"L{line}", *fields, "^"])
+
+    def amount(x):
+        return f"${x:.2f}"
+
+    for i, w in enumerate(fd["w2s"], 1):
+        payer, *codes = TXF_W2[w["owner"]]
+        record(payer, i, 1, "P" + clean(w["employer"]))
+        state = sum((money(s.get("tax")) for s in w.get("state") or []), D(0))
+        values = (money(w["box1"]), -money(w["box2"]), -money(w["box4"]), -money(w["box6"]), -state)
+        for code, x in zip(codes, values):
+            if x:
+                record(code, i, 1, amount(x))
+
+    lines = {}
+
+    def payer_line(code, x, name):
+        if x:
+            lines[code] = lines.get(code, 0) + 1
+            record(code, 1, lines[code], amount(x), "P" + clean(name))
+    for x in fd["interest"]:
+        treasury = money(x.get("us_treasury"))
+        payer_line("287", money(x.get("amount")) - treasury, x["payer"])
+        payer_line("288", treasury, x["payer"])
+        payer_line("616", -money(x.get("federal_withheld")), x["payer"])
+    for x in fd["dividends"]:
+        payer_line("286", money(x.get("ordinary")), x["payer"])
+        payer_line("683", money(x.get("qualified")), x["payer"])
+        payer_line("488", money(x.get("capital_gain_distributions")), x["payer"])
+        payer_line("615", -money(x.get("federal_withheld")), x["payer"])
+    if any(money(x.get(k)) for x in fd["dividends"] for k in ("section_199a", "foreign_tax_paid")):
+        by_hand.append("1099-DIV section 199A dividends and foreign tax paid")
+    if any(money(x.get("california_withheld")) for x in fd["interest"] + fd["dividends"]):
+        by_hand.append("California tax withheld on 1099s")
+
+    left_out = 0
+    for r in fd["sales"]:
+        if "M" in r["f"] or "B" in r["f"]:
+            left_out += 1
+            continue
+        record(TXF_SALE[r["box"]], 1, 1, "P" + clean(r["a"]), "D" + (r["b"] if "/" in r["b"] else ""), "D" + r["c"],
+               amount(r["e"]), amount(r["d"]), amount(r["g"]) if r["g"] else "$", kind="D")
+    if any("/" not in r["b"] and "M" not in r["f"] for r in fd["sales"]):
+        by_hand.append("purchase dates for shares marked VARIOUS or INHERITED")
+    if left_out:
+        by_hand.append(f"{left_out} Form 8949 row(s) with a corrected cost or a statement total")
+    sd = fd["sd"] or {}
+    if any(k in sd for k in ("1a_d", "8a_d")):
+        by_hand.append("sales entered as broker totals (import them from the broker instead)")
+    if sd.get("6") or sd.get("14"):
+        by_hand.append("stock losses carried over from last year")
+
+    x = ret["itemized_deductions"]
+    for key, code in TXF_ITEMIZED:
+        if money(x.get(key)):
+            record(code, 1, 1, amount(-money(x[key])))
+    if money(x.get("sales_tax")):
+        by_hand.append("sales tax")
+    if fd["s1a"]:
+        by_hand.append("tips, overtime, car loan and age 65+ deductions (Schedule 1-A)")
+    paid = ret.get("estimated_payments") or {}
+    if money(paid.get("federal")):
+        record("268", 1, 1, amount(-money(paid["federal"])))
+    if money(paid.get("california")):
+        by_hand.append("California estimated payments")
+    if result["california"]:
+        by_hand.append("California answers: health coverage, renter's credit and use tax")
+    return "\r\n".join(out) + "\r\n", by_hand

@@ -1,6 +1,6 @@
 # 1040.md: have Claude do your taxes
 
-A free, open source tax skill for Claude and other AI agents. Say "do my taxes", answer some questions, and get a completed federal Form 1040 (and California Form 540) as a PDF that's ready to print, sign and mail. The AI only asks the questions. Tested Python code does the math, and the tax code comes built in.
+A free, open source tax skill for Claude and other AI agents. Say "do my taxes", answer some questions, and get a completed federal Form 1040 (plus California Form 540 if you want it) as a PDF that's ready to print, sign and mail. The AI only asks the questions. Tested Python code does the math, and the tax code comes built in.
 
 [![tests](https://github.com/teoucsb82/1040.md/actions/workflows/test.yml/badge.svg)](https://github.com/teoucsb82/1040.md/actions/workflows/test.yml)
 
@@ -41,6 +41,11 @@ Federal: AGI $58,000, taxable income $42,250, total tax $4,835, payments $5,200
 Wrote sample/2025-tax-packet.pdf
 Wrote sample/2025-line-by-line.csv
 Wrote sample/2025-opentaxsolver-1040.txt
+Wrote sample/2025-turbotax.txf
+
+The TurboTax file can't carry everything. Enter these there by hand:
+- names, addresses, birth dates, filing status and dependents
+- the rest of each W-2: employer ID and address, and boxes 3, 5, 7, 12 and 14 to 20
 ```
 <!-- /auto:quickstart -->
 
@@ -52,7 +57,7 @@ Open `sample/2025-tax-packet.pdf`. It should look like this:
 
 ## What it covers
 
-W-2 jobs, interest and dividends, stock and fund sales, standard or itemized deductions, the child tax credit, the earned income credit, and the new 2025 deductions for tips, overtime, car loan interest and age 65+. California returns work for full-year residents with income over $32,900.
+W-2 jobs, interest and dividends, stock and fund sales, standard or itemized deductions, the child tax credit, the earned income credit, and the new 2025 deductions for tips, overtime, car loan interest and age 65+. It asks which states you lived or worked in. So far it can prepare California, for full-year residents with income over $32,900. If you need another state, or split the year between two, you still get the federal return.
 
 If your return needs something else, it stops and says so.
 
@@ -88,7 +93,13 @@ If your return needs something else, it stops and says so.
 
 **Last year's return:** download your free Tax Return Transcript from [irs.gov/account](https://www.irs.gov/account), and the skill lists what may carry over and what to ask you. You confirm everything.
 
-**Coming next:** reading a folder of tax documents, connected finance apps, tax year 2026, gig work, LLCs, more states.
+**A pile of PDFs:** say "help process this folder into taxes". It sorts them, says what's covered and what may be missing, and you confirm the amounts.
+
+**Your finance app:** say "check my finances app" if your AI is connected to one. It only looks, and it uses what it finds as questions to ask you.
+
+**TurboTax Desktop:** you also get a `.txf` file to import. It doesn't carry everything, so the skill lists what to type in yourself. TurboTax Online can't read it. Not tested in TurboTax itself yet, so [tell us](https://github.com/teoucsb82/1040.md/issues) how it goes.
+
+**Coming next:** tax year 2026, gig work, LLCs, more states.
 
 ## Before you use it
 
@@ -108,9 +119,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 ## Changelog
 
 <!-- auto:changelog -->
+- **0.5.0 (2026-12-29):** Sorts a folder of tax documents, works with a finance app you connect, exports a TurboTax Desktop import file, and asks which states you need.
 - **0.4.0 (2026-12-29):** Adds itemized deductions, stock and fund sales, and the two extra taxes on higher incomes (Forms 8959 and 8960).
 - **0.3.0 (2026-12-29):** Imports last year's return from an IRS transcript, and keeps private numbers away from the AI.
-- **0.2.0 (2026-12-29):** Adds the federal earned income credit. Returns that used to stop with "may qualify for the earned income credit" now work.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->

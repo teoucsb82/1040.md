@@ -10,5 +10,6 @@ prior-year.json
 *-tax-packet.pdf
 *-line-by-line.csv
 *-opentaxsolver-1040.txt
+*-turbotax.txf
 /out/
 /sample/
