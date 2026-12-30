@@ -983,56 +983,6 @@
    "proof": "https://dor.wa.gov/taxes-rates/income-tax",
    "notes": "No wage tax for 2025. There IS a capital gains tax: https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax . That return must be filed electronically (My DOR or tax software) unless a waiver is granted before filing, so there is no paper return to fill in. A 9.9% income tax above $1 million starts Jan. 1, 2028."
   },
-  "WI": {
-   "name": "Wisconsin",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "Wisconsin Department of Revenue",
-   "proof": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-   "forms_page": "https://www.revenue.wi.gov/Pages/Form/2025Individual.aspx",
-   "main_form": {
-    "Form 1 (fill-in)": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1f.pdf"
-   },
-   "schedules": {
-    "Schedule AD (additions to income)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleADf.pdf",
-    "Schedule SB (subtractions from income)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSBf.pdf",
-    "Schedule M (additions and subtractions, Form 1NPR)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleMf.pdf",
-    "Schedule I (adjustments to federal income)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleIf.pdf",
-    "Schedule WD (capital gains and losses)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWDf.pdf",
-    "Schedule CR (other credits)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleCRf.pdf",
-    "Schedule OS (tax paid to another state)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleOSf.pdf",
-    "Schedule WI-2441 (additional child and dependent care credit)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWI-2441f.pdf",
-    "Schedule H (homestead credit)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleHf.pdf",
-    "Schedule H-EZ (homestead credit, easy form)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-EZf.pdf",
-    "Rent Certificate": "https://www.revenue.wi.gov/TaxForms2025/2025-RentCertificatef.pdf",
-    "Schedule CS (college savings)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleCSf.pdf",
-    "Schedule PS (private school tuition)": "https://www.revenue.wi.gov/TaxForms2025/2025-SchedulePSf.pdf",
-    "Schedule 2440W (disability income exclusion)": "https://www.revenue.wi.gov/TaxForms2025/2025-Schedule2440Wf.pdf",
-    "Schedule GL (sale of home)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleGLf.pdf",
-    "Schedule T (transitional adjustments)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleTf.pdf",
-    "Schedule U (underpayment)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleUf.pdf",
-    "Schedule FC (farmland preservation)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleFCf.pdf",
-    "Schedule FC-A (farmland preservation, acreage)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleFC-Af.pdf",
-    "Schedule AR (amended return)": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleARf.pdf"
-   },
-   "instructions": {
-    "Form 1 booklet": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-    "Schedule AD instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleAD-Inst.pdf",
-    "Schedule SB instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
-    "Schedule I instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleI-Inst.pdf",
-    "Schedule WD instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWD-Inst.pdf",
-    "Schedule CR instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleCR-Inst.pdf",
-    "Schedule OS instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleOS-Inst.pdf",
-    "Schedule WI-2441 instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWI-2441-Inst.pdf",
-    "Schedule H instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-Inst.pdf",
-    "Schedule H-EZ instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-EZ-Inst.pdf",
-    "Schedule CS instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleCS-Inst.pdf",
-    "Schedule U instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleU-Inst.pdf"
-   },
-   "paper_rules": "Form 1 booklet p.5: 'Send original copies', 'Use black ink', 'Do not use commas and dollar signs as they can be misread when scanned', 'Round amounts to whole dollars', 'use a negative sign (for example, -8300 not (8300))', do not staple. p.12: no pencil or red ink. Nothing found on software-made or substitute forms.",
-   "free_efile": "https://www.revenue.wi.gov/Pages/WisTax/home.aspx",
-   "notes": "File names ending in f are the fill-in versions; the same name without f is the flat one. Cents are preprinted as zeros, so write whole dollars only. File all five pages of Form 1. Schedule AD and SB replace Schedule M for Form 1 filers (M is for 1NPR). No separate Schedule PS instructions. No blank payment voucher PDF: Form PV is an interactive web page and its instructions say it is only for e-filed returns. The forms list loads by script; the PDF names are in the page source."
-  },
   "WV": {
    "name": "West Virginia",
    "plan": "numbers only",

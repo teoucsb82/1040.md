@@ -1,0 +1,284 @@
+{
+ "year": 2025,
+ "due_date": "2026-04-15",
+ "sources": {
+  "instructions": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+  "additions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleAD-Inst.pdf",
+  "subtractions": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
+  "capital_gains": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWD-Inst.pdf",
+  "child_care": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWI-2441-Inst.pdf",
+  "college_savings": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleCS-Inst.pdf",
+  "private_school": "https://www.revenue.wi.gov/TaxForms2025/2025-SchedulePSf.pdf",
+  "homestead": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-Inst.pdf",
+  "conformity": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleI-Inst.pdf",
+  "reciprocity": "https://www.revenue.wi.gov/DOR%20Publications/pb121.pdf",
+  "new_laws": "https://www.revenue.wi.gov/WisconsinTaxBulletin/233-04-30-WTB.pdf",
+  "budget_act": "https://docs.legis.wisconsin.gov/2025/related/acts/15",
+  "retirement_act": "https://docs.legis.wisconsin.gov/2025/related/acts/174",
+  "fraud_loss_act": "https://docs.legis.wisconsin.gov/2025/related/acts/192",
+  "statutes": "https://docs.legis.wisconsin.gov/statutes/statutes/71",
+  "payments": "https://tap.revenue.wi.gov/pay"
+ },
+ "brackets": {
+  "single": [
+   {
+    "over": 0,
+    "percent": 3.5
+   },
+   {
+    "over": 14680,
+    "percent": 4.4
+   },
+   {
+    "over": 50480,
+    "percent": 5.3
+   },
+   {
+    "over": 323290,
+    "percent": 7.65
+   }
+  ],
+  "joint": [
+   {
+    "over": 0,
+    "percent": 3.5
+   },
+   {
+    "over": 19580,
+    "percent": 4.4
+   },
+   {
+    "over": 67300,
+    "percent": 5.3
+   },
+   {
+    "over": 431060,
+    "percent": 7.65
+   }
+  ]
+ },
+ "tax_table": {
+  "below": 100000,
+  "first_rows": [
+   20,
+   40,
+   100
+  ],
+  "step": 100
+ },
+ "tax_worksheet": {
+  "single": [
+   {
+    "over": 100000,
+    "percent": 5.3,
+    "less": 586.44
+   },
+   {
+    "over": 323290,
+    "percent": 7.65,
+    "less": 8183.76
+   }
+  ],
+  "joint": [
+   {
+    "over": 100000,
+    "percent": 5.3,
+    "less": 781.92
+   },
+   {
+    "over": 431060,
+    "percent": 7.65,
+    "less": 10911.83
+   }
+  ]
+ },
+ "standard_deduction": {
+  "single": {
+   "most": 13560,
+   "over": 19550,
+   "percent": 12
+  },
+  "joint": {
+   "most": 25110,
+   "over": 28210,
+   "percent": 19.778
+  },
+  "hoh": {
+   "most": 17520,
+   "over": 19550,
+   "percent": 22.515
+  },
+  "step": 500,
+  "joint_last_row_ends": 155169
+ },
+ "dependent_deduction": {
+  "add": 450,
+  "least": 1350
+ },
+ "exemption": 700,
+ "age_exemption": 250,
+ "born_by": {
+  "18": "2008-01-01",
+  "62": "1964-01-01",
+  "65": "1961-01-01",
+  "67": "1959-01-01"
+ },
+ "unemployment": {
+  "joint": 18000,
+  "other": 12000
+ },
+ "gain_exclusion_percent": 30,
+ "loss_limit": 3000,
+ "tuition": {
+  "each": 7649,
+  "joint": {
+   "over": 111160,
+   "width": 27800
+  },
+  "other": {
+   "over": 69480,
+   "width": 13890
+  }
+ },
+ "private_school": {
+  "elementary": 4000,
+  "secondary": 10000
+ },
+ "college_savings": 5130,
+ "retirement": {
+  "each": 24000,
+  "small": 5000,
+  "small_income": {
+   "joint": 30000,
+   "other": 15000
+  }
+ },
+ "itemized_credit_percent": 5,
+ "child_care": {
+  "one": 10000,
+  "two_or_more": 20000,
+  "most": 35,
+  "least": 20,
+  "over": 15000,
+  "per": 2000
+ },
+ "blind_transport": {
+  "most": 3000,
+  "percent": 50
+ },
+ "school_property_tax": {
+  "most": 300,
+  "percent": 12,
+  "heat_included": 20,
+  "heat_not_included": 25,
+  "rent_step": 100,
+  "tax_step": 25
+ },
+ "married_couple": {
+  "most": 16000,
+  "percent": 3
+ },
+ "use_tax": {
+  "state": 5,
+  "county": 0.5,
+  "counties": {
+   "milwaukee": 0.9,
+   "waukesha": 0,
+   "winnebago": 0
+  },
+  "changed_this_year": [
+   "racine"
+  ],
+  "milwaukee_city": 2
+ },
+ "penalty_percent": 33,
+ "earned_income_percent": {
+  "1": 4,
+  "2": 11,
+  "3": 34
+ },
+ "homestead": {
+  "income_limit": 24680,
+  "income_start": 8060,
+  "most": 1460,
+  "dependent": 500,
+  "heat_included": 20,
+  "heat_not_included": 25,
+  "mile_cents": 33,
+  "credit_percent": 80,
+  "least": 10,
+  "income_step": 115,
+  "credit_step": 10
+ },
+ "underpayment": {
+  "over": 500,
+  "percent": 10
+ },
+ "mail": {
+  "payment": [
+   "Wisconsin Department of Revenue",
+   "PO Box 268",
+   "Madison WI 53790-0001"
+  ],
+  "refund": [
+   "Wisconsin Department of Revenue",
+   "PO Box 59",
+   "Madison WI 53785-0001"
+  ],
+  "homestead": [
+   "Wisconsin Department of Revenue",
+   "PO Box 34",
+   "Madison WI 53786-0001"
+  ]
+ },
+ "school_districts": ["0007", "0014", "0063", "0070", "0084", "0091", "0105", "0112", "0119", "0126", "0140", "0147", "0154", "0161", "0170", "0182", "0196", "0203", "0217", "0231", "0238", "0245", "0280", "0287", "0308", "0315", "0336", "0350", "0364", "0413", "0422", "0427", "0434", "0441", "0469", "0476", "0485", "0490", "0497", "0602", "0609", "0616", "0623", "0637", "0657", "0658", "0665", "0700", "0714", "0721", "0735", "0777", "0840", "0870", "0882", "0896", "0903", "0910", "0980", "0994", "1015", "1029", "1071", "1080", "1085", "1092", "1120", "1127", "1134", "1141", "1155", "1162", "1169", "1176", "1183", "1204", "1218", "1232", "1246", "1253", "1260", "1295", "1309", "1316", "1376", "1380", "1407", "1414", "1421", "1428", "1449", "1491", "1499", "1526", "1540", "1554", "1561", "1568", "1582", "1600", "1631", "1638", "1645", "1659", "1666", "1673", "1687", "1694", "1729", "1736", "1813", "1848", "1855", "1862", "1870", "1883", "1890", "1897", "1900", "1939", "1945", "1953", "2009", "2016", "2044", "2051", "2058", "2114", "2128", "2135", "2142", "2184", "2198", "2212", "2217", "2226", "2233", "2240", "2289", "2296", "2303", "2310", "2394", "2415", "2420", "2422", "2443", "2460", "2478", "2485", "2525", "2527", "2534", "2541", "2562", "2570", "2576", "2583", "2604", "2605", "2611", "2618", "2625", "2632", "2639", "2646", "2660", "2695", "2702", "2730", "2737", "2744", "2758", "2793", "2800", "2814", "2828", "2835", "2842", "2849", "2856", "2863", "2885", "2891", "2898", "2912", "2940", "2961", "3087", "3094", "3122", "3129", "3150", "3171", "3206", "3213", "3220", "3269", "3276", "3290", "3297", "3304", "3311", "3318", "3325", "3332", "3339", "3360", "3367", "3381", "3409", "3427", "3428", "3430", "3434", "3437", "3444", "3479", "3484", "3500", "3510", "3514", "3528", "3542", "3549", "3612", "3619", "3633", "3640", "3654", "3661", "3668", "3675", "3682", "3689", "3696", "3787", "3794", "3822", "3850", "3857", "3862", "3871", "3892", "3899", "3906", "3920", "3925", "3934", "3941", "3948", "3955", "3962", "3969", "3976", "3983", "3990", "4011", "4018", "4025", "4060", "4067", "4074", "4088", "4095", "4137", "4144", "4151", "4165", "4179", "4186", "4207", "4221", "4228", "4235", "4263", "4270", "4305", "4312", "4330", "4347", "4368", "4375", "4389", "4459", "4473", "4501", "4508", "4515", "4522", "4529", "4536", "4543", "4557", "4571", "4578", "4606", "4613", "4620", "4627", "4634", "4641", "4686", "4690", "4753", "4760", "4781", "4795", "4802", "4851", "4865", "4872", "4893", "4904", "4956", "4963", "4970", "5019", "5026", "5068", "5100", "5124", "5130", "5138", "5258", "5264", "5271", "5278", "5306", "5348", "5355", "5362", "5369", "5376", "5390", "5397", "5432", "5439", "5457", "5460", "5467", "5474", "5523", "5586", "5593", "5607", "5614", "5621", "5628", "5642", "5656", "5663", "5670", "5726", "5733", "5740", "5747", "5754", "5757", "5780", "5810", "5817", "5824", "5859", "5866", "5901", "5960", "5985", "5992", "6022", "6027", "6069", "6104", "6113", "6118", "6125", "6174", "6181", "6195", "6216", "6223", "6230", "6237", "6244", "6251", "6293", "6300", "6307", "6321", "6328", "6335", "6354", "6370", "6384", "6412", "6419", "6426", "6440", "6461", "6470", "6475", "6482", "6608", "6615", "6678", "6685", "6692", "6713", "6720", "6734", "6748"],
+ "forms": {
+  "1": {
+   "url": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1f.pdf",
+   "sha256": "a9b0d9b75bcb55ec0e20984c28872a893765fea66e0f1edd9a7c47b60ceae14e"
+  },
+  "AD": {
+   "url": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleADf.pdf",
+   "sha256": "c6d4be3d529dbce0af5a6dbe35fa4e2a965844ba3b6d67317c4229524c5e4574"
+  },
+  "SB": {
+   "url": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSBf.pdf",
+   "sha256": "c7de95d09ae0b9f7b15228244a3766de009a8e84fccc0e2ae133f391c7265858"
+  },
+  "WD": {
+   "url": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWDf.pdf",
+   "sha256": "4f18f3e62aa657d1fce2e96afe196f227be91a247d00374c6ce80f374bc256f3"
+  },
+  "WI-2441": {
+   "url": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWI-2441f.pdf",
+   "sha256": "1c996f4eba1322a7729d3ed282701bd442837e59de95bcddb8c7a4a269558cf8"
+  },
+  "PS": {
+   "url": "https://www.revenue.wi.gov/TaxForms2025/2025-SchedulePSf.pdf",
+   "sha256": "1ec19658afadf9391cefdfb1445025aaf80e8469f7af470732c025a4c19706b6"
+  },
+  "CS": {
+   "url": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleCSf.pdf",
+   "sha256": "59aca08530f85a297425313e7f96e15db9ae00957728f5127982d6635497e864"
+  },
+  "H": {
+   "url": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleHf.pdf",
+   "sha256": "a48b730ff250baa3c7f78c9a4845074a3163d3ea1bd6b3d50e7e3a41a5e2fcb7"
+  },
+  "instructions": {
+   "url": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+   "sha256": "dd7e88901ac4ec560aaa85024511a918656e2d90aaf7bcc10b37d615e505913c",
+   "searchable": "2025 Wisconsin Form 1 instructions"
+  },
+  "SB-instructions": {
+   "url": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
+   "sha256": "4ebf3e36a2740ed7c1146c3e2b43b3d3762d3d5601ea6be5b70d2262b7a18494",
+   "searchable": "2025 Wisconsin Schedule SB instructions"
+  },
+  "H-instructions": {
+   "url": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-Inst.pdf",
+   "sha256": "c886ff9d5fcaa254e5ff666b23e32d0d3bdb61a762561ddcfc0a20145d8f83b7",
+   "searchable": "2025 Wisconsin homestead credit instructions"
+  }
+ }
+}
