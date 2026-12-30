@@ -1,0 +1,62 @@
+name: Wrong number
+description: A line on the return came out wrong
+title: "Wrong number: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Use made-up names and amounts that show the same problem. Never post a real return, W-2 or Social Security number.
+  - type: dropdown
+    id: year
+    attributes:
+      label: Tax year
+      options: ["2025", "2026 (draft)"]
+    validations:
+      required: true
+  - type: input
+    id: line
+    attributes:
+      label: Form and line
+      placeholder: Form 1040, line 16
+    validations:
+      required: true
+  - type: input
+    id: got
+    attributes:
+      label: What you got
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to the official rule
+      description: A page on irs.gov, ftb.ca.gov or another government site. Add the page or line number if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Made-up example that shows it
+      description: The filing status and amounts are enough. A return.json with made-up data is even better.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+      description: It's near the top of SKILL.md.
+      placeholder: 0.10.0
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data
+      options:
+        - label: There is no real tax data in this issue, including in screenshots.
+          required: true

@@ -1,0 +1,41 @@
+name: Ask for a state or tax situation
+description: The skill stopped, or doesn't do something you need
+title: "Not covered: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [roadmap](https://github.com/teoucsb82/1040.md/blob/main/ROADMAP.md) first, because it may be planned already. **This page is public,** so leave out your real numbers.
+  - type: input
+    id: need
+    attributes:
+      label: What do you need?
+      placeholder: New York state return, rental income, Form 8606
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What's the situation?
+      description: If the skill stopped, paste the message it gave you.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to the official form or instructions
+      description: Optional, but it helps.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Want to build it?
+      options:
+        - label: I'd like to work on this myself.
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data
+      options:
+        - label: There is no real tax data in this issue, including in screenshots.
+          required: true
