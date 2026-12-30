@@ -617,7 +617,9 @@ def build(ret, result, private, folder, today=None):
     copy = [p for _, pages in fed for p in pages]
     parts = []                                      # (state's name, its numbers to copy, its forms, its mailing page)
     copies = {states.FEDERAL_COPY: copy}
-    if any(st.get("itemized") for st in result["states"].values()) and not fd["itemized"]:
+    if fd["itemized"]:
+        copies[states.SCHEDULE_A_COPY] = dict(fed)["Schedule A"]
+    elif any(st.get("itemized") for st in result["states"].values()):
         head = {"name": " & ".join(full_name(p) for p in fd["people"].values()), "ssn": ssn(private.get("taxpayer_ssn"))}
         copies[states.SCHEDULE_A_COPY] = schedule_a_pages(fd, SKILL / "forms" / str(ret["tax_year"]), head)[1]
     for code, st in result["states"].items():

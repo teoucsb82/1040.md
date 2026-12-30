@@ -519,8 +519,7 @@ class Arizona(State):
             out.append(("Form 301", self.fill(folder, st, "301", {**top, **shown})))
             out += [(f"Form {f}", self.gift_pages(folder, st, f, C, top)) for f in CREDITS if f in C]
         if st["itemized"]:
-            from packet import federal_forms
-            out.append((SCHEDULE_A_COPY, [p for name, sheets in federal_forms(ret, fd, private) if name == "Schedule A" for p in sheets] if fd["itemized"] else None))
+            out.append((SCHEDULE_A_COPY, None))
         if st["adjusted"]:
             out.append(("Arizona Schedule A", self.fill(folder, st, "a", {**top, **{k: x for k, x in st["A"].items() if x or k in ("9", "10", "11", "13", "15")}})))
         return out

@@ -23,7 +23,7 @@ import packet  # noqa: E402
 import pdfkit  # noqa: E402
 import prepare  # noqa: E402
 import setup_state  # noqa: E402
-from states import STATES  # noqa: E402
+from states import SCHEDULE_A_COPY, STATES  # noqa: E402
 
 PRIVATE = {"taxpayer_ssn": "000-12-3456", "spouse_ssn": "000-98-7654", "dependent_ssns": ["000-11-2222", "000-11-3333"], "employer_ids": ["00-1234567", "00-7654321"],
            "routing": "021000021", "account": "000123456789", "account_type": "checking"}
@@ -126,7 +126,7 @@ class EveryState(unittest.TestCase):
                 st = x["states"][code]
                 text = " ".join(pages[at + 1:])
                 amount = st["refund"] or st["owed"]
-                boxes = r"(?<!\S)" + (r"\s+" if s.PRINTS else "").join(str(amount)) + r"(?!\S)"       # New Jersey and Virginia have a box for each digit, and a list to type from has no commas
+                boxes = r"(?<!\S)" + (r"\s*" if s.PRINTS else "").join(str(amount)) + r"(?:\.00)?(?!\S)"      # some states have a box for each digit, no commas, or .00 already printed
                 self.assertTrue(f"{amount:,}" in text or re.search(boxes, text), amount)
                 self.assertNotIn("000-12-3456", pages[at])
 
@@ -143,6 +143,25 @@ class Setup(unittest.TestCase):
                     self.assertEqual(pdf.with_suffix(".md").exists(), saved)
                     self.assertEqual(said.called, not saved)
             self.assertIn("[[page 2]]\nsecond page", pdf.with_suffix(".md").read_text())
+
+
+class ScheduleACopy(unittest.TestCase):
+    def test_a_state_gets_it_whether_or_not_the_federal_return_itemizes(self):
+        """It used to be made only when the federal return took the standard deduction, and crashed when it didn't."""
+        class Wants(type(STATES["IL"])):
+            def compute(self, *a):
+                return dict(super().compute(*a), itemized=True)
+
+            def forms(self, *a):
+                return [(SCHEDULE_A_COPY, None)]
+        for paid in (900, 90000):
+            r = example("IL")
+            r["itemized_deductions"] = {"mortgage_interest": paid, "mortgage_within_limits": True}
+            with self.subTest(paid), mock.patch.dict(STATES, {"IL": Wants()}):
+                x = engine.compute(r)
+                self.assertEqual(bool(x["federal"]["itemized"]), paid == 90000)
+                pdf = packet.build(r, x, prepare.clean_private(PRIVATE, x["federal"]["deps"]), lambda key: Path("/nowhere"), date(2026, 3, 1))
+                self.assertIn("SCHEDULE A", PdfReader(BytesIO(pdf)).pages[-1].extract_text())
 
 
 class NumbersOnly(unittest.TestCase):

@@ -4,7 +4,7 @@ from datetime import date
 from decimal import Decimal as D
 
 from common import InputError, Unsupported, by_status, day, dollars, flag, money
-from names import child_ssn, couple
+from names import child_ssn, couple, split_ssn
 from pdfkit import lines
 from states.base import State, line_sheets, percent, under
 
@@ -130,11 +130,6 @@ IN_W = {"name": "Name", **_ssn("Your SSN"), "26": "Total State Tax Withheld", "2
 for _i in range(1, 26):
     IN_W.update({f"{_i}_{k}": f"{n} {_i}" for k, n in (("ssn", "SSN"), ("form", "Form Code"), ("id", "Employer Payer ID"), ("income", "State Income"), ("tax", "State Tax Withheld"),
                                                       ("local_income", "Local Income"), ("local_tax", "Local Tax Withheld"), ("place", "Locality Code"))})
-
-
-def split(number, name="ssn"):
-    """Indiana gives each part of a Social Security number its own box."""
-    return {f"{name}_a": number[:3], f"{name}_b": number[3:5], f"{name}_c": number[5:]} if number else {}
 
 
 def plain(text):
@@ -508,7 +503,7 @@ class Indiana(State):
 
     def forms(self, ret, fd, st, private, folder):
         L, S, people, deps, year = st["L"], st["S"], fd["people"], fd["deps"], ret["tax_year"]
-        head = {"name": names(people), **split(private.get("taxpayer_ssn") or "")}
+        head = {"name": names(people), **split_ssn(private.get("taxpayer_ssn") or "")}
         out = []
 
         def add(name, form, values):
@@ -520,7 +515,7 @@ class Indiana(State):
             if who in people:
                 p = people[who]
                 v.update({f"{tag}first": plain(p["first"]), f"{tag}middle": plain(p.get("middle_initial"))[:1], f"{tag}last": plain(p["last"]), f"{tag}suffix": suffix(p),
-                          f"lived_{who}": st["counties"]["county_lived"][who], f"worked_{who}": st["counties"]["county_worked"][who], **split(private.get(f"{who}_ssn") or "", f"{tag}ssn")})
+                          f"lived_{who}": st["counties"]["county_lived"][who], f"worked_{who}": st["counties"]["county_worked"][who], **split_ssn(private.get(f"{who}_ssn") or "", f"{tag}ssn")})
         if L["21"]:
             v.update({k: x for k, x in self.bank_values(private).items() if k != "deposit"})
         add(MAIN, "it-40", v)
@@ -549,7 +544,7 @@ class Indiana(State):
 
         def person(i, at):
             d = deps[at]
-            return {f"{i}_first": plain(d["first"]), f"{i}_last": plain(d["last"]), **{f"{i}_{k}": x for k, x in split(numbers[at] if at < len(numbers) else "").items()},
+            return {f"{i}_first": plain(d["first"]), f"{i}_last": plain(d["last"]), **{f"{i}_{k}": x for k, x in split_ssn(numbers[at] if at < len(numbers) else "").items()},
                     f"{i}_dob_a": f"{d['_born']:%m}", f"{i}_dob_b": f"{d['_born']:%d}", f"{i}_dob_c": f"{d['_born']:%Y}"}
         if deps:
             v = {**head, "count": str(len(deps)), "boxes": str(S["3"]["box6"] or "")}
@@ -590,7 +585,7 @@ class Indiana(State):
             for i, c in enumerate(fd["eic"]["children"][:3], 1):
                 who, age, where = eic_letters(c, year)
                 v.update({f"{i}_first": plain(c["first"]), f"{i}_last": plain(c["last"]), f"{i}_who": who, f"{i}_age": age, f"{i}_where": where,
-                          **{f"{i}_{k}": x for k, x in split(child_ssn(c, ret, fd, private)).items()}})
+                          **{f"{i}_{k}": x for k, x in split_ssn(child_ssn(c, ret, fd, private)).items()}})
             add("Schedule IN-EIC", "in-eic", v)
         saved = next((x for code, _, x in st["codes"]["6"] if code == "837"), 0)
         if saved:

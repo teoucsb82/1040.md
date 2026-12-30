@@ -17,6 +17,11 @@ def ssn(text):
     return f"{text[:3]}-{text[3:5]}-{text[5:]}" if text else ""
 
 
+def split_ssn(number, name="ssn"):
+    """For a form with a box for each part of a Social Security number."""
+    return {f"{name}_a": number[:3], f"{name}_b": number[3:5], f"{name}_c": number[5:]} if number else {}
+
+
 def couple(people):
     return " & ".join(full_name(p) for p in people.values())
 

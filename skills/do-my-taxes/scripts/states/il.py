@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal as D
 
 from common import InputError, Unsupported, by_status, dollars, flag, money
-from names import child_ssn, couple, given, ssn, surname
+from names import child_ssn, couple, given, split_ssn, ssn, surname
 from pdfkit import lines
 from states.base import FEDERAL_COPY, State
 
@@ -170,11 +170,6 @@ VOUCHER = {"ssn_a": "PrimarySSN1", "ssn_b": "PrimarySSN2", "ssn_c": "PrimarySSN3
            "street": "Address", "city": "City", "state": "State", "zip": "ZIP", "dollars": "PaymentAmount", "cents": "PaymentAmountCents"}
 
 
-def split(number, name="ssn"):
-    """Illinois gives each part of a Social Security number its own box."""
-    return {f"{name}_a": number[:3], f"{name}_b": number[3:5], f"{name}_c": number[5:]} if number else {}
-
-
 def us(d):
     return d.strftime("%m/%d/%Y")
 
@@ -306,7 +301,7 @@ class Illinois(State):
         L, M, people, deps, addr = st["L"], st["M"], fd["people"], fd["deps"], ret["address"]
         you, sp = people["taxpayer"], people.get("spouse")
         mine, theirs = private.get("taxpayer_ssn") or "", private.get("spouse_ssn") or ""
-        head = {"name": couple(people), **split(mine)}
+        head = {"name": couple(people), **split_ssn(mine)}
         v = lines(L, ("1", "4", "9", "10", "11", "12", "14", "19", "21", "23", "24", "31"))
         v.update(self.person_values(ret, fd, private))
         v["claimed_you"] = you["can_be_claimed_as_dependent"]
@@ -320,7 +315,7 @@ class Illinois(State):
         if L["25"]:
             w = {**head, "name": " ".join((given(you), surname(you))), "11": L["25"]}
             if sp:
-                w.update({"sp_name": " ".join((given(sp), surname(sp))), **split(theirs, "sp_ssn")})
+                w.update({"sp_name": " ".join((given(sp), surname(sp))), **split_ssn(theirs, "sp_ssn")})
             for who, start in (("taxpayer", 1), ("spouse", 6)):
                 for i, (kind, federal, state, tax, w2) in enumerate(st["rows"].get(who, ()), start):
                     w.update({f"{i}_kind": kind, f"{i}_fed": federal, f"{i}_il": state, f"{i}_tax": tax})
@@ -343,9 +338,9 @@ class Illinois(State):
             out.append(("Schedule IL-E/EITC", self.fill(folder, st, "schedule-il-e-eitc", eitc_values(ret, fd, st, private, head))))
         if L["41"]:
             x = {"first": given(you), "last": surname(you), "street": " ".join(t for t in (addr["street"], addr.get("apt")) if t), "city": addr["city"], "state": addr["state"], "zip": addr["zip"],
-                 "dollars": L["41"], "cents": "00", **split(mine)}
+                 "dollars": L["41"], "cents": "00", **split_ssn(mine)}
             if sp:
-                x.update({"sp_first": given(sp), **split(theirs, "sp_ssn")})
+                x.update({"sp_first": given(sp), **split_ssn(theirs, "sp_ssn")})
             out.append(("Form IL-1040-V", self.fill(folder, st, "il-1040-v", x)))
         if L["5"] or L["6"] or M["22"] or M["25"] or st["kids"]["9"]:
             out.append((FEDERAL_COPY, None))
