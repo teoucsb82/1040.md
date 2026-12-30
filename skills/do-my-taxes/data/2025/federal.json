@@ -1,0 +1,62 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",
+    "schedule_1a": "https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf",
+    "schedule_8812": "https://www.irs.gov/pub/irs-prior/f1040s8--2025.pdf"
+  },
+  "standard_deduction": {"single": 15750, "mfj": 31500, "qss": 31500, "hoh": 23625},
+  "extra_standard_deduction": {"single": 2000, "hoh": 2000, "mfj": 1600, "qss": 1600},
+  "dependent_standard_deduction": {"minimum": 1350, "earned_income_add": 450},
+  "born_before_for_65": "1961-01-02",
+  "brackets": {
+    "single": [[0, 10], [11925, 12], [48475, 22], [103350, 24], [197300, 32], [250525, 35], [626350, 37]],
+    "mfj": [[0, 10], [23850, 12], [96950, 22], [206700, 24], [394600, 32], [501050, 35], [751600, 37]],
+    "qss": [[0, 10], [23850, 12], [96950, 22], [206700, 24], [394600, 32], [501050, 35], [751600, 37]],
+    "hoh": [[0, 10], [17000, 12], [64850, 22], [103350, 24], [197300, 32], [250500, 35], [626350, 37]]
+  },
+  "tax_table_below": 100000,
+  "capital_gain_thresholds": {
+    "single": [48350, 533400], "mfj": [96700, 600050], "qss": [96700, 600050], "hoh": [64750, 566700]
+  },
+  "schedule_1a": {
+    "tips_cap": 25000, "overtime_cap": {"mfj": 25000, "other": 12500},
+    "tips_overtime_phaseout": {"mfj": 300000, "other": 150000},
+    "car_loan_cap": 10000, "car_loan_phaseout": {"mfj": 200000, "other": 100000},
+    "senior_amount": 6000, "senior_phaseout": {"mfj": 150000, "other": 75000}
+  },
+  "child_credit": {
+    "per_child": 2200, "per_other_dependent": 500, "refundable_per_child": 1700,
+    "phaseout": {"mfj": 400000, "other": 200000}, "earned_income_floor": 2500,
+    "child_born_after": "2008-12-31"
+  },
+  "eitc": {
+    "limits": {"mfj": [26214, 57554, 64430, 68675], "other": [19104, 50434, 57310, 61555]},
+    "investment_income_limit": 11950,
+    "childless_born_after": "1960-12-31", "childless_born_before": "2001-01-02"
+  },
+  "social_security_wage_base": 176100,
+  "additional_medicare_threshold": {"mfj": 250000, "other": 200000},
+  "niit_threshold": {"mfj": 250000, "qss": 250000, "other": 200000},
+  "max_agi_supported": 500000,
+  "kiddie_tax_unearned_limit": 2700,
+  "schedule_b_threshold": 1500,
+  "salt_cap": 40000,
+  "mail": {
+    "groups": [
+      {"states": ["AL","FL","GA","LA","MS","NC","SC","TN","TX"],
+       "no_payment": ["Department of the Treasury","Internal Revenue Service","Austin, TX 73301-0002"],
+       "with_payment": ["Internal Revenue Service","P.O. Box 1214","Charlotte, NC 28201-1214"]},
+      {"states": ["AK","CA","CO","HI","ID","KS","MI","MT","NE","NV","ND","OH","OR","SD","UT","WA","WY"],
+       "no_payment": ["Department of the Treasury","Internal Revenue Service","Ogden, UT 84201-0002"],
+       "with_payment": ["Internal Revenue Service","P.O. Box 931000","Louisville, KY 40293-1000"]},
+      {"states": ["AZ","AR","NM","OK"],
+       "no_payment": ["Department of the Treasury","Internal Revenue Service","Austin, TX 73301-0002"],
+       "with_payment": ["Internal Revenue Service","P.O. Box 931000","Louisville, KY 40293-1000"]},
+      {"states": ["CT","DE","DC","IL","IN","IA","KY","ME","MD","MA","MN","MO","NH","NJ","NY","PA","RI","VT","VA","WV","WI"],
+       "no_payment": ["Department of the Treasury","Internal Revenue Service","Kansas City, MO 64999-0002"],
+       "with_payment": ["Internal Revenue Service","P.O. Box 931000","Louisville, KY 40293-1000"]}
+    ]
+  }
+}

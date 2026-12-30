@@ -1,0 +1,99 @@
+"""Checks that every value lands on the PDF, next to the right line. California runs only if its forms are downloaded."""
+import json
+import re
+import sys
+import unittest
+from datetime import date
+from io import BytesIO
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS = ROOT / "skills/do-my-taxes/scripts"
+sys.path.insert(0, str(SCRIPTS))
+from pypdf import PdfReader  # noqa: E402
+
+import engine  # noqa: E402
+import export  # noqa: E402
+import packet  # noqa: E402
+import prepare  # noqa: E402
+import setup_california  # noqa: E402
+
+PRIVATE = prepare.clean_private({"taxpayer_ssn": "000-12-3456", "routing": "021000021", "account": "000123456789", "account_type": "checking"}, [])
+
+
+def load(name):
+    return json.loads((ROOT / "examples" / f"{name}.json").read_text())
+
+
+def build(ret, private=None, today=date(2026, 3, 1)):
+    result = engine.compute(ret)
+    pdf = packet.build(ret, result, private or prepare.clean_private({}, []), setup_california.folder(2025), today)
+    return result, [p.extract_text() for p in PdfReader(BytesIO(pdf)).pages]
+
+
+class Packet(unittest.TestCase):
+    def test_single_federal(self):
+        result, pages = build(load("single"), PRIVATE)
+        self.assertEqual(len(pages), 4)                                  # cover, steps, two pages of Form 1040
+        self.assertIn("at a glance", pages[0])
+        self.assertIn("$365", pages[0])
+        self.assertIn("Austin, TX 73301-0002", pages[1])
+        self.assertIn("pages 3 to 4", pages[1])
+        for v in ("58,000", "42,250", "4,835", "5,200", "365"):
+            self.assertIn(v, pages[2] + pages[3])
+
+    def test_blank_numbers_are_explained(self):
+        _, pages = build(load("single"))
+        self.assertIn("Social Security numbers by hand", pages[1])
+        self.assertNotIn("deadline has passed", pages[1])
+        _, pages = build(load("single"), today=date(2026, 12, 29))
+        self.assertIn("deadline has passed", pages[1])
+
+    def test_owing_shows_both_addresses(self):
+        r = load("single")
+        r["w2s"][0]["box2"] = 1000
+        _, pages = build(r)
+        self.assertIn("Pay $3,835", pages[1])
+        self.assertIn("Charlotte, NC 28201-1214", pages[1])
+
+    @unittest.skipIf(setup_california.ready(2025), "California forms not downloaded")
+    def test_family_with_california(self):
+        _, pages = build(load("family"), PRIVATE)
+        self.assertEqual(sum("at a glance" in p for p in pages), 1)
+        self.assertIn("Keep this sheet", pages[0])                       # the cover is one page
+        text = " ".join(pages)
+        self.assertIn("Sacramento, CA 94240-0001", text)
+        self.assertIn("109,610", text)
+
+    def test_exports(self):
+        r = load("family")
+        result = engine.compute(r)
+        self.assertIn("Form 1040,24,Total tax,5748", export.line_sheet(result))
+        text = export.opentaxsolver_1040(r, result["federal"])
+        labels = json.loads((SCRIPTS.parent / "data/2025/opentaxsolver_labels.json").read_text())
+        found = [l.split("\t")[0] for l in text.split("\n")[2:] if l and not l.startswith("\t")]
+        self.assertEqual(found, [l[0] for l in labels])
+
+    def test_private_checks(self):
+        with self.assertRaises(engine.InputError):
+            prepare.clean_private({"taxpayer_ssn": "123"}, [])
+        with self.assertRaises(engine.InputError):
+            prepare.clean_private({"routing": "021000022"}, [])
+
+
+class Repo(unittest.TestCase):
+    def test_versions_match(self):
+        skill = (SCRIPTS.parent / "SKILL.md").read_text()
+        version = re.search(r'version: "([\d.]+)"', skill).group(1)
+        self.assertEqual(json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"], version)
+        self.assertIn(f"## {version}", (ROOT / "CHANGELOG.md").read_text())
+        self.assertLessEqual(len(re.search(r"description: (.*)", skill).group(1)), 1024)
+
+    def test_interview_covers_every_screening_question(self):
+        guide = (SCRIPTS.parent / "references/interview.md").read_text()
+        for key in engine.SCREENING:
+            self.assertIn(f"`{key}`", guide)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,14 @@
+{
+  "name": "1040md",
+  "owner": {"name": "Teo Dell'Amico"},
+  "metadata": {"description": "Open source tax return skills"},
+  "plugins": [
+    {
+      "name": "do-my-taxes",
+      "source": "./",
+      "description": "Prepare a US federal Form 1040 and California Form 540 with tested math, the tax code built in, and a ready-to-mail PDF.",
+      "category": "finance",
+      "keywords": ["taxes", "tax-return", "form-1040", "irs", "w-2", "california"]
+    }
+  ]
+}

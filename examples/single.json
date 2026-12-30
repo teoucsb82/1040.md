@@ -1,0 +1,66 @@
+{
+  "tax_year": 2025,
+  "filing_status": "single",
+  "taxpayer": {
+    "first": "Sam",
+    "last": "Example",
+    "birth_date": "1994-08-20",
+    "occupation": "Bookseller",
+    "blind": false,
+    "can_be_claimed_as_dependent": false,
+    "phone": "555-555-0100",
+    "email": "sam@example.com"
+  },
+  "address": {
+    "street": "200 Example Avenue",
+    "city": "Austin",
+    "state": "TX",
+    "zip": "78701"
+  },
+  "main_home_in_us_over_half_year": true,
+  "digital_assets": false,
+  "dependents": [],
+  "w2s": [
+    {
+      "owner": "taxpayer",
+      "employer": "Example Books",
+      "box1": 58000,
+      "box2": 5200,
+      "box3": 58000,
+      "box4": 3596,
+      "box5": 58000,
+      "box6": 841
+    }
+  ],
+  "interest": [],
+  "dividends": [],
+  "estimated_payments": {
+    "federal": 0,
+    "california": 0
+  },
+  "possible_itemized_deductions": {},
+  "screening": {
+    "self_employment_or_1099_work": false,
+    "sold_investments_or_property": false,
+    "retirement_or_social_security_income": false,
+    "unemployment_or_state_payments": false,
+    "rental_or_k1_income": false,
+    "other_income": false,
+    "taxable_state_refund": false,
+    "tax_exempt_interest": false,
+    "foreign_accounts_or_income": false,
+    "hsa": false,
+    "marketplace_insurance": false,
+    "child_or_dependent_care": false,
+    "education_costs": false,
+    "ira_or_other_adjustments": false,
+    "retirement_savers_credit": false,
+    "energy_or_vehicle_credits": false,
+    "household_employee": false,
+    "unreported_tips": false,
+    "itin_or_no_work_ssn": false,
+    "nonresident_or_dual_status": false,
+    "registered_domestic_partner": false,
+    "identity_protection_pin_or_notice": false
+  }
+}

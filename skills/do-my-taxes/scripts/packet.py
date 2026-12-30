@@ -1,0 +1,413 @@
+"""Builds the PDF packet: cover sheet, mailing steps, completed forms."""
+import io
+from datetime import date
+
+from pypdf import PdfReader, PdfWriter
+from pypdf.generic import NameObject
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.pdfbase.pdfmetrics import stringWidth
+from reportlab.pdfgen import canvas
+from reportlab.platypus import KeepTogether, ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from xml.sax.saxutils import escape
+
+from engine import SKILL
+from formmap import MAPS
+
+STATUS_NAME = {"single": "Single", "mfj": "Married filing jointly", "hoh": "Head of household", "qss": "Qualifying surviving spouse"}
+INK, GRAY, LINE, TINT = colors.HexColor("#1d2733"), colors.HexColor("#5a6572"), colors.HexColor("#c9d0d8"), colors.HexColor("#eef2f6")
+COMB = 1 << 24
+
+
+def usd(n):
+    return f"${n:,}"
+
+
+def full_name(p):
+    return " ".join(x for x in (p["first"], p.get("middle_initial"), p["last"], p.get("suffix")) if x)
+
+
+# ------------------------------------------------------------ writing on forms
+
+def widgets(page):
+    for ref in page.get("/Annots") or []:
+        a = ref.get_object()
+        if a.get("/Subtype") != "/Widget":
+            continue
+        parent = a["/Parent"].get_object() if "/Parent" in a else {}
+        name = a.get("/T") or parent.get("/T") or ""
+        # IRS radio groups keep the group name on the kids; California keeps it on the parent.
+        name = str(name).split("[")[0]
+        flags = int(a.get("/Ff", parent.get("/Ff", 0)) or 0)
+        states = []
+        if "/AP" in a and "/N" in a["/AP"] and (a.get("/FT") or parent.get("/FT")) == "/Btn":
+            states = [str(k)[1:].strip() for k in a["/AP"]["/N"].keys() if k != "/Off"]
+        yield name, [float(x) for x in a["/Rect"]], states, a.get("/MaxLen") or parent.get("/MaxLen"), flags
+
+
+def draw_text(c, rect, text, maxlen, flags, right):
+    x0, y0, x1, y1 = rect
+    text = str(text)
+    if flags & COMB and maxlen:
+        text = text.replace("-", "")
+        step = (x1 - x0) / int(maxlen)
+        c.setFont("Courier", 10)
+        for i, ch in enumerate(text[:int(maxlen)]):
+            c.drawCentredString(x0 + step * (i + 0.5), y0 + 2.5, ch)
+        return
+    size = min(10, (y1 - y0) * 0.82)
+    while size > 5 and stringWidth(text, "Helvetica", size) > x1 - x0 - 4:
+        size -= 0.25
+    c.setFont("Helvetica", size)
+    y = y0 + max(2, (y1 - y0 - size) / 2 + size * 0.14)
+    if right:
+        c.drawRightString(x1 - 3, y, text)
+    else:
+        c.drawString(x0 + 2, y, text)
+
+
+def fill(pdf_path, form, values):
+    """Print values onto a blank form and drop the interactive fields. Every value must land somewhere."""
+    fields = MAPS[form]
+    todo = {}
+    for key, value in values.items():
+        if value is None or value is False or value == "":
+            continue
+        target, _, state = fields[key].partition("/")
+        todo.setdefault(target, []).append((key, state, value))
+    out, placed = PdfWriter(), set()
+    for page in PdfReader(str(pdf_path)).pages:
+        buf = io.BytesIO()
+        c = canvas.Canvas(buf, pagesize=(float(page.mediabox.width), float(page.mediabox.height)))
+        for name, rect, states, maxlen, flags in widgets(page):
+            for key, state, value in todo.get(name, ()):
+                if state:
+                    if any(s == state or s.startswith(state + " ") for s in states):
+                        x, y = (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
+                        c.setFont("Helvetica-Bold", 10)
+                        c.drawCentredString(x, y - 3.4, "X")
+                        placed.add(key)
+                else:
+                    number = isinstance(value, int) and not isinstance(value, bool)
+                    draw_text(c, rect, f"{value:,}" if number else value, maxlen, flags, number)
+                    placed.add(key)
+        c.showPage()
+        c.save()
+        page = out.add_page(page)
+        page.merge_page(PdfReader(io.BytesIO(buf.getvalue())).pages[0])
+        if "/Annots" in page:
+            del page[NameObject("/Annots")]
+    lost = {k for items in todo.values() for k, _, _ in items} - placed
+    if lost:
+        raise RuntimeError(f"{form}: no place on the form for {sorted(lost)}")
+    return list(out.pages)
+
+
+def given(p):
+    return " ".join(x for x in (p["first"], p.get("middle_initial")) if x)
+
+
+def surname(p):
+    return " ".join(x for x in (p["last"], p.get("suffix")) if x)
+
+
+def ssn(text):
+    return f"{text[:3]}-{text[3:5]}-{text[5:]}" if text else ""
+
+
+def lines(d, zeros=()):
+    return {k: v for k, v in d.items() if v or (k in zeros and v == 0)}
+
+
+def federal_forms(ret, fd, private):
+    folder = SKILL / "forms" / str(ret["tax_year"])
+    F, people, status = fd["f1040"], fd["people"], fd["status"]
+    you, sp = people["taxpayer"], people.get("spouse")
+    addr = ret["address"]
+    cutoff = fd["data"]["born_before_for_65"]
+    v = lines(F, ("9", "11a", "11b", "15", "16", "18", "22", "24", "25d", "33"))
+    v.update({"first": given(you), "last": surname(you), "ssn": private.get("taxpayer_ssn"), "street": addr["street"],
+              "apt": addr.get("apt"), "city": addr["city"], "state": addr["state"], "zip": addr["zip"],
+              "us_home": ret["main_home_in_us_over_half_year"], status: True, "digital_no": True, "7b": F["7a"] > 0,
+              "claim_you": you["can_be_claimed_as_dependent"], "old": you["birth_date"] < cutoff, "blind": you["blind"],
+              "occupation": you["occupation"], "phone": you.get("phone"), "email": you.get("email"),
+              "lived_apart": ret.get("married_but_lived_apart"), "designee_no": True})
+    if sp:
+        v.update({"sp_first": given(sp), "sp_last": surname(sp), "sp_ssn": private.get("spouse_ssn"),
+                  "claim_spouse": sp["can_be_claimed_as_dependent"], "sp_old": sp["birth_date"] < cutoff,
+                  "sp_blind": sp["blind"], "sp_occupation": sp["occupation"]})
+    if status in ("hoh", "qss"):
+        v["qualifying_person"] = ret.get("qualifying_person_name")
+    dep_ssn = private.get("dependent_ssns") or []
+    for i, d in enumerate(fd["deps"]):
+        v.update({f"dep{i}_first": d["first"], f"dep{i}_last": d["last"], f"dep{i}_ssn": dep_ssn[i] if i < len(dep_ssn) else "",
+                  f"dep{i}_rel": d["relationship"], f"dep{i}_lived": d["lived_with_you_over_half_year"], f"dep{i}_us":
+                  d["lived_with_you_over_half_year"] and d["in_us"], f"dep{i}_student": d["full_time_student"],
+                  f"dep{i}_disabled": d["disabled"], f"dep{i}_{d['_credit']}": True})
+    if F["35a"] and private.get("routing"):
+        v.update({"routing": private["routing"], "account": private["account"], private["account_type"]: True})
+    names = " & ".join(full_name(p) for p in people.values())
+    head = {"name": names, "ssn": ssn(private.get("taxpayer_ssn"))}
+    out = [("Form 1040", fill(folder / "f1040.pdf", "f1040", v))]
+    if fd["s1a"]:
+        out.append(("Schedule 1-A", fill(folder / "f1040s1a.pdf", "f1040s1a", {**lines(fd["s1a"], fd["s1a"]), **head})))
+    if fd["sb"]:
+        b, w = fd["sb"], dict(head)
+        for kind, tag in (("interest", "int"), ("dividends", "div")):
+            for i, (payer, amount) in enumerate(b[kind]):
+                w[f"{tag}{i}_payer"], w[f"{tag}{i}_amt"] = payer, amount
+        w.update(lines({k: b[k] for k in ("2", "4", "6")}))
+        w.update({"7a_no": True, "8_no": True})
+        out.append(("Schedule B", fill(folder / "f1040sb.pdf", "f1040sb", w)))
+    if fd["s8812"]:
+        s = dict(fd["s8812"])
+        s["12_no"] = not s["12_yes"]
+        if "19_yes" in s:
+            s["19_no"], s["16b_small"] = not s["19_yes"], not s["16b_big"]
+        out.append(("Schedule 8812", fill(folder / "f1040s8.pdf", "f1040s8",
+                                          {**lines(s, ("1", "3", "8", "10", "11", "12", "13", "14")), **head})))
+    return out
+
+
+def california_forms(ret, fd, cd, private, folder):
+    L, people, status = cd["f540"], fd["people"], fd["status"]
+    you, sp, addr = people["taxpayer"], people.get("spouse"), ret["address"]
+
+    def us(d):
+        return date.fromisoformat(d).strftime("%m/%d/%Y")
+    v = lines({k: x for k, x in L.items() if k != "96"}, ("13", "17", "19", "31", "35", "48", "64", "71", "78", "91", "95"))
+    mine = ssn(private.get("taxpayer_ssn"))
+    v.update({"first": you["first"], "mi": you.get("middle_initial"), "last": you["last"], "suffix": you.get("suffix"),
+              "ssn": mine, "street": addr["street"], "apt": addr.get("apt"), "city": addr["city"], "state": addr["state"],
+              "zip": addr["zip"], "dob": us(you["birth_date"]), "county": addr.get("county"),
+              "same_address": ret["california"].get("mailing_address_is_home", True), status: True,
+              "page_name": full_name(you), "page_ssn": mine, "31_schedule": not L["31_table"], "no_use_tax": L["91"] == 0,
+              "coverage": True, "email": you.get("email"), "phone": you.get("phone"), "designee_no": True,
+              "qss_year": ret.get("spouse_death_year") if status == "qss" else None})
+    if sp:
+        v.update({"sp_first": sp["first"], "sp_mi": sp.get("middle_initial"), "sp_last": sp["last"], "sp_suffix": sp.get("suffix"),
+                  "sp_ssn": ssn(private.get("spouse_ssn")), "sp_dob": us(sp["birth_date"])})
+    dep_ssn = private.get("dependent_ssns") or []
+    for i, d in enumerate(fd["deps"]):
+        v.update({f"dep{i}_first": d["first"], f"dep{i}_last": d["last"], f"dep{i}_rel": d["relationship"],
+                  f"dep{i}_ssn": ssn(dep_ssn[i]) if i < len(dep_ssn) else ""})
+    if L["115"] and private.get("routing"):
+        v.update({"routing": private["routing"], "account": private["account"], private["account_type"]: True, "deposit": L["115"]})
+    for k in ("7n", "8n", "9n", "10n"):
+        v[k] = str(L[k]) if L[k] or k == "7n" else None
+    out = [("Form 540", fill(folder / "2025-540.pdf", "540", v))]
+    if cd["sca"]:
+        out.append(("Schedule CA (540)", fill(folder / "2025-540-ca.pdf", "540-ca", {
+            **lines(cd["sca"]), "name": " & ".join(full_name(p) for p in people.values()), "ssn": mine})))
+    return out
+
+
+# ------------------------------------------------------------ cover and steps
+
+BODY = ParagraphStyle("body", fontName="Helvetica", fontSize=10.5, leading=15, textColor=INK)
+ROW = ParagraphStyle("row", parent=BODY, fontSize=9.5, leading=11.5)
+FINE = ParagraphStyle("fine", parent=BODY, fontSize=9, leading=12)
+SMALL = ParagraphStyle("small", parent=BODY, fontSize=9, leading=12.5, textColor=GRAY)
+H1 = ParagraphStyle("h1", parent=BODY, fontName="Helvetica-Bold", fontSize=20, leading=25, spaceAfter=3)
+H2 = ParagraphStyle("h2", parent=BODY, fontName="Helvetica-Bold", fontSize=12.5, leading=16, spaceBefore=9, spaceAfter=4)
+TILE = ParagraphStyle("tile", parent=BODY, fontSize=9.5, alignment=TA_CENTER, textColor=GRAY)
+BIG = ParagraphStyle("big", parent=BODY, fontName="Helvetica-Bold", fontSize=22, leading=27, alignment=TA_CENTER)
+
+
+def para(text, style=BODY):
+    return Paragraph(text, style)
+
+
+def make_pdf(story, footer):
+    buf = io.BytesIO()
+
+    def foot(c, _doc):
+        c.setFont("Helvetica", 8.5)
+        c.setFillColor(GRAY)
+        c.drawCentredString(letter[0] / 2, 30, footer)
+    doc = SimpleDocTemplate(buf, pagesize=letter, leftMargin=54, rightMargin=54, topMargin=46, bottomMargin=52, title="Tax return packet")
+    doc.build(story, onFirstPage=foot, onLaterPages=foot)
+    return list(PdfReader(io.BytesIO(buf.getvalue())).pages)
+
+
+def tile(label, refund, owed):
+    head = "Refund" if refund else ("You owe" if owed else "Nothing due")
+    return [para(f"{label}: {head.lower()}", TILE), para(usd(refund or owed), BIG)]
+
+
+def money_table(rows):
+    t = Table([[para(a, ROW), para(f'<para align="right">{usd(b)}</para>', ROW)] for a, b in rows], colWidths=[380, 124])
+    t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                           ("TOPPADDING", (0, 0), (-1, -1), 1.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
+                           ("LEFTPADDING", (0, 0), (-1, -1), 2), ("RIGHTPADDING", (0, 0), (-1, -1), 2)]))
+    return t
+
+
+def steps(items):
+    return ListFlowable([ListItem(para(t), spaceAfter=7) for t in items], bulletType="1", bulletFontName="Helvetica-Bold",
+                        bulletFontSize=10.5, leftIndent=20)
+
+
+def address_box(rows):
+    t = Table([[para("<br/>".join(escape(r) for r in rows), ParagraphStyle("a", parent=BODY, fontName="Helvetica-Bold", fontSize=12, leading=17))]],
+              colWidths=[300], hAlign="LEFT")
+    t.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 1, INK), ("BACKGROUND", (0, 0), (-1, -1), TINT), ("LEFTPADDING", (0, 0), (-1, -1), 14),
+                           ("TOPPADDING", (0, 0), (-1, -1), 9), ("BOTTOMPADDING", (0, 0), (-1, -1), 11)]))
+    return t
+
+
+def cover(ret, result, index, today):
+    fd, cd = result["federal"], result["california"]
+    F, year = fd["f1040"], ret["tax_year"]
+    names = " and ".join(full_name(p) for p in fd["people"].values())
+    story = [para(f"Your {year} tax return at a glance", H1),
+             para(f"{escape(names)}. {STATUS_NAME[fd['status']]}. Prepared {today:%B} {today.day}, {today.year}.", SMALL), Spacer(1, 10)]
+    cells = [tile("Federal", F["34"], F["37"])]
+    if cd:
+        cells.append(tile("California", cd["f540"]["115"], cd["f540"]["111"]))
+    t = Table([cells], colWidths=[504 / len(cells)] * len(cells))
+    t.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 1, LINE), ("INNERGRID", (0, 0), (-1, -1), 1, LINE), ("BACKGROUND", (0, 0), (-1, -1), TINT),
+                           ("TOPPADDING", (0, 0), (-1, -1), 9), ("BOTTOMPADDING", (0, 0), (-1, -1), 11)]))
+    story.append(t)
+    rows = [("Wages", F["1a"])]
+    rows += [(n, F[k]) for n, k in (("Interest", "2b"), ("Dividends", "3b"), ("Capital gain distributions", "7a")) if F[k]]
+    rows += [("Adjusted gross income (line 11a)", F["11a"]), ("Standard deduction (line 12e)", F["12e"])]
+    if fd["s1a"]:
+        rows += [(n, fd["s1a"].get(k, 0)) for n, k in (("Tips deduction", "13"), ("Overtime deduction", "21"), ("Car loan interest deduction", "30"),
+                                                       ("Senior deduction", "37")) if fd["s1a"].get(k)]
+    rows += [("Taxable income (line 15)", F["15"]), ("Tax before credits (line 16)", F["16"])]
+    if F["19"]:
+        rows.append(("Child and dependent credits (line 19)", F["19"]))
+    rows += [("Total tax (line 24)", F["24"]), ("Tax already withheld (line 25d)", F["25d"])]
+    if F["26"]:
+        rows.append(("Estimated payments (line 26)", F["26"]))
+    if F["28"]:
+        rows.append(("Refundable child tax credit (line 28)", F["28"]))
+    story += [para("Federal", H2), money_table(rows)]
+    if cd:
+        L = cd["f540"]
+        rows = [("California adjusted gross income (line 17)", L["17"]), ("Standard deduction (line 18)", L["18"]),
+                ("Taxable income (line 19)", L["19"]), ("Total tax (line 64)", L["64"]), ("Tax already paid (line 78)", L["78"])]
+        if L["46"]:
+            rows.insert(3, ("Renter's credit (line 46)", L["46"]))
+        if L["91"]:
+            rows.append(("Use tax (line 91)", L["91"]))
+        story += [KeepTogether([para("California", H2), money_table(rows)])]
+    notes = list(result["notes"])
+    if result["california_stop"]:
+        notes.insert(0, "No California return is in this packet. " + result["california_stop"])
+    if notes:
+        story += [para("Read before you file", H2), ListFlowable([ListItem(para(escape(n), FINE), spaceAfter=2) for n in notes], bulletType="bullet", leftIndent=14)]
+    story += [KeepTogether([para("What's in this packet", H2)] + [para(". ".join(index) + ".", FINE)])]
+    story += [KeepTogether([para("Keep this sheet", H2), para(
+        "Keep this sheet, a copy of the signed return, and every W-2 and 1099 for at least three years. "
+        "You are responsible for what you sign, so compare each number with your own documents first. "
+        "This packet was made with free software. No tax professional has reviewed it.", FINE)])]
+    return make_pdf(story, "Keep for your records. Do not mail this page.")
+
+
+def late_note(due, agency):
+    return (f"<b>The {due:%B} {due.day}, {due.year} deadline has passed.</b> File anyway, as soon as you can. If you owe, "
+            f"the {agency} will add penalties and interest and send a bill. This packet does not include them.")
+
+
+def by_hand(private, people, deps, bank, where):
+    out = []
+    if not private.get("taxpayer_ssn") or ("spouse" in people and not private.get("spouse_ssn")) or (deps and len(private.get("dependent_ssns") or []) < len(deps)):
+        out.append(f"<b>Write in the Social Security numbers by hand.</b> {where} Use black ink.")
+    if bank and not private.get("routing"):
+        out.append(f"<b>For direct deposit,</b> write your routing and account numbers {bank} and check the account type. "
+                   "If you leave them blank, your refund may be delayed.")
+    return out
+
+
+def federal_steps(ret, fd, pages, names, private, today):
+    F, data = fd["f1040"], fd["data"]
+    group = next(g for g in data["mail"]["groups"] if ret["address"]["state"] in g["states"])
+    due = date.fromisoformat(data["due_date"])
+    joint = "spouse" in fd["people"]
+    year = ret["tax_year"]
+    s = [f"<b>Print packet pages {pages}.</b> Use plain white letter paper. Don't mail the cover sheet or this page.",
+         "<b>Check every number</b> against your W-2s and other forms."]
+    s += by_hand(private, fd["people"], fd["deps"], "on Form 1040 page 2, lines 35b to 35d" if F["34"] else "",
+                 "They go near the top of Form 1040, in the dependents section, and at the top of each schedule.")
+    s.append("<b>Sign and date Form 1040, page 2,</b> in ink. " + ("Both spouses must sign. " if joint else "") + "An unsigned return gets sent back.")
+    s.append("<b>Attach the federal copy (Copy B) of every W-2</b> to the front of Form 1040. Attach any 1099 that shows federal tax withheld.")
+    if len(names) > 1:
+        s.append(f"<b>Stack the forms in this order:</b> {', '.join(names)}.")
+    if F["37"]:
+        s.append(f"<b>Pay {usd(F['37'])}.</b> The easiest way is online at irs.gov/payments, and then you use the first address below. "
+                 f"To pay by check, make it out to \"United States Treasury\". Write your name, address, phone number, Social Security number and "
+                 f"\"{year} Form 1040\" on it. Put it in the envelope without stapling it.")
+    s.append("<b>Make a copy</b> of the signed return for yourself.")
+    s.append("<b>Mail it with USPS Certified Mail</b> so you can prove the date. Have the envelope weighed, because more than five pages may need extra postage.")
+    story = [para("How to file your federal return by mail", H1), para(f"Tax year {year}. Internal Revenue Service.", SMALL), Spacer(1, 8)]
+    if today > due:
+        story += [para(late_note(due, "IRS")), Spacer(1, 8)]
+    story += [steps(s), para("Mail to" + (" (paid online, or not paying now)" if F["37"] else ""), H2), address_box(group["no_payment"])]
+    if F["37"]:
+        story += [KeepTogether([para("Mail to (check enclosed)", H2), address_box(group["with_payment"])])]
+    story += [Spacer(1, 9), para("E-filing is faster if you can use it. The line-by-line sheet that came with this packet has every number "
+                                "you'd type in. " + ("IRS Free File only takes the current filing season's return, so a late return needs other software "
+                                "that accepts prior years, or the mail." if today > due else "Free options are at irs.gov/freefile."), SMALL)]
+    return make_pdf(story, "Instructions. Do not mail this page.")
+
+
+def california_steps(ret, fd, cd, pages, names, private, today):
+    L, data = cd["f540"], cd["data"]
+    due = date.fromisoformat(data["due_date"])
+    joint = "spouse" in fd["people"]
+    year = ret["tax_year"]
+    s = [f"<b>Print packet pages {pages}.</b> California needs all six sides of Form 540, even blank ones. Don't mail this page.",
+         "<b>Check every number</b> against your W-2s and other forms."]
+    s += by_hand(private, fd["people"], fd["deps"], "on Side 5, line 116" if L["115"] else "", "They go at the top of every side of Form 540, and in the dependents section on Side 2.")
+    s.append("<b>Sign and date Form 540 on Side 6,</b> in ink. " + ("Both spouses must sign." if joint else ""))
+    s.append("<b>Attach the state copy of every W-2</b> to the lower front of Form 540. Attach any 1099 that shows California tax withheld.")
+    s.append(f"<b>Stack the forms in this order:</b> {', '.join(names)}." + (
+        " California wants the federal copy because your federal return includes extra schedules." if cd["attach_federal"] else ""))
+    if L["111"]:
+        s.append(f"<b>Pay {usd(L['111'])}.</b> The easiest way is Web Pay at ftb.ca.gov/pay. To pay by check, make it out to \"Franchise Tax Board\" and write "
+                 f"your Social Security number and \"{year} Form 540\" on it. Put it in the envelope without stapling it.")
+    s.append("<b>Make a copy</b> for yourself.")
+    s.append("<b>Mail it separately from your federal return,</b> with USPS Certified Mail so you can prove the date.")
+    story = [para("How to file your California return by mail", H1), para(f"Tax year {year}. Franchise Tax Board.", SMALL), Spacer(1, 8)]
+    if today > due:
+        story += [para(late_note(due, "state")), Spacer(1, 8)]
+    story += [steps(s), para("Mail to", H2), address_box(data["mail"]["amount_due" if L["111"] else "refund_or_zero"]), Spacer(1, 9),
+              para("Many people can e-file free with CalFile instead: ftb.ca.gov/calfile. It uses the numbers in this packet.", SMALL)]
+    return make_pdf(story, "Instructions. Do not mail this page.")
+
+
+def build(ret, result, private, ca_folder, today=None):
+    """Returns PDF bytes. Page ranges depend on page counts, so the instructions are laid out twice."""
+    today = today or date.today()
+    fd, cd = result["federal"], result["california"]
+    fed = federal_forms(ret, fd, private)
+    cal = california_forms(ret, fd, cd, private, ca_folder) if cd else []
+    fed_names, cal_names = [n for n, _ in fed], [n for n, _ in cal]
+    if cd and cd["attach_federal"]:
+        cal.append(("a copy of your federal return", [p for _, pages in fed for p in pages]))
+        cal_names.append(cal[-1][0])
+
+    def count(forms):
+        return sum(len(p) for _, p in forms)
+
+    def layout(c, f, s):
+        f1, s1 = c + f + 1, c + f + count(fed) + s + 1
+        r1, r2 = f"{f1} to {f1 + count(fed) - 1}", f"{s1} to {s1 + count(cal) - 1}"
+        index = [f"Page 1: this summary", f"Page {c + 1}: how to file your federal return", f"Pages {r1}: federal forms to mail"]
+        if cal:
+            index += [f"Page {c + f + count(fed) + 1}: how to file your California return", f"Pages {r2}: California forms to mail"]
+        return (cover(ret, result, index, today), federal_steps(ret, fd, r1, fed_names, private, today),
+                california_steps(ret, fd, cd, r2, cal_names, private, today) if cal else [])
+    parts = layout(1, 1, 1)
+    parts = layout(*(len(p) for p in parts))
+    out = PdfWriter()
+    for page in parts[0] + parts[1] + [p for _, x in fed for p in x] + parts[2] + [p for _, x in cal for p in x]:
+        out.add_page(page)
+    out.add_metadata({"/Title": f"{ret['tax_year']} tax return packet"})
+    buf = io.BytesIO()
+    out.write(buf)
+    return buf.getvalue()

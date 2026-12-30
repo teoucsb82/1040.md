@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+
+# Never commit a real return
+private*.json
+return.json
+*-tax-packet.pdf
+*-line-by-line.csv
+*-opentaxsolver-1040.txt
+/out/
