@@ -114,7 +114,9 @@ class EveryState(unittest.TestCase):
                 at = next(i for i, t in enumerate(pages) if f"How to file your {s.NAME} return" in t)
                 self.assertIn(s.AGENCY, pages[at])
                 st = x["states"][code]
-                self.assertIn(f"{st['refund'] or st['owed']:,}", " ".join(pages[at + 1:]))
+                text = " ".join(pages[at + 1:])
+                amount = st["refund"] or st["owed"]
+                self.assertTrue(f"{amount:,}" in text or f"{amount}00" in "".join(text.split()), amount)       # New Jersey has a box for each digit
                 self.assertNotIn("000-12-3456", pages[at])
 
 

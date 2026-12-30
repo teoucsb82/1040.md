@@ -46,3 +46,6 @@ What went wrong so far:
 - States have rules for how to write numbers. New York wants no commas and a minus sign for losses, and its first release printed commas. Look for "commas" in the instructions, and set `WRITE`.
 - Ohio's scanners skip handwriting on a form filled by computer. If a state says that, the mailing page has to tell people to type the numbers in, not write them.
 - Filling a form drops the values it came with. Compare each page with the blank one, because some of those values are supposed to print.
+- Some forms have a box for each digit, cents included. Fill them from the right, and look at the printed page to see that every digit sits in its box.
+- New Jersey's table and its rate schedule subtract slightly different amounts in one bracket. Copy both as printed, and test every row of the table.
+- OpenTaxSolver has mistakes too. When it disagrees, find the line in the state's instructions before changing anything.

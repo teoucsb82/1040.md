@@ -875,41 +875,6 @@
    "agency": "New Hampshire Department of Revenue Administration",
    "notes": "GAP: proof only. revenue.nh.gov returns 403 to curl for pages and PDFs. Search results from the state site say the Interest and Dividends Tax is repealed for periods beginning after December 31, 2024; they don't mention wages. income_tax false is unproven here."
   },
-  "NJ": {
-   "name": "New Jersey",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "New Jersey Division of Taxation",
-   "proof": "https://www.nj.gov/treasury/taxation/prntgit.shtml",
-   "forms_page": "https://www.nj.gov/treasury/taxation/prntgit.shtml",
-   "main_form": {
-    "NJ-1040": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040.pdf"
-   },
-   "schedules": {
-    "Schedule NJ-HCC (health coverage, required above filing threshold)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/schedule-njhcc.pdf",
-    "Schedule NJ-BUS-1 (business income summary)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/resbus1.pdf",
-    "Schedule NJ-BUS-2 (alternative business calculation)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/resbus2.pdf",
-    "Schedule NJ-COJ (tax paid to other jurisdictions)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/schedulenjcoj.pdf",
-    "Schedules NJ-DOP and NJ-WWC (property gains, wounded warrior caregivers)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/schedulenjdop-wcc.pdf",
-    "NJ-2450 (excess UI/DI/FLI credit)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/2450.pdf",
-    "NJ-2210 (estimated tax underpayment)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/2210.pdf",
-    "NJ-1040-HW (property tax credit and wounded warrior application, non-filers)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040hw.pdf",
-    "NJ-1040-V payment voucher": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040v.pdf",
-    "NJ-1040-O (e-file opt-out)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040opt.pdf",
-    "NJ-630 (extension)": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/630.pdf",
-    "NJ-2440 (accident and health insurance exclusion)": "https://www.nj.gov/treasury/taxation/pdf/current/2440.pdf"
-   },
-   "instructions": {
-    "NJ-1040 booklet": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
-    "NJ-1040-HW instructions": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040hwi.pdf"
-   },
-   "paper_rules": "Booklet p.6: \"Use only a 2025 return for the 2025 Tax Year. Use only blue or black ink. ... Do not use dollar signs or dashes. ... If a line does not apply to you, leave it blank\" (exception: Use Tax, line 51). Rounding to whole dollars allowed. p.49: do not staple, paper clip or tape. p.48: photocopied signatures not accepted. Nothing found on substitute forms or commas.",
-   "free_efile": "https://www.njportal.com/Taxation/NJ1040/",
-   "notes": "Use the /other_forms/tgi-ee/2025/ links; /pdf/current/ is already 2026 for most forms. NJ-2440 has no year printed and only exists under /pdf/current/. NJ-1040X (2025) is only under /pdf/current/. Property tax relief (ANCHOR, Senior Freeze) is a separate application, not part of the NJ-1040.",
-   "link_problems": {
-    "NJ-2440 (accident and health insurance exclusion)": "2025 isn't on the first pages"
-   }
-  },
   "NM": {
    "name": "New Mexico",
    "plan": "no boxes",
