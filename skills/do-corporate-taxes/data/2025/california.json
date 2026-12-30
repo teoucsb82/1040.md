@@ -1,0 +1,29 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "extended_due_date": "2026-11-16",
+  "sources": {
+    "booklet": "https://www.ftb.ca.gov/forms/2025/2025-100-booklet.html",
+    "losses": "https://www.ftb.ca.gov/forms/2025/2025-3805q-instructions.html",
+    "efile": "https://www.ftb.ca.gov/tax-pros/efile/efile-for-business.html; R&TC 18621.10 and 19171"
+  },
+  "tax_rate": 0.0884,
+  "minimum_tax": 800,
+  "charity_limit": 0.10,
+  "charity_carryover_years": 5,
+  "loss_suspension_income": 1000000,
+  "loss_years": 20,
+  "oldest_loss_year": 2008,
+  "small_business_receipts": 1000000,
+  "short_year_days": 15,
+  "efile_penalty_first": 100,
+  "efile_penalty_later": 500,
+  "mail": {
+    "with_payment": ["Franchise Tax Board", "PO Box 942857", "Sacramento, CA 94257-0501"],
+    "no_payment": ["Franchise Tax Board", "PO Box 942857", "Sacramento, CA 94257-0500"]
+  },
+  "forms": {
+    "100": {"url": "https://www.ftb.ca.gov/forms/2025/2025-100.pdf", "sha256": "57c41ef4a2696ecd7f02c69a58d64c7337f11f12b197d54c2566157a91b4be4b"},
+    "3805q": {"url": "https://www.ftb.ca.gov/forms/2025/2025-3805q.pdf", "sha256": "01eee63150029b7f6d88ef851382ace8952c386691e85b2af9c04b6c374aebb2"}
+  }
+}

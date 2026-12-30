@@ -1,0 +1,204 @@
+{
+  "tax_year": 2025,
+  "states": [
+    "DE",
+    "CA"
+  ],
+  "screening": {
+    "s_corporation_or_llc": false,
+    "fiscal_year": false,
+    "subsidiary_or_controlled_group": false,
+    "owns_other_businesses": false,
+    "foreign_activity": false,
+    "sold_property_or_investments": false,
+    "bought_equipment": false,
+    "rental_or_royalty_income": false,
+    "tax_credits": false,
+    "old_research_costs": false,
+    "ownership_change": false,
+    "sold_or_received_assets": false,
+    "special_corporation": false,
+    "disaster_or_law_enforcement_items": false,
+    "public_or_bond_issuer": false,
+    "federal_tax_audit": false,
+    "dividends_over_profits": false,
+    "amended_return": false
+  },
+  "company": {
+    "name": "Made Up Mugs Inc",
+    "address": {
+      "street": "77 Sample Avenue",
+      "city": "Fresno",
+      "state": "CA",
+      "zip": "93721"
+    },
+    "date_incorporated": "2022-02-14",
+    "state_of_incorporation": "DE",
+    "business_code": "459420",
+    "business_activity": "Retail",
+    "product_or_service": "Mugs",
+    "accounting": "cash",
+    "name_changed": false,
+    "address_changed": false,
+    "final_return": false,
+    "personal_service": false
+  },
+  "officer": {
+    "name": "Cara Example",
+    "title": "President",
+    "phone": "559-555-0100"
+  },
+  "answers": {
+    "made_payments_that_need_1099s": true,
+    "sent_required_1099s": true,
+    "files_10_or_more_returns": false,
+    "number_of_shareholders": 1
+  },
+  "owners": [
+    {
+      "name": "Cara Example",
+      "kind": "individual",
+      "percent": 100,
+      "us_person": true,
+      "citizenship": "USA",
+      "address": "77 Sample Avenue, Fresno, CA 93721"
+    }
+  ],
+  "business_opened": "2022-05-02",
+  "total_assets_at_year_end": 91400,
+  "income": {
+    "receipts": 212400,
+    "refunds_to_customers": 1800,
+    "interest": 95
+  },
+  "expenses": {
+    "officer_pay": 42000,
+    "wages": 18500,
+    "rent": 15600,
+    "advertising": 6100,
+    "interest": 840,
+    "charity": 1500,
+    "meals": 420,
+    "taxes": [
+      {
+        "what": "Payroll taxes",
+        "paid_to": "IRS and EDD",
+        "kind": "not_on_income",
+        "amount": 5210
+      },
+      {
+        "what": "Delaware franchise tax",
+        "paid_to": "Delaware",
+        "kind": "not_on_income",
+        "amount": 450
+      },
+      {
+        "what": "California franchise tax",
+        "paid_to": "Franchise Tax Board",
+        "kind": "california_corporation",
+        "amount": 800
+      }
+    ],
+    "other": [
+      {
+        "what": "Insurance",
+        "amount": 1900
+      },
+      {
+        "what": "Card processing",
+        "amount": 6240
+      },
+      {
+        "what": "Accounting",
+        "amount": 1200
+      }
+    ]
+  },
+  "payments": {
+    "estimated": 5000
+  },
+  "california": {
+    "registered_with_secretary_of_state": true,
+    "first_california_year": false,
+    "all_income_from_california": true,
+    "inactive_everywhere": false,
+    "bought_control_of_a_company": false,
+    "control_of_company_changed": false,
+    "property_moved_in_without_reassessment": false,
+    "same_people_control_other_companies": false,
+    "filed_unclaimed_property_report": false,
+    "information_returns_filed": "yes",
+    "needed_to_efile_for_another_reason": false,
+    "started_in_california": "2022-02-14",
+    "use_tax": 0,
+    "sic_code": "5947",
+    "payments": {
+      "estimated": 800
+    }
+  },
+  "delaware": {
+    "authorized_shares_changed": false,
+    "did_any_business": true,
+    "stock": [
+      {
+        "name": "Common",
+        "authorized": 5000,
+        "par_value": null
+      }
+    ],
+    "issued_shares": 1000,
+    "gross_assets": 91400,
+    "directors": [
+      {
+        "name": "Cara Example",
+        "address": "77 Sample Avenue, Fresno, CA 93721"
+      }
+    ]
+  },
+  "cost_of_goods": {
+    "beginning_inventory": 14200,
+    "purchases": 61300,
+    "other": [
+      {
+        "what": "Boxes and shipping in",
+        "amount": 5400
+      }
+    ],
+    "ending_inventory": 16900,
+    "same_counting_as_last_year": true
+  },
+  "earlier_startup_costs": [
+    {
+      "kind": "startup",
+      "total_cost": 8600
+    }
+  ],
+  "loss_carryovers": {
+    "federal": [
+      {
+        "year": 2023,
+        "amount": 7400
+      },
+      {
+        "year": 2024,
+        "amount": 2100
+      }
+    ],
+    "california": [
+      {
+        "year": 2023,
+        "type": "NB",
+        "sic_code": "5947",
+        "original": 6600,
+        "left": 6600
+      },
+      {
+        "year": 2024,
+        "type": "NB",
+        "sic_code": "5947",
+        "original": 1300,
+        "left": 1300
+      }
+    ]
+  }
+}

@@ -1,10 +1,10 @@
 {
   "name": "do-my-taxes",
-  "version": "0.10.0",
-  "description": "Prepare a US federal Form 1040 and California Form 540 with tested math, the tax code built in, and a ready-to-mail PDF.",
+  "version": "0.11.0",
+  "description": "Prepare US federal and California tax returns, for people (Form 1040, Form 540) and small C corporations (Form 1120, Form 100, Delaware franchise tax), with tested math and a PDF to print.",
   "author": {"name": "Teo Dell'Amico", "url": "https://github.com/teoucsb82"},
   "homepage": "https://teoucsb82.github.io/1040.md/",
   "repository": "https://github.com/teoucsb82/1040.md",
   "license": "MIT",
-  "keywords": ["taxes", "tax-return", "form-1040", "irs", "w-2", "california", "form-540", "tax-preparation"]
+  "keywords": ["taxes", "tax-return", "form-1040", "irs", "w-2", "california", "form-540", "form-1120", "c-corporation", "delaware-franchise-tax", "tax-preparation"]
 }

@@ -4,8 +4,8 @@
 
 The tests for these are in `tests/test_privacy.py` and `tests/test_import.py`. They run on every pull request and every push to `main`.
 
-- **No networking code, with one exception.** `setup_california.py` downloads California's blank forms from ftb.ca.gov. The test reads every other script in `skills/do-my-taxes/scripts` and fails if one imports a networking or process module, or calls the downloader. This covers our scripts, not pypdf, reportlab or Python itself.
-- **Private numbers in `return.json` stop the run.** `prepare.py` stops before doing any math if it finds a number shaped like a Social Security number, or an entry named like `ssn`, `routing` or `account`. It says where, and doesn't repeat the number. A bare 9-digit number in the ZIP code field is allowed.
+- **No networking code, with one exception.** `setup_california.py` downloads California's blank forms from ftb.ca.gov. Each skill has its own copy. The tests read every other script in both skills and fail if one imports a networking or process module, or calls the downloader. This covers our scripts, not pypdf, reportlab or Python itself.
+- **Private numbers in `return.json` or `company.json` stop the run.** `prepare.py` stops before doing any math if it finds a number shaped like a Social Security number, or an entry named like `ssn`, `routing` or `account`. It says where, and doesn't repeat the number. A bare 9-digit number in the ZIP code field is allowed.
 - **Private numbers go only into the PDF.** Tests give `prepare.py` made-up Social Security and bank numbers, then check that they aren't in its messages, the CSV or the OpenTaxSolver file.
 - **The transcript importer leaves out identity details.** It doesn't show or save the name, address, tracking number or masked Social Security number on an IRS transcript.
 - **Files are readable only by you** on macOS and Linux (mode 0600 when they're created). Windows uses the folder's own permissions.

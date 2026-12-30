@@ -17,15 +17,24 @@ This one goes first whenever the forms come out.
 
 ## 3. Businesses
 
-- C corporations: Form 1120, the Delaware franchise tax and California Form 100
 - LLCs: one owner first, then several owners (Form 1065 and K-1s), and California Form 568
+- Bigger C corporations: a balance sheet (Schedules L, M-1 and M-2), equipment, and income from several states
+- 2026 corporate returns, once the forms are out
 
 ## 4. More states
 
-- California for part-year residents, and the state's earned income credit (CalEITC)
-- Amended California returns
-- New York, Illinois and Pennsylvania
-- Other states after that. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add yours
+Personal returns, in waves. After each wave, the shared parts get rebuilt from what went wrong before the next one starts.
+
+1. New York and Illinois. They're very different: New York has rising rates and city taxes, and Illinois has one flat rate
+2. Compare those two with California, and write down the common steps, code and tests
+3. Five more states, then update California, New York and Illinois with anything learned
+4. Ten more, then another update
+5. Ten more, then another update
+6. The rest
+
+A state only ships after its printed tax tables or worked examples match. California also still needs part-year residents, its earned income credit (CalEITC) and amended returns.
+
+Want yours sooner? [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add it.
 
 ## 5. Less common situations
 

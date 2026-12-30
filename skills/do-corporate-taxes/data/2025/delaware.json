@@ -1,0 +1,19 @@
+{
+  "year": 2025,
+  "due_date": "2026-03-01",
+  "sources": {
+    "tax": "8 Del. C. 503, https://delcode.delaware.gov/title8/c005/index.html",
+    "report": "8 Del. C. 502 and 504",
+    "fee": "8 Del. C. 391(a)(18), https://delcode.delaware.gov/title8/c001/sc18/index.html"
+  },
+  "shares_method": {"small_shares": 5000, "small_tax": 175, "medium_shares": 10000, "medium_tax": 250, "each_shares": 10000, "each_tax": 85},
+  "no_par_method": {"value_per_share": 100, "small_capital": 500000, "small_tax": 175, "medium_capital": 1000000, "medium_tax": 250, "each_capital": 1000000, "each_tax": 85},
+  "assumed_par": {"per": 1000000, "tax": 400, "minimum": 400},
+  "maximum": 200000,
+  "inactive_rate": 0.5,
+  "report_fee": 50,
+  "late_penalty": 200,
+  "late_interest_monthly": 0.015,
+  "quarterly_threshold": 5000,
+  "file_at": "https://corp.delaware.gov"
+}

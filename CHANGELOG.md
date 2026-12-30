@@ -2,6 +2,18 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.11.0 (2026-12-29)
+
+Adds a second skill, `do-corporate-taxes`, for small C corporations. Tax year 2025.
+
+- Federal Form 1120, with Schedules G and PH and Forms 1125-A and 4562 when they're needed, ready to mail
+- California Form 100 and form FTB 3805Q. California wants these e-filed, so the packet explains how, and how to ask for a waiver
+- Delaware franchise tax, worked out both ways, with the answers for the annual report
+- Start-up costs, including for a company that hasn't opened yet, and losses carried forward
+- For companies with receipts and assets both under $250,000. It stops for equipment, foreign owners, income from several states, tax credits and more
+
+Nothing changed for personal returns.
+
 ## 0.10.0 (2026-12-29)
 
 Covers college, child care and Marketplace insurance, for 2025 returns and 2026 drafts.

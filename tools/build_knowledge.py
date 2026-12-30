@@ -6,8 +6,9 @@ Maintainers only. People who install the skill never need to run this.
   build_knowledge.py us-code  usc26.zip        XML zip from uscode.house.gov
   build_knowledge.py ca-law                    reads leginfo's bulk zip in place (needs curl)
   build_knowledge.py irs      DIR              folder of IRS instruction PDFs (needs pdftotext)
+  build_knowledge.py corporate DIR             the same for the corporate skill, plus Delaware's law (needs curl)
 """
-import csv, io, json, re, shutil, subprocess, sys, zipfile
+import csv, html, io, json, re, shutil, subprocess, sys, zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -39,6 +40,13 @@ IRS_DOCS = {
     "p505": "Publication 505, Tax Withholding and Estimated Tax",
     "p596": "Publication 596, Earned Income Credit",
 }
+
+CORPORATE = ROOT.parent.parent / "do-corporate-taxes/knowledge"
+CORPORATE_DOCS = {
+    "i1120": "Instructions for Form 1120, U.S. Corporation Income Tax Return",
+    "i4562": "Instructions for Form 4562, Depreciation and Amortization",
+}
+DELAWARE = [("chapter-5", "8 Del. C. chapter 5, Corporation Franchise Tax", "c005"), ("fees", "8 Del. C. 391, Taxes and fees", "c001/sc18")]
 
 
 def tag(el):
@@ -238,12 +246,12 @@ def ca_law():
     print(f"ca-law: {len(rows)} sections")
 
 
-def irs(folder, year="2025"):
-    out = ROOT / "irs" / year
+def irs(folder, year="2025", docs=IRS_DOCS, root=ROOT):
+    out = root / "irs" / year
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     rows = []
-    for name, title in IRS_DOCS.items():
+    for name, title in docs.items():
         pdf = Path(folder) / f"{name}.pdf"
         text = subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
         pages = text.split("\f")
@@ -255,9 +263,29 @@ def irs(folder, year="2025"):
     print(f"irs {year}: {len(rows)} documents")
 
 
+def corporate(folder):
+    irs(folder, docs=CORPORATE_DOCS, root=CORPORATE)
+    out = CORPORATE / "de-law"
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    rows = []
+    for name, title, page in DELAWARE:
+        url = f"https://delcode.delaware.gov/title8/{page}/index.html"
+        raw = subprocess.run(["curl", "-sSfL", url], capture_output=True, check=True).stdout.decode("utf-8", "replace")
+        raw = re.sub(r"(?s)<(script|style)\b.*?</\1>", "", raw)
+        text = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"</?(p|div|br|li|h\d)\b[^>]*>", "\n", raw)))
+        text = re.sub(r"[ \t\xa0]+", " ", text)
+        text = re.sub(r"\s*\n\s*", "\n", text[text.index("CHAPTER"):])
+        (out / f"{name}.md").write_text(f"# {title}\n\nSource: {url}\n\n{text.strip()}\n")
+        rows.append([name, title, f"{name}.md"])
+    write_index(out, rows)
+    print(f"delaware: {len(rows)} documents")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "us-code": us_code(sys.argv[2])
     elif cmd == "ca-law": ca_law()
     elif cmd == "irs": irs(*sys.argv[2:4])
+    elif cmd == "corporate": corporate(sys.argv[2])
     else: sys.exit(__doc__)

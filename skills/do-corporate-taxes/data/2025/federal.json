@@ -1,0 +1,34 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "extended_due_date": "2026-10-15",
+  "sources": {
+    "form": "https://www.irs.gov/pub/irs-prior/f1120--2025.pdf",
+    "instructions": "https://www.irs.gov/pub/irs-prior/i1120--2025.pdf",
+    "startup_costs": "26 U.S.C. 195(b) and 248(a)",
+    "losses": "26 U.S.C. 172(a)(2)",
+    "charity": "Form 1120 instructions, line 19; 26 U.S.C. 170(d)(2)",
+    "holding_company": "26 U.S.C. 542(a); Schedule PH (Form 1120)"
+  },
+  "tax_rate": 0.21,
+  "small_limit": 250000,
+  "meals_rate": 0.5,
+  "charity_limit": 0.10,
+  "charity_carryover_years": 5,
+  "loss_limit": 0.80,
+  "startup_first_year": 5000,
+  "startup_phaseout": 50000,
+  "startup_months": 180,
+  "holding_company_income": 0.60,
+  "holding_company_owners": 50,
+  "owner_share_listed": 20,
+  "foreign_owner_share": 25,
+  "estimated_tax_threshold": 500,
+  "late_minimum": 525,
+  "mail": [
+    {"states": ["CT", "DE", "DC", "GA", "IL", "IN", "KY", "ME", "MD", "MA", "MI", "NH", "NJ", "NY", "NC", "OH", "PA", "RI", "SC", "TN", "VT", "VA", "WV", "WI"],
+     "address": ["Department of the Treasury", "Internal Revenue Service", "Kansas City, MO 64999-0012"]},
+    {"states": ["AL", "AK", "AZ", "AR", "CA", "CO", "FL", "HI", "ID", "IA", "KS", "LA", "MN", "MS", "MO", "MT", "NE", "NV", "NM", "ND", "OK", "OR", "SD", "TX", "UT", "WA", "WY"],
+     "address": ["Department of the Treasury", "Internal Revenue Service", "Ogden, UT 84201-0012"]}
+  ]
+}

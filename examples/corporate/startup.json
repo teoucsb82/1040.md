@@ -1,0 +1,140 @@
+{
+  "tax_year": 2025,
+  "states": [
+    "DE",
+    "CA"
+  ],
+  "screening": {
+    "s_corporation_or_llc": false,
+    "fiscal_year": false,
+    "subsidiary_or_controlled_group": false,
+    "owns_other_businesses": false,
+    "foreign_activity": false,
+    "sold_property_or_investments": false,
+    "bought_equipment": false,
+    "rental_or_royalty_income": false,
+    "tax_credits": false,
+    "old_research_costs": false,
+    "ownership_change": false,
+    "sold_or_received_assets": false,
+    "special_corporation": false,
+    "disaster_or_law_enforcement_items": false,
+    "public_or_bond_issuer": false,
+    "federal_tax_audit": false,
+    "dividends_over_profits": false,
+    "amended_return": false
+  },
+  "company": {
+    "name": "Pretend Rocket Inc",
+    "address": {
+      "street": "100 Example Street",
+      "room": "4",
+      "city": "Oakland",
+      "state": "CA",
+      "zip": "94607"
+    },
+    "date_incorporated": "2025-03-10",
+    "state_of_incorporation": "DE",
+    "business_code": "541511",
+    "business_activity": "Software",
+    "product_or_service": "Scheduling app",
+    "accounting": "cash",
+    "name_changed": false,
+    "address_changed": false,
+    "final_return": false,
+    "personal_service": false
+  },
+  "officer": {
+    "name": "Ana Sample",
+    "title": "President",
+    "phone": "510-555-0100"
+  },
+  "answers": {
+    "made_payments_that_need_1099s": true,
+    "sent_required_1099s": true,
+    "files_10_or_more_returns": false,
+    "number_of_shareholders": 2
+  },
+  "owners": [
+    {
+      "name": "Ana Sample",
+      "kind": "individual",
+      "percent": 60,
+      "us_person": true,
+      "citizenship": "USA",
+      "address": "100 Example Street, Oakland, CA 94607"
+    },
+    {
+      "name": "Ben Sample",
+      "kind": "individual",
+      "percent": 40,
+      "us_person": true,
+      "citizenship": "USA",
+      "address": "200 Example Street, Oakland, CA 94607"
+    }
+  ],
+  "business_opened": "2025-07-15",
+  "total_assets_at_year_end": 38200,
+  "income": {
+    "receipts": 14350,
+    "refunds_to_customers": 150,
+    "interest": 212.4
+  },
+  "expenses": {
+    "startup_costs": 9000,
+    "organization_costs": 3200,
+    "advertising": 2400,
+    "meals": 310,
+    "research_us": 21000,
+    "other": [
+      {
+        "what": "Web hosting",
+        "amount": 3180.55
+      },
+      {
+        "what": "Accounting software",
+        "amount": 420
+      },
+      {
+        "what": "Bank fees",
+        "amount": 96
+      }
+    ]
+  },
+  "payments": {},
+  "california": {
+    "registered_with_secretary_of_state": true,
+    "first_california_year": true,
+    "all_income_from_california": true,
+    "inactive_everywhere": false,
+    "bought_control_of_a_company": false,
+    "control_of_company_changed": false,
+    "property_moved_in_without_reassessment": false,
+    "same_people_control_other_companies": false,
+    "filed_unclaimed_property_report": false,
+    "information_returns_filed": "yes",
+    "needed_to_efile_for_another_reason": false,
+    "started_in_california": "2025-03-10",
+    "use_tax": 0,
+    "sic_code": "7371"
+  },
+  "delaware": {
+    "authorized_shares_changed": false,
+    "did_any_business": true,
+    "stock": [
+      {
+        "name": "Common",
+        "authorized": 10000000,
+        "par_value": 1e-05
+      }
+    ],
+    "issued_shares": 8000000,
+    "gross_assets": 38200,
+    "directors": [
+      {
+        "name": "Ana Sample",
+        "address": "100 Example Street, Oakland, CA 94607"
+      }
+    ]
+  }
+}

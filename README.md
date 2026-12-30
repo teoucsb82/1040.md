@@ -36,7 +36,9 @@ Then say **"do my taxes"**. New to this? Start with the [install steps](https://
 - Sort a folder of tax PDFs, add up receipts, and look for savings you missed
 - Check a 2025 return you already filed, and prepare a federal amendment (Form 1040-X)
 
-It doesn't do LLC or corporate returns yet. If your return needs something it can't handle, it stops and tells you.
+**Have a small C corporation?** Say "do my corporate taxes". A second skill prepares Form 1120, California Form 100 and the Delaware franchise tax for 2025, if yearly receipts and assets are each under $250,000. California wants business returns e-filed, so that one is a copy to type in.
+
+It doesn't do LLC returns with more than one owner yet. If your return needs something it can't handle, it stops and tells you.
 
 <details>
 <summary>What makes it stop</summary>
@@ -59,11 +61,11 @@ It doesn't do LLC or corporate returns yet. If your return needs something it ca
 
 </details>
 
-**Coming next:** filing for 2026, then corporations and LLCs, then more states. See the [roadmap](ROADMAP.md).
+**Coming next:** filing for 2026, then LLCs, then more states, starting with New York and Illinois. See the [roadmap](ROADMAP.md).
 
 ## Where the numbers come from
 
-The rules come from the federal tax code, IRS instructions and California tax law. It's all public, and [every source is listed](NOTICE.md). Ask a tax question and it names the section or page, so you can check it yourself. The math is plain Python code, not the AI guessing.
+The rules come from the federal tax code, IRS instructions, and California and Delaware law. It's all public, and [every source is listed](NOTICE.md). Ask a tax question and it names the section or page, so you can check it yourself. The math is plain Python code, not the AI guessing.
 
 ## Before you file
 
@@ -107,9 +109,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 <summary>Recent changes</summary>
 
 <!-- auto:changelog -->
+- **0.11.0 (2026-12-29):** Adds a second skill, `do-corporate-taxes`, for small C corporations. Tax year 2025.
 - **0.10.0 (2026-12-29):** Covers college, child care and Marketplace insurance, for 2025 returns and 2026 drafts.
 - **0.9.0 (2026-12-29):** Covers retirement income, Social Security, unemployment and health savings accounts, for 2025 returns and 2026 drafts.
-- **0.8.0 (2026-12-29):** Checks a 2025 return that was filed or prepared elsewhere, and prepares amended returns.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->
