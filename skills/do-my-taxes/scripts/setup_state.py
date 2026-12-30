@@ -60,7 +60,7 @@ def make_searchable(pdf, title, url):
         texts = [p.extract_text() for p in PdfReader(str(pdf)).pages]
     except DependencyError:             # encrypted, though anyone may open it and copy its text
         if not shutil.which("pdftotext"):
-            print(f"The instructions are encrypted, so they aren't searchable here. Read {pdf}, or install pdftotext (part of poppler) and run this again after deleting that file.")
+            print(f"The instructions are encrypted, so they aren't searchable here. Read {pdf}, or install pdftotext (part of poppler) and run this again.")
             return
         out = subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, check=True).stdout.decode("utf-8", "replace")
         texts = out.rstrip("\f").split("\f")
@@ -76,7 +76,9 @@ def download(code, year=YEAR):
         try:
             data = fetch(f["url"])
         except Exception as e:
-            print(f"Couldn't download {f['url']} ({e}).\nOpen that link in a browser and save the file as {path}")
+            if path.exists():
+                print(f"{path} isn't the file this skill was tested with. Either it's a different file, or the state has changed it.")
+            print(f"Couldn't download {f['url']} ({e}).\nOpen that link in a browser and save the file as {path}\nThen run this again to check it.")
             failed = True
             continue
         if hashlib.sha256(data).hexdigest() != f["sha256"]:
@@ -85,7 +87,10 @@ def download(code, year=YEAR):
             continue
         path.write_bytes(data)
         print(f"Saved {path}")
-        if f.get("searchable"):
+    forms, bad = json.loads((SKILL / "data" / str(year) / f"{KEYS[code]}.json").read_text(encoding="utf-8"))["forms"], ready(year, code)
+    for name, f in forms.items():                   # here, so files saved by hand get it too
+        path = where / file_name(f)
+        if f.get("searchable") and name not in bad and not path.with_suffix(".md").exists():
             make_searchable(path, f["searchable"], f["url"])
     if not failed:
         print(f"{code} files are ready in {where}")

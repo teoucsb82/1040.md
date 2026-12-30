@@ -1,5 +1,6 @@
 """Checks every state in the index the same way. A state's own numbers are in test_state_xx.py."""
 import copy
+import hashlib
 import json
 import re
 import subprocess
@@ -92,10 +93,17 @@ class EveryState(unittest.TestCase):
                     else:
                         self.assertIn(key, s.OPTIONAL)
 
-    def test_every_box_is_on_the_form(self):
+    def downloaded(self):
+        """The states whose forms are here. The others show up as skipped, without skipping the states after them."""
         for code, s in STATES.items():
             if setup_state.ready(2025, code):
-                self.skipTest(f"{code} forms not downloaded")
+                with self.subTest(code):
+                    self.skipTest(f"{code} forms not downloaded")
+            else:
+                yield code, s
+
+    def test_every_box_is_on_the_form(self):
+        for code, s in self.downloaded():
             data = json.loads((SKILL / f"data/2025/{s.KEY}.json").read_text())
             for form, fields in s.MAPS.items():
                 path = setup_state.folder(2025, s.KEY) / setup_state.file_name(data["forms"][form])
@@ -112,9 +120,7 @@ class EveryState(unittest.TestCase):
                                 self.assertTrue(any(o == option or o.startswith(option + " ") for o in boxes[name]), boxes[name])
 
     def test_packet(self):
-        for code, s in STATES.items():
-            if setup_state.ready(2025, code):
-                self.skipTest(f"{code} forms not downloaded")
+        for code, s in self.downloaded():
             with self.subTest(code):
                 r = example(code)
                 x = engine.compute(r)
@@ -129,6 +135,51 @@ class EveryState(unittest.TestCase):
                 boxes = r"(?<!\S)" + (r"\s*" if s.PRINTS else "").join(str(amount)) + r"(?:\.00)?(?!\S)"      # some states have a box for each digit, no commas, or .00 already printed
                 self.assertTrue(f"{amount:,}" in text or re.search(boxes, text), amount)
                 self.assertNotIn("000-12-3456", pages[at])
+
+
+class SavedByHand(unittest.TestCase):
+    """Some states' websites refuse programs, so people save the files from a browser."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "illinois" / "book.pdf"
+        self.form = {"url": "https://example.gov/book.pdf", "sha256": hashlib.sha256(b"right").hexdigest(), "searchable": "Book"}
+        data = Path(tmp.name) / "skill" / "data" / "2025"
+        data.mkdir(parents=True)
+        (data / "illinois.json").write_text(json.dumps({"forms": {"book": self.form}}))
+        for patch in (mock.patch.object(setup_state, "SKILL", data.parent.parent), mock.patch.object(setup_state, "folder", lambda *a: self.path.parent),
+                      mock.patch.object(setup_state, "fetch", side_effect=OSError("403")), mock.patch.object(setup_state, "make_searchable")):
+            self.addCleanup(patch.stop)
+            last = patch.start()
+        self.searchable = last
+
+    def run_it(self):
+        with mock.patch("builtins.print") as said:
+            code = setup_state.download("IL")
+        return code, " ".join(str(c.args[0]) for c in said.call_args_list)
+
+    def test_it_says_what_to_save_and_where(self):
+        code, said = self.run_it()
+        self.assertEqual(code, 1)
+        self.assertIn("https://example.gov/book.pdf", said)
+        self.assertIn(str(self.path), said)
+
+    def test_a_different_file_is_explained(self):
+        self.path.parent.mkdir()
+        self.path.write_bytes(b"wrong")
+        code, said = self.run_it()
+        self.assertEqual(code, 1)
+        self.assertIn("isn't the file this skill was tested with", said)
+
+    def test_the_right_file_becomes_searchable_once(self):
+        self.path.parent.mkdir()
+        self.path.write_bytes(b"right")
+        self.assertEqual(self.run_it()[0], 0)
+        self.searchable.assert_called_once_with(self.path, "Book", self.form["url"])
+        self.path.with_suffix(".md").write_text("done")
+        self.run_it()
+        self.searchable.assert_called_once()
 
 
 class Setup(unittest.TestCase):
