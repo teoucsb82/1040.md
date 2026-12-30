@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import business  # noqa: E402
+import income  # noqa: E402
 from common import SKILL, InputError, Unsupported, by_status, day, dollars, flag, load, money  # noqa: E402,F401
 
 STATUSES = ("single", "mfj", "hoh", "qss")
@@ -18,18 +19,14 @@ STATUSES = ("single", "mfj", "hoh", "qss")
 # that needs a form this skill does not fill in yet.
 SCREENING = {
     "sold_home_or_special_property": "Sales of a home, collectibles, business property, futures, or shares from incentive stock options",
-    "retirement_or_social_security_income": "IRA, pension, 401(k) or Social Security income",
-    "unemployment_or_state_payments": "Unemployment, paid family leave or other 1099-G income",
     "rental_or_k1_income": "Rental, royalty, partnership, trust or S corporation income",
     "other_income": "Other income: gambling, prizes, jury pay, canceled debt, alimony and so on",
-    "taxable_state_refund": "State tax refund received in the year after itemizing the year before",
-    "tax_exempt_interest": "Tax-exempt interest or exempt-interest dividends",
     "foreign_accounts_or_income": "Foreign bank accounts, foreign trusts or foreign income",
-    "hsa": "Health savings account activity, including employer contributions (Form 8889)",
     "marketplace_insurance": "Marketplace health insurance (Form 1095-A, Form 8962)",
     "child_or_dependent_care": "Child or dependent care expenses or benefits (Form 2441)",
-    "education_costs": "College tuition or student loan interest (Form 8863, Schedule 1)",
-    "ira_or_other_adjustments": "Deductible IRA contributions, educator expenses or other Schedule 1 adjustments",
+    "education_costs": "College tuition, scholarships or a 1098-T (Form 8863)",
+    "other_adjustments": "Self-employed health insurance or retirement plans, alimony paid, an early withdrawal penalty from a bank, or military moving costs",
+    "retirement_account_penalty": "A missed required withdrawal, too much put into a retirement account, or a taxable 529, Coverdell or ABLE withdrawal (Form 5329)",
     "retirement_savers_credit": "Eligible for the saver's credit (Form 8880)",
     "energy_or_vehicle_credits": "Home energy or clean vehicle credits",
     "household_employee": "Paid a nanny or other household employee (Schedule H)",
@@ -41,7 +38,7 @@ SCREENING = {
 }
 
 # Box 12 codes that change nothing else on a basic return.
-BOX12_OK = {"C", "D", "E", "G", "S", "AA", "BB", "DD", "EE", "FF", "V"}
+BOX12_OK = {"C", "D", "E", "G", "S", "AA", "BB", "DD", "EE", "FF", "V", "W"}
 
 
 # ---------------------------------------------------------------- tax tables
@@ -163,8 +160,7 @@ def check_input(ret, fed):
         raise InputError("qss needs a dependent child, or qualifying_person_name.")
 
     w2s = ret.get("w2s") or []
-    if not w2s and not ret.get("businesses"):
-        raise Unsupported("This version needs at least one W-2 or a business.")
+    income.check_present(ret)
     for i, w in enumerate(w2s, 1):
         name = f"W-2 #{i}"
         if w.get("owner") not in people:
@@ -634,10 +630,10 @@ def form_8960(F, sa, status, fed):
     return L if L["17"] else None
 
 
-def check_amt(F, s1a, sa, pref, status, fed):
+def check_amt(F, s1a, sa, pref, status, fed, extra=0):
     """Form 6251, only to see whether it would add tax."""
     a = fed["amt"]
-    income = F["11b"] - (F["14"] - (s1a or {}).get("37", 0)) + (sa["7"] if sa else F["12e"])
+    income = F["11b"] - (F["14"] - (s1a or {}).get("37", 0)) + (sa["7"] if sa else F["12e"]) + extra
     excess = max(0, income - by_status(a["exemption"], status))
 
     def flat(x):
@@ -671,6 +667,7 @@ def federal(ret, notes):
     def total(items, key):
         return dollars(sum((money(x.get(key), key) for x in items), D(0)))
 
+    withholders = interest + dividends + ret["retirement_income"] + ret["ssa_1099"] + ret["unemployment"]
     F = {"1a": total(w2s, "box1")}
     F["1z"] = F["1a"]
     F["2b"], F["3a"], F["3b"] = total(interest, "amount"), total(dividends, "qualified"), total(dividends, "ordinary")
@@ -683,17 +680,42 @@ def federal(ret, notes):
     if any(s.get("digital") for s in ret["sales"]) and not ret["digital_assets"]:
         raise InputError("There are crypto sales, so digital_assets has to be true.")
     side = business.side_income(ret, fed, people, w2s, notes)
-    s1 = side["s1"] or {}
-    F["8"], F["10"] = s1.get("10", 0), s1.get("26", 0)
-    F["9"] = F["1z"] + F["2b"] + F["3b"] + F["7a"] + F["8"]
+    s1 = side["s1"] or {"3": 0, "8v": 0}
+    half_se = s1.get("15", 0)
+    earned = F["1z"] + s1.get("3", 0) - half_se
+    claimed = any(p["can_be_claimed_as_dependent"] for p in people.values())
+    F["2a"], private_activity = income.exempt_interest(ret)
+    plans, early = income.retirement(ret, fed, people, notes)
+    F.update(plans)
+    accounts = income.hsa(ret, fed, people, w2s, status, notes)
+    s1["1"] = income.refund(ret["state_refund"], fed)
+    s1["7"], s1["7_repaid"] = income.unemployment(ret, people)
+    s1["8f"] = sum(x.get("16", 0) for x in accounts.values())
+    s1["9"] = s1.get("8v", 0) + s1["8f"]
+    F["8"] = s1["10"] = s1["1"] + s1.get("3", 0) + s1["7"] + s1["9"]
+    s1["11"] = income.educator(ret["adjustments"], people, fed)
+    s1["13"] = sum(x["13"] for x in accounts.values())
+    other = F["1z"] + F["2b"] + F["3b"] + F["4b"] + F["5b"] + F["7a"] + F["8"]
+    F["6a"] = income.benefits(ret, people, notes)
+    if F["6a"] and income.ira_covered(ret["adjustments"]) and any(money(p.get("traditional")) for p in ret["adjustments"]["ira"].values()):
+        raise Unsupported("Social Security, a workplace retirement plan and a traditional IRA contribution in one year need the worksheets in Publication 590-A.")
+
+    def with_benefits(ira):
+        return income.taxable_benefits(F["6a"], other, F["2a"], half_se + s1["11"] + s1["13"] + ira, status, fed)
+    # With benefits on the return, nobody has a plan at work, so the IRA deduction doesn't depend on income.
+    s1["20"] = income.ira_deduction(ret["adjustments"], people, status, other + with_benefits(0) - half_se - s1["11"] - s1["13"], earned, fed)
+    F["6b"] = with_benefits(s1["20"])
+    F["9"] = other + F["6b"]
+    s1["21"] = income.student_loan(ret["adjustments"], F["9"] - half_se - s1["11"] - s1["13"] - s1["20"], status, claimed, fed)
+    F["10"] = s1["26"] = half_se + sum(s1[k] for k in ("11", "13", "20", "21"))
+    side["s1"] = s1 if side["s1"] is not None or any(s1.values()) else None
     F["11a"] = F["11b"] = agi = F["9"] - F["10"]
-    earned, investment = F["1z"] + s1.get("3", 0) - F["10"], F["2b"] + F["3b"] + max(0, F["7a"])
+    investment = F["2b"] + F["3b"] + max(0, F["7a"])
     if agi > fed["max_agi_supported"]:
         raise Unsupported(f"Income over ${fed['max_agi_supported']:,} brings in extra limits this skill doesn't handle.")
-    claimed = any(p["can_be_claimed_as_dependent"] for p in people.values())
-    if claimed and investment > fed["kiddie_tax_unearned_limit"]:
-        raise Unsupported("A dependent with this much investment income may need Form 8615 (kiddie tax).")
-    eic = earned_income_credit(ret, agi, earned, investment, status, people, deps, fed, notes)
+    if claimed and investment + F["4b"] + F["5b"] + F["6b"] + s1["1"] + s1["7"] + s1["8f"] > fed["kiddie_tax_unearned_limit"]:
+        raise Unsupported("A dependent with this much income that isn't from work may need Form 8615 (kiddie tax).")
+    eic = earned_income_credit(ret, agi, earned, investment + F["2a"], status, people, deps, fed, notes)
 
     # Line 12e: standard or itemized deduction, whichever is larger
     cutoff = date.fromisoformat(fed["born_before_for_65"])
@@ -705,7 +727,7 @@ def federal(ret, notes):
         dep_base = earned + m["earned_income_add"] if earned > m["minimum"] - m["earned_income_add"] else m["minimum"]
         std = min(dep_base, std)
     F["12e"] = std + boxes * fed["extra_standard_deduction"][status]
-    sa = schedule_a(ret, agi, w2s, interest + dividends, fed)
+    sa = schedule_a(ret, agi, w2s, withholders, fed)
     gifts = 0
     if "charity_without_itemizing" in fed:
         gifts = min(sa["11"], by_status(fed["charity_without_itemizing"], status))
@@ -731,14 +753,16 @@ def federal(ret, notes):
     pref = F["3a"] + gain
     F["16"] = (qualified_dividend_tax(F["15"], pref, status, fed) if pref else federal_tax(F["15"], status, fed))
     F["18"] = F["16"]
-    check_amt(F, s1a, sa if itemized else None, pref, status, fed)
+    check_amt(F, s1a, sa if itemized else None, pref, status, fed, private_activity - s1["1"])
     s8959 = form_8959(w2s, side["se"], status, fed)
     s8960 = form_8960(F, sa if itemized else None, status, fed)
     if s8960 and s1.get("8v"):
         notes.append("Crypto rewards are not counted in the net investment income tax (Form 8960). The rules for them aren't clear, so ask a tax professional.")
     s2 = {"4": sum(se["12"] for se in side["se"].values()), "11": (s8959 or {}).get("18", 0), "12": (s8960 or {}).get("17", 0)}
-    s2["21"] = s2["4"] + s2["11"] + s2["12"]
-    s8812 = schedule_8812(agi, status, deps, F["18"], earned, w2s, fed, eic["27a"], F["10"])
+    s2["8"] = dollars(D(sum(early.values())) * fed["retirement"]["early_percent"] / 100)
+    s2["17c"] = s2["18"] = sum(x.get("17b", 0) for x in accounts.values())
+    s2["21"] = s2["4"] + s2["8"] + s2["11"] + s2["12"] + s2["18"]
+    s8812 = schedule_8812(agi, status, deps, F["18"], earned, w2s, fed, eic["27a"], half_se)
     F["19"] = (s8812 or {}).get("14", 0)
     F["21"] = F["19"]
     F["22"] = max(0, F["18"] - F["21"])
@@ -747,7 +771,7 @@ def federal(ret, notes):
     F["23"] = s2["21"]
     F["24"] = F["22"] + F["23"]
     F["25a"] = total(w2s, "box2")
-    F["25b"] = total(interest + dividends, "federal_withheld")
+    F["25b"] = total(withholders, "federal_withheld")
     F["25c"] = (s8959 or {}).get("24", 0)
     F["25d"] = F["25a"] + F["25b"] + F["25c"]
     F["26"] = dollars(money((ret.get("estimated_payments") or {}).get("federal"), "estimated payments"))
@@ -775,7 +799,7 @@ def federal(ret, notes):
               "dividends": [(x["payer"], dollars(money(x.get("ordinary")))) for x in dividends],
               "2": F["2b"], "4": F["2b"], "6": F["3b"]}
     return {"status": status, "people": people, "deps": deps, "w2s": w2s, "data": fed, "f1040": F, "s1a": s1a,
-            "s8812": s8812, "eic": eic, "sb": sb, "earned": earned, "investment": investment, "claimed": claimed,
+            "s8812": s8812, "eic": eic, "sb": sb, "earned": earned, "investment": investment, "claimed": claimed, "hsa": accounts, "early": early, "withholders": withholders,
             "dependent_deduction_base": dep_base, "sa": sa, "itemized": itemized,
             "s1": side["s1"], "sc": side["c"], "se": side["se"], "s8995": s8995 if s8995 and (s8995["15"] or side["c"]) else None,
             "sd": sd, "sales": sale_rows, "s2": s2 if s2["21"] else None, "s8959": s8959, "s8960": s8960, "carryover": left, "interest": interest, "dividends": dividends}
@@ -815,6 +839,19 @@ def check_california_amt(L, part2, sa, agi, status, ca):
         raise Unsupported("This return may owe California's alternative minimum tax (Schedule P), which this skill doesn't fill in.")
 
 
+def outside_california(ret):
+    """Federally tax-exempt interest that California does tax, because it isn't from California."""
+    total = D(0)
+    for i, x in enumerate(ret["tax_exempt_interest"], 1):
+        if "california_exempt" not in x:
+            raise InputError(f"tax_exempt_interest #{i}: california_exempt is missing. It's the part from California bonds, or from a fund that says its dividends are exempt there.")
+        part = money(x["california_exempt"], f"tax_exempt_interest #{i} california_exempt")
+        if part > money(x["amount"]):
+            raise InputError(f"tax_exempt_interest #{i}: california_exempt is more than the amount.")
+        total += money(x["amount"]) - part
+    return dollars(total)
+
+
 def california(ret, fd, notes):
     ca = load(ret["tax_year"], "california")
     q, status, people, deps = ret["california"], fd["status"], fd["people"], fd["deps"]
@@ -825,21 +862,26 @@ def california(ret, fd, notes):
     if len(deps) > 3:
         raise Unsupported("More than three dependents needs an extra statement with Form 540.")
     F, agi = fd["f1040"], fd["f1040"]["11b"]
-    state_wages = withheld = D(0)
+    pensions = ret["retirement_income"]
+    if pensions and flag(q, "military_retirement_pay", "california") and agi <= by_status(ca["military_pay_income_limit"], status):
+        raise Unsupported("California doesn't tax part of military retirement pay, and this skill can't take it out yet.")
+    state_wages = withheld = hsa_work = D(0)
     for i, w in enumerate(fd["w2s"], 1):
         rows = w.get("state") or []
         if [s for s in rows if s.get("state") != "CA"] or not rows:
             raise Unsupported(f"W-2 #{i} must show California, and only California, in boxes 15 to 17.")
         wages = sum(money(s.get("wages")) for s in rows)
-        if abs(wages - money(w["box1"])) > 1:
+        added = money((w.get("box12") or {}).get("W"))     # California taxes what employers put into an HSA
+        if min(abs(wages - money(w["box1"]) - added), abs(wages - money(w["box1"]))) > 1:
             raise Unsupported(f"W-2 #{i}: California wages (box 16) don't match federal wages (box 1), so Schedule CA "
                               "needs an adjustment this skill doesn't make.")
         state_wages += wages
+        hsa_work += added
         withheld += sum(money(s.get("tax")) for s in rows)
-    withheld += sum(money(x.get("california_withheld")) for x in fd["interest"] + fd["dividends"])
+    withheld += sum(money(x.get("california_withheld")) for x in fd["withholders"])
     limit = ca["caleitc_income_limit"]
     adult = any(ca["year"] - p["_born"].year >= 18 for p in people.values())
-    if fd["earned"] <= limit and agi <= limit and not fd["claimed"] and (deps or adult):
+    if fd["earned"] <= limit and agi <= limit and not fd["claimed"] and (deps or (adult and fd["earned"] > 0)):
         raise Unsupported(f"Income is ${limit:,} or less, so this return may qualify for the California earned income "
                           "credit (form FTB 3514), which this skill doesn't calculate yet. CalFile does, for free: ftb.ca.gov/calfile.")
 
@@ -861,10 +903,25 @@ def california(ret, fd, notes):
     L["10"] = L["10n"] * dep
     L["11"] = L["7"] + L["8"] + L["9"] + L["10"]
     L["12"] = dollars(state_wages)
-    L["13"], L["14"] = agi, treasury
+    s1 = fd["s1"] or {}
+    adj = {"2b_B": treasury, "6b_B": F["6b"], "s1_B": s1.get("1", 0), "s7_B": s1.get("7", 0), "8f_B": s1.get("8f", 0), "11_B": s1.get("11", 0), "13_B": s1.get("13", 0),
+           "1h_C": dollars(hsa_work), "2b_C": outside_california(ret), "3b_C": 0}
+    if ret["hsa"]:
+        if flag(q, "hsa_investments_sold", "california"):
+            raise Unsupported("California taxes gains inside a health savings account, which needs Schedule D (540).")
+        for k, line in (("hsa_interest", "2b_C"), ("hsa_dividends", "3b_C")):
+            if k not in q:
+                raise InputError(f"california.{k} is missing. California taxes what a health savings account earns. It's on the account's statements. Enter 0 if none.")
+            adj[line] += dollars(money(q[k], f"california.{k}"))
+    adj["9a_B"], adj["26_B"] = adj["8f_B"], adj["11_B"] + adj["13_B"]
+    adj["10_B"] = sum(adj[k] for k in ("2b_B", "6b_B", "s1_B", "s7_B", "9a_B"))
+    adj["27_B"] = adj["10_B"] - adj["26_B"]
+    adj["1z_C"] = adj["1h_C"]
+    adj["10_C"] = adj["27_C"] = adj["1z_C"] + adj["2b_C"] + adj["3b_C"]
+    L["13"], L["14"] = agi, max(0, adj["27_B"])
     L["15"] = L["13"] - L["14"]
-    L["16"] = 0
-    L["17"] = L["15"]
+    L["16"] = adj["27_C"] + max(0, -adj["27_B"])    # a negative subtraction moves to the additions line
+    L["17"] = L["15"] + L["16"]
     std = ca["standard_deduction"][status]
     if fd["claimed"]:
         std = min(std, max(ca["dependent_minimum_deduction"], fd["dependent_deduction_base"]))
@@ -895,7 +952,9 @@ def california(ret, fd, notes):
         notes.append(f"Income is over ${cap:,}, so there's no California renter's credit.")
     L["47"] = L["46"]
     L["48"] = max(0, L["35"] - L["47"])
-    L["64"] = L["48"]
+    early = {who: {"1": x, "3": x, "4": dollars(D(x) * ca["early_withdrawal_percent"] / 100)} for who, x in fd["early"].items()}
+    L["63"] = sum(x["4"] for x in early.values())
+    L["64"] = L["48"] + L["63"]
     L["71"] = dollars(withheld)
     L["72"] = dollars(money((ret.get("estimated_payments") or {}).get("california")))
     L["78"] = L["71"] + L["72"]
@@ -914,14 +973,14 @@ def california(ret, fd, notes):
     if L["100"] >= 500 and D(L["71"]) < D(L["64"]) * D("0.9"):
         notes.append("California may add an underpayment penalty. Line 113 is left blank and the state will bill you if one applies.")
     sca = None
-    if treasury or itemized:
-        s1 = fd["s1"] or {}
-        sca = {"b3": s1.get("3", 0), "8v": s1.get("8v", 0), "9a": s1.get("9", 0), "15": F["10"], "26": F["10"], "1a": F["1a"], "1z": F["1z"], "2b": F["2b"], "2b_B": treasury, "3a": F["3a"], "3b": F["3b"], "7a": F["7a"],
-               "10": F["9"], "10_B": treasury, "27": agi, "27_B": treasury}
+    if any(adj.values()) or itemized:
+        sca = {"b3": s1.get("3", 0), "8v": s1.get("8v", 0), "9a": s1.get("9", 0), "26": F["10"], "1a": F["1a"], "1z": F["1z"], "2b": F["2b"], "2b_B": treasury, "3a": F["3a"], "3b": F["3b"], "7a": F["7a"],
+               "10": F["9"], "27": agi, "s1": s1.get("1", 0), "s7": s1.get("7", 0), **{k: F.get(k, 0) for k in ("2a", "4a", "4b", "5a", "5b", "6a", "6b")},
+               **{k: s1.get(k, 0) for k in ("8f", "11", "13", "15", "20", "21")}, **adj}
     if itemized:
         sca.update({f"p2_{k}": v for k, v in part2.items()}, itemized_only_here=not fd["itemized"])
-    return {"data": ca, "f540": L, "sca": sca, "itemized": itemized,
-            "attach_federal": any((fd["s1a"], fd["s8812"], fd["eic"]["children"], fd["sd"], fd["s1"], fd["s2"], fd["s8959"], fd["s8995"]))}
+    return {"data": ca, "f540": L, "sca": sca, "early": early, "itemized": itemized,
+            "attach_federal": any((fd["s1a"], fd["s8812"], fd["eic"]["children"], fd["sd"], fd["s1"], fd["s2"], fd["s8959"], fd["s8995"], fd["hsa"]))}
 
 
 RESIDENCY = ("full_year", "part_year", "nonresident")

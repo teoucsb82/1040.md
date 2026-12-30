@@ -2,6 +2,22 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.9.0 (2026-12-29)
+
+Covers retirement income, Social Security, unemployment and health savings accounts, for 2025 returns and 2026 drafts.
+
+- Pensions, and IRA and 401(k) withdrawals from Form 1099-R, with rollovers, direct charity gifts and the 10% early withdrawal tax
+- Social Security, unemployment, tax-exempt interest, and state tax refunds after itemizing
+- Health savings accounts (Form 8889), including employer contributions
+- Student loan interest, teacher expenses and IRA contributions
+- California: removes Social Security, unemployment and state refunds, taxes health savings accounts the way the state does, and adds form FTB 3805P for early withdrawals
+- A return no longer needs a W-2 or a business
+- Federal forms are now stacked in the order the IRS prints on them. Form 8995 was behind Forms 8959 and 8960 before. No numbers were affected
+- **Saved answers from 0.8.0 need new entries:** `prepare.py` names each one that's missing. `return-format.md` describes them
+- California needs one more form, so run `setup_california.py` again
+
+It still stops for Roth conversions, nondeductible IRA contributions, exceptions to the early withdrawal tax, and partly taxed pensions with no taxable amount on the form.
+
 ## 0.8.0 (2026-12-29)
 
 Checks a 2025 return that was filed or prepared elsewhere, and prepares amended returns.

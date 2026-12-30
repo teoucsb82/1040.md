@@ -54,7 +54,7 @@ def worth(ret, result):
     return [(n, x) for n, x in out if x is not None]
 
 
-def questions(ret, result):
+def questions(ret, result, today):
     """Questions this return raises. (question, why)"""
     fd, year = result["federal"], ret["tax_year"]
     out, item, extra = [], ret.get("itemized_deductions") or {}, ret.get("extra_deductions") or {}
@@ -81,6 +81,17 @@ def questions(ret, result):
         ask("Did they pay property tax, or a car registration fee based on value?", "26 USC 164.")
     if any(engine.money(s.get("proceeds")) and not engine.money(s.get("correct_cost", s.get("cost"))) for s in ret.get("sales") or []):
         ask("A sale shows a cost of zero. What did it really cost?", "The whole price is being taxed. Shares from work often have this mistake.")
+    due = day(fd["data"]["due_date"], "due_date")
+    late = f" Too late for {year} if they didn't." if today > due else f" It can still be done until {due:%B} {due.day}, {due.year}."
+    adjust = ret["adjustments"]
+    if not adjust.get("ira") and fd["earned"] > 0:
+        ask("Did they put money into a traditional IRA?" + late, "26 USC 219. It may be deductible, depending on income and any plan at work.")
+    if not ret["hsa"]:
+        ask("Do they have a high-deductible health plan?" + late, "26 USC 223. Money put into a health savings account is deductible, even without itemizing.")
+    if not adjust.get("student_loan_interest"):
+        ask("Did they pay interest on a student loan?", "26 USC 221. Form 1098-E shows it.")
+    if not adjust.get("educator_expenses"):
+        ask("Did anyone work in a school and buy their own supplies?", "26 USC 62(a)(2)(D). It takes 900 hours a year in kindergarten to grade 12.")
     if fd["sd"] and fd["f1040"]["7a"] > 0:
         ask("Is there a loss left over from an earlier year?", "26 USC 1212(b). It goes in capital_loss_carryover.")
     for b in ret.get("businesses") or []:
@@ -101,10 +112,7 @@ def not_covered(ret, result, today):
     fd = result["federal"]
     due, year = day(fd["data"]["due_date"], "due_date"), ret["tax_year"]
     open_still = f"Can still be done for {year} until {due:%B} {due.day}, {due.year}." if today <= due else f"Too late for {year}."
-    out = [("Traditional IRA contribution", "26 USC 219", open_still),
-           ("Health savings account, with a high-deductible health plan", "26 USC 223", open_still),
-           ("Retirement savings credit, on a lower income", "26 USC 25B", ""),
-           ("Student loan interest", "26 USC 221", "")]
+    out = [("Retirement savings credit, on a lower income", "26 USC 25B", "")]
     if fd["deps"]:
         out.append(("Child or dependent care, so the parents could work", "26 USC 21", ""))
     out.append(("College tuition", "26 USC 25A", ""))
@@ -133,7 +141,7 @@ def report(ret, today):
     for name, saved in worth(ret, result):
         print(f"  {name}: ${saved:,}")
     print("\nAsk about these:")
-    for q, why in questions(ret, result):
+    for q, why in questions(ret, result, today):
         print(f"  - {q} {why}")
     print("\nThis skill can't put these on a return. If one applies, a tax professional or other software may save them money:")
     for what, source, when in not_covered(ret, result, today):

@@ -150,6 +150,15 @@ def dependents(fd, private):
     return v
 
 
+# The attachment sequence number printed at the top of each form.
+SEQUENCE = {"Form 1040": 0, "Schedule 1": 1, "Schedule 1-A": 1.1, "Schedule 2": 2, "Schedule A": 7, "Schedule B": 8, "Schedule C": 9, "Schedule D": 12, "Form 8949": 12.1,
+            "Schedule SE": 17, "Schedule EIC": 43, "Schedule 8812": 47, "Form 8889": 52, "Form 8995": 55, "Form 8959": 71, "Form 8960": 72}
+
+
+def in_order(forms):
+    return sorted(forms, key=lambda f: SEQUENCE[f[0]])
+
+
 def federal_forms(ret, fd, private):
     folder = SKILL / "forms" / str(ret["tax_year"])
     F, people, status = fd["f1040"], fd["people"], fd["status"]
@@ -163,6 +172,7 @@ def federal_forms(ret, fd, private):
               "claim_you": you["can_be_claimed_as_dependent"], "old": you["birth_date"] < cutoff, "blind": you["blind"],
               "occupation": you["occupation"], "phone": you.get("phone"), "email": you.get("email"),
               "lived_apart": ret.get("married_but_lived_apart"), "designee_no": True, "27c": fd["eic"]["27c"]})
+    v.update({b: F[b] for a, b in (("4a", "4b"), ("5a", "5b"), ("6a", "6b")) if F.get(a)})
     if sp:
         v.update({"sp_first": given(sp), "sp_last": surname(sp), "sp_ssn": private.get("spouse_ssn"),
                   "claim_spouse": sp["can_be_claimed_as_dependent"], "sp_old": sp["birth_date"] < cutoff,
@@ -180,11 +190,11 @@ def federal_forms(ret, fd, private):
         s1a, s2 = s1a and new_schedule_1a(ret, fd), s2 and new_schedule_2(fd)
     out = [("Form 1040", fill(folder / "f1040.pdf", "f1040", v))]
     if fd["s1"]:
-        out.append(("Schedule 1", fill(folder / "f1040s1.pdf", "f1040s1", {**lines(fd["s1"]), **head})))
+        out.append(("Schedule 1", fill(folder / "f1040s1.pdf", "f1040s1", {**lines(fd["s1"]), **head, "7_box": bool(fd["s1"].get("7_repaid"))})))
     if fd["s1a"]:
         out.append(("Schedule 1-A", fill(folder / "f1040s1a.pdf", "f1040s1a", {**lines(s1a, s1a), **head})))
     if fd["s2"]:
-        out.append(("Schedule 2", fill(folder / "f1040s2.pdf", "f1040s2", {**lines(s2), **head})))
+        out.append(("Schedule 2", fill(folder / "f1040s2.pdf", "f1040s2", {**lines(s2), **head, "8_box": bool(s2.get("8"))})))
     if fd["itemized"]:
         out.append(schedule_a_pages(fd, folder, head) if (folder / "f1040sa.pdf").exists() else ("Schedule A", placeholder("Schedule A", ret, [
             (n, fd["sa"].get(k, 0)) for n, k in SCHEDULE_A_NAMES if fd["sa"].get(k)])))
@@ -208,6 +218,8 @@ def federal_forms(ret, fd, private):
     for who, se in fd["se"].items():
         out.append(("Schedule SE", fill(folder / "f1040sse.pdf", "f1040sse", {**lines({k: x for k, x in se.items() if k != "7"}),
                                                                            "name": full_name(people[who]), "ssn": numbers[who]})))
+    for who, x in fd["hsa"].items():
+        out.append(("Form 8889", fill(folder / "f8889.pdf", "f8889", {**lines(x, ("3", "5", "6", "8", "12", "13")), "name": full_name(people[who]), "ssn": numbers[who]})))
     kids = fd["eic"]["children"]
     if kids:
         w = dict(head)
@@ -233,13 +245,13 @@ def federal_forms(ret, fd, private):
     if fd["s8995"]:
         q = fd["s8995"]
         if not (folder / "f8995.pdf").exists():
-            return out + [("Form 8995", placeholder("Form 8995", ret, [(f"Business income: {n}", a) for n, _, a in q["rows"]] + [
-                (n, q[k]) for n, k in (("Loss carried in from last year", "3"), ("REIT dividends", "6"), ("Income limit (20%)", "14"), ("Deduction", "15")) if q.get(k)]))]
+            return in_order(out + [("Form 8995", placeholder("Form 8995", ret, [(f"Business income: {n}", a) for n, _, a in q["rows"]] + [
+                (n, q[k]) for n, k in (("Loss carried in from last year", "3"), ("REIT dividends", "6"), ("Income limit (20%)", "14"), ("Deduction", "15")) if q.get(k)]))])
         w = {**lines({k: x for k, x in q.items() if k != "rows"}, ("4", "10", "11", "13", "14", "15")), **head}
         for i, (name, who, amt) in enumerate(q["rows"]):
             w[f"row{i}_name"], w[f"row{i}_id"], w[f"row{i}_amt"] = name, numbers[who], amt
         out.append(("Form 8995", fill(folder / "f8995.pdf", "f8995", w)))
-    return out
+    return in_order(out)
 
 
 SCHEDULE_A_NAMES = (("Medical, over the 7.5% floor", "4"), ("State income or sales tax", "5a"), ("Real estate tax", "5b"), ("Personal property tax", "5c"),
@@ -272,7 +284,7 @@ def new_schedule_2(fd):
     """From 2026, Schedule 2 separates income taxes from employment taxes."""
     s, m = dict(fd["s2"]), fd["s8959"] or {}
     s["se_medicare"], s["wage_medicare"] = m.get("13", 0), m.get("7", 0)
-    s["income_total"] = s["4"] + s["12"] + s["se_medicare"]
+    s["income_total"] = s["4"] + s.get("8", 0) + s["12"] + s["se_medicare"] + s.get("18", 0)
     return s
 
 
@@ -340,7 +352,12 @@ def california_forms(ret, fd, cd, private, folder):
     out = [("Form 540", fill(folder / "2025-540.pdf", "540", v))]
     if cd["sca"]:
         out.append(("Schedule CA (540)", fill(folder / "2025-540-ca.pdf", "540-ca", {
-            **lines(cd["sca"]), "name": " & ".join(full_name(p) for p in people.values()), "ssn": mine})))
+            **lines(cd["sca"]), "1h_what": "HSA from employer" if cd["sca"]["1h_C"] else None, "name": " & ".join(full_name(p) for p in people.values()), "ssn": mine})))
+    for who, x in cd["early"].items():
+        p = people[who]
+        out.append(("FTB 3805P", fill(folder / "2025-3805p.pdf", "3805p", {
+            **x, "first": p["first"], "mi": p.get("middle_initial"), "last": surname(p), "ssn": ssn(private.get(f"{who}_ssn")), "street": addr["street"],
+            "apt": addr.get("apt"), "city": addr["city"], "state": addr["state"], "zip": addr["zip"]})))
     return out
 
 
@@ -413,10 +430,12 @@ def cover(ret, result, index, today, draft=False):
     story.append(t)
     rows = [("Wages", F["1a"])] if fd["w2s"] else []
     rows += [(n, F[k]) for n, k in (("Interest", "2b"), ("Dividends", "3b"), ("Capital gain or loss" if fd["sd"] else "Capital gain distributions", "7a")) if F[k]]
+    rows += [(n, F[k]) for n, k in (("IRA withdrawals, taxable part", "4b"), ("Pensions and 401(k)s, taxable part", "5b"), ("Social Security, taxable part", "6b")) if F[k]]
     if fd["s1"]:
-        rows += [(n, fd["s1"][k]) for n, k in (("Business profit or loss (Schedule C)", "3"), ("Crypto rewards", "8v")) if fd["s1"][k]]
-        if fd["s1"]["26"]:
-            rows.append(("Half of self-employment tax, deducted", -fd["s1"]["26"]))
+        rows += [(n, fd["s1"][k]) for n, k in (("Business profit or loss (Schedule C)", "3"), ("Unemployment", "7"), ("State tax refund", "1"), ("Crypto rewards", "8v"),
+                                               ("HSA money not spent on medical care", "8f")) if fd["s1"].get(k)]
+        rows += [(n + ", deducted", -fd["s1"][k]) for n, k in (("Half of self-employment tax", "15"), ("Teacher expenses", "11"), ("HSA contributions", "13"),
+                                                               ("IRA contributions", "20"), ("Student loan interest", "21")) if fd["s1"].get(k)]
     rows += [("Adjusted gross income (line 11a)", F["11a"]), (("Itemized" if fd["itemized"] else "Standard") + " deduction (line 12e)", F["12e"])]
     if fd["s1a"]:
         rows += [(n, fd["s1a"].get(k, 0)) for n, k in (("Tips deduction", "13"), ("Overtime deduction", "21"), ("Car loan interest deduction", "30"),
@@ -429,7 +448,7 @@ def cover(ret, result, index, today, draft=False):
     if F["19"]:
         rows.append(("Child and dependent credits (line 19)", F["19"]))
     if F["23"]:
-        extra = [n for n, k in (("self-employment", "4"), ("extra Medicare", "11"), ("investment income", "12")) if fd["s2"].get(k)]
+        extra = [n for n, k in (("self-employment", "4"), ("early withdrawal", "8"), ("HSA", "18"), ("extra Medicare", "11"), ("investment income", "12")) if fd["s2"].get(k)]
         rows.append((f"Other taxes: {', '.join(extra)} (line 23)", F["23"]))
     rows += [("Total tax (line 24)", F["24"]), ("Tax already withheld (line 25d)", F["25d"])]
     if F["26"]:
@@ -450,6 +469,8 @@ def cover(ret, result, index, today, draft=False):
                 ("Taxable income (line 19)", L["19"]), ("Total tax (line 64)", L["64"]), ("Tax already paid (line 78)", L["78"])]
         if L["46"]:
             rows.insert(3, ("Renter's credit (line 46)", L["46"]))
+        if L["63"]:
+            rows.insert(3, ("Tax on early withdrawals (line 63)", L["63"]))
         if L["91"]:
             rows.append(("Use tax (line 91)", L["91"]))
         story += [KeepTogether([para("California", H2), money_table(rows)])]
@@ -533,6 +554,8 @@ def california_steps(ret, fd, cd, pages, names, private, today):
         s.append("<b>Attach the state copy of every W-2</b> to the lower front of Form 540. Attach any 1099 that shows California tax withheld.")
     else:
         s.append("<b>Attach any 1099 that shows California tax withheld</b> to the lower front of Form 540.")
+    if L["63"]:
+        s.append("<b>Write \"FTB 3805P\"</b> to the left of the amount on line 63, on Side 3 of Form 540.")
     s.append(f"<b>Stack the forms in this order:</b> {', '.join(names)}." + (
         " California wants the federal copy because your federal return includes extra schedules." if cd["attach_federal"] else
         " California wants Schedule A because you itemize there and not on the federal return." if cd["itemized"] and not fd["itemized"] else ""))

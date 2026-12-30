@@ -41,18 +41,14 @@
   },
   "screening": {
     "sold_home_or_special_property": false,
-    "retirement_or_social_security_income": false,
-    "unemployment_or_state_payments": false,
     "rental_or_k1_income": false,
     "other_income": false,
-    "taxable_state_refund": false,
-    "tax_exempt_interest": false,
     "foreign_accounts_or_income": false,
-    "hsa": false,
     "marketplace_insurance": false,
     "child_or_dependent_care": false,
     "education_costs": false,
-    "ira_or_other_adjustments": false,
+    "other_adjustments": false,
+    "retirement_account_penalty": false,
     "retirement_savers_credit": false,
     "energy_or_vehicle_credits": false,
     "household_employee": false,
@@ -73,5 +69,12 @@
     "long": 0
   },
   "businesses": [],
-  "digital_income": []
+  "digital_income": [],
+  "retirement_income": [],
+  "ssa_1099": [],
+  "unemployment": [],
+  "tax_exempt_interest": [],
+  "hsa": [],
+  "state_refund": {},
+  "adjustments": {}
 }

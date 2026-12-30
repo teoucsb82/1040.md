@@ -23,6 +23,8 @@ IRS_DOCS = {
     "i1040sse": "Instructions for Schedule SE, Self-Employment Tax",
     "i1040sca": "Instructions for Schedule A, Itemized Deductions",
     "i1040sd": "Instructions for Schedule D, Capital Gains and Losses",
+    "i5329": "Instructions for Form 5329, Additional Taxes on Qualified Plans",
+    "i8889": "Instructions for Form 8889, Health Savings Accounts (HSAs)",
     "i8949": "Instructions for Form 8949, Sales of Capital Assets",
     "i8959": "Instructions for Form 8959, Additional Medicare Tax",
     "i8960": "Instructions for Form 8960, Net Investment Income Tax",

@@ -1,0 +1,180 @@
+{
+  "tax_year": 2025,
+  "filing_status": "mfj",
+  "taxpayer": {
+    "first": "Robert",
+    "last": "Retiree",
+    "birth_date": "1955-03-08",
+    "occupation": "Retired",
+    "blind": false,
+    "can_be_claimed_as_dependent": false,
+    "phone": "555-555-0100",
+    "email": "robert@example.com"
+  },
+  "spouse": {
+    "first": "Elena",
+    "last": "Retiree",
+    "birth_date": "1963-10-21",
+    "occupation": "Teacher",
+    "blind": false,
+    "can_be_claimed_as_dependent": false
+  },
+  "address": {
+    "street": "100 Example Street",
+    "apt": "4B",
+    "city": "Sacramento",
+    "state": "CA",
+    "zip": "95814",
+    "county": "Sacramento"
+  },
+  "states": [
+    {
+      "state": "CA",
+      "residency": "full_year"
+    }
+  ],
+  "main_home_in_us_over_half_year": true,
+  "digital_assets": false,
+  "dependents": [],
+  "w2s": [
+    {
+      "owner": "spouse",
+      "employer": "Example School District",
+      "box1": 38500,
+      "box2": 2900,
+      "box3": 38500,
+      "box4": 2387,
+      "box5": 38500,
+      "box6": 558.25,
+      "box12": {
+        "W": 1500,
+        "DD": 9100
+      },
+      "state": [
+        {
+          "state": "CA",
+          "wages": 40000,
+          "tax": 820
+        }
+      ]
+    }
+  ],
+  "interest": [
+    {
+      "payer": "Example Credit Union",
+      "amount": 640.5
+    }
+  ],
+  "dividends": [],
+  "estimated_payments": {
+    "federal": 0,
+    "california": 0
+  },
+  "california": {
+    "full_year_health_coverage": true,
+    "other_state_credits": false,
+    "qualifies_for_renters_credit": false,
+    "use_tax": 0,
+    "military_retirement_pay": false,
+    "hsa_investments_sold": false,
+    "hsa_interest": 14.2,
+    "hsa_dividends": 0
+  },
+  "screening": {
+    "sold_home_or_special_property": false,
+    "rental_or_k1_income": false,
+    "other_income": false,
+    "foreign_accounts_or_income": false,
+    "marketplace_insurance": false,
+    "child_or_dependent_care": false,
+    "education_costs": false,
+    "other_adjustments": false,
+    "retirement_account_penalty": false,
+    "retirement_savers_credit": false,
+    "energy_or_vehicle_credits": false,
+    "household_employee": false,
+    "unreported_tips": false,
+    "itin_or_no_work_ssn": false,
+    "nonresident_or_dual_status": false,
+    "registered_domestic_partner": false,
+    "identity_protection_pin_or_notice": false
+  },
+  "itemized_deductions": {},
+  "sales": [],
+  "capital_loss_carryover": {
+    "short": 0,
+    "long": 0
+  },
+  "businesses": [],
+  "digital_income": [],
+  "retirement_income": [
+    {
+      "payer": "Example Pension Fund",
+      "owner": "taxpayer",
+      "kind": "pension",
+      "code": "7",
+      "box1": 21600,
+      "box2a": 21600,
+      "federal_withheld": 2160,
+      "california_withheld": 400
+    },
+    {
+      "payer": "Example Trust Company",
+      "owner": "taxpayer",
+      "kind": "ira",
+      "code": "7",
+      "box1": 9000,
+      "nondeductible_contributions": false,
+      "converted_to_roth": false,
+      "charity_direct": 1000,
+      "federal_withheld": 900
+    }
+  ],
+  "ssa_1099": [
+    {
+      "owner": "taxpayer",
+      "box5": 23880,
+      "includes_earlier_years": false
+    }
+  ],
+  "unemployment": [],
+  "tax_exempt_interest": [
+    {
+      "payer": "Example Muni Fund",
+      "amount": 720,
+      "private_activity": 0,
+      "california_exempt": 520
+    }
+  ],
+  "hsa": [
+    {
+      "owner": "spouse",
+      "coverage_by_month": [
+        "self",
+        "self",
+        "self",
+        "self",
+        "self",
+        "self",
+        "self",
+        "self",
+        "self",
+        "self",
+        "self",
+        "self"
+      ],
+      "contributions": 2000,
+      "distributions": 850,
+      "rolled_over": 0,
+      "medical_expenses": 850,
+      "failed_testing_period": false,
+      "funded_from_ira": false
+    }
+  ],
+  "state_refund": {},
+  "adjustments": {
+    "educator_expenses": {
+      "spouse": 340
+    }
+  }
+}

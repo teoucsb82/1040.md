@@ -1,6 +1,6 @@
 # return.json
 
-Complete examples are in the repository's `examples/` folder: [family.json](https://github.com/teoucsb82/1040.md/blob/main/examples/family.json), [single.json](https://github.com/teoucsb82/1040.md/blob/main/examples/single.json) and, with a side business and crypto, [reseller.json](https://github.com/teoucsb82/1040.md/blob/main/examples/reseller.json).
+Complete examples are in the repository's `examples/` folder: [family.json](https://github.com/teoucsb82/1040.md/blob/main/examples/family.json), [single.json](https://github.com/teoucsb82/1040.md/blob/main/examples/single.json) [reseller.json](https://github.com/teoucsb82/1040.md/blob/main/examples/reseller.json) with a side business and crypto, and [retiree.json](https://github.com/teoucsb82/1040.md/blob/main/examples/retiree.json) with a pension, Social Security and a health savings account.
 
 Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or-no answers are `true` or `false`, and a missing one is an error. **Never put Social Security or bank numbers in this file.** `prepare.py` stops if it finds one, or an entry named like `ssn`, `routing` or `account`.
 
@@ -38,6 +38,16 @@ Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or
      "description": "50 sh Example Co (RSU)", "acquired": "2025-02-10", "sold": "2025-06-03"}
   ],
   "capital_loss_carryover": {"short": 0, "long": 0},
+  "retirement_income": [{"payer": "", "owner": "taxpayer", "kind": "ira", "code": "7", "box1": 0,
+                         "nondeductible_contributions": false, "converted_to_roth": false, "rolled_over": 0, "charity_direct": 0,
+                         "federal_withheld": 0, "california_withheld": 0}],
+  "ssa_1099": [{"owner": "taxpayer", "box5": 0, "includes_earlier_years": false, "federal_withheld": 0}],
+  "unemployment": [{"owner": "taxpayer", "amount": 0, "repaid": 0, "federal_withheld": 0, "california_withheld": 0}],
+  "state_refund": {"amount": 0, "itemized_last_year": false},
+  "tax_exempt_interest": [{"payer": "Example Fund", "amount": 0, "private_activity": 0, "california_exempt": 0}],
+  "hsa": [],
+  "adjustments": {"student_loan_interest": 0, "educator_expenses": {"taxpayer": 0},
+                  "ira": {"taxpayer": {"traditional": 0, "roth": 0, "covered_by_work_plan": false}}},
   "businesses": [],
   "digital_income": [],
   "estimated_payments": {"federal": 0, "california": 0},
@@ -55,7 +65,7 @@ Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or
   "california": {
     "full_year_health_coverage": true,
     "other_state_credits": false, "qualifies_for_renters_credit": false,
-    "same_capital_loss_carryover": true, "use_tax": 0, "mailing_address_is_home": true
+    "same_capital_loss_carryover": true, "military_retirement_pay": false, "use_tax": 0, "mailing_address_is_home": true
   },
   "screening": {}
 }
@@ -82,6 +92,20 @@ Notes:
   - `see_statement`: true enters one total for many trades, with the broker's list attached. It replaces those three.
   - `cost` is what the 1099-B shows. `correct_cost` is only for a cost that's wrong there. `wash_sale_loss` is box 1g.
   - `digital`: true for crypto. Then `on_1099b` means it's on a 1099-DA, and `collectible` is required.
+- `retirement_income`: required. `[]` means none. One entry for each 1099-R. `kind` is `ira` or `pension` (which includes a 401(k)), and `code` is box 7.
+  - A pension also needs `box2a`. An IRA needs the two yes-or-no answers, except with code Q.
+  - Code 1 needs `early_exception`. `rolled_over` is for money they put back themselves, not a code G direct rollover.
+- `ssa_1099`: required. `[]` means none. `box5` is the net benefits on an SSA-1099 or RRB-1099.
+- `unemployment`: required. `[]` means none. `amount` is 1099-G box 1, and `repaid` is what they paid back this year.
+- `state_refund`: required. `{}` means none. If they itemized last year, also `deducted_income_tax_last_year`, `unusual`, last year's Schedule A as `line_5a`, `line_5d`, `line_5e` and `line_17`, `filing_status_last_year`, and `age_or_blind_boxes_last_year` (0 to 4).
+- `tax_exempt_interest`: required. `[]` means none. `california_exempt` is only needed for a California return.
+- `hsa`: required. `[]` means none. One entry for each person, with all their accounts added together:
+  - Required: `owner`, `coverage_by_month` (12 of `self`, `family` or `none`), `failed_testing_period` and `funded_from_ira`.
+  - Amounts: `contributions`, `distributions`, `rolled_over`, `medical_expenses`. `disabled` is needed if some money went to anything else. `family_limit_share` splits the family limit unevenly.
+  - `failed_testing_period`: true if they put in a full year's money last year because they were covered in December, then lost that coverage.
+  - For California, add `hsa_interest`, `hsa_dividends` and `hsa_investments_sold` to `california`.
+- `adjustments`: required. `{}` means none. `educator_expenses` is by person. With `ira`, list every person on the return, with 0 for anyone who put nothing in.
+- `military_retirement_pay`: in `california`, needed with any retirement income.
 - `digital_income`: required. `[]` means no crypto rewards. Each entry has a `source` and an `amount`, the value in dollars when received.
 - `businesses`: required. `[]` means no self-employed work. Each entry:
   - Required: `owner`, `what`, `code` (6 digits), `started_this_year`, `cash_method`, `materially_participates`, `employees_or_equipment`, `paid_contractors_600`, `gross_receipts`. If contractors were paid $600 or more ($2,000 for 2026), add `filed_1099s`. If it lost money, add `all_at_risk`.

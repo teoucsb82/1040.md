@@ -39,18 +39,14 @@ Every key in `screening` needs a real answer. "Yes" to any of them means this ve
 | Ask | Key |
 |---|---|
 | Sold a home, gold or personal collectibles, business property, futures, or shares from incentive stock options? | `sold_home_or_special_property` |
-| Got money from an IRA, 401(k), pension or Social Security? | `retirement_or_social_security_income` |
-| Unemployment, paid family leave, or any other 1099-G? | `unemployment_or_state_payments` |
 | Rental, royalty, partnership, trust or S corporation income? | `rental_or_k1_income` |
 | Any other income: gambling, prizes, jury pay, canceled debt, alimony? | `other_income` |
-| Itemized on last year's return, then got a state refund in 2025? | `taxable_state_refund` |
-| Tax-exempt interest or exempt-interest dividends (1099-INT box 8, 1099-DIV box 12)? | `tax_exempt_interest` |
 | Foreign bank accounts, trusts or income? | `foreign_accounts_or_income` |
-| A health savings account, or code W in W-2 box 12? | `hsa` |
 | Health insurance from the Marketplace or Covered California (Form 1095-A)? | `marketplace_insurance` |
 | Paid for child or dependent care, or have an amount in W-2 box 10? | `child_or_dependent_care` |
-| Paid college tuition or student loan interest? | `education_costs` |
-| Put money in a traditional IRA, pay for their own health insurance or a SEP while self-employed, or have teacher expenses or other adjustments? | `ira_or_other_adjustments` |
+| Paid college tuition, got a scholarship, or have a 1098-T? Student loan interest is covered. | `education_costs` |
+| Paid for their own health insurance or a retirement plan while self-employed, paid alimony, paid a bank penalty for closing a CD early, or moved for the military? | `other_adjustments` |
+| Missed a required retirement withdrawal, put too much in a retirement account, or took taxable money from a 529, Coverdell or ABLE account? | `retirement_account_penalty` |
 | Saved for retirement on a lower income? See below. | `retirement_savers_credit` |
 | Bought solar, heat pumps, efficient windows or a clean vehicle? | `energy_or_vehicle_credits` |
 | Paid a nanny, housekeeper or caregiver as an employee? | `household_employee` |
@@ -106,6 +102,43 @@ Ask everyone: "Did you sell any stock, ETFs or mutual funds, including ones an a
 - **Wash sales:** 1099-B box 1g goes in `wash_sale_loss`. Ask if they bought the same stock in another account within 30 days before or after selling at a loss, because brokers don't track that.
 - **Inherited shares** are always long-term, and the cost is usually the value on the date of death. For shares received as a gift, look up the rule first.
 - **Losses left over from last year:** ask even if nothing was sold.
+
+### Retirement, benefits and refunds
+
+Ask about each one. The answer goes in its own list, and `[]` or `{}` means they said no.
+
+- **Money from an IRA, 401(k), pension or annuity:** each 1099-R is one entry in `retirement_income`.
+  - `kind` is `ira` when the IRA/SEP/SIMPLE box is checked, and `pension` for everything else. `code` is box 7. If box 7 has two codes, stop and look them up.
+  - IRA money: ask if they ever put in money they didn't deduct (`nondeductible_contributions`), and if they moved any of it to a Roth (`converted_to_roth`). Either one needs Form 8606, which isn't covered.
+  - Ask if they put any of it back in a retirement account within 60 days (`rolled_over`), or had it sent straight to a charity (`charity_direct`).
+  - **Code 1 means it was taken out early,** which costs an extra 10%. Go through the exceptions in the Form 5329 instructions: `search.py "early distributions exception"`. Leaving a job at 55 or later, disability, medical bills, college costs and a first home are common ones, and some only work for IRAs or only for plans at work. If one fits, set `early_exception` to true. That needs Form 5329, so the script stops.
+- **Social Security or railroad retirement (the blue RRB-1099):** box 5 of each form, in `ssa_1099`. Ask if any of it was for an earlier year.
+- **Unemployment or paid family leave:** 1099-G box 1, in `unemployment`. Some 1099-Gs are only online. Put money they paid back this year in `repaid`.
+- **State income tax refund:** ask everyone. If they took the standard deduction last year, it isn't taxed. If they itemized, the script needs lines 5a, 5d, 5e and 17 of **last year's Schedule A**. Set `unusual` to true if any exception fits. Read the full list with them: `search.py "itemized deduction recoveries"`. The common ones:
+  - They paid the last state estimated payment for last year in January.
+  - The refund is more than their state income tax minus the sales tax they could have deducted instead.
+  - It was for an earlier year, or it was a property or sales tax refund.
+  - Last year they had no tax on line 16, owed alternative minimum tax, had more credits than tax, or could be claimed as a dependent.
+  - The refund came from a joint state return with someone who isn't their spouse on this one.
+- **Tax-exempt interest:** 1099-INT box 8 and 1099-DIV box 12, in `tax_exempt_interest`. `private_activity` is 1099-INT box 9 or 1099-DIV box 13. For California, ask the fund's website what share is exempt there and put that amount in `california_exempt`.
+
+### Health savings accounts
+
+Ask everyone: "Did you have a health savings account, or does a W-2 show code W in box 12?" One entry in `hsa` for each person.
+
+- `coverage_by_month`: twelve answers, each `self`, `family` or `none`, for a **high-deductible** plan on the 1st of that month. It's `none` once they're on Medicare, or covered by a spouse's ordinary plan.
+- `contributions` is only what they put in themselves, outside of payroll. Payroll money, including their own, is in box 12 code W, and counting it twice is the usual mistake. Include money put in after December that was for this year.
+- `distributions` is box 1 of Form 1099-SA. `medical_expenses` is how much of that paid for care, from receipts.
+- Couples where either has family coverage share one family limit. They split it evenly unless they give their own numbers in `family_limit_share`.
+- **California doesn't recognize these accounts.** Ask for the interest and dividends the account earned, from its statements, and whether investments inside it were sold.
+
+### Deductions that don't need itemizing
+
+These go in `adjustments`. `{}` means no to all of them.
+
+- **Student loan interest:** Form 1098-E box 1, for a loan they're legally responsible for. Enter all of it, and the script applies the $2,500 limit.
+- **Teacher expenses:** for a kindergarten to grade 12 teacher, counselor, principal or aide who worked at least 900 hours in the school year. Enter what each person spent out of pocket.
+- **IRA contributions for 2025,** including ones made up to the April due date. The script needs traditional and Roth amounts, and `covered_by_work_plan`, which is the "Retirement plan" box on a W-2 (box 13). If only part is deductible, it says how much and stops.
 
 ### Side income
 
@@ -170,6 +203,7 @@ Only if `states` has California for the full year.
 - **Renter's credit:** go through the qualification record in the Form 540 booklet (`search.py "renter's credit" --in ca`). They need to have paid rent on their main home for at least half the year.
 - **Use tax:** did they buy anything online or out of state without paying sales tax? If yes, use the table in the booklet. Don't enter 0 without asking.
 - **Stock losses carried over from last year:** is the California amount the same as the federal one? It's on last year's Schedule D (540). If it's different, the state return isn't covered.
+- **Military retirement pay:** with any 1099-R, ask if some of it is military retirement or survivor pay. California may leave part of it out, and this skill can't.
 - **SDI:** W-2 box 14 often shows CASDI or SDI. Put it in `disability_insurance`, because it counts as state income tax when itemizing. Leave out voluntary plan (VPDI) amounts.
 - **Other credits:** joint custody head of household, dependent parent, senior head of household, foster youth, adoption. Any of these means the state return isn't covered.
 

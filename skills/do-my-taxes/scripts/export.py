@@ -8,7 +8,8 @@ from decimal import Decimal as D
 from engine import SKILL, money
 
 LABELS = {
-    "Form 1040": ("f1040", {"1a": "Wages from W-2 box 1", "1z": "Total of lines 1a to 1h", "2b": "Taxable interest", "3a": "Qualified dividends",
+    "Form 1040": ("f1040", {"1a": "Wages from W-2 box 1", "1z": "Total of lines 1a to 1h", "2a": "Tax-exempt interest", "2b": "Taxable interest", "4a": "IRA distributions, total", "4b": "IRA distributions, taxable", "5a": "Pensions and annuities, total",
+                            "5b": "Pensions and annuities, taxable", "6a": "Social Security benefits, total", "6b": "Social Security benefits, taxable", "3a": "Qualified dividends",
                             "3b": "Ordinary dividends", "8": "Additional income from Schedule 1", "10": "Adjustments from Schedule 1",
                             "13a": "Qualified business income deduction", "7a": "Capital gain or loss. Check box 7b if there is no Schedule D", "9": "Total income",
                             "11a": "Adjusted gross income", "11b": "Adjusted gross income", "12e": "Standard or itemized deduction",
@@ -29,7 +30,7 @@ LABELS = {
     "Form 540": ("f540", {"7": "Personal exemption", "8": "Blind exemption", "9": "Senior exemption", "10": "Dependent exemptions", "11": "Exemption amount",
                           "12": "State wages", "13": "Federal AGI", "14": "Subtractions from Schedule CA", "15": "Line 13 minus line 14",
                           "17": "California AGI", "18": "Standard or itemized deduction", "19": "Taxable income", "31": "Tax", "32": "Exemption credits",
-                          "33": "Tax after exemption credits", "35": "Tax", "46": "Renter's credit", "47": "Total credits", "48": "Tax after credits",
+                          "33": "Tax after exemption credits", "35": "Tax", "46": "Renter's credit", "47": "Total credits", "48": "Tax after credits", "63": "Other taxes: early withdrawals (FTB 3805P)", "16": "Additions from Schedule CA",
                           "64": "Total tax", "71": "California tax withheld", "72": "Estimated payments", "78": "Total payments", "91": "Use tax",
                           "93": "Payments balance", "94": "Use tax balance", "95": "Payments after penalty", "97": "Overpaid tax", "99": "Overpaid tax available",
                           "100": "Tax due", "111": "Amount you owe", "114": "Total amount due", "115": "Refund"}),
@@ -49,7 +50,7 @@ def line_sheet(result):
     for r in fd["sales"]:
         w.writerow(["Form 8949", f"box {r['box']}", f"{r['a']}; acquired {r['b'] or 'see statement'}; sold {r['c'] or 'see statement'}; "
                     f"proceeds {r['d']}; cost {r['e']}; code {r['f'] or 'none'}; adjustment {r['g']}", r["h"]])
-    for form, parts in (("Schedule C", fd["sc"]), ("Schedule SE", fd["se"].values())):
+    for form, parts in (("Schedule C", fd["sc"]), ("Schedule SE", fd["se"].values()), ("Form 8889", fd["hsa"].values())):
         for n, part in enumerate(parts, 1):
             title = f"{form} #{n}" if len(parts) > 1 else form
             for line, value in part.items():
@@ -110,14 +111,17 @@ def opentaxsolver_1040(ret, fd):
         values.update({"D1ad": sd.get("1a_d"), "D1ae": sd.get("1a_e"), "D8ad": sd.get("8a_d"), "D8ae": sd.get("8a_e"), "D6": sd["6"], "D14": sd["14"]})
         for boxes in ("AD", "BE", "CF", "GJ", "HK", "IL"):
             values[f"CapGains-{boxes[0]}/{boxes[1]}"] = "\n\t".join(trade(r, ret["tax_year"]) for r in fd["sales"] if r["box"] in boxes)
+    values.update({f"L{k}": F.get(k) for k in ("2a", "4b", "5b", "6a")})
+    values.update({f"L{a}": F.get(a, F[b]) for a, b in (("4a", "4b"), ("5a", "5b"))})
     a = fd["sa"]
     values.update({"A1": a["1"], "A5a": a["5a"], "CheckBoxA5a": yn(a["5a_sales"]), "A5b": a["5b"], "A5c": a["5c"], "A8a": a["8a"],
                    "A8c": a["8c"], "A11": a["11"], "A12": a["12"]})
     if fd["s1"]:
-        values.update({"S1_3": fd["s1"]["3"], "S1_8v": fd["s1"]["8v"], "S1_15": fd["s1"]["15"]})
+        values.update({f"S1_{k}": fd["s1"].get(k) for k in ("1", "3", "7", "8f", "8v", "11", "13", "15", "20")})
+        values["S1_21"] = ret["adjustments"].get("student_loan_interest")       # it works out the limit itself
     values["L13a"] = F.get("13a")
     if fd["s2"]:
-        values["S2_4"] = fd["s2"].get("4")
+        values.update({f"S2_{k}": fd["s2"].get(k) for k in ("4", "8", "17c")})
         values.update({"S2_11": fd["s2"]["11"], "S2_12": fd["s2"]["12"]})
     out = ["Title:  US Federal 1040 Tax Form - 2025", ""]
     for label, end, default in json.loads(path.read_text(encoding="utf-8")):
@@ -178,7 +182,7 @@ def turbotax_txf(ret, result, today):
         payer_line("615", -money(x.get("federal_withheld")), x["payer"])
     if any(money(x.get(k)) for x in fd["dividends"] for k in ("section_199a", "foreign_tax_paid")):
         by_hand.append("1099-DIV section 199A dividends and foreign tax paid")
-    if any(money(x.get("california_withheld")) for x in fd["interest"] + fd["dividends"]):
+    if any(money(x.get("california_withheld")) for x in fd["withholders"]):
         by_hand.append("California tax withheld on 1099s")
 
     left_out = 0
@@ -212,6 +216,10 @@ def turbotax_txf(ret, result, today):
         by_hand.append("each business (Schedule C), including inventory, vehicle and home office")
     if fd["s1"] and fd["s1"]["8v"]:
         by_hand.append("crypto rewards (Schedule 1, line 8v)")
+    for key, what in (("retirement_income", "each 1099-R"), ("ssa_1099", "Social Security (SSA-1099)"), ("unemployment", "unemployment (1099-G)"), ("state_refund", "the state tax refund"),
+                      ("tax_exempt_interest", "tax-exempt interest"), ("hsa", "health savings accounts (Form 8889)"), ("adjustments", "student loan interest, teacher expenses and IRA contributions")):
+        if ret[key]:
+            by_hand.append(what)
     if fd["s1a"]:
         by_hand.append("tips, overtime, car loan and age 65+ deductions (Schedule 1-A)")
     paid = ret.get("estimated_payments") or {}

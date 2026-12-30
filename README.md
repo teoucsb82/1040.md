@@ -65,7 +65,7 @@ Open `sample/2025-tax-packet.pdf`. It should look like this:
 
 ## What it covers
 
-W-2 jobs, gig work, freelancing and reselling, crypto sales and rewards, interest and dividends, stock and fund sales, standard or itemized deductions, the child tax credit, the earned income credit, and the new 2025 deductions for tips, overtime, car loan interest and age 65+. It asks which states you lived or worked in. So far it can prepare California, for full-year residents with income over $32,900. If you need another state, or split the year between two, you still get the federal return.
+W-2 jobs, gig work, freelancing and reselling, crypto sales and rewards, interest and dividends, stock and fund sales, retirement income, Social Security, unemployment, health savings accounts, standard or itemized deductions, student loan interest, IRA contributions, the child tax credit, the earned income credit, and the new 2025 deductions for tips, overtime, car loan interest and age 65+. It asks which states you lived or worked in. So far it can prepare California, for full-year residents with income over $32,900. If you need another state, or split the year between two, you still get the federal return.
 
 If your return needs something else, it stops and says so.
 
@@ -74,18 +74,14 @@ If your return needs something else, it stops and says so.
 
 <!-- auto:stops -->
 - Sales of a home, collectibles, business property, futures, or shares from incentive stock options
-- IRA, pension, 401(k) or Social Security income
-- Unemployment, paid family leave or other 1099-G income
 - Rental, royalty, partnership, trust or S corporation income
 - Other income: gambling, prizes, jury pay, canceled debt, alimony and so on
-- State tax refund received in the year after itemizing the year before
-- Tax-exempt interest or exempt-interest dividends
 - Foreign bank accounts, foreign trusts or foreign income
-- Health savings account activity, including employer contributions (Form 8889)
 - Marketplace health insurance (Form 1095-A, Form 8962)
 - Child or dependent care expenses or benefits (Form 2441)
-- College tuition or student loan interest (Form 8863, Schedule 1)
-- Deductible IRA contributions, educator expenses or other Schedule 1 adjustments
+- College tuition, scholarships or a 1098-T (Form 8863)
+- Self-employed health insurance or retirement plans, alimony paid, an early withdrawal penalty from a bank, or military moving costs
+- A missed required withdrawal, too much put into a retirement account, or a taxable 529, Coverdell or ABLE withdrawal (Form 5329)
 - Eligible for the saver's credit (Form 8880)
 - Home energy or clean vehicle credits
 - Paid a nanny or other household employee (Schedule H)
@@ -110,7 +106,7 @@ If your return needs something else, it stops and says so.
 
 **TurboTax Desktop:** you also get a `.txf` file to import. It doesn't carry everything, so the skill lists what to type in yourself. TurboTax Online can't read it. Not tested in TurboTax itself yet, so [tell us](https://github.com/teoucsb82/1040.md/issues) how it goes.
 
-**Coming next:** filing for tax year 2026, then retirement income, HSAs and other common stops, then corporations and LLCs. The [roadmap](ROADMAP.md) has the full list.
+**Coming next:** filing for tax year 2026, then education, child care and Marketplace insurance credits, then corporations and LLCs. The [roadmap](ROADMAP.md) has the full list.
 
 ## Before you use it
 
@@ -130,9 +126,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 ## Changelog
 
 <!-- auto:changelog -->
+- **0.9.0 (2026-12-29):** Covers retirement income, Social Security, unemployment and health savings accounts, for 2025 returns and 2026 drafts.
 - **0.8.0 (2026-12-29):** Checks a 2025 return that was filed or prepared elsewhere, and prepares amended returns.
 - **0.7.0 (2026-12-29):** Makes draft returns for tax year 2026, adds up receipts, and looks for deductions you may have missed.
-- **0.6.0 (2026-12-29):** Adds side income (gig work, freelancing, reselling) and crypto.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->

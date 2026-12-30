@@ -11,13 +11,10 @@ This one goes first whenever the forms come out.
 
 ## 2. Common reasons a return stops
 
-- Retirement income, IRAs and Social Security
-- Unemployment and state tax refunds
-- Health savings accounts (HSAs)
-- Student loan interest, tuition and education credits
+- Tuition and education credits
 - Child care credit and the saver's credit
 - Marketplace health insurance
-- Tax-exempt interest
+- Retirement money that needs Form 5329 or Form 8606: exceptions to the early withdrawal tax, Roth conversions and nondeductible IRA contributions
 
 ## 3. Businesses
 

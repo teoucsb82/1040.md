@@ -6,6 +6,9 @@
   },
   "due_date": "2027-04-15",
   "sources": {
+    "form_8889": "https://www.irs.gov/pub/irs-pdf/f8889.pdf",
+    "ira_amounts": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+    "last_year": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",
     "inflation_adjusted_amounts": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
     "form_1040": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
     "schedule_1a": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
@@ -74,5 +77,12 @@
   "charity_letter_from": 250,
   "home_and_car_credits": [
     {"what": "Home electric car charger", "source": "26 USC 30C", "when": "Only in some areas, and only if installed by June 30, 2026."}
-  ]
+  ],
+  "retirement": {"early_percent": 10, "withdrawals_start_age": 73, "charity_direct_limit": 111000},
+  "social_security": {"base": {"mfj": 32000, "other": 25000}, "second_step": {"mfj": 12000, "other": 9000}, "most_percent": 85},
+  "hsa": {"self": 4400, "family": 8750, "extra": 1000, "extra_from_age": 55, "misuse_percent": 20},
+  "educator_limit": 350,
+  "ira": {"limit": 7500, "extra": 1100, "extra_from_age": 50, "minimum_deduction": 200, "phaseout_width": {"mfj": 20000, "qss": 20000, "other": 10000}, "spouse_covered_width": 10000, "phaseout_ends": {"mfj": 149000, "qss": 149000, "other": 91000}, "spouse_covered_ends": 252000},
+  "student_loan": {"limit": 2500, "phaseout_starts": {"mfj": 175000, "other": 85000}, "phaseout_width": {"mfj": 30000, "other": 15000}},
+  "last_year": {"standard_deduction": {"single": 15750, "mfj": 31500, "qss": 31500, "hoh": 23625}, "extra_standard_deduction": {"single": 2000, "hoh": 2000, "mfj": 1600, "qss": 1600}}
 }

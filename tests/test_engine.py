@@ -424,8 +424,8 @@ class Stops(unittest.TestCase):
 
     def test_unanswered_question(self):
         r = example()
-        del r["screening"]["hsa"]
-        self.stops(r, "hsa", e.InputError)
+        del r["screening"]["other_adjustments"]
+        self.stops(r, "other_adjustments", e.InputError)
         r = example()
         del r["taxpayer"]["blind"]
         self.stops(r, "blind", e.InputError)

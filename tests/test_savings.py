@@ -80,7 +80,7 @@ class Savings(unittest.TestCase):
         self.assertGreater(dict(savings.worth(r, engine.compute(r)))["gifts to charity"], 100)
 
     def test_every_sample_reports_and_nothing_changes(self):
-        for name in ("single", "family", "reseller"):
+        for name in ("single", "family", "reseller", "retiree"):
             for r in (example(name), return_2026(name)):
                 before = repr(r)
                 self.assertIn("Never enter a deduction without a record", printed(savings.report, r, date(2026, 12, 29))[1])

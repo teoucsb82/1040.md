@@ -46,12 +46,14 @@ This can be a budgeting app, an accounting program, a spreadsheet, or something 
 | Transfers to or from a broker | A 1099-B, and whether anything was sold |
 | Deposits from Venmo, PayPal, Stripe, eBay, Uber and so on | Side income, for `businesses`. Personal items sold at a loss are different, so ask what it was. Deposits are after fees, so get the platform's yearly report |
 | Crypto, mining or staking rewards | `digital_assets`, `digital_income` and crypto `sales` |
-| Rent received, unemployment, Social Security, retirement money | The matching screening question. Not covered |
+| Unemployment, Social Security, retirement money | `unemployment`, `ssa_1099`, `retirement_income`. Ask for each 1099 |
+| Rent received | `rental_or_k1_income`. Not covered |
 | Mortgage payments | Form 1098. The payment isn't the interest |
 | Property tax, donations, medical bills | `itemized_deductions`. Ask for the receipt or bill |
 | Payments to the IRS or the state | `estimated_payments`. Check the dates and which year each was for |
-| State tax refund | `taxable_state_refund` |
-| Tuition, daycare, health savings account, health insurance | The matching screening question |
+| State tax refund | `state_refund` |
+| Student loan payments, or money put into an IRA or health savings account | `adjustments` and `hsa`. Ask for the 1098-E or 5498 |
+| Tuition, daycare, health insurance | The matching screening question |
 
 **When the app and an answer disagree, stop and ask.** If they said no to side income and the app shows some, show them what you found. Don't change the answer yourself, and don't carry on until it's settled. Income counts even when no form was sent for it.
 

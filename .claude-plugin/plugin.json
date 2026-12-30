@@ -1,6 +1,6 @@
 {
   "name": "do-my-taxes",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Prepare a US federal Form 1040 and California Form 540 with tested math, the tax code built in, and a ready-to-mail PDF.",
   "author": {"name": "Teo Dell'Amico", "url": "https://github.com/teoucsb82"},
   "homepage": "https://teoucsb82.github.io/1040.md/",

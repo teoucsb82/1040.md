@@ -23,7 +23,10 @@
     "refund_or_zero": ["Franchise Tax Board", "PO Box 942840", "Sacramento, CA 94240-0001"],
     "amount_due": ["Franchise Tax Board", "PO Box 942867", "Sacramento, CA 94267-0001"]
   },
+  "early_withdrawal_percent": 2.5,
+  "military_pay_income_limit": {"mfj": 250000, "qss": 250000, "other": 125000},
   "forms": {
+    "3805p": {"url": "https://www.ftb.ca.gov/forms/2025/2025-3805p.pdf", "sha256": "b15b7b948e9c50625db3ad7a36f218d9e91fe9575c1b8297da89d6da6fd4f5d8"},
     "540": {"url": "https://www.ftb.ca.gov/forms/2025/2025-540.pdf", "sha256": "3be81dcc5d2be3d303596f6fa528e8fdb7cda6644afac6ccf869fc5ebeb7bf1c"},
     "540-ca": {"url": "https://www.ftb.ca.gov/forms/2025/2025-540-ca.pdf", "sha256": "0927485bff61e49f21623c2df4f1e92b3b4d20ed52377814684f9bf814980660"},
     "540-booklet": {"url": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf", "sha256": "b48ee24bd2f9b9e74fe9a5bbc548d15bae0bd1ce53306bef1ff33fc76f8078c1"}

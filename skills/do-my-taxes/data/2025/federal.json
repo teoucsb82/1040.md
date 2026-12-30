@@ -2,6 +2,8 @@
   "year": 2025,
   "due_date": "2026-04-15",
   "sources": {
+    "form_8889": "https://www.irs.gov/pub/irs-prior/i8889--2025.pdf",
+    "ira_amounts": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",
     "instructions": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",
     "schedule_1a": "https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf",
     "schedule_8812": "https://www.irs.gov/pub/irs-prior/f1040s8--2025.pdf",
@@ -93,5 +95,12 @@
     {"what": "Solar, battery storage or geothermal", "source": "26 USC 25D", "when": "Ended for spending after December 31, 2025."},
     {"what": "New or used electric car", "source": "26 USC 30D and 25E", "when": "Only if bought by September 30, 2025."},
     {"what": "Home electric car charger", "source": "26 USC 30C", "when": "Only in some areas."}
-  ]
+  ],
+  "retirement": {"early_percent": 10, "withdrawals_start_age": 73, "charity_direct_limit": 108000},
+  "social_security": {"base": {"mfj": 32000, "other": 25000}, "second_step": {"mfj": 12000, "other": 9000}, "most_percent": 85},
+  "hsa": {"self": 4300, "family": 8550, "extra": 1000, "extra_from_age": 55, "misuse_percent": 20},
+  "educator_limit": 300,
+  "ira": {"limit": 7000, "extra": 1000, "extra_from_age": 50, "minimum_deduction": 200, "phaseout_width": {"mfj": 20000, "qss": 20000, "other": 10000}, "spouse_covered_width": 10000, "phaseout_ends": {"mfj": 146000, "qss": 146000, "other": 89000}, "spouse_covered_ends": 246000},
+  "student_loan": {"limit": 2500, "phaseout_starts": {"mfj": 170000, "other": 85000}, "phaseout_width": {"mfj": 30000, "other": 15000}},
+  "last_year": {"standard_deduction": {"single": 14600, "mfj": 29200, "qss": 29200, "hoh": 21900}, "extra_standard_deduction": {"single": 1950, "hoh": 1950, "mfj": 1550, "qss": 1550}}
 }

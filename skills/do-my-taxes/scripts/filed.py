@@ -17,7 +17,8 @@ import engine  # noqa: E402
 from common import InputError, Unsupported, day, flag, money  # noqa: E402
 
 LINES = {
-    "1a": "Wages", "1z": "Total wages", "2b": "Taxable interest", "3a": "Qualified dividends", "3b": "Ordinary dividends", "7a": "Capital gain or loss",
+    "1a": "Wages", "1z": "Total wages", "2a": "Tax-exempt interest", "4a": "IRA money, total", "4b": "IRA money, taxable", "5a": "Pensions, total", "5b": "Pensions, taxable",
+    "6a": "Social Security, total", "6b": "Social Security, taxable", "2b": "Taxable interest", "3a": "Qualified dividends", "3b": "Ordinary dividends", "7a": "Capital gain or loss",
     "8": "Other income, from Schedule 1", "9": "Total income", "10": "Adjustments, from Schedule 1", "11a": "Adjusted gross income",
     "12e": "Standard or itemized deduction", "13a": "Qualified business income deduction", "13b": "Schedule 1-A deductions", "14": "Total deductions",
     "15": "Taxable income", "16": "Tax", "18": "Tax plus Schedule 2, line 3", "19": "Child and dependent credits", "21": "Total credits",
@@ -150,6 +151,8 @@ def report(ret, filed, today):
         if line not in v:
             continue
         ours = F.get(line) or 0
+        if line in ("4a", "5a") and line not in F:     # left blank when it equals the taxable part, but some software fills it in
+            ours = v[line] if v[line] == F[line[0] + "b"] else ours
         gap = v[line] - ours
         print(f"{line + ' ' + LINES[line]:<42}{v[line]:>14,}{ours:>16,}{f'{gap:+,}' if gap else 'same':>13}")
         if gap:

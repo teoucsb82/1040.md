@@ -19,6 +19,7 @@ from reportlab.pdfgen import canvas  # noqa: E402
 
 import engine  # noqa: E402
 import export  # noqa: E402
+import income  # noqa: E402
 import redact  # noqa: E402
 import sort_documents as s  # noqa: E402
 
@@ -91,7 +92,7 @@ class Folder(unittest.TestCase):
     def test_every_key_it_names_is_real(self):
         text = " ".join(advice for _, _, advice in s.FORMS.values())
         for key in re.findall(r"\b[a-z0-9]+(?:_[a-z0-9]+)+\b", text):
-            self.assertTrue(key in engine.SCREENING or key == "itemized_deductions", key)
+            self.assertTrue(key in engine.SCREENING or key in income.REQUIRED or key == "itemized_deductions", key)
         guide = (ROOT / "skills/do-my-taxes/references/sources.md").read_text(encoding="utf-8")
         self.assertIn("never change", guide)
 

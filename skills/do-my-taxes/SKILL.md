@@ -1,10 +1,10 @@
 ---
 name: do-my-taxes
-description: Prepares a US federal tax return (Form 1040) and a California return (Form 540) from W-2s and 1099s, with side income (gig work, freelancing, reselling), crypto, itemized deductions and stock sales, using tested code for the math. Produces a ready-to-mail PDF packet with completed IRS forms and mailing steps, plus exports for other tax software. Covers tax year 2025, and makes drafts for 2026. Can read last year's IRS transcript, sort a folder of tax PDFs, add up receipts and photos, look for missed deductions, and use a finance app the user connects. Can check a 2025 return prepared elsewhere against the documents, and prepare an amended return (Form 1040-X). Also answers US tax questions from a bundled copy of the tax code. Use when someone says "do my taxes", "do my taxes for this year", "help me amend last year's taxes", "review these taxes", "help process these PDFs into taxes", "find every deduction", "file my taxes", "fill out my 1040", "how much will my refund be", or asks a US income tax question.
+description: Prepares a US federal tax return (Form 1040) and a California return (Form 540) from W-2s and 1099s, with side income (gig work, reselling), crypto, stock sales, retirement income, Social Security, HSAs and itemized deductions, using tested code. Produces a ready-to-mail PDF packet with completed IRS forms and mailing steps, plus exports for other tax software. Covers tax year 2025, and makes drafts for 2026. Can read last year's IRS transcript, sort a folder of tax PDFs, add up receipts and photos, look for missed deductions, and use a finance app the user connects. Can check a 2025 return against the documents, and prepare an amended return (Form 1040-X). Also answers US tax questions from a bundled copy of the tax code. Use when someone says "do my taxes", "do my taxes for this year", "help me amend last year's taxes", "review these taxes", "help process these PDFs into taxes", "find every deduction", "file my taxes", "fill out my 1040", "how much will my refund be", or asks a US income tax question.
 license: MIT
 compatibility: Needs Python 3.9 or later with pypdf and reportlab. Works offline, except for one download of California forms.
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
   tax-years: "2025, 2026 (draft only)"
 ---
 

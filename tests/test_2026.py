@@ -155,7 +155,7 @@ class EstimateOnly(unittest.TestCase):
             self.assertIn(f"{form}: placeholder", text)
 
     def test_every_sample_makes_a_draft(self):
-        for name in ("single", "family", "reseller"):
+        for name in ("single", "family", "reseller", "retiree"):
             self.assertGreater(len(self.draft(return_2026(name))[2]), 2, name)
 
     def test_new_questions(self):
