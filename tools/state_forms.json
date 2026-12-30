@@ -322,14 +322,6 @@
     "R-10606 other-state tax worksheet": "2025 isn't on the first pages"
    }
   },
-  "MA": {
-   "name": "Massachusetts",
-   "plan": "blocked",
-   "why": "the site refuses automatic downloads, so the links still have to be found in a browser",
-   "agency": "Massachusetts Department of Revenue",
-   "paper_rules": "not checked, booklet not opened",
-   "notes": "GAP. mass.gov returns 403 'Not allowed' to curl for pages and PDFs, so nothing was opened. Search results show 2025 files exist. Missing: Form 1, Schedules HC, Y, B, C, D, INC, DI, CB and others, Form 1 instructions, voucher. income_tax is from search results, unproven here. A person must download these in a browser."
-  },
   "ME": {
    "name": "Maine",
    "plan": "blocked",
