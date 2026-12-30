@@ -51,7 +51,7 @@ Then say **"do my taxes"**. New to this? Start with the [install steps](https://
 ## What it can do today
 
 - Federal Form 1040 for 2025, ready to file. For 2026 it makes drafts until the IRS posts the final forms.
-- State returns for 2025, if you lived there all year: **California** (income over $32,900), **Illinois**, **Michigan**, **New Jersey**, **New York** (with New York City and Yonkers tax), **North Carolina**, **Ohio**, **Oregon**, **Pennsylvania** and **Virginia**. Michigan and North Carolina lock their forms, so for those you get a list of what to type on each line. Other city and school district taxes aren't included. More states are on the way.
+- State returns for 2025, if you lived there all year: **Arizona**, **California** (income over $32,900), **Colorado**, **Connecticut**, **Georgia**, **Illinois**, **Indiana**, **Maryland**, **Massachusetts**, **Michigan**, **Minnesota**, **New Jersey**, **New York** (with New York City and Yonkers tax), **North Carolina**, **Ohio**, **Oregon**, **Pennsylvania**, **Utah**, **Virginia** and **Wisconsin**. Connecticut, Georgia, Michigan and North Carolina have forms a program can't fill, so for those you get a list of what goes on each line. Colorado and Massachusetts block automatic downloads, so you save their blank forms from your browser. Other city and school district taxes aren't included. More states are on the way.
 - Income from W-2 jobs, gig work, freelancing, stocks, crypto, retirement, Social Security and unemployment
 - Standard or itemized deductions, and the new ones for tips and overtime
 - Credits for kids, child care, college, Marketplace insurance and lower incomes
@@ -89,7 +89,7 @@ It doesn't do LLC returns with more than one owner yet. If your return needs som
 
 </details>
 
-**Coming next:** filing for 2026, then more states, then a savings planner, then LLCs. The [roadmap](ROADMAP.md) lists everything left before version 1.0.
+**Coming next:** filing for 2026, then the rule behind every line, then a savings planner, then more states and LLCs. The [roadmap](ROADMAP.md) lists everything left before version 1.0.
 
 ## Where the numbers come from
 
@@ -137,9 +137,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 <summary>Recent changes</summary>
 
 <!-- auto:changelog -->
+- **0.15.0 (2026-12-30):** Adds Arizona, Colorado, Connecticut, Georgia, Indiana, Maryland, Massachusetts, Minnesota, Utah and Wisconsin, for people who lived there all of 2025.
 - **0.14.1 (2026-12-30):** - **Michigan, North Carolina, Ohio, Oregon and Virginia returns with tax-exempt interest:** the interest taxed by the state could be $1 off when the 1099s had cents, because each one was rounded before adding. Now only the total is. Most of the time the tax comes out the same. If you haven't mailed yours, make the packet again - The ten states now share the code they used to repeat, which makes the next ones quicker to add. In a comparison of 15,000 made-up returns, including ones the skill stops on, no other number changed - ROADMAP.md says what has to be done before version 1.0, and what waits for 2.0
 - **0.14.0 (2026-12-30):** Adds Michigan and North Carolina, for people who lived there all of 2025.
-- **0.13.0 (2026-12-30):** Adds New Jersey, Ohio, Oregon, Pennsylvania and Virginia, for people who lived there all of 2025.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->

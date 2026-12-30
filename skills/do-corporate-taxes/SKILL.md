@@ -4,7 +4,7 @@ description: Prepares tax filings for a small US C corporation, using tested cod
 license: MIT
 compatibility: Needs Python 3.9 or later with pypdf and reportlab. Works offline, except for one download of California forms.
 metadata:
-  version: "0.14.1"
+  version: "0.15.0"
   tax-years: "2025"
 ---
 

@@ -48,6 +48,8 @@ Look here before writing a helper. The first ten states each wrote most of these
 | Stopping on something that isn't covered | `self.stop_on(q, other_credits="Why")` |
 | A percentage, or a row of a table | `percent`, `up_to` ("but not over"), `under` ("but less than") |
 | The line-by-line file | `line_sheets(LABELS, {form: amounts})` |
+| A Social Security number in three boxes | `split_ssn` in `names.py` |
+| A different step about Certified Mail | `mail_step` in `filing()`. Georgia says certified mail slows a return down |
 | Ovals to fill in instead of an X | `pdfkit.fill(..., ovals=keys)` |
 | A link that doesn't end in the file's name | `"file"` beside its `url` in the data file |
 
@@ -55,9 +57,10 @@ If two states need the same new thing, put it in `base.py`, with a test in `test
 
 ### Numbers only
 
-North Carolina and Michigan encrypt their PDFs and don't allow changes. For a state like that the skill does all the math, and the packet lists what to type on each line of the state's own form. `nc.py` is the example.
+North Carolina, Michigan and Georgia encrypt their PDFs and don't allow changes. Connecticut's are open but have no boxes. For a state like that the skill does all the math, and the packet lists what to type on each line of the state's own form. `nc.py` is the example.
 
 - Set `PRINTS = False` and leave `MAPS` empty. In the data file, `blank_forms` has a link for each form, by the same name used in `sheets`.
+- If the forms have no boxes to type in, also set `BY_HAND = True` and `WHY_NO_FORMS`, as `ct.py` does. The packet then says to print and write.
 - `sheets` needs every line someone has to type, in the form's order, counts and percentages included.
 - `filing()` also returns `fill_in`: circles, checkboxes, codes, and a reminder to type the Social Security numbers.
 - Some booklets don't allow copying their text either (`copy:no` in `pdfinfo`). Leave `forms` empty for those, and link to the booklet.
@@ -79,6 +82,13 @@ What went wrong so far:
 - Filling a form drops the values it came with. Compare each page with the blank one, because some of those values are supposed to print.
 - Some forms have a box for each digit, cents included. Fill them from the right, and look at the printed page to see that every digit sits in its box.
 - New Jersey's table and its rate schedule subtract slightly different amounts in one bracket. Copy both as printed, and test every row of the table.
+- Booklets go out of date. Four of the ten states added in 0.15.0 changed their 2025 rules in 2026. Look for this year's laws, and read each bill itself: old and new text sit side by side, so a text search can miss a date.
+- Random returns rarely reach narrow credits. Aim some at each one, and count how many got there. Then plant an error to see if the comparison notices.
+- If the same person writes the code and the second calculation, a misread rule is wrong in both. Say so in the release notes, and list the likeliest places.
+- Read the small print at the top of each form. It says what to attach, and which boxes are required.
+- A form's hidden text can differ from what it prints. Massachusetts has $1,700 hidden behind a printed $700.
+- Some state sites refuse programs. Get those files with a normal browser, and tell people how in `xx.md`. Never work around a lock or a login.
+- When the booklet and the law disagree, or neither answers, stop and say so. If the difference is only a possible extra credit, give the smaller amount with a note.
 - OpenTaxSolver has mistakes too. When it disagrees, find the line in the state's instructions before changing anything.
 - Some credits can't be combined with other breaks. Work the return out both ways and keep the cheaper one, as Virginia's does.
 - A state can change its instructions after filing season starts. Virginia reissued its booklet in May 2026. Check the revision date.

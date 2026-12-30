@@ -2,6 +2,20 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.15.0 (2026-12-30)
+
+Adds Arizona, Colorado, Connecticut, Georgia, Indiana, Maryland, Massachusetts, Minnesota, Utah and Wisconsin, for people who lived there all of 2025.
+
+- Arizona Form 140, Colorado Form DR 0104, Indiana Form IT-40 with county tax, Maryland Form 502 with local tax, Massachusetts Form 1 with Schedule HC, Minnesota Form M1, Utah Form TC-40 and Wisconsin Form 1, each with the schedules and credits most people need
+- Connecticut Form CT-1040 and Georgia Form 500 are lists of what goes on each line. Georgia locks its form, and Connecticut's have no boxes to type in, so those get written by hand
+- Colorado and Massachusetts block automatic downloads. `setup_state.py` says which files to save from a browser and where, checks them, and makes the instructions searchable
+- Several of these states changed their 2025 rules after printing the booklet. Georgia, Minnesota, Arizona and Massachusetts follow the 2026 laws
+- A state that wants a copy of federal Schedule A no longer crashes the packet when the federal return itemizes too
+- "Check my tax setup" runs a new script that says READY, or what to fix
+- The README lists more of what makes the skill stop
+
+Each was compared with a second calculation on random returns, and Arizona and part of Massachusetts with OpenTaxSolver too. The [testing page](https://teoucsb82.github.io/1040.md/testing.html) says what that does and doesn't prove. Nobody has mailed one yet, so check every number.
+
 ## 0.14.1 (2026-12-30)
 
 - **Michigan, North Carolina, Ohio, Oregon and Virginia returns with tax-exempt interest:** the interest taxed by the state could be $1 off when the 1099s had cents, because each one was rounded before adding. Now only the total is. Most of the time the tax comes out the same. If you haven't mailed yours, make the packet again
