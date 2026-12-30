@@ -4,6 +4,9 @@ A free, open source tax skill for Claude and other AI agents. Say "do my taxes",
 
 [![tests](https://github.com/teoucsb82/1040.md/actions/workflows/test.yml/badge.svg)](https://github.com/teoucsb82/1040.md/actions/workflows/test.yml)
 
+> [!WARNING]
+> **Use this at your own risk.** This is free software, not tax advice, and I'm not a tax professional. It can make mistakes. You are responsible for everything on the return you sign. If you use this skill and get audited, or end up owing tax, penalties or interest, **I am not liable**. Check every number before you file, and see a tax professional if you're unsure.
+
 > **Tax year 2025 only, for now.** Those returns were due April 15, 2026, so today this helps late filers. Tax year 2026 is next.
 
 ## Install
@@ -87,7 +90,6 @@ If your return needs something else, it stops and says so.
 
 ## Before you use it
 
-- **Check every number before you sign.** This is software, not tax advice, and no tax professional reviews your return.
 - **Your AI provider sees what you share with it.** Cover your Social Security number on any document first. The skill leaves it blank for you to write in.
 - **It can't e-file.** Mail the PDF, or type the numbers into e-file software.
 
@@ -109,4 +111,4 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->
 
-[MIT license](LICENSE). Not affiliated with the IRS, the State of California or Anthropic. Sources are in [NOTICE.md](NOTICE.md).
+[MIT license](LICENSE): provided as is, with no warranty and no liability. Not affiliated with the IRS, the State of California or Anthropic. Sources are in [NOTICE.md](NOTICE.md).
