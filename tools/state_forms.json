@@ -386,41 +386,6 @@
    "paper_rules": "not checked, booklet not opened",
    "notes": "GAP. mass.gov returns 403 'Not allowed' to curl for pages and PDFs, so nothing was opened. Search results show 2025 files exist. Missing: Form 1, Schedules HC, Y, B, C, D, INC, DI, CB and others, Form 1 instructions, voucher. income_tax is from search results, unproven here. A person must download these in a browser."
   },
-  "MD": {
-   "name": "Maryland",
-   "plan": "read the paper rules first",
-   "why": "the forms can be filled, but the state limits computer-made forms or copies. Work out if that covers its own PDF, filled in",
-   "agency": "Comptroller of Maryland",
-   "proof": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
-   "forms_page": "https://services.marylandcomptroller.gov/taxes?id=kb_article_view&sysparm_article=KB0010134",
-   "main_form": {
-    "Form 502": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502.pdf"
-   },
-   "schedules": {
-    "502B dependents": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502b.pdf",
-    "502SU subtractions": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502su.pdf",
-    "502CR credits (incl. other-state tax, child care, child tax credit)": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf",
-    "502R retirement income": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502r.pdf",
-    "502LU legislative updates": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502lu.pdf",
-    "502TP tax preference": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502tp.pdf",
-    "502UP underpayment": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502up.pdf",
-    "502INJ injured spouse": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502inj.pdf",
-    "502V vehicle donation/use": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502v.pdf",
-    "502AC artist": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502ac.pdf",
-    "502AE military overseas": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502ae.pdf",
-    "502S heritage credit": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502s.pdf",
-    "502CG": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cg.pdf",
-    "500DM decoupling": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/500dm.pdf",
-    "588 direct deposit split": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/588.pdf",
-    "PV payment voucher": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/PV.pdf"
-   },
-   "instructions": {
-    "Resident booklet": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf"
-   },
-   "paper_rules": "p.9: computer-generated substitute forms allowed 'provided the form is approved in advance by the Revenue Administration Division'. 'You must write legibly using blue or black ink... DO NOT use pencil or red ink. Submit the original return, not a photocopy.' Leave blank lines blank, no 'none' or 'zero'. p.6: no colored paper, don't staple the barcode. Commas: nothing found.",
-   "free_efile": "https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/default.asp",
-   "notes": "File names are mixed case: 502.pdf, 588.pdf, PV.pdf upper case, letters lower case elsewhere (502b.pdf). 502B.pdf is a 404. No separate itemized deduction or W-2 form was looked for beyond this list. Forms page needs JavaScript to show its links."
-  },
   "ME": {
    "name": "Maine",
    "plan": "blocked",
