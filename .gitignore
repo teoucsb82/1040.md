@@ -6,6 +6,7 @@ __pycache__/
 # Never commit a real return
 private*.json
 return.json
+prior-year.json
 *-tax-packet.pdf
 *-line-by-line.csv
 *-opentaxsolver-1040.txt

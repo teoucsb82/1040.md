@@ -86,11 +86,14 @@ If your return needs something else, it stops and says so.
 
 </details>
 
-**Coming next:** importing last year's return, itemized deductions, stock sales, tax year 2026, gig work, LLCs, more states.
+**Last year's return:** download your free Tax Return Transcript from [irs.gov/account](https://www.irs.gov/account), and the skill lists what may carry over and what to ask you. You confirm everything.
+
+**Coming next:** itemized deductions, stock sales, tax year 2026, gig work, LLCs, more states.
 
 ## Before you use it
 
-- **Your AI provider sees what you share with it.** Cover your Social Security number on any document first. The skill leaves it blank for you to write in.
+- **Your AI provider sees what you share with it.** The skill masks Social Security, employer ID and account numbers in PDFs before the AI reads them, but it can miss some and can't read scans. To be sure, cover the numbers first. [SECURITY.md](SECURITY.md) has the details.
+- **Your Social Security number stays blank** for you to write in. If one turns up in your answers file, the skill stops.
 - **It can't e-file.** Mail the PDF, or type the numbers into e-file software.
 
 ## Fork it or contribute
@@ -105,6 +108,7 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 ## Changelog
 
 <!-- auto:changelog -->
+- **0.3.0 (2026-12-29):** Imports last year's return from an IRS transcript, and keeps private numbers away from the AI.
 - **0.2.0 (2026-12-29):** Adds the federal earned income credit. Returns that used to stop with "may qualify for the earned income credit" now work.
 - **0.1.0 (2026-12-29):** First release, for tax year 2025.
 

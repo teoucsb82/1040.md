@@ -2,6 +2,17 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.3.0 (2026-12-29)
+
+Imports last year's return from an IRS transcript, and keeps private numbers away from the AI.
+
+- `import_transcript.py` reads a Form 1040 Tax Return Transcript, free at irs.gov/account. It lists last year's totals, what may carry over, and what to ask. It never fills in this year's return, and never shows or saves the name, address or masked Social Security number
+- `prepare.py --compare prior-year.json` shows a return beside last year's transcript, or beside the same year's to check a rebuilt return
+- `redact.py` masks Social Security, employer ID and account numbers in a PDF or text file. It refuses scans, and it can miss things
+- `prepare.py` stops if `return.json` seems to hold a Social Security or bank number
+- New tests check that only the California forms downloader has networking code
+- New SECURITY.md, with how to report a problem privately
+
 ## 0.2.0 (2026-12-29)
 
 Adds the federal earned income credit. Returns that used to stop with "may qualify for the earned income credit" now work.
