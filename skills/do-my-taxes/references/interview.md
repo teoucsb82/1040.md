@@ -11,7 +11,7 @@ Offer this before the screening questions. It's optional.
 - Confirm every item. "You had interest last year. Do you have any for 2025?" is right. Assuming they do is not.
 - **Still ask every screening question.** A blank on last year's return says nothing about this year.
 - **State refund:** if they itemized last year, ask whether they deducted state income tax or sales tax, because the transcript can't tell. That decides `taxable_state_refund`.
-- **Capital loss left over from last year:** a carryover belongs on this year's return even if nothing was sold. This version can't enter one, so stop, the same as a yes to `sold_investments_or_property`.
+- **Capital loss left over from last year:** a carryover belongs on this year's return even if nothing was sold. Get the short-term and long-term amounts from last year's Capital Loss Carryover Worksheet, and put them in `capital_loss_carryover`. Don't work them out yourself.
 - **Last year's refund applied to this year:** once confirmed, it goes in `estimated_payments`.
 - If it says the IRS changed a figure, ask whether they got a letter about it.
 - The transcript has no birth dates, employers, dependents' names, state return or individual trades.
@@ -23,7 +23,7 @@ Every key in `screening` needs a real answer. "Yes" to any of them means this ve
 | Ask | Key |
 |---|---|
 | Any gig, freelance or self-employed work, or a 1099-NEC or 1099-K? | `self_employment_or_1099_work` |
-| Sold stock, funds, crypto, a home or other property? | `sold_investments_or_property` |
+| Sold a home, crypto, gold or collectibles, business property, futures, or shares from incentive stock options? | `sold_home_crypto_or_special_property` |
 | Got money from an IRA, 401(k), pension or Social Security? | `retirement_or_social_security_income` |
 | Unemployment, paid family leave, or any other 1099-G? | `unemployment_or_state_payments` |
 | Rental, royalty, partnership, trust or S corporation income? | `rental_or_k1_income` |
@@ -77,6 +77,19 @@ Claiming this credit without qualifying can mean a ban of 2 to 10 years. If an a
 - Every W-2. Ask "is that all of them?", including jobs they left.
 - 1099-INT and 1099-DIV. For interest, ask how much is from US Treasury bills, bonds or savings bonds, because California doesn't tax it.
 - Money market and bond funds may also hold Treasuries. This version doesn't subtract that part for California, so say the state tax may be slightly high.
+- On a 1099-DIV, look at boxes 2b, 2c and 2d. An amount there means the return isn't covered.
+
+### Stock and fund sales
+
+Ask everyone: "Did you sell any stock, ETFs or mutual funds, including ones an app or a robo-advisor sold for you?"
+
+- **Get every 1099-B.** They're often inside a "consolidated 1099", and a corrected one may arrive later. Use the latest.
+- **Sales the broker reported in full** (basis reported to the IRS, no wash sale, basis is right): one entry per broker for short-term, and one for long-term, using the broker's totals.
+- **Everything else** goes on Form 8949. List each trade, or use the broker's totals with `see_statement: true`. They then have to mail the broker's list of trades with the return.
+- **Shares from work (RSUs or an employee stock purchase plan):** ask about these by name. The 1099-B often shows a cost of zero, or leaves out the part already taxed as wages, and then they'd pay tax twice. Get the broker's supplemental statement and put the right figure in `correct_cost`. Shares from incentive stock options aren't covered.
+- **Wash sales:** 1099-B box 1g goes in `wash_sale_loss`. Ask if they bought the same stock in another account within 30 days before or after selling at a loss, because brokers don't track that.
+- **Inherited shares** are always long-term, and the cost is usually the value on the date of death. For shares received as a gift, look up the rule first.
+- **Losses left over from last year:** ask even if nothing was sold.
 
 ## 4. Extra deductions, new for 2025
 
@@ -87,11 +100,21 @@ Claiming this credit without qualifying can mean a ban of 2 to 10 years. If an a
 
 California doesn't allow these four deductions. The scripts handle that.
 
-## 5. Standard deduction or itemizing
+## 5. Itemized deductions
 
-Ask for yearly totals of mortgage interest, property tax, charity, and medical bills above 7.5% of income. The script stops if itemizing looks better. California's standard deduction is much smaller ($5,706 for a single person), so homeowners and donors are often better off itemizing there.
+Ask everyone, even if they always take the standard deduction. The script works out both and uses the larger one. It decides separately for California, where the standard deduction is only $5,706 for a single person. Enter 2025 totals in `itemized_deductions`:
 
-If they'd still rather take the standard deduction, tell them roughly what it costs, then set `accept_standard_deduction`.
+- **Mortgage interest:** Form 1098 box 1, plus box 6 for points. Points that aren't on a 1098 go in `points_not_on_1098`.
+- **Is all of that interest deductible?** `mortgage_within_limits` is true only if both are true. Read the rules with them: `search.py "home mortgage interest limit"`.
+  1. The loans were used to buy, build or substantially improve the main or second home that secures them. Cash taken out for anything else fails this.
+  2. The loans total $750,000 or less, or $1,000,000 or less if all were taken out on or before December 15, 2017.
+- **Property tax:** real estate tax actually paid in 2025, without special assessments. For vehicles, only the part based on value (in California, the vehicle license fee) goes in `personal_property_tax`.
+- **State income tax not on a W-2:** estimated payments they sent the state during 2025, and any balance for an earlier year paid in 2025. A payment made in January 2026 doesn't count. Don't add W-2 or 1099 withholding, because the script already does.
+- **Sales tax:** only worth entering if they paid little or no state income tax.
+- **Charity:** cash and goods separately. Each gift of $250 or more needs a written receipt from the charity. Goods over $500 in total aren't covered.
+- **Medical:** the full amount they paid themselves, less any reimbursement. The script takes off the 7.5% floor. Leave out premiums paid from pre-tax pay.
+
+Use `{}` only after they've said no to all of it.
 
 ## 6. California
 
@@ -99,6 +122,8 @@ If they'd still rather take the standard deduction, tell them roughly what it co
 - Did everyone on the return have health coverage every month?
 - **Renter's credit:** go through the qualification record in the Form 540 booklet (`search.py "renter's credit" --in ca`). They need to have paid rent on their main home for at least half the year.
 - **Use tax:** did they buy anything online or out of state without paying sales tax? If yes, use the table in the booklet. Don't enter 0 without asking.
+- **Stock losses carried over from last year:** is the California amount the same as the federal one? It's on last year's Schedule D (540). If it's different, the state return isn't covered.
+- **SDI:** W-2 box 14 often shows CASDI or SDI. Put it in `disability_insurance`, because it counts as state income tax when itemizing. Leave out voluntary plan (VPDI) amounts.
 - **Other credits:** joint custody head of household, dependent parent, senior head of household, foster youth, adoption. Any of these means the state return isn't covered.
 
 ## 7. Payments

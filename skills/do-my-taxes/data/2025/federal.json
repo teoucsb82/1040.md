@@ -6,7 +6,13 @@
     "schedule_1a": "https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf",
     "schedule_8812": "https://www.irs.gov/pub/irs-prior/f1040s8--2025.pdf",
     "schedule_eic": "https://www.irs.gov/pub/irs-prior/f1040sei--2025.pdf",
-    "earned_income_credit": "https://www.irs.gov/pub/irs-drop/rp-24-40.pdf"
+    "earned_income_credit": "https://www.irs.gov/pub/irs-drop/rp-24-40.pdf",
+    "schedule_a": "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf",
+    "schedule_d": "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf",
+    "form_8949": "https://www.irs.gov/pub/irs-prior/i8949--2025.pdf",
+    "form_8959": "https://www.irs.gov/pub/irs-prior/f8959--2025.pdf",
+    "form_8960": "https://www.irs.gov/pub/irs-prior/i8960--2025.pdf",
+    "form_6251": "https://www.irs.gov/pub/irs-prior/f6251--2025.pdf"
   },
   "standard_deduction": {"single": 15750, "mfj": 31500, "qss": 31500, "hoh": 23625},
   "extra_standard_deduction": {"single": 2000, "hoh": 2000, "mfj": 1600, "qss": 1600},
@@ -47,7 +53,11 @@
   "max_agi_supported": 500000,
   "kiddie_tax_unearned_limit": 2700,
   "schedule_b_threshold": 1500,
-  "salt_cap": 40000,
+  "schedule_a": {"medical_floor_percent": 7.5, "salt_cap": 40000, "noncash_without_form_8283": 500, "charity_unlimited_percent": 20},
+  "capital_loss_limit": 3000,
+  "additional_medicare": {"rate": 0.9, "withheld_over": 200000},
+  "niit_rate": 3.8,
+  "amt": {"exemption": {"mfj": 137000, "qss": 137000, "other": 88100}, "rate_change": 239100, "low": 26, "high": 28, "less": 4782},
   "mail": {
     "groups": [
       {"states": ["AL","FL","GA","LA","MS","NC","SC","TN","TX"],

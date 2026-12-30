@@ -83,6 +83,37 @@ class Packet(unittest.TestCase):
         _, pages = build(r)
         self.assertIn("Schedule EIC, line 2", " ".join(pages[1].split()))
 
+    def test_itemized_and_sales_forms(self):
+        from test_engine import investor, sale
+        r = investor()
+        del r["california"]
+        r["address"]["state"] = "NV"
+        # 12 trades need a second sheet, and box B can't share a side with box A.
+        r["sales"] += [sale(description=f"Lot {i}", acquired="2025-01-10", sold="2025-03-01", proceeds=100 + i, cost=90,
+                            basis_reported_to_irs=False) for i in range(12)]
+        result, pages = build(r, PRIVATE)
+        order = "Form 1040, Schedule 2, Schedule A, Schedule B, Schedule D, Form 8949, Form 8959, Form 8960"
+        self.assertIn(order, " ".join(pages[1].split()))
+        self.assertIn("broker's list of trades", " ".join(pages[1].split()))
+        sheets = [p for p in pages if "Sales and Other Dispositions" in p]
+        self.assertEqual(len(sheets), 3)
+        self.assertIn("see attached statement", sheets[0])
+        self.assertIn("(600)", sheets[0])
+        self.assertIn("Lot 11", sheets[2])
+        sheet = export.line_sheet(result)
+        self.assertIn("Schedule A,17,,51500", sheet)
+        self.assertIn("Form 8960,17", sheet)
+
+    @unittest.skipIf(setup_california.ready(2025), "California forms not downloaded")
+    def test_california_itemizing_pages(self):
+        from test_engine import investor
+        _, pages = build(investor(), PRIVATE)
+        self.assertTrue(any("31,700" in p and "Part II" in p for p in pages))
+        r = load("family")
+        r["itemized_deductions"] = {"real_estate_tax": 13000}
+        _, pages = build(r, PRIVATE)
+        self.assertIn("a copy of federal Schedule A", " ".join(" ".join(pages).split()))
+
     def test_exports(self):
         r = load("family")
         result = engine.compute(r)

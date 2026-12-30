@@ -25,6 +25,11 @@ def usd(n):
     return f"${n:,}"
 
 
+def amount(n):
+    """Losses go in parentheses, the way the forms ask."""
+    return f"{n:,}" if n >= 0 else f"({-n:,})"
+
+
 def full_name(p):
     return " ".join(x for x in (p["first"], p.get("middle_initial"), p["last"], p.get("suffix")) if x)
 
@@ -91,7 +96,7 @@ def fill(pdf_path, form, values):
                         placed.add(key)
                 else:
                     number = isinstance(value, int) and not isinstance(value, bool)
-                    draw_text(c, rect, f"{value:,}" if number else value, maxlen, flags, number)
+                    draw_text(c, rect, amount(value) if number else value, maxlen, flags, number)
                     placed.add(key)
         c.showPage()
         c.save()
@@ -140,7 +145,7 @@ def federal_forms(ret, fd, private):
     v = lines(F, ("9", "11a", "11b", "15", "16", "18", "22", "24", "25d", "33"))
     v.update({"first": given(you), "last": surname(you), "ssn": private.get("taxpayer_ssn"), "street": addr["street"],
               "apt": addr.get("apt"), "city": addr["city"], "state": addr["state"], "zip": addr["zip"],
-              "us_home": ret["main_home_in_us_over_half_year"], status: True, "digital_no": True, "7b": F["7a"] > 0,
+              "us_home": ret["main_home_in_us_over_half_year"], status: True, "digital_no": True, "7b": F["7a"] > 0 and not fd["sd"],
               "claim_you": you["can_be_claimed_as_dependent"], "old": you["birth_date"] < cutoff, "blind": you["blind"],
               "occupation": you["occupation"], "phone": you.get("phone"), "email": you.get("email"),
               "lived_apart": ret.get("married_but_lived_apart"), "designee_no": True, "27c": fd["eic"]["27c"]})
@@ -163,6 +168,10 @@ def federal_forms(ret, fd, private):
     out = [("Form 1040", fill(folder / "f1040.pdf", "f1040", v))]
     if fd["s1a"]:
         out.append(("Schedule 1-A", fill(folder / "f1040s1a.pdf", "f1040s1a", {**lines(fd["s1a"], fd["s1a"]), **head})))
+    if fd["s2"]:
+        out.append(("Schedule 2", fill(folder / "f1040s2.pdf", "f1040s2", {**lines(fd["s2"]), **head})))
+    if fd["itemized"]:
+        out.append(schedule_a_pages(fd, folder, head))
     if fd["sb"]:
         b, w = fd["sb"], dict(head)
         for kind, tag in (("interest", "int"), ("dividends", "div")):
@@ -171,6 +180,10 @@ def federal_forms(ret, fd, private):
         w.update(lines({k: b[k] for k in ("2", "4", "6")}))
         w.update({"7a_no": True, "8_no": True})
         out.append(("Schedule B", fill(folder / "f1040sb.pdf", "f1040sb", w)))
+    if fd["sd"]:
+        out.append(("Schedule D", fill(folder / "f1040sd.pdf", "f1040sd", {**lines(fd["sd"], ("7", "15", "16")), **head, "no_qof": True})))
+    if fd["sales"]:
+        out.append(("Form 8949", form_8949(fd["sales"], folder, head)))
     kids = fd["eic"]["children"]
     if kids:
         w = dict(head)
@@ -189,7 +202,38 @@ def federal_forms(ret, fd, private):
             s["19_no"], s["16b_small"] = not s["19_yes"], not s["16b_big"]
         out.append(("Schedule 8812", fill(folder / "f1040s8.pdf", "f1040s8",
                                           {**lines(s, ("1", "3", "8", "10", "11", "12", "13", "14")), **head})))
+    if fd["s8959"]:
+        out.append(("Form 8959", fill(folder / "f8959.pdf", "f8959", {**lines(fd["s8959"], ("6", "7", "18", "22", "24")), **head})))
+    if fd["s8960"]:
+        out.append(("Form 8960", fill(folder / "f8960.pdf", "f8960", {**lines(fd["s8960"]), **head})))
     return out
+
+
+def schedule_a_pages(fd, folder, head):
+    return "Schedule A", fill(folder / "f1040sa.pdf", "f1040sa", {**lines(fd["sa"]), **head})
+
+
+def form_8949(rows, folder, head):
+    """One sheet has a short-term side and a long-term side. Each side holds 11 rows for one box."""
+    sides = {1: [], 2: []}
+    for side, boxes in ((1, "ABC"), (2, "DEF")):
+        for box in boxes:
+            mine = [r for r in rows if r["box"] == box]
+            sides[side] += [(box, mine[i:i + 11]) for i in range(0, len(mine), 11)]
+    pages = []
+    for n in range(max(len(sides[1]), len(sides[2]))):
+        v = {}
+        for side in (1, 2):
+            v.update({f"{side}_name": head["name"], f"{side}_ssn": head["ssn"]})
+            if n < len(sides[side]):
+                box, some = sides[side][n]
+                v[box] = True
+                for i, row in enumerate(some):
+                    v.update({f"{side}_{i}_{k}": row[k] for k in "abcdefh"})
+                    v[f"{side}_{i}_g"] = row["g"] or None
+                v.update({f"{side}_total_{k}": sum(r[k] for r in some) for k in "degh"})
+        pages += fill(folder / "f8949.pdf", "f8949", v)
+    return pages
 
 
 def california_forms(ret, fd, cd, private, folder):
@@ -259,7 +303,7 @@ def tile(label, refund, owed):
 
 
 def money_table(rows):
-    t = Table([[para(a, ROW), para(f'<para align="right">{usd(b)}</para>', ROW)] for a, b in rows], colWidths=[380, 124])
+    t = Table([[para(a, ROW), para(f'<para align="right">{"-" if b < 0 else ""}{usd(abs(b))}</para>', ROW)] for a, b in rows], colWidths=[380, 124])
     t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                            ("TOPPADDING", (0, 0), (-1, -1), 1.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
                            ("LEFTPADDING", (0, 0), (-1, -1), 2), ("RIGHTPADDING", (0, 0), (-1, -1), 2)]))
@@ -293,14 +337,16 @@ def cover(ret, result, index, today):
                            ("TOPPADDING", (0, 0), (-1, -1), 9), ("BOTTOMPADDING", (0, 0), (-1, -1), 11)]))
     story.append(t)
     rows = [("Wages", F["1a"])]
-    rows += [(n, F[k]) for n, k in (("Interest", "2b"), ("Dividends", "3b"), ("Capital gain distributions", "7a")) if F[k]]
-    rows += [("Adjusted gross income (line 11a)", F["11a"]), ("Standard deduction (line 12e)", F["12e"])]
+    rows += [(n, F[k]) for n, k in (("Interest", "2b"), ("Dividends", "3b"), ("Capital gain or loss" if fd["sd"] else "Capital gain distributions", "7a")) if F[k]]
+    rows += [("Adjusted gross income (line 11a)", F["11a"]), (("Itemized" if fd["itemized"] else "Standard") + " deduction (line 12e)", F["12e"])]
     if fd["s1a"]:
         rows += [(n, fd["s1a"].get(k, 0)) for n, k in (("Tips deduction", "13"), ("Overtime deduction", "21"), ("Car loan interest deduction", "30"),
                                                        ("Senior deduction", "37")) if fd["s1a"].get(k)]
     rows += [("Taxable income (line 15)", F["15"]), ("Tax before credits (line 16)", F["16"])]
     if F["19"]:
         rows.append(("Child and dependent credits (line 19)", F["19"]))
+    if F["23"]:
+        rows.append(("Medicare and investment surtaxes (line 23)", F["23"]))
     rows += [("Total tax (line 24)", F["24"]), ("Tax already withheld (line 25d)", F["25d"])]
     if F["26"]:
         rows.append(("Estimated payments (line 26)", F["26"]))
@@ -311,7 +357,7 @@ def cover(ret, result, index, today):
     story += [para("Federal", H2), money_table(rows)]
     if cd:
         L = cd["f540"]
-        rows = [("California adjusted gross income (line 17)", L["17"]), ("Standard deduction (line 18)", L["18"]),
+        rows = [("California adjusted gross income (line 17)", L["17"]), (("Itemized" if cd["itemized"] else "Standard") + " deduction (line 18)", L["18"]),
                 ("Taxable income (line 19)", L["19"]), ("Total tax (line 64)", L["64"]), ("Tax already paid (line 78)", L["78"])]
         if L["46"]:
             rows.insert(3, ("Renter's credit (line 46)", L["46"]))
@@ -360,6 +406,8 @@ def federal_steps(ret, fd, pages, names, private, today):
                  not all(child_ssn(c, ret, fd, private) for c in fd["eic"]["children"]))
     s.append("<b>Sign and date Form 1040, page 2,</b> in ink. " + ("Both spouses must sign. " if joint else "") + "An unsigned return gets sent back.")
     s.append("<b>Attach the federal copy (Copy B) of every W-2</b> to the front of Form 1040. Attach any 1099 that shows federal tax withheld.")
+    if any("M" in r["f"] for r in fd["sales"]):
+        s.append("<b>Add your broker's list of trades</b> behind Form 8949, because the form points to it.")
     if len(names) > 1:
         s.append(f"<b>Stack the forms in this order:</b> {', '.join(names)}.")
     if F["37"]:
@@ -391,7 +439,8 @@ def california_steps(ret, fd, cd, pages, names, private, today):
     s.append("<b>Sign and date Form 540 on Side 6,</b> in ink. " + ("Both spouses must sign." if joint else ""))
     s.append("<b>Attach the state copy of every W-2</b> to the lower front of Form 540. Attach any 1099 that shows California tax withheld.")
     s.append(f"<b>Stack the forms in this order:</b> {', '.join(names)}." + (
-        " California wants the federal copy because your federal return includes extra schedules." if cd["attach_federal"] else ""))
+        " California wants the federal copy because your federal return includes extra schedules." if cd["attach_federal"] else
+        " California wants Schedule A because you itemize there and not on the federal return." if cd["itemized"] and not fd["itemized"] else ""))
     if L["111"]:
         s.append(f"<b>Pay {usd(L['111'])}.</b> The easiest way is Web Pay at ftb.ca.gov/pay. To pay by check, make it out to \"Franchise Tax Board\" and write "
                  f"your Social Security number and \"{year} Form 540\" on it. Put it in the envelope without stapling it.")
@@ -414,6 +463,10 @@ def build(ret, result, private, ca_folder, today=None):
     fed_names, cal_names = [n for n, _ in fed], [n for n, _ in cal]
     if cd and cd["attach_federal"]:
         cal.append(("a copy of your federal return", [p for _, pages in fed for p in pages]))
+        cal_names.append(cal[-1][0])
+    if cd and cd["itemized"] and not fd["itemized"]:
+        head = {"name": " & ".join(full_name(p) for p in fd["people"].values()), "ssn": ssn(private.get("taxpayer_ssn"))}
+        cal.append(("a copy of federal Schedule A", schedule_a_pages(fd, SKILL / "forms" / str(ret["tax_year"]), head)[1]))
         cal_names.append(cal[-1][0])
 
     def count(forms):

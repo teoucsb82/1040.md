@@ -23,25 +23,36 @@ Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or
     "owner": "taxpayer", "employer": "Example Books",
     "box1": 58000, "box2": 5200, "box3": 58000, "box4": 3596, "box5": 58000, "box6": 841, "box7": 0,
     "box12": {"D": 2000},
-    "state": [{"state": "CA", "wages": 58000, "tax": 1900}]
+    "state": [{"state": "CA", "wages": 58000, "tax": 1900, "disability_insurance": 696}]
   }],
   "interest": [{"payer": "", "amount": 0, "us_treasury": 0, "federal_withheld": 0, "california_withheld": 0}],
   "dividends": [{"payer": "", "ordinary": 0, "qualified": 0, "capital_gain_distributions": 0,
+                 "box2b": 0, "box2c": 0, "box2d": 0,
                  "section_199a": 0, "foreign_tax_paid": 0, "federal_withheld": 0, "california_withheld": 0}],
+  "sales": [
+    {"broker": "Example Brokerage", "term": "long", "proceeds": 12000, "cost": 9000,
+     "on_1099b": true, "basis_reported_to_irs": true},
+    {"broker": "Example Brokerage", "term": "short", "proceeds": 5000, "cost": 0, "correct_cost": 4900,
+     "on_1099b": true, "basis_reported_to_irs": false,
+     "description": "50 sh Example Co (RSU)", "acquired": "2025-02-10", "sold": "2025-06-03"}
+  ],
+  "capital_loss_carryover": {"short": 0, "long": 0},
   "estimated_payments": {"federal": 0, "california": 0},
   "extra_deductions": {
     "qualified_tips": [{"employer": "must match a W-2", "amount": 0}],
     "qualified_overtime": 0,
     "car_loans": [{"vin": "17 characters", "interest": 0}]
   },
-  "possible_itemized_deductions": {
-    "mortgage_interest": 0, "property_and_vehicle_tax": 0, "charity": 0,
-    "medical_over_floor": 0, "other_state_income_tax": 0
+  "itemized_deductions": {
+    "medical_expenses": 0, "other_state_income_tax": 0, "sales_tax": 0,
+    "real_estate_tax": 0, "personal_property_tax": 0,
+    "mortgage_interest": 0, "points_not_on_1098": 0, "mortgage_within_limits": true,
+    "charity_cash": 0, "charity_noncash": 0
   },
   "california": {
     "include": true, "full_year_resident": true, "full_year_health_coverage": true,
     "other_state_credits": false, "qualifies_for_renters_credit": false,
-    "use_tax": 0, "mailing_address_is_home": true
+    "same_capital_loss_carryover": true, "use_tax": 0, "mailing_address_is_home": true
   },
   "screening": {}
 }
@@ -58,7 +69,14 @@ Notes:
 - `qualifying_person_name`: for `hoh` or `qss` when the qualifying child isn't a dependent.
 - `spouse_death_year`: for `qss`.
 - `married_but_lived_apart`: true for a married person filing as head of household.
-- `accept_standard_deduction`: true at the top level (federal) or inside `california`, only after the taxpayer chooses it.
+- `itemized_deductions`: required. `{}` means they have none. `medical_expenses` is the total before the 7.5% floor. `mortgage_within_limits` is required when there's mortgage interest.
+- `sales`: required. `[]` means they sold nothing.
+  - `term`: `short` for one year or less, `long` for more.
+  - A sale that needs Form 8949 also needs `description`, `acquired` and `sold`. That's any sale without basis reported to the IRS, with a wash sale, or with a wrong cost. `acquired` can be `VARIOUS` or `INHERITED`.
+  - `see_statement`: true enters one total for many trades, with the broker's list attached. It replaces those three.
+  - `cost` is what the 1099-B shows. `correct_cost` is only for a cost that's wrong there. `wash_sale_loss` is box 1g.
+- `capital_loss_carryover`: required, as positive numbers. `same_capital_loss_carryover` is needed for California if either isn't 0.
+- `disability_insurance`: CASDI or SDI from W-2 box 14.
 - `mailing_address_is_home`: if false, the home address on Form 540 Side 1 must be written in by hand.
 
 ## prior-year.json

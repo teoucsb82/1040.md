@@ -1,12 +1,14 @@
 {
   "year": 2025,
   "due_date": "2026-04-15",
-  "sources": {"booklet": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf"},
+  "sources": {"booklet": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf", "schedule_p": "https://www.ftb.ca.gov/forms/2025/2025-540-p.pdf"},
   "standard_deduction": {"single": 5706, "mfj": 11412, "hoh": 11412, "qss": 11412},
   "dependent_minimum_deduction": 1350,
   "personal_exemption": 153,
   "dependent_exemption": 475,
   "exemption_phaseout": {"single": 252203, "mfj": 504411, "qss": 504411, "hoh": 378310, "step": 2500, "per_step": 6},
+  "itemized_limit": {"single": 252203, "hoh": 378310, "mfj": 504411, "qss": 504411, "most": 80, "rate": 6},
+  "amt": {"exemption": {"mfj": 123667, "qss": 123667, "other": 92749}, "phaseout": {"mfj": 463745, "qss": 463745, "other": 347808}, "phaseout_rate": 25, "rate": 7, "medical_percent": 2.5},
   "born_before_for_65": "1961-01-02",
   "brackets": {
     "single": [[0, 0, 1], [11079, 110.79, 2], [26264, 414.49, 4], [41452, 1022.01, 6], [57542, 1987.41, 8], [72724, 3201.97, 9.3], [371479, 30986.19, 10.3], [445771, 38638.27, 11.3], [742953, 72219.84, 12.3]],

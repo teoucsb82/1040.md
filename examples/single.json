@@ -38,10 +38,9 @@
     "federal": 0,
     "california": 0
   },
-  "possible_itemized_deductions": {},
   "screening": {
     "self_employment_or_1099_work": false,
-    "sold_investments_or_property": false,
+    "sold_home_crypto_or_special_property": false,
     "retirement_or_social_security_income": false,
     "unemployment_or_state_payments": false,
     "rental_or_k1_income": false,
@@ -66,5 +65,11 @@
   "eitc": {
     "qualifying_child_of_another": false,
     "other_children": []
+  },
+  "itemized_deductions": {},
+  "sales": [],
+  "capital_loss_carryover": {
+    "short": 0,
+    "long": 0
   }
 }

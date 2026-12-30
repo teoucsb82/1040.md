@@ -2,6 +2,19 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.4.0 (2026-12-29)
+
+Adds itemized deductions, stock and fund sales, and the two extra taxes on higher incomes (Forms 8959 and 8960).
+
+- Schedule A. The script works out both the standard and itemized deduction and uses the larger, separately for the IRS and California
+- Schedule D and Form 8949 for stocks, ETFs and mutual funds, with wash sales, corrected cost basis, and losses carried over from last year
+- Schedule 2 with Additional Medicare Tax (Form 8959) and net investment income tax (Form 8960)
+- California itemized deductions on Schedule CA, Part II
+- Stops if the return may owe the alternative minimum tax, federal or California
+- Checked against OpenTaxSolver on 2,000 random returns. The few differences were a few dollars. The one traced came from rounding to whole dollars, which the IRS allows
+- The IRS instructions for Schedules A and D and Forms 8949, 8959 and 8960 are now searchable
+- `return.json` changes: `itemized_deductions`, `sales` and `capital_loss_carryover` are required, and `possible_itemized_deductions` and `accept_standard_deduction` are gone. The screening key `sold_investments_or_property` is now `sold_home_crypto_or_special_property`
+
 ## 0.3.0 (2026-12-29)
 
 Imports last year's return from an IRS transcript, and keeps private numbers away from the AI.

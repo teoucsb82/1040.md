@@ -132,7 +132,6 @@
       }
     ]
   },
-  "possible_itemized_deductions": {},
   "california": {
     "include": true,
     "full_year_resident": true,
@@ -143,7 +142,7 @@
   },
   "screening": {
     "self_employment_or_1099_work": false,
-    "sold_investments_or_property": false,
+    "sold_home_crypto_or_special_property": false,
     "retirement_or_social_security_income": false,
     "unemployment_or_state_payments": false,
     "rental_or_k1_income": false,
@@ -164,5 +163,11 @@
     "nonresident_or_dual_status": false,
     "registered_domestic_partner": false,
     "identity_protection_pin_or_notice": false
+  },
+  "itemized_deductions": {},
+  "sales": [],
+  "capital_loss_carryover": {
+    "short": 0,
+    "long": 0
   }
 }

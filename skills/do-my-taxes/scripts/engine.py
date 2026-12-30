@@ -15,7 +15,7 @@ STATUSES = ("single", "mfj", "hoh", "qss")
 # that needs a form this skill does not fill in yet.
 SCREENING = {
     "self_employment_or_1099_work": "Self-employment or 1099 work (Schedules C and SE)",
-    "sold_investments_or_property": "Sales of stock, crypto, a home or other property (Form 8949, Schedule D)",
+    "sold_home_crypto_or_special_property": "Sales of a home, crypto, collectibles, business property, futures, or shares from incentive stock options",
     "retirement_or_social_security_income": "IRA, pension, 401(k) or Social Security income",
     "unemployment_or_state_payments": "Unemployment, paid family leave or other 1099-G income",
     "rental_or_k1_income": "Rental, royalty, partnership, trust or S corporation income",
@@ -234,30 +234,27 @@ def check_input(ret, fed):
     return status, people, deps, w2s
 
 
-def check_w2s(w2s, status, fed, notes):
+def check_w2s(w2s, fed, notes):
     base = fed["social_security_wage_base"]
     max_ss = D(base) * D("0.062")
-    ss, medicare = {}, D(0)
+    ss = {}
     for i, w in enumerate(w2s, 1):
         name = f"W-2 #{i} ({w['employer']})"
         b = {k: money(w.get(k), f"{name} {k}") for k in ("box1", "box2", "box3", "box4", "box5", "box6", "box7")}
         want4, want6 = (b["box3"] + b["box7"]) * D("0.062"), b["box5"] * D("0.0145")
         if abs(want4 - b["box4"]) > 2:
             notes.append(f"{name}: box 4 is {b['box4']}, but 6.2% of boxes 3 and 7 is {want4:.2f}. Check for a typo.")
-        if b["box5"] <= 200000 and abs(want6 - b["box6"]) > 2:
-            notes.append(f"{name}: box 6 is {b['box6']}, but 1.45% of box 5 is {want6:.2f}. Check for a typo.")
+        extra = fed["additional_medicare"]
+        want6 += max(D(0), b["box5"] - extra["withheld_over"]) * D(extra["rate"]) / 100
+        if abs(want6 - b["box6"]) > 2:
+            notes.append(f"{name}: box 6 is {b['box6']}, but Medicare tax on box 5 should be {want6:.2f}. Check for a typo.")
         if b["box2"] > b["box1"]:
             raise InputError(f"{name}: tax withheld (box 2) is more than wages (box 1).")
-        if b["box5"] > 200000:
-            raise Unsupported(f"{name}: Medicare wages over $200,000 need Form 8959.")
         ss[w["owner"]] = ss.get(w["owner"], D(0)) + b["box4"]
-        medicare += b["box5"]
     for who, total in ss.items():
         if total > max_ss + 1:
             raise Unsupported(f"Too much Social Security tax was withheld for the {who}. Claiming it back needs "
                               "Schedule 3, or a corrected W-2 if there was only one employer.")
-    if medicare > by_status(fed["additional_medicare_threshold"], status):
-        raise Unsupported("Medicare wages are high enough to need Form 8959 (Additional Medicare Tax).")
 
 
 # ---------------------------------------------------------------- federal return
@@ -479,23 +476,212 @@ def earned_income_credit(ret, agi, earned, investment, status, people, deps, fed
     return {"27a": credit, "27c": False, "children": shown}
 
 
-def check_itemizing(ret, status, fed_std, w2s, fed):
-    """Compare a rough itemized total with the standard deduction. Returns (federal, california) totals."""
-    i = ret.get("possible_itemized_deductions")
-    if not isinstance(i, dict):
-        raise InputError("possible_itemized_deductions is missing. Ask about mortgage interest, property tax, "
-                         "charity and large medical bills. Use {} only if there are none.")
-    prop = money(i.get("property_and_vehicle_tax"))
-    state_tax = sum((money(s.get("tax")) for w in w2s for s in w.get("state") or []), D(0))
-    state_tax += money(i.get("other_state_income_tax"))
-    core = sum(money(i.get(k)) for k in ("mortgage_interest", "charity", "medical_over_floor"))
-    return dollars(core + min(D(fed["salt_cap"]), prop + state_tax)), dollars(core + prop)
+ITEMIZED = ("medical_expenses", "other_state_income_tax", "sales_tax", "real_estate_tax", "personal_property_tax",
+            "mortgage_interest", "points_not_on_1098", "charity_cash", "charity_noncash")
+
+
+def schedule_a(ret, agi, w2s, payers, fed):
+    """Every line of Schedule A, whether or not itemizing turns out to be better."""
+    x, rules = ret.get("itemized_deductions"), fed["schedule_a"]
+    if not isinstance(x, dict):
+        raise InputError("itemized_deductions is missing. Ask about mortgage interest, property tax, charity and "
+                         "medical bills. Use {} only if there are none.")
+    unknown = sorted(set(x) - set(ITEMIZED) - {"mortgage_within_limits"})
+    if unknown:
+        raise InputError(f"itemized_deductions has names this skill doesn't know: {', '.join(unknown)}.")
+    v = {k: money(x.get(k), f"itemized_deductions.{k}") for k in ITEMIZED}
+    if v["mortgage_interest"] or v["points_not_on_1098"]:
+        if not flag(x, "mortgage_within_limits", "itemized_deductions"):
+            raise Unsupported("The mortgage interest is limited, so it has to be worked out with Publication 936.")
+    if v["charity_noncash"] > rules["noncash_without_form_8283"]:
+        raise Unsupported(f"Donated goods worth more than ${rules['noncash_without_form_8283']} need Form 8283.")
+    if v["charity_cash"] + v["charity_noncash"] > max(0, agi) * D(rules["charity_unlimited_percent"]) / 100:
+        raise Unsupported(f"Donations over {rules['charity_unlimited_percent']}% of income may be limited. See Publication 526.")
+    L = {"1": dollars(v["medical_expenses"])}
+    if L["1"]:
+        L["2"] = agi
+        L["3"] = dollars(D(max(0, agi)) * D(rules["medical_floor_percent"]) / 100)
+        L["4"] = max(0, L["1"] - L["3"])
+    income_tax = v["other_state_income_tax"] + sum((money(p.get("california_withheld")) for p in payers), D(0))
+    for w in w2s:
+        for row in w.get("state") or []:
+            income_tax += money(row.get("tax")) + money(row.get("disability_insurance"))
+    L["5a_sales"] = v["sales_tax"] > income_tax
+    L["5a"] = dollars(max(income_tax, v["sales_tax"]))
+    L["5b"], L["5c"] = dollars(v["real_estate_tax"]), dollars(v["personal_property_tax"])
+    L["5d"] = L["5a"] + L["5b"] + L["5c"]
+    L["5e"] = L["7"] = min(L["5d"], rules["salt_cap"])
+    L["8a"], L["8c"] = dollars(v["mortgage_interest"]), dollars(v["points_not_on_1098"])
+    L["8e"] = L["10"] = L["8a"] + L["8c"]
+    L["11"], L["12"] = dollars(v["charity_cash"]), dollars(v["charity_noncash"])
+    L["14"] = L["11"] + L["12"]
+    L["17"] = L.get("4", 0) + L["7"] + L["10"] + L["14"]
+    return L
+
+
+# ------------------------------------------------- stock sales and investment taxes
+
+def sale_row(s, i, year):
+    """One Form 8949 row, or a (term, None, proceeds, cost) total that goes straight on Schedule D."""
+    name = f"sales #{i}"
+    if not s.get("broker"):
+        raise InputError(f"{name}: broker is missing.")
+    if s.get("term") not in ("short", "long"):
+        raise InputError(f"{name}: term must be short (held one year or less) or long.")
+    for k in ("proceeds", "cost"):
+        if k not in s:
+            raise InputError(f"{name}: {k} is missing.")
+    proceeds, cost = dollars(money(s["proceeds"], f"{name} proceeds")), dollars(money(s["cost"], f"{name} cost"))
+    wash = dollars(money(s.get("wash_sale_loss"), f"{name} wash_sale_loss"))
+    on_form = flag(s, "on_1099b", name)
+    reported = flag(s, "basis_reported_to_irs", name)
+    if reported and not on_form:
+        raise InputError(f"{name}: the basis can't have been reported to the IRS without a 1099-B.")
+    fixed = s.get("correct_cost")
+    fixed = None if fixed is None else dollars(money(fixed, f"{name} correct_cost"))
+    if reported and not wash and fixed in (None, cost):
+        return s["term"], None, proceeds, cost
+    box = {"short": "ABC", "long": "DEF"}[s["term"]][0 if reported else 1 if on_form else 2]
+    row = {"box": box, "d": proceeds, "e": cost, "g": wash, "f": "W" if wash else ""}
+    if s.get("see_statement"):
+        if fixed is not None:
+            raise InputError(f"{name}: list the trades with a corrected cost one by one, not as a statement total.")
+        row.update(a=f"{s['broker']} - see attached statement", b="", c="", f="M" + row["f"])
+    else:
+        if not s.get("description"):
+            raise InputError(f"{name}: this one has to be listed on Form 8949. Enter each trade with a description and dates, "
+                             "or set see_statement to true and attach the broker's list of trades.")
+        sold = day(s.get("sold"), f"{name}: sold")
+        if sold.year != year:
+            raise InputError(f"{name}: the sale date isn't in {year}.")
+        acquired = s.get("acquired")
+        if acquired not in ("VARIOUS", "INHERITED"):
+            got = day(acquired, f"{name}: acquired")
+            # Long-term starts the day after the first anniversary.
+            is_long = (sold.year - got.year, (sold.month, sold.day) > (got.month, got.day)) >= (1, True)
+            if got > sold or is_long != (s["term"] == "long"):
+                raise InputError(f"{name}: the dates don't match a {s['term']}-term sale.")
+            acquired = got.strftime("%m/%d/%Y")
+        elif acquired == "INHERITED" and s["term"] != "long":
+            raise InputError(f"{name}: inherited property is long-term.")
+        if wash > max(0, (fixed if fixed is not None else cost) - proceeds):
+            raise InputError(f"{name}: the wash sale amount is more than the loss.")
+        row.update(a=s["description"], b=acquired, c=sold.strftime("%m/%d/%Y"))
+        if fixed is not None and fixed != cost:
+            row["f"] = "B" + row["f"]
+            if reported:
+                row["g"] = wash + cost - fixed
+            else:
+                row["e"] = fixed
+    row["h"] = row["d"] - row["e"] + row["g"]
+    return s["term"], row, proceeds, cost
+
+
+def schedule_d(ret, distributions, fed):
+    sales, carry = ret.get("sales"), ret.get("capital_loss_carryover")
+    if not isinstance(sales, list):
+        raise InputError("sales is missing. Ask whether they sold any stock or funds. Use [] only if there were none.")
+    if not isinstance(carry, dict) or not {"short", "long"} <= set(carry):
+        raise InputError("capital_loss_carryover is missing. Ask whether last year's return had stock losses left over. "
+                         'Use {"short": 0, "long": 0} if not.')
+    carried = {k: dollars(money(carry[k], f"capital_loss_carryover.{k}")) for k in ("short", "long")}
+    if not sales and not any(carried.values()):
+        return None, []
+    L, rows = {}, []
+    for i, s in enumerate(sales, 1):
+        term, row, proceeds, cost = sale_row(s, i, fed["year"])
+        if row:
+            rows.append(row)
+            line = {"A": "1b", "B": "2", "C": "3", "D": "8b", "E": "9", "F": "10"}[row["box"]]
+            cells = {k: row[k] for k in "degh"}
+        else:
+            line = "1a" if term == "short" else "8a"
+            cells = {"d": proceeds, "e": cost, "h": proceeds - cost}
+        for k, amount in cells.items():
+            L[f"{line}_{k}"] = L.get(f"{line}_{k}", 0) + amount
+    L["6"], L["13"], L["14"] = carried["short"], distributions, carried["long"]
+    L["7"] = sum(L.get(f"{n}_h", 0) for n in ("1a", "1b", "2", "3")) - L["6"]
+    L["15"] = sum(L.get(f"{n}_h", 0) for n in ("8a", "8b", "9", "10")) + L["13"] - L["14"]
+    L["16"] = L["7"] + L["15"]
+    if L["16"] > 0:
+        L["17_yes"] = L["15"] > 0
+        L["17_no"] = not L["17_yes"]
+        L["20_yes"] = L["17_yes"]
+    if L["16"] < 0:
+        L["21"] = min(-L["16"], fed["capital_loss_limit"])
+    return L, rows
+
+
+def loss_carryover(sd, taxable):
+    """Capital Loss Carryover Worksheet. taxable is Form 1040 line 15 before stopping at zero."""
+    if not sd or sd["16"] >= 0:
+        return 0, 0
+    l4 = min(sd["21"], max(0, taxable + sd["21"]))
+    l5, l9 = max(0, -sd["7"]), max(0, -sd["15"])
+    short = max(0, l5 - (l4 + max(0, sd["15"])))
+    long = max(0, l9 - (max(0, sd["7"]) + max(0, l4 - l5)))
+    return short, long
+
+
+def form_8959(w2s, status, fed):
+    r = fed["additional_medicare"]
+    wages = dollars(sum(money(w["box5"]) for w in w2s))
+    limit = by_status(fed["additional_medicare_threshold"], status)
+    if wages <= limit and all(money(w["box5"]) <= r["withheld_over"] for w in w2s):
+        return None
+    L = {"1": wages, "4": wages, "5": limit, "6": max(0, wages - limit)}
+    L["7"] = L["18"] = dollars(D(L["6"]) * D(r["rate"]) / 100)
+    L["19"], L["20"] = dollars(sum(money(w["box6"]) for w in w2s)), wages
+    L["21"] = dollars(D(wages) * D("0.0145"))
+    L["22"] = L["24"] = max(0, L["19"] - L["21"])
+    return L
+
+
+def form_8960(F, sa, status, fed):
+    """sa is Schedule A when the taxpayer itemizes, otherwise None."""
+    limit = by_status(fed["niit_threshold"], status)
+    if F["11b"] <= limit:
+        return None
+    L = {"1": F["2b"], "2": F["3b"], "5a": F["7a"], "5d": F["7a"]}
+    L["8"] = L["1"] + L["2"] + L["5d"]
+    if L["8"] <= 0:
+        return None
+    if sa and sa["5a"] and not sa["5a_sales"]:
+        # State income tax is split by investment income over AGI, the method in the Form 8960 instructions.
+        allowed = D(sa["5a"]) * sa["5e"] / sa["5d"]
+        L["9b"] = L["9d"] = L["11"] = dollars(allowed * L["8"] / F["11b"])
+    L["12"] = max(0, L["8"] - L.get("11", 0))
+    L["13"], L["14"] = F["11b"], limit
+    L["15"] = L["13"] - L["14"]
+    L["16"] = min(L["12"], L["15"])
+    L["17"] = dollars(D(L["16"]) * D(fed["niit_rate"]) / 100)
+    return L if L["17"] else None
+
+
+def check_amt(F, s1a, sa, pref, status, fed):
+    """Form 6251, only to see whether it would add tax."""
+    a = fed["amt"]
+    income = F["11b"] - (F["14"] - (s1a or {}).get("37", 0)) + (sa["7"] if sa else F["12e"])
+    excess = max(0, income - by_status(a["exemption"], status))
+
+    def flat(x):
+        return D(x) * a["low"] / 100 if x <= a["rate_change"] else D(x) * a["high"] / 100 - a["less"]
+    tax = flat(excess)
+    if pref:
+        zero_top, fifteen_top = fed["capital_gain_thresholds"][status]
+        ordinary = max(0, F["15"] - pref)
+        gain = min(excess, pref)
+        at_zero = min(gain, max(0, zero_top - ordinary))
+        at_fifteen = min(gain - at_zero, max(0, fifteen_top - max(zero_top - ordinary, 0) - ordinary))
+        tax = min(tax, flat(excess - gain) + D(at_fifteen) * D("0.15") + D(gain - at_zero - at_fifteen) * D("0.20"))
+    if dollars(tax) > F["16"]:
+        raise Unsupported("This return may owe the alternative minimum tax (Form 6251), which this skill doesn't fill in.")
 
 
 def federal(ret, notes):
     fed = load(ret.get("tax_year"), "federal")
     status, people, deps, w2s = check_input(ret, fed)
-    check_w2s(w2s, status, fed, notes)
+    check_w2s(w2s, fed, notes)
     interest, dividends = ret.get("interest") or [], ret.get("dividends") or []
     for x in interest + dividends:
         if not x.get("payer"):
@@ -514,20 +700,23 @@ def federal(ret, notes):
     F = {"1a": total(w2s, "box1")}
     F["1z"] = F["1a"]
     F["2b"], F["3a"], F["3b"] = total(interest, "amount"), total(dividends, "qualified"), total(dividends, "ordinary")
-    F["7a"] = total(dividends, "capital_gain_distributions")
+    for d in dividends:
+        if any(money(d.get(k)) for k in ("box2b", "box2c", "box2d")):
+            raise Unsupported(f"{d['payer']}: amounts in 1099-DIV boxes 2b, 2c or 2d need an extra worksheet.")
+    distributions = total(dividends, "capital_gain_distributions")
+    sd, sale_rows = schedule_d(ret, distributions, fed)
+    F["7a"] = distributions if sd is None else sd["16"] if sd["16"] >= 0 else -sd["21"]
     F["9"] = F["1z"] + F["2b"] + F["3b"] + F["7a"]
     F["11a"] = F["11b"] = agi = F["9"]
-    earned, investment = F["1z"], F["2b"] + F["3b"] + F["7a"]
+    earned, investment = F["1z"], F["2b"] + F["3b"] + max(0, F["7a"])
     if agi > fed["max_agi_supported"]:
-        raise Unsupported(f"Income over ${fed['max_agi_supported']:,} may involve the alternative minimum tax.")
-    if investment and agi > by_status(fed["niit_threshold"], status):
-        raise Unsupported("Investment income at this income level needs Form 8960 (net investment income tax).")
+        raise Unsupported(f"Income over ${fed['max_agi_supported']:,} brings in extra limits this skill doesn't handle.")
     claimed = any(p["can_be_claimed_as_dependent"] for p in people.values())
     if claimed and investment > fed["kiddie_tax_unearned_limit"]:
         raise Unsupported("A dependent with this much investment income may need Form 8615 (kiddie tax).")
     eic = earned_income_credit(ret, agi, earned, investment, status, people, deps, fed, notes)
 
-    # Line 12e: standard deduction
+    # Line 12e: standard or itemized deduction, whichever is larger
     cutoff = date.fromisoformat(fed["born_before_for_65"])
     boxes = sum((p["_born"] < cutoff) + p["blind"] for p in people.values())
     std = fed["standard_deduction"][status]
@@ -537,30 +726,38 @@ def federal(ret, notes):
         dep_base = earned + m["earned_income_add"] if earned > m["minimum"] - m["earned_income_add"] else m["minimum"]
         std = min(dep_base, std)
     F["12e"] = std + boxes * fed["extra_standard_deduction"][status]
-    fed_item, ca_item = check_itemizing(ret, status, F["12e"], w2s, fed)
-    if fed_item > F["12e"]:
-        msg = f"Itemizing looks better: about ${fed_item:,} against a standard deduction of ${F['12e']:,}."
-        if not ret.get("accept_standard_deduction"):
-            raise Unsupported(msg + " This skill doesn't do Schedule A yet. The taxpayer may still choose the standard "
-                              "deduction and pay more tax by setting accept_standard_deduction to true.")
-        notes.append(msg + " You chose the standard deduction anyway.")
+    sa = schedule_a(ret, agi, w2s, interest + dividends, fed)
+    itemized = sa["17"] > F["12e"]
+    if itemized:
+        F["12e"] = sa["17"]
 
     s1a = schedule_1a(ret, agi, status, people, w2s, fed)
     F["13b"] = s1a["38"] if s1a else 0
     F["14"] = F["12e"] + F["13b"]
     F["15"] = max(0, F["11b"] - F["14"])
-    pref = F["3a"] + F["7a"]
+    gain = F["7a"] if sd is None else max(0, min(sd["15"], sd["16"]))
+    if sd and not sd.get("20_yes"):
+        sd["22_yes" if F["3a"] else "22_no"] = True
+    pref = F["3a"] + gain
     F["16"] = (qualified_dividend_tax(F["15"], pref, status, fed) if pref else federal_tax(F["15"], status, fed))
     F["18"] = F["16"]
+    check_amt(F, s1a, sa if itemized else None, pref, status, fed)
+    s8959 = form_8959(w2s, status, fed)
+    s8960 = form_8960(F, sa if itemized else None, status, fed)
+    s2 = {"11": (s8959 or {}).get("18", 0), "12": (s8960 or {}).get("17", 0)}
+    s2["21"] = s2["11"] + s2["12"]
     s8812 = schedule_8812(agi, status, deps, F["18"], earned, w2s, fed, eic["27a"])
     F["19"] = (s8812 or {}).get("14", 0)
     F["21"] = F["19"]
     F["22"] = max(0, F["18"] - F["21"])
-    F["23"] = 0
-    F["24"] = F["22"]
+    if s8959 and "21" in (s8812 or {}):
+        raise Unsupported("Schedule 8812 needs an extra worksheet when Additional Medicare Tax applies.")
+    F["23"] = s2["21"]
+    F["24"] = F["22"] + F["23"]
     F["25a"] = total(w2s, "box2")
     F["25b"] = total(interest + dividends, "federal_withheld")
-    F["25d"] = F["25a"] + F["25b"]
+    F["25c"] = (s8959 or {}).get("24", 0)
+    F["25d"] = F["25a"] + F["25b"] + F["25c"]
     F["26"] = dollars(money((ret.get("estimated_payments") or {}).get("federal"), "estimated payments"))
     F["27a"] = eic["27a"]
     F["28"] = (s8812 or {}).get("27", 0)
@@ -571,6 +768,13 @@ def federal(ret, notes):
     if F["37"] >= 1000:
         notes.append("You owe $1,000 or more in federal tax, so the IRS may add an underpayment penalty. Line 38 is left blank and the IRS will bill you if one applies.")
 
+    left = loss_carryover(sd, F["11b"] - F["14"])
+    if any(left):
+        notes.append(f"Stock losses left over for next year: ${left[0]:,} short-term and ${left[1]:,} long-term. Keep this for "
+                     f"your {fed['year'] + 1} return.")
+    if any("M" in r["f"] for r in sale_rows):
+        notes.append("Form 8949 says \"see attached statement\". Mail your broker's list of trades with the return.")
+
     sb = None
     if F["2b"] > fed["schedule_b_threshold"] or F["3b"] > fed["schedule_b_threshold"]:
         if len(interest) > 14 or len(dividends) > 15:
@@ -580,10 +784,43 @@ def federal(ret, notes):
               "2": F["2b"], "4": F["2b"], "6": F["3b"]}
     return {"status": status, "people": people, "deps": deps, "w2s": w2s, "data": fed, "f1040": F, "s1a": s1a,
             "s8812": s8812, "eic": eic, "sb": sb, "earned": earned, "investment": investment, "claimed": claimed,
-            "dependent_deduction_base": dep_base, "ca_itemized": ca_item, "interest": interest, "dividends": dividends}
+            "dependent_deduction_base": dep_base, "sa": sa, "itemized": itemized,
+            "sd": sd, "sales": sale_rows, "s2": s2 if s2["21"] else None, "s8959": s8959, "s8960": s8960, "carryover": left, "interest": interest, "dividends": dividends}
 
 
 # ---------------------------------------------------------------- California return
+
+def california_itemized(sa, agi, status, std, ca):
+    """Schedule CA (540), Part II. California takes back the state income tax and lifts the federal cap."""
+    names = ("1", "2", "3", "4", "5a", "5b", "5c", "5d", "5e", "7", "8a", "8c", "8e", "10", "11", "12", "14", "17")
+    L = {k: sa[k] for k in names if k in sa}
+    L["5a_B"] = L["5e_B"] = L["7_B"] = L["17_B"] = sa["5a"]
+    L["5e_C"] = L["7_C"] = L["17_C"] = sa["5d"] - sa["5e"]
+    L["18"] = L["26"] = L["28"] = L["17"] - L["17_B"] + L["17_C"]
+    limit, cut = ca["itemized_limit"], 0
+    if agi > limit[status]:
+        base = L["28"] - sa.get("4", 0)
+        if base > 0:
+            cut = dollars(min(D(base) * limit["most"] / 100, D(agi - limit[status]) * limit["rate"] / 100))
+    L["29"] = L["28"] - cut
+    L["30"] = max(L["29"], std)
+    return L
+
+
+def check_california_amt(L, part2, sa, agi, status, ca):
+    """Schedule P (540), only to see whether it would add tax."""
+    a = ca["amt"]
+    if part2:
+        add = min(sa.get("4", 0), dollars(D(max(0, agi)) * D(a["medical_percent"]) / 100)) + sa["5b"] + sa["5c"]
+        add -= part2["28"] - part2["29"]
+    else:
+        add = L["18"]
+    income = L["17"] - L["18"] + add
+    exempt = by_status(a["exemption"], status)
+    exempt = max(D(0), exempt - D(max(0, income - by_status(a["phaseout"], status))) * a["phaseout_rate"] / 100)
+    if dollars(max(D(0), income - exempt) * a["rate"] / 100) > L["31"]:
+        raise Unsupported("This return may owe California's alternative minimum tax (Schedule P), which this skill doesn't fill in.")
+
 
 def california(ret, fd, notes):
     ca = load(ret["tax_year"], "california")
@@ -641,15 +878,17 @@ def california(ret, fd, notes):
     if fd["claimed"]:
         std = min(std, max(ca["dependent_minimum_deduction"], fd["dependent_deduction_base"]))
     L["18"] = std
-    if fd["ca_itemized"] > std:
-        msg = f"Itemizing looks better for California: about ${fd['ca_itemized']:,} against a standard deduction of ${std:,}."
-        if not q.get("accept_standard_deduction"):
-            raise Unsupported(msg + " This skill doesn't do California itemizing yet. The taxpayer may still choose the "
-                              "standard deduction by setting california.accept_standard_deduction to true.")
-        notes.append(msg + " You chose the standard deduction anyway.")
-    L["19"] = max(0, L["17"] - std)
+    if any((ret["capital_loss_carryover"] or {}).values()) and not flag(q, "same_capital_loss_carryover", "california"):
+        raise Unsupported("The California capital loss carryover is different from the federal one, which needs Schedule D (540).")
+    part2 = california_itemized(fd["sa"], agi, status, std, ca)
+    itemized = part2["29"] > std
+    if itemized:
+        L["18"] = part2["29"]
+        notes.append("California also allows unpaid job expenses and tax preparation fees above 2% of income. This skill doesn't claim them.")
+    L["19"] = max(0, L["17"] - L["18"])
     L["31"] = california_tax(L["19"], status, ca)
     L["31_table"] = L["19"] <= ca["tax_table_up_to"]
+    check_california_amt(L, part2 if itemized else None, fd["sa"], agi, status, ca)
     credit, p = L["11"], ca["exemption_phaseout"]
     if agi > p[status]:
         steps = -(-(agi - p[status]) // p["step"])
@@ -684,10 +923,13 @@ def california(ret, fd, notes):
     if L["100"] >= 500 and D(L["71"]) < D(L["64"]) * D("0.9"):
         notes.append("California may add an underpayment penalty. Line 113 is left blank and the state will bill you if one applies.")
     sca = None
-    if treasury:
+    if treasury or itemized:
         sca = {"1a": F["1a"], "1z": F["1z"], "2b": F["2b"], "2b_B": treasury, "3a": F["3a"], "3b": F["3b"], "7a": F["7a"],
                "10": F["9"], "10_B": treasury, "27": F["9"], "27_B": treasury}
-    return {"data": ca, "f540": L, "sca": sca, "attach_federal": bool(fd["s1a"] or fd["s8812"] or fd["eic"]["children"])}
+    if itemized:
+        sca.update({f"p2_{k}": v for k, v in part2.items()}, itemized_only_here=not fd["itemized"])
+    return {"data": ca, "f540": L, "sca": sca, "itemized": itemized,
+            "attach_federal": any((fd["s1a"], fd["s8812"], fd["eic"]["children"], fd["sd"], fd["s2"], fd["s8959"]))}
 
 
 def compute(ret):

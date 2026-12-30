@@ -124,7 +124,8 @@ def summary(result):
 # import_transcript.py's name for each Form 1040 line. A refund there is negative.
 COMPARE = (("1z", "Wages", "wages"), ("2b", "Taxable interest", "taxable_interest"), ("3a", "Qualified dividends", "qualified_dividends"),
            ("3b", "Ordinary dividends", "ordinary_dividends"), ("7a", "Capital gain or loss", "capital_gain_or_loss"),
-           ("9", "Total income", "total_income"), ("11a", "Adjusted gross income", "agi"), ("15", "Taxable income", "taxable_income"),
+           ("9", "Total income", "total_income"), ("11a", "Adjusted gross income", "agi"),
+           ("12e", "Standard or itemized deduction", ("itemized_deductions", "standard_deduction")), ("15", "Taxable income", "taxable_income"),
            ("24", "Total tax", "total_tax"), ("25d", "Federal tax withheld", "federal_withheld"),
            ("26", "Estimated tax payments", "estimated_payments"), ("27a", "Earned income credit", "earned_income_credit"),
            ("28", "Additional child tax credit", "additional_child_tax_credit"), ("33", "Total payments", "total_payments"),
@@ -150,6 +151,8 @@ def compare(year, F, prior):
     print(f"{'Line':<34}{f'{year} return':>16}{f'{other} IRS':>16}{'Difference':>16}")
     for line, name, key in COMPARE:
         ours = F.get(line) or 0
+        if isinstance(key, tuple):
+            key = next((k for k in key if totals.get(k)), key[0])
         if key not in totals:
             print(f"{line + ' ' + name:<34}{ours:>16,}{'not found':>16}")
             continue

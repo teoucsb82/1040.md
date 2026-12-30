@@ -52,7 +52,7 @@ Open `sample/2025-tax-packet.pdf`. It should look like this:
 
 ## What it covers
 
-W-2 jobs, interest and dividends, the standard deduction, the child tax credit, the earned income credit, and the new 2025 deductions for tips, overtime, car loan interest and age 65+. California returns work for full-year residents with income over $32,900.
+W-2 jobs, interest and dividends, stock and fund sales, standard or itemized deductions, the child tax credit, the earned income credit, and the new 2025 deductions for tips, overtime, car loan interest and age 65+. California returns work for full-year residents with income over $32,900.
 
 If your return needs something else, it stops and says so.
 
@@ -61,7 +61,7 @@ If your return needs something else, it stops and says so.
 
 <!-- auto:stops -->
 - Self-employment or 1099 work (Schedules C and SE)
-- Sales of stock, crypto, a home or other property (Form 8949, Schedule D)
+- Sales of a home, crypto, collectibles, business property, futures, or shares from incentive stock options
 - IRA, pension, 401(k) or Social Security income
 - Unemployment, paid family leave or other 1099-G income
 - Rental, royalty, partnership, trust or S corporation income
@@ -88,7 +88,7 @@ If your return needs something else, it stops and says so.
 
 **Last year's return:** download your free Tax Return Transcript from [irs.gov/account](https://www.irs.gov/account), and the skill lists what may carry over and what to ask you. You confirm everything.
 
-**Coming next:** itemized deductions, stock sales, tax year 2026, gig work, LLCs, more states.
+**Coming next:** reading a folder of tax documents, connected finance apps, tax year 2026, gig work, LLCs, more states.
 
 ## Before you use it
 
@@ -108,9 +108,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 ## Changelog
 
 <!-- auto:changelog -->
+- **0.4.0 (2026-12-29):** Adds itemized deductions, stock and fund sales, and the two extra taxes on higher incomes (Forms 8959 and 8960).
 - **0.3.0 (2026-12-29):** Imports last year's return from an IRS transcript, and keeps private numbers away from the AI.
 - **0.2.0 (2026-12-29):** Adds the federal earned income credit. Returns that used to stop with "may qualify for the earned income credit" now work.
-- **0.1.0 (2026-12-29):** First release, for tax year 2025.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->

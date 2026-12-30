@@ -178,6 +178,175 @@ class EarnedIncomeCredit(unittest.TestCase):
         self.assertEqual(s["27"], 2625)
 
 
+def investor(**changes):
+    """Made-up single Californian with a mortgage, stock sales and wages over $200,000."""
+    r = example("single")
+    r["address"] = dict(example()["address"])
+    r["california"] = dict(example()["california"], qualifies_for_renters_credit=False)
+    r["w2s"][0].update(box1=230000, box2=42000, box3=176100, box4=10918.20, box5=240000, box6=3840,
+                       state=[{"state": "CA", "wages": 230000, "tax": 17000, "disability_insurance": 2800}])
+    r["interest"] = [{"payer": "Bank", "amount": 1000}]
+    r["dividends"] = [{"payer": "Broker", "ordinary": 2000, "qualified": 1500}]
+    r["itemized_deductions"] = {"mortgage_interest": 20000, "points_not_on_1098": 500, "mortgage_within_limits": True,
+                                "real_estate_tax": 10000, "personal_property_tax": 200, "charity_cash": 1000}
+    r["sales"] = [sale(term="long", proceeds=30000, cost=20000), sale(proceeds=5000, cost=6000, wash_sale_loss=400, see_statement=True)]
+    r.update(changes)
+    return r
+
+
+def sale(**changes):
+    return dict({"broker": "Example Brokerage", "term": "short", "proceeds": 1000, "cost": 900, "on_1099b": True,
+                 "basis_reported_to_irs": True}, **changes)
+
+
+class ItemizingAndSales(unittest.TestCase):
+    def fails(self, r, text, error=e.InputError):
+        with self.assertRaises(error) as c:
+            e.compute(r)
+        self.assertIn(text, str(c.exception))
+
+    def test_everything_together(self):
+        # Worked by hand from the forms.
+        x = e.compute(investor())
+        fd, F = x["federal"], x["federal"]["f1040"]
+        self.assertEqual((fd["sd"]["7"], fd["sd"]["15"], F["7a"], F["11a"]), (-600, 10000, 9400, 242400))
+        self.assertEqual((fd["sa"]["5a"], fd["sa"]["5e"], F["12e"], F["15"]), (19800, 30000, 51500, 190900))
+        # 180,000 of ordinary income at 24% less 7,153, plus 15% of 10,900
+        self.assertEqual(F["16"], 36047 + 1635)
+        self.assertEqual((fd["s8959"]["18"], fd["s8959"]["24"]), (360, 360))
+        # State tax share: 19,800 x 12,400 / 242,400 = 1,013. Then 3.8% of 11,387.
+        self.assertEqual((fd["s8960"]["8"], fd["s8960"]["11"], fd["s8960"]["17"]), (12400, 1013, 433))
+        self.assertEqual((F["23"], F["24"], F["25d"], F["34"]), (793, 38475, 42360, 3885))
+        L = x["california"]["f540"]
+        self.assertEqual((L["18"], L["19"], L["31"]), (31700, 210700, 16034))
+        self.assertTrue(x["california"]["attach_federal"])
+
+    def test_salt_cap_is_federal_only(self):
+        r = investor()
+        r["itemized_deductions"]["real_estate_tax"] = 30000
+        x = e.compute(r)
+        self.assertEqual((x["federal"]["sa"]["5d"], x["federal"]["sa"]["5e"]), (50000, 40000))
+        self.assertEqual(x["california"]["sca"]["p2_5e_C"], 10000)
+        self.assertEqual(x["california"]["f540"]["18"], 51700)
+
+    def test_sales_tax_when_it_is_larger(self):
+        r = investor()
+        r["itemized_deductions"]["sales_tax"] = 21000
+        fd = e.compute(r)["federal"]
+        self.assertEqual((fd["sa"]["5a"], fd["sa"]["5a_sales"]), (21000, True))
+        self.assertNotIn("9b", fd["s8960"])                              # sales tax never reduces investment income
+
+    def test_medical_floor(self):
+        r = example("single", itemized_deductions={"medical_expenses": 25000})
+        sa = e.compute(r)["federal"]["sa"]
+        self.assertEqual((sa["3"], sa["4"]), (4350, 20650))
+
+    def test_standard_deduction_wins_when_larger(self):
+        x = e.compute(example("single", itemized_deductions={"charity_cash": 1000}))["federal"]
+        self.assertEqual((x["itemized"], x["f1040"]["12e"]), (False, 15750))
+
+    def test_itemizing_only_in_california(self):
+        r = example()
+        r["itemized_deductions"] = {"real_estate_tax": 4000, "mortgage_interest": 9000, "mortgage_within_limits": True}
+        x = e.compute(r)
+        self.assertFalse(x["federal"]["itemized"])
+        self.assertTrue(x["california"]["itemized"])
+        self.assertTrue(x["california"]["sca"]["itemized_only_here"])
+        self.assertEqual(x["california"]["f540"]["18"], 13000)
+
+    def test_california_limit_on_itemizing(self):
+        sa = e.schedule_a({"itemized_deductions": {"mortgage_interest": 30000, "mortgage_within_limits": True}}, 302203, [], [], FED)
+        L = e.california_itemized(sa, 302203, "single", 5706, CA)
+        self.assertEqual(L["29"], 30000 - 3000)                          # 6% of 50,000
+        L = e.california_itemized(sa, 1000000, "single", 5706, CA)
+        self.assertEqual(L["29"], 30000 - 24000)                         # never more than 80%
+
+    def test_itemizing_stops(self):
+        for change, text in (({"charity_noncash": 501}, "8283"), ({"charity_cash": 50000}, "526"), ({"mortgage_within_limits": False}, "936")):
+            r = investor()
+            r["itemized_deductions"].update(change)
+            self.fails(r, text, e.Unsupported)
+        r = investor()
+        del r["itemized_deductions"]["mortgage_within_limits"]
+        self.fails(r, "mortgage_within_limits")
+        r = investor()
+        r["itemized_deductions"]["morgage"] = 5
+        self.fails(r, "morgage")
+
+    def test_simple_sales_skip_form_8949(self):
+        fd = e.compute(example("single", sales=[sale(), sale(term="long", proceeds=50, cost=80)]))["federal"]
+        self.assertEqual((fd["sales"], fd["sd"]["1a_h"], fd["sd"]["8a_h"], fd["f1040"]["7a"]), ([], 100, -30, 70))
+        self.assertEqual(fd["f1040"]["16"], e.federal_tax(fd["f1040"]["15"], "single", FED))      # no long-term gain rate
+
+    def test_form_8949_rows(self):
+        dates = {"description": "10 sh XYZ", "acquired": "2025-01-10", "sold": "2025-03-01"}
+
+        def row(**changes):
+            _, r, _, _ = e.sale_row(sale(**dict(dates, **changes)), 1, 2025)
+            return tuple(r[k] for k in ("box", "f", "d", "e", "g", "h"))
+        self.assertEqual(row(proceeds=500, cost=700, wash_sale_loss=150), ("A", "W", 500, 700, 150, -50))
+        # The broker reported the wrong cost: keep it in column e and fix it in column g.
+        self.assertEqual(row(proceeds=500, cost=100, correct_cost=450), ("A", "B", 500, 100, -350, 50))
+        # The IRS never got the cost: enter the right one in column e.
+        self.assertEqual(row(proceeds=500, cost=0, correct_cost=450, basis_reported_to_irs=False), ("B", "B", 500, 450, 0, 50))
+        self.assertEqual(row(basis_reported_to_irs=False, on_1099b=False), ("C", "", 1000, 900, 0, 100))
+        self.assertEqual(row(basis_reported_to_irs=False, term="long", acquired="INHERITED")[0], "E")
+
+    def test_one_year_boundary(self):
+        def term(acquired, sold, name):
+            e.sale_row(sale(term=name, basis_reported_to_irs=False, description="X", acquired=acquired, sold=sold), 1, 2025)
+        term("2024-03-01", "2025-03-01", "short")
+        term("2024-03-01", "2025-03-02", "long")
+        term("2023-12-30", "2025-01-02", "long")
+        for bad in (("2024-03-01", "2025-03-01", "long"), ("2024-03-01", "2025-03-02", "short"), ("2025-05-01", "2025-04-01", "short"),
+                    ("2023-01-01", "2024-06-01", "long")):
+            with self.assertRaises(e.InputError):
+                term(*bad)
+
+    def test_capital_loss_limit_and_carryover(self):
+        r = example("single", sales=[sale(proceeds=1000, cost=6000), sale(term="long", proceeds=1000, cost=3000)])
+        x = e.compute(r)
+        self.assertEqual((x["federal"]["f1040"]["7a"], x["federal"]["carryover"]), (-3000, (2000, 2000)))
+        self.assertIn("$2,000 short-term and $2,000 long-term", " ".join(x["notes"]))
+        r = example("single", sales=[sale(proceeds=1000, cost=8000), sale(term="long", proceeds=3000, cost=1000)])
+        self.assertEqual(e.compute(r)["federal"]["carryover"], (2000, 0))
+        # Taxable income below zero: part of the 3,000 wasn't used, so more carries over.
+        self.assertEqual(e.loss_carryover({"16": -5000, "21": 3000, "7": -5000, "15": 0}, -2000), (4000, 0))
+        self.assertEqual(e.loss_carryover({"16": -5000, "21": 3000, "7": -5000, "15": 0}, -9000), (5000, 0))
+
+    def test_carryover_from_last_year(self):
+        r = investor(capital_loss_carryover={"short": 1000, "long": 500})
+        self.fails(r, "same_capital_loss_carryover")
+        r["california"]["same_capital_loss_carryover"] = True
+        sd = e.compute(r)["federal"]["sd"]
+        self.assertEqual((sd["7"], sd["15"], sd["16"]), (-1600, 9500, 7900))
+        r["california"]["same_capital_loss_carryover"] = False
+        self.assertIn("Schedule D (540)", e.compute(r)["california_stop"])
+
+    def test_questions_must_be_answered(self):
+        for key in ("sales", "capital_loss_carryover", "itemized_deductions"):
+            r = example("single")
+            del r[key]
+            self.fails(r, key)
+        self.fails(example("single", sales=[sale(wash_sale_loss=5)]), "see_statement")
+
+    def test_joint_medicare_withholding_comes_back(self):
+        # One spouse over 200,000, together under 250,000: withheld, but not owed.
+        r = example(extra_deductions={})
+        r["w2s"][0].update(box1=210000, box3=176100, box4=10918.20, box5=210000, box6=3135)
+        r["w2s"][1].update(box1=20000, box3=20000, box4=1240, box5=20000, box6=290, box7=0)
+        for w in r["w2s"]:
+            w["state"][0]["wages"] = w["box1"]
+        fd = e.compute(r)["federal"]
+        self.assertEqual((fd["s8959"]["18"], fd["f1040"]["25c"], fd["s2"]), (0, 90, None))
+
+    def test_amt_stops(self):
+        F = {"11b": 400000, "12e": 260000, "14": 260000, "15": 140000, "16": 26447}
+        with self.assertRaises(e.Unsupported):
+            e.check_amt(F, None, {"7": 200000}, 0, "single", FED)
+        e.check_amt(F, None, {"7": 10000}, 0, "single", FED)
+
+
 class Returns(unittest.TestCase):
     def test_family(self):
         r = e.compute(example())
@@ -259,22 +428,11 @@ class Stops(unittest.TestCase):
         del r["taxpayer"]["blind"]
         self.stops(r, "blind", e.InputError)
 
-    def test_high_income(self):
-        r = example("single")
-        r["w2s"][0].update(box1=250000, box2=50000, box3=176100, box4=10918.20, box5=250000, box6=4075)
-        self.stops(r, "8959")
-
     def test_two_jobs_over_the_social_security_limit(self):
         r = example("single")
         w = dict(r["w2s"][0], box1=95000, box2=9000, box3=95000, box4=5890, box5=95000, box6=1377.5)
         r["w2s"] = [w, dict(w, employer="Second Job")]
         self.stops(r, "Social Security tax was withheld")
-
-    def test_itemizing_is_better(self):
-        r = example("single", possible_itemized_deductions={"mortgage_interest": 20000})
-        self.stops(r, "Itemizing")
-        r["accept_standard_deduction"] = True
-        self.assertIn("anyway", " ".join(e.compute(r)["notes"]))
 
     def test_california_problem_keeps_federal(self):
         r = example()
