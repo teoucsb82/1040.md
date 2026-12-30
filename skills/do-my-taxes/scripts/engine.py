@@ -343,7 +343,7 @@ def schedule_1a(ret, agi, status, people, w2s, fed):
     return L if L["38"] else None
 
 
-def schedule_8812(agi, status, deps, tax, earned, w2s, fed):
+def schedule_8812(agi, status, deps, tax, earned, w2s, fed, eic=0):
     c = fed["child_credit"]
     born_after = date.fromisoformat(c["child_born_after"])
     kids = [d for d in deps if d["qualifying_child"] and d["_born"] > born_after]
@@ -380,36 +380,103 @@ def schedule_8812(agi, status, deps, tax, earned, w2s, fed):
         L["27"] = min(L["17"], L["20"])
         return L
     L["21"] = L["23"] = dollars(sum(money(w["box4"]) + money(w["box6"]) for w in w2s))
-    L["22"] = L["24"] = 0
-    L["25"] = L["23"]
+    L["22"], L["24"] = 0, eic
+    L["25"] = max(0, L["23"] - L["24"])
     L["26"] = max(L["20"], L["25"])
     L["27"] = min(L["17"], L["26"])
     return L
 
 
-def check_eitc(ret, agi, earned, investment, status, people, deps, fed):
+def eic_table(amount, children, status, fed):
+    """The printed EIC Table: $50 rows, each figured at its midpoint."""
     e = fed["eitc"]
-    if investment > e["investment_income_limit"] or not ret["main_home_in_us_over_half_year"]:
-        return
-    end = date(fed["year"], 12, 31)
+    limit = by_status(e["limits"], status)[children]
+    start = by_status(e["phaseout_starts"], status)[children]
+    full, top = e["earned_income_amount"][children], e["maximum"][children]
+    if amount <= 0 or amount >= limit:
+        return 0
+    low = amount // 50 * 50
+    high = min(low + 50, limit)
+    middle = D(low + high) / 2
+    # A row that straddles the end of the phase-in or the start of the phaseout shows the full credit.
+    credit = D(top) if high > full else D(e["rate"][children]) * middle / 100
+    if low >= start:
+        credit -= D(e["phaseout_rate"][children]) * (middle - start) / 100
+    return max(0, dollars(credit))
 
-    def possible(d):
-        age = end.year - d["_born"].year
-        return (d["qualifying_child"] and d["lived_with_you_over_half_year"]
-                and (age < 19 or (age < 24 and d["full_time_student"]) or d["disabled"]))
-    n = sum(1 for d in deps if possible(d)) + (1 if ret.get("qualifying_person_name") else 0)
-    if n == 0:
-        if any(p["can_be_claimed_as_dependent"] for p in people.values()):
-            return
-        lo, hi = date.fromisoformat(e["childless_born_after"]), date.fromisoformat(e["childless_born_before"])
-        if not any(lo < p["_born"] < hi for p in people.values()):
-            return
-    limit = by_status(e["limits"], status)[min(n, 3)]
-    if max(agi, earned) < limit:
-        raise Unsupported(
-            f"This return may qualify for the earned income credit (income is under ${limit:,}). It can be worth "
-            "hundreds or thousands of dollars, and this skill doesn't calculate it yet. Free help that does: IRS VITA "
-            "(irs.gov/vita) or IRS Free File (irs.gov/freefile).")
+
+def eic_children(ret, deps, people, year):
+    """Everyone who passes the relationship, age, residency and joint return tests for the credit."""
+    others = ret["eitc"].get("other_children")
+    if not isinstance(others, list):
+        raise InputError("eitc.other_children is missing. Ask about children who lived with the taxpayer but aren't "
+                         "dependents on this return. Use [] only if there are none.")
+    for i, c in enumerate(others, 1):
+        for k in ("first", "last", "relationship"):
+            if not c.get(k):
+                raise InputError(f"eitc.other_children {i}: {k} is missing.")
+        c["_born"] = day(c.get("birth_date"), f"eitc.other_children {i}: birth_date")
+        if c["_born"].year > year:
+            raise InputError(f"eitc.other_children {i} was born after {year}.")
+        for k in ("lived_with_you_over_half_year", "in_us", "full_time_student", "disabled"):
+            flag(c, k, f"eitc.other_children {i}")
+    kids = []
+    for c in [d for d in deps if d["qualifying_child"]] + others:
+        age = year - c["_born"].year
+        younger = any(c["_born"] > p["_born"] for p in people.values())
+        c["_student_rule"] = younger and age < 24 and c["full_time_student"]
+        c["_skip_4"] = younger and age < 19
+        if (c["lived_with_you_over_half_year"] and c["in_us"]
+                and (c["_skip_4"] or c["_student_rule"] or c["disabled"])):
+            kids.append(c)
+    return kids
+
+
+def earned_income_credit(ret, agi, earned, investment, status, people, deps, fed, notes):
+    """Form 1040 line 27a, following Steps 1 to 6 and Worksheet A in the instructions."""
+    e = fed["eitc"]
+    none = {"27a": 0, "27c": False, "children": []}
+    limits = by_status(e["limits"], status)
+    if investment > e["investment_income_limit"] or max(agi, earned) >= limits[3]:
+        return none
+    if not isinstance(ret.get("eitc"), dict):
+        raise InputError("eitc is missing. Income is low enough that the earned income credit has to be checked.")
+    if status != "mfj" and flag(ret["eitc"], "qualifying_child_of_another", "eitc"):
+        return dict(none, **{"27c": True})
+    kids = eic_children(ret, deps, people, fed["year"])
+    if ret.get("qualifying_person_name") and not ret["eitc"]["other_children"] and ret["main_home_in_us_over_half_year"]:
+        raise InputError("The qualifying child for this filing status isn't a dependent, but may still count for the "
+                         "earned income credit. Add the child to eitc.other_children.")
+    if not kids:
+        if ret.get("married_but_lived_apart"):
+            return none
+        first, last = date.fromisoformat(e["childless_born_after"]), date.fromisoformat(e["childless_born_before"])
+        if not any(first < p["_born"] < last for p in people.values()):
+            return none
+        if not ret["main_home_in_us_over_half_year"]:
+            return dict(none, **{"27c": True})
+        if status != "mfj" and people["taxpayer"]["can_be_claimed_as_dependent"]:
+            return none
+    n = min(len(kids), 3)
+    if max(agi, earned) >= limits[n]:
+        return none
+    credit = eic_table(earned, n, status, fed)
+    if credit and agi != earned and agi >= by_status(e["phaseout_starts"], status)[n]:
+        credit = min(credit, eic_table(agi, n, status, fed))
+    if not credit:
+        return dict(none, **{"27c": True})
+    shown = kids[:3]
+    for c in shown:
+        months = c.get("months_lived_with_you")
+        if isinstance(months, bool) or not isinstance(months, int) or not 7 <= months <= 12:
+            raise InputError(f"{c['first']}: months_lived_with_you must be a whole number from 7 to 12. "
+                             "More than half the year but under 7 months counts as 7.")
+        if c["_born"].year == fed["year"] and months != 12:
+            raise InputError(f"{c['first']}: for a child born in {fed['year']}, months_lived_with_you is 12.")
+    if shown:
+        notes.append("You're claiming the earned income credit for a child. Keep school, medical or child care records "
+                     "that show the child lived with you, because the IRS may ask for them.")
+    return {"27a": credit, "27c": False, "children": shown}
 
 
 def check_itemizing(ret, status, fed_std, w2s, fed):
@@ -458,7 +525,7 @@ def federal(ret, notes):
     claimed = any(p["can_be_claimed_as_dependent"] for p in people.values())
     if claimed and investment > fed["kiddie_tax_unearned_limit"]:
         raise Unsupported("A dependent with this much investment income may need Form 8615 (kiddie tax).")
-    check_eitc(ret, agi, earned, investment, status, people, deps, fed)
+    eic = earned_income_credit(ret, agi, earned, investment, status, people, deps, fed, notes)
 
     # Line 12e: standard deduction
     cutoff = date.fromisoformat(fed["born_before_for_65"])
@@ -485,7 +552,7 @@ def federal(ret, notes):
     pref = F["3a"] + F["7a"]
     F["16"] = (qualified_dividend_tax(F["15"], pref, status, fed) if pref else federal_tax(F["15"], status, fed))
     F["18"] = F["16"]
-    s8812 = schedule_8812(agi, status, deps, F["18"], earned, w2s, fed)
+    s8812 = schedule_8812(agi, status, deps, F["18"], earned, w2s, fed, eic["27a"])
     F["19"] = (s8812 or {}).get("14", 0)
     F["21"] = F["19"]
     F["22"] = max(0, F["18"] - F["21"])
@@ -495,8 +562,9 @@ def federal(ret, notes):
     F["25b"] = total(interest + dividends, "federal_withheld")
     F["25d"] = F["25a"] + F["25b"]
     F["26"] = dollars(money((ret.get("estimated_payments") or {}).get("federal"), "estimated payments"))
+    F["27a"] = eic["27a"]
     F["28"] = (s8812 or {}).get("27", 0)
-    F["32"] = F["28"]
+    F["32"] = F["27a"] + F["28"]
     F["33"] = F["25d"] + F["26"] + F["32"]
     F["34"] = F["35a"] = max(0, F["33"] - F["24"])
     F["37"] = max(0, F["24"] - F["33"])
@@ -511,7 +579,7 @@ def federal(ret, notes):
               "dividends": [(x["payer"], dollars(money(x.get("ordinary")))) for x in dividends],
               "2": F["2b"], "4": F["2b"], "6": F["3b"]}
     return {"status": status, "people": people, "deps": deps, "w2s": w2s, "data": fed, "f1040": F, "s1a": s1a,
-            "s8812": s8812, "sb": sb, "earned": earned, "investment": investment, "claimed": claimed,
+            "s8812": s8812, "eic": eic, "sb": sb, "earned": earned, "investment": investment, "claimed": claimed,
             "dependent_deduction_base": dep_base, "ca_itemized": ca_item, "interest": interest, "dividends": dividends}
 
 
@@ -619,7 +687,7 @@ def california(ret, fd, notes):
     if treasury:
         sca = {"1a": F["1a"], "1z": F["1z"], "2b": F["2b"], "2b_B": treasury, "3a": F["3a"], "3b": F["3b"], "7a": F["7a"],
                "10": F["9"], "10_B": treasury, "27": F["9"], "27_B": treasury}
-    return {"data": ca, "f540": L, "sca": sca, "attach_federal": bool(fd["s1a"] or fd["s8812"])}
+    return {"data": ca, "f540": L, "sca": sca, "attach_federal": bool(fd["s1a"] or fd["s8812"] or fd["eic"]["children"])}
 
 
 def compute(ret):

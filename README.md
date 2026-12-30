@@ -53,9 +53,9 @@ Then say:
 | Interest, dividends, capital gain distributions | Stock, crypto and home sales |
 | Single, married filing jointly, head of household, surviving spouse | Married filing separately |
 | Standard deduction | Itemized deductions |
-| Child tax credit, including the refundable part | Earned income credit, education and child care credits |
+| Child tax credit and earned income credit | Education and child care credits |
 | New for 2025: tips, overtime, car loan interest, age 65+ | HSAs, Marketplace insurance, retirement income |
-| California Form 540, full-year residents | Other state returns |
+| California Form 540, full-year residents, income over $32,900 | California's own earned income credit (CalEITC), other state returns |
 
 If you live in Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, Texas, Washington or Wyoming and only have wages, your state has no income tax return to file.
 
@@ -65,7 +65,7 @@ If you live in Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, 
 
 AI models make arithmetic mistakes. So the AI never does the math here. It asks the questions, and plain Python code fills in every line.
 
-- The code matches the printed 2025 tax tables from the IRS (2,060 rows) and California (1,000 rows).
+- The code matches the printed 2025 tax tables from the IRS (2,060 rows) and California (1,000 rows), and every row of the IRS earned income credit table.
 - 400 random federal returns and 388 California returns gave the same results as OpenTaxSolver, an independent program.
 - When your situation isn't covered, it stops. It also stops if you may be owed a credit it can't calculate.
 

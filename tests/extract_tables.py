@@ -50,9 +50,38 @@ def california(pdf):
     return rows
 
 
+def earned_income_credit(pdf):
+    """Eight credits per row: 0 to 3 children for single, then 0 to 3 for joint. Footnoted rows end at the income limit."""
+    t = text(pdf)
+    t = t[t.index("2025 Earned Income Credit (EIC) Table"):]
+    t = t[:t.index("$68,675 or more")]
+    notes = {(clean(a), clean(b)): clean(c) for a, b, c in re.findall(
+        r"at least \$([\d,]+) but less than \$([\d,]+), and.*?your credit is \$(\d+)", t, re.S)}
+    ends = {a: (b, c) for (a, b), c in notes.items()}
+    rows = {}
+    for line in t.split("\n"):
+        n = [x if x[0] == "*" else clean(x) for x in re.findall(NUM + r"|\*+", line)]
+        i = 0
+        while i + 10 <= len(n):
+            a, b, credits = n[i], n[i + 1], n[i + 2:i + 10]
+            if isinstance(a, int) and isinstance(b, int) and b - a in (49, 50) and all(isinstance(x, str) or x < 9000 for x in credits):
+                if any(isinstance(x, str) for x in credits):
+                    end, credit = ends[a]
+                    rows[a] = (end, *(credit if isinstance(x, str) else x for x in credits))
+                    rows[end] = (b, *(0 if isinstance(x, str) else x for x in credits))
+                else:
+                    rows[a] = (b, *credits)
+                i += 10
+            else:
+                i += 1
+    return rows
+
+
 OUT.mkdir(exist_ok=True)
 for name, rows, head in (("federal_2025", federal(sys.argv[1]), "at_least,less_than,single,mfj,hoh"),
-                         ("california_2025", california(sys.argv[2]), "from,to,single,mfj,hoh")):
+                         ("california_2025", california(sys.argv[2]), "from,to,single,mfj,hoh"),
+                         ("eic_2025", earned_income_credit(sys.argv[1]),
+                          "at_least,less_than,single_0,single_1,single_2,single_3,mfj_0,mfj_1,mfj_2,mfj_3")):
     with open(OUT / f"{name}.csv", "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(head.split(","))

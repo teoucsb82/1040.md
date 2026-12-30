@@ -44,6 +44,19 @@ Every key in `screening` needs a real answer. "Yes" to any of them means this ve
 - `qualifying_child` is true only if the child passes the relationship, age, residency, support and joint return tests in Publication 501. A parent or other relative is false.
 - With separated parents, ask who claims the child this year. A noncustodial parent needs Form 8332, which isn't covered.
 
+### Earned income credit
+
+Ask these if income is under $61,555 ($68,675 for a joint return). The credit is worth up to $8,046, so take the time.
+
+- **Could someone else claim the taxpayer as their qualifying child?** This is common for people under 19, or students under 24, who lived with a parent or other relative more than half the year. Answer no if that person doesn't have to file and isn't filing, or files only to get withholding back. Not needed on a joint return.
+- **How many months did each child live with them in the US?** Time away at school, in a hospital or on vacation counts as living at home.
+- **Did any other child live with them more than half the year?** For example, a child the other parent claims as a dependent under Form 8332. The parent the child lived with can still get this credit. Put that child in `other_children`.
+- **Could another relative in the home claim the same child?** Only one person can. Read the tiebreaker rules with them: `search.py "qualifying child of more than one person"`.
+- **Was any child married?** Married children rarely count. Check the rule before listing one.
+- **Did everyone have a work-valid Social Security number by the return's due date?** That's April 15, 2026, or October 15, 2026 with an extension. A number issued later doesn't count for this credit. If not, answer yes to `itin_or_no_work_ssn`.
+
+Claiming this credit without qualifying can mean a ban of 2 to 10 years. If an answer is shaky, sort it out before filing.
+
 ## 3. Income
 
 - Every W-2. Ask "is that all of them?", including jobs they left.

@@ -17,6 +17,7 @@ Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or
   "address": {"street": "", "apt": "", "city": "", "state": "CA", "zip": "", "county": ""},
   "main_home_in_us_over_half_year": true,
   "digital_assets": false,
+  "eitc": {"qualifying_child_of_another": false, "other_children": []},
   "dependents": [],
   "w2s": [{
     "owner": "taxpayer", "employer": "Example Books",
@@ -52,6 +53,8 @@ Notes:
 - `w2s`: boxes 1 to 6 are required. Enter 0 for an empty box. Also enter boxes 8, 10 and 11 if they have amounts. Leave out empty `interest`, `dividends` and `car_loans` entries.
 - `screening`: every key from [interview.md](interview.md), each answered.
 - Each dependent: `first`, `last`, `relationship`, `birth_date`, `qualifying_child`, `lived_with_you_over_half_year`, `in_us`, `full_time_student`, `disabled`.
+- `months_lived_with_you`: on each child who counts for the earned income credit. A whole number from 7 to 12. More than half the year but under 7 months is 7. A child born or who died in 2025 is 12 if they lived with the taxpayer more than half the time they were alive.
+- `eitc`: required when income is under the credit's limit, which the script checks. `qualifying_child_of_another` isn't used on joint returns. `other_children` lists children who aren't dependents on this return, with the same keys as a dependent except `qualifying_child`.
 - `qualifying_person_name`: for `hoh` or `qss` when the qualifying child isn't a dependent.
 - `spouse_death_year`: for `qss`.
 - `married_but_lived_apart`: true for a married person filing as head of household.

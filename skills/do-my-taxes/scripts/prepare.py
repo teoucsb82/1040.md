@@ -28,7 +28,8 @@ def clean_private(p, deps):
     for k in ("taxpayer_ssn", "spouse_ssn"):
         out[k] = re.sub(r"\D", "", str(p.get(k) or ""))
     out["dependent_ssns"] = [re.sub(r"\D", "", str(x or "")) for x in p.get("dependent_ssns") or []]
-    for n in [out["taxpayer_ssn"], out["spouse_ssn"], *out["dependent_ssns"]]:
+    out["other_children_ssns"] = [re.sub(r"\D", "", str(x or "")) for x in p.get("other_children_ssns") or []]
+    for n in [out["taxpayer_ssn"], out["spouse_ssn"], *out["dependent_ssns"], *out["other_children_ssns"]]:
         if n and len(n) != 9:
             raise engine.InputError("A Social Security number in the private details doesn't have 9 digits.")
     routing = re.sub(r"\D", "", str(p.get("routing") or ""))
@@ -45,13 +46,15 @@ def clean_private(p, deps):
     return out
 
 
-def ask_private(fd):
+def ask_private(ret, fd):
     def ask(what):
         return getpass.getpass(f"{what} (hidden, Enter to skip): ").strip()
     p = {"taxpayer_ssn": ask("Your SSN")}
     if "spouse" in fd["people"]:
         p["spouse_ssn"] = ask("Spouse's SSN")
     p["dependent_ssns"] = [ask(f"SSN for {d['first']}") for d in fd["deps"]]
+    if fd["eic"]["children"]:
+        p["other_children_ssns"] = [ask(f"SSN for {c['first']}") for c in ret["eitc"]["other_children"]]
     p["routing"] = ask("Bank routing number for direct deposit")
     if p["routing"]:
         p["account"] = ask("Bank account number")
@@ -95,7 +98,7 @@ def main():
         if a.private:
             private = json.loads(Path(a.private).read_text(encoding="utf-8"))
         elif a.ask_private:
-            private = ask_private(result["federal"])
+            private = ask_private(ret, result["federal"])
         private = clean_private(private, result["federal"]["deps"])
         import packet
         out = Path(a.out)

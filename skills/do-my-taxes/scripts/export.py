@@ -13,7 +13,7 @@ LABELS = {
                             "13b": "Additional deductions from Schedule 1-A", "14": "Total deductions", "15": "Taxable income", "16": "Tax",
                             "18": "Line 16 plus line 17", "19": "Child tax credit or credit for other dependents", "21": "Total credits", "22": "Tax after credits",
                             "24": "Total tax", "25a": "Federal tax withheld, W-2s", "25b": "Federal tax withheld, 1099s", "25d": "Total withheld",
-                            "26": "Estimated tax payments", "28": "Additional child tax credit", "32": "Refundable credits", "33": "Total payments",
+                            "26": "Estimated tax payments", "27a": "Earned income credit", "28": "Additional child tax credit", "32": "Refundable credits", "33": "Total payments",
                             "34": "Overpaid", "35a": "Refund", "37": "Amount you owe"}),
     "Schedule 1-A": ("s1a", None),
     "Schedule 8812": ("s8812", None),
@@ -69,7 +69,7 @@ def opentaxsolver_1040(ret, fd):
         "Dependents": len(fd["deps"]), "CkHomeInUS": yn(ret["main_home_in_us_over_half_year"]), "VirtCurr?": "N",
         "L1a": rows(fd["w2s"], "box1"), "L2b": rows(fd["interest"], "amount"),
         "L3a": rows(fd["dividends"], "qualified"), "L3b": rows(fd["dividends"], "ordinary"),
-        "L19": F["19"], "L25a": F["25a"], "L25b": F["25b"], "L26": F["26"], "L28": F["28"], "D13": F["7a"],
+        "L19": F["19"], "L25a": F["25a"], "L25b": F["25b"], "L26": F["26"], "L27": F["27a"], "L28": F["28"], "D13": F["7a"],
         "S1A_4a": s.get("4c"), "S1A_14a": s.get("14a"), "S1A_22a": s.get("22a_vin"), "S1A_22aiii": s.get("22a"),
         "S1A_22b": s.get("22b_vin"), "S1A_22biii": s.get("22b"),
     }

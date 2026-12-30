@@ -4,7 +4,7 @@ description: Prepares a US federal tax return (Form 1040) and a California retur
 license: MIT
 compatibility: Needs Python 3.9 or later with pypdf and reportlab. Works offline, except for one download of California forms.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   tax-years: "2025"
 ---
 

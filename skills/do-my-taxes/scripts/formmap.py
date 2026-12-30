@@ -11,7 +11,7 @@ F1040 = {
     "sp_old": "c2_7/1", "sp_blind": "c2_8/1",
     "12e": "f2_02", "13b": "f2_04", "14": "f2_05", "15": "f2_06", "16": "f2_08", "18": "f2_10", "19": "f2_11",
     "21": "f2_13", "22": "f2_14", "23": "f2_15", "24": "f2_16", "25a": "f2_17", "25b": "f2_18", "25d": "f2_20",
-    "26": "f2_21", "28": "f2_24", "32": "f2_28", "33": "f2_29", "34": "f2_30", "35a": "f2_31",
+    "26": "f2_21", "27a": "f2_23", "27c": "c2_13/1", "28": "f2_24", "32": "f2_28", "33": "f2_29", "34": "f2_30", "35a": "f2_31",
     "routing": "f2_32", "checking": "c2_16/1", "savings": "c2_16/2", "account": "f2_33", "37": "f2_35",
     "designee_no": "c2_17/2", "occupation": "f2_40", "sp_occupation": "f2_42", "phone": "f2_44", "email": "f2_45",
 }
@@ -35,6 +35,13 @@ F1040SB = {"name": "f1_01", "ssn": "f1_02", "2": "f1_31", "4": "f1_33", "6": "f1
 # The first interest and dividend rows have their own fields; the rest follow in pairs.
 F1040SB.update({f"int{i}_{k}": f"f1_{3 + 2 * i + j:02d}" for i in range(14) for j, k in enumerate(("payer", "amt"))})
 F1040SB.update({f"div{i}_{k}": f"f1_{34 + 2 * i + j:02d}" for i in range(15) for j, k in enumerate(("payer", "amt"))})
+
+F1040SEI = {"name": "f1_01", "ssn": "f1_02"}
+for _i in range(3):
+    F1040SEI.update({f"{_i}_name": f"f1_0{3 + _i}", f"{_i}_ssn": f"f1_0{6 + _i}", f"{_i}_4a_yes": f"c1_{1 + _i}/1",
+                     f"{_i}_4a_no": f"c1_{1 + _i}/2", f"{_i}_4b_yes": f"c1_{4 + _i}/1", f"{_i}_rel": f"f1_{21 + _i}",
+                     f"{_i}_months": f"f1_{24 + _i}"})
+    F1040SEI.update({f"{_i}_year{_j}": f"f1_{9 + 4 * _i + _j:02d}" for _j in range(4)})
 
 F1040S8 = {
     "name": "f1_1", "ssn": "f1_2", "1": "f1_3", "2d": "f1_7", "3": "f1_8", "4": "f1_9", "5": "f1_10", "6": "f1_11", "7": "f1_12",
@@ -80,4 +87,4 @@ F540CA = {
     "3a": _s(1034), "3b": _s(1035), "7a": _s(1049), "10": _s(3007), "10_B": _s(3008), "27": _s(4032), "27_B": _s(4033),
 }
 
-MAPS = {"f1040": F1040, "f1040s1a": F1040S1A, "f1040sb": F1040SB, "f1040s8": F1040S8, "540": F540, "540-ca": F540CA}
+MAPS = {"f1040": F1040, "f1040s1a": F1040S1A, "f1040sb": F1040SB, "f1040sei": F1040SEI, "f1040s8": F1040S8, "540": F540, "540-ca": F540CA}

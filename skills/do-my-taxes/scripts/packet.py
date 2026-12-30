@@ -117,6 +117,16 @@ def ssn(text):
     return f"{text[:3]}-{text[3:5]}-{text[5:]}" if text else ""
 
 
+def child_ssn(c, ret, fd, private):
+    """Children on Schedule EIC are either dependents or listed under eitc.other_children."""
+    for people, key in ((fd["deps"], "dependent_ssns"), ((ret.get("eitc") or {}).get("other_children") or [], "other_children_ssns")):
+        numbers = private.get(key) or []
+        for i, x in enumerate(people):
+            if x is c:
+                return numbers[i] if i < len(numbers) else ""
+    return ""
+
+
 def lines(d, zeros=()):
     return {k: v for k, v in d.items() if v or (k in zeros and v == 0)}
 
@@ -133,7 +143,7 @@ def federal_forms(ret, fd, private):
               "us_home": ret["main_home_in_us_over_half_year"], status: True, "digital_no": True, "7b": F["7a"] > 0,
               "claim_you": you["can_be_claimed_as_dependent"], "old": you["birth_date"] < cutoff, "blind": you["blind"],
               "occupation": you["occupation"], "phone": you.get("phone"), "email": you.get("email"),
-              "lived_apart": ret.get("married_but_lived_apart"), "designee_no": True})
+              "lived_apart": ret.get("married_but_lived_apart"), "designee_no": True, "27c": fd["eic"]["27c"]})
     if sp:
         v.update({"sp_first": given(sp), "sp_last": surname(sp), "sp_ssn": private.get("spouse_ssn"),
                   "claim_spouse": sp["can_be_claimed_as_dependent"], "sp_old": sp["birth_date"] < cutoff,
@@ -161,6 +171,17 @@ def federal_forms(ret, fd, private):
         w.update(lines({k: b[k] for k in ("2", "4", "6")}))
         w.update({"7a_no": True, "8_no": True})
         out.append(("Schedule B", fill(folder / "f1040sb.pdf", "f1040sb", w)))
+    kids = fd["eic"]["children"]
+    if kids:
+        w = dict(head)
+        for i, c in enumerate(kids):
+            w.update({f"{i}_name": f"{c['first']} {c['last']}", f"{i}_ssn": ssn(child_ssn(c, ret, fd, private)), f"{i}_rel": c["relationship"],
+                      f"{i}_months": str(c["months_lived_with_you"])})
+            w.update({f"{i}_year{j}": digit for j, digit in enumerate(str(c["_born"].year))})
+            if not c["_skip_4"]:
+                w[f"{i}_4a_yes"], w[f"{i}_4a_no"] = c["_student_rule"], not c["_student_rule"]
+                w[f"{i}_4b_yes"] = not c["_student_rule"]
+        out.append(("Schedule EIC", fill(folder / "f1040sei.pdf", "f1040sei", w)))
     if fd["s8812"]:
         s = dict(fd["s8812"])
         s["12_no"] = not s["12_yes"]
@@ -283,6 +304,8 @@ def cover(ret, result, index, today):
     rows += [("Total tax (line 24)", F["24"]), ("Tax already withheld (line 25d)", F["25d"])]
     if F["26"]:
         rows.append(("Estimated payments (line 26)", F["26"]))
+    if F["27a"]:
+        rows.append(("Earned income credit (line 27a)", F["27a"]))
     if F["28"]:
         rows.append(("Refundable child tax credit (line 28)", F["28"]))
     story += [para("Federal", H2), money_table(rows)]
@@ -313,9 +336,9 @@ def late_note(due, agency):
             f"the {agency} will add penalties and interest and send a bill. This packet does not include them.")
 
 
-def by_hand(private, people, deps, bank, where):
+def by_hand(private, people, deps, bank, where, more=False):
     out = []
-    if not private.get("taxpayer_ssn") or ("spouse" in people and not private.get("spouse_ssn")) or (deps and len(private.get("dependent_ssns") or []) < len(deps)):
+    if not private.get("taxpayer_ssn") or ("spouse" in people and not private.get("spouse_ssn")) or (deps and len(private.get("dependent_ssns") or []) < len(deps)) or more:
         out.append(f"<b>Write in the Social Security numbers by hand.</b> {where} Use black ink.")
     if bank and not private.get("routing"):
         out.append(f"<b>For direct deposit,</b> write your routing and account numbers {bank} and check the account type. "
@@ -332,7 +355,9 @@ def federal_steps(ret, fd, pages, names, private, today):
     s = [f"<b>Print packet pages {pages}.</b> Use plain white letter paper. Don't mail the cover sheet or this page.",
          "<b>Check every number</b> against your W-2s and other forms."]
     s += by_hand(private, fd["people"], fd["deps"], "on Form 1040 page 2, lines 35b to 35d" if F["34"] else "",
-                 "They go near the top of Form 1040, in the dependents section, and at the top of each schedule.")
+                 "They go near the top of Form 1040, in the dependents section, and at the top of each schedule."
+                 + (" Each child's number also goes on Schedule EIC, line 2." if fd["eic"]["children"] else ""),
+                 not all(child_ssn(c, ret, fd, private) for c in fd["eic"]["children"]))
     s.append("<b>Sign and date Form 1040, page 2,</b> in ink. " + ("Both spouses must sign. " if joint else "") + "An unsigned return gets sent back.")
     s.append("<b>Attach the federal copy (Copy B) of every W-2</b> to the front of Form 1040. Attach any 1099 that shows federal tax withheld.")
     if len(names) > 1:

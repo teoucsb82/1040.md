@@ -50,6 +50,134 @@ class OfficialTables(unittest.TestCase):
         self.assertEqual(e.california_tax(125000, "mfj", CA), 4768)      # worked example in the 540 booklet
 
 
+    def test_every_earned_income_credit_row(self):
+        table = rows("eic_2025")
+        self.assertEqual(len(table), 1374 + 8)
+        for (_, b, *_), (a, *_) in zip(table, table[1:]):
+            self.assertEqual(a, b)
+        for low, high, *credits in table:
+            for income in (low, (low + high) // 2, high - 1):
+                got = [e.eic_table(income, n, s, FED) for s in ("single", "mfj") for n in range(4)]
+                self.assertEqual(got, credits, income)
+                self.assertEqual([e.eic_table(income, n, "hoh", FED) for n in range(4)], credits[:4])
+
+
+class EarnedIncomeCredit(unittest.TestCase):
+    def parent(self, wages, kids=1, **changes):
+        """Unmarried parent with one W-2. Change the wages without touching anything else."""
+        r = example("single", **changes)
+        r["w2s"][0].update(box1=wages, box2=300, box3=wages, box4=round(wages * .062, 2), box5=wages, box6=round(wages * .0145, 2))
+        r["dependents"] = [dict(example()["dependents"][0], months_lived_with_you=12) for _ in range(kids)]
+        if kids:
+            r["filing_status"] = "hoh"
+        return r
+
+    def credit(self, r):
+        return e.compute(r)["federal"]["f1040"]["27a"]
+
+    def fails(self, r, text):
+        with self.assertRaises(e.InputError) as c:
+            e.compute(r)
+        self.assertIn(text, str(c.exception))
+
+    def test_counts_as_a_payment(self):
+        F = e.compute(self.parent(25000))["federal"]["f1040"]
+        self.assertEqual(F["27a"], 4060)                                 # printed table, $25,000 row, one child
+        self.assertEqual(F["32"], F["27a"] + F["28"])
+        self.assertEqual(F["34"], F["25d"] + F["32"] - F["24"])
+
+    def test_worksheet_against_the_printed_table(self):
+        table = rows("eic_2025")
+
+        def look_up(x, column):
+            return next((r[2 + column] for r in table if r[0] <= x < r[1]), 0)
+        for kids in range(4):
+            for wages in range(3000, 62000, 2957):
+                for interest in (0, 40, 4000, 11950):
+                    r = self.parent(wages, kids)
+                    r["interest"] = [{"payer": "Bank", "amount": interest}] if interest else []
+                    want = look_up(wages, kids)
+                    if interest and wages + interest >= (23350 if kids else 10620):
+                        want = min(want, look_up(wages + interest, kids))
+                    self.assertEqual(self.credit(r), want, (kids, wages, interest))
+
+    def test_investment_income_limit(self):
+        r = self.parent(20000, interest=[{"payer": "Bank", "amount": 11951}])
+        self.assertEqual(self.credit(r), 0)
+
+    def test_age_without_children(self):
+        for born, ok in (("1960-12-31", False), ("1961-01-01", True), ("2001-01-01", True), ("2001-01-02", False)):
+            r = self.parent(9000, 0)
+            r["taxpayer"]["birth_date"] = born
+            self.assertEqual(self.credit(r) > 0, ok, born)
+
+    def test_who_cannot_claim(self):
+        r = self.parent(9000, 0)
+        r["taxpayer"]["can_be_claimed_as_dependent"] = True
+        self.assertEqual(self.credit(r), 0)
+        r = self.parent(9000, 0, main_home_in_us_over_half_year=False)
+        F = e.compute(r)["federal"]
+        self.assertEqual((F["f1040"]["27a"], F["eic"]["27c"]), (0, True))
+        r = self.parent(20000)
+        r["eitc"]["qualifying_child_of_another"] = True
+        F = e.compute(r)["federal"]
+        self.assertEqual((F["f1040"]["27a"], F["eic"]["27c"]), (0, True))
+
+    def test_child_rules(self):
+        def with_child(**changes):
+            r = self.parent(20000)
+            r["dependents"][0].update(changes)
+            return self.credit(r)
+        full = 4328
+        self.assertEqual(with_child(birth_date="2007-01-01"), full)
+        self.assertEqual(with_child(birth_date="2006-12-31"), 0)
+        self.assertEqual(with_child(birth_date="2002-01-01", full_time_student=True), full)
+        self.assertEqual(with_child(birth_date="2001-12-31", full_time_student=True), 0)
+        self.assertEqual(with_child(birth_date="1990-01-01", disabled=True), full)
+        self.assertEqual(with_child(lived_with_you_over_half_year=False), 0)
+        self.assertEqual(with_child(in_us=False), 0)
+        self.assertEqual(with_child(qualifying_child=False), 0)
+
+    def test_child_must_be_younger(self):
+        r = self.parent(20000)
+        r["taxpayer"]["birth_date"] = "2005-01-01"
+        r["dependents"][0].update(birth_date="2003-01-01", full_time_student=True, relationship="Brother")
+        self.assertEqual(self.credit(r), 0)
+        r["dependents"][0]["disabled"] = True
+        self.assertEqual(self.credit(r), 4328)
+
+    def test_child_who_is_not_a_dependent(self):
+        r = self.parent(20000, 0, filing_status="hoh", qualifying_person_name="Kim Example")
+        self.fails(r, "other_children")
+        r["eitc"]["other_children"] = [{"first": "Kim", "last": "Example", "relationship": "Daughter", "birth_date": "2016-03-03",
+                                        "lived_with_you_over_half_year": True, "in_us": True, "full_time_student": False,
+                                        "disabled": False, "months_lived_with_you": 9}]
+        F = e.compute(r)["federal"]
+        self.assertEqual((F["f1040"]["27a"], F["s8812"]), (4328, None))
+
+    def test_questions_must_be_answered(self):
+        r = self.parent(20000)
+        del r["dependents"][0]["months_lived_with_you"]
+        self.fails(r, "months_lived_with_you")
+        r = self.parent(20000)
+        del r["eitc"]
+        self.fails(r, "eitc")
+        r = self.parent(20000)
+        r["dependents"][0].update(birth_date="2025-11-01", months_lived_with_you=2)
+        self.fails(r, "7 to 12")
+
+    def test_income_is_high_enough_to_skip_it(self):
+        r = self.parent(61555, 3)
+        del r["eitc"]
+        self.assertEqual(self.credit(r), 0)
+
+    def test_reduces_the_refundable_child_credit_method(self):
+        # Three children: Schedule 8812 Part II-B compares payroll tax minus the earned income credit.
+        s = e.compute(self.parent(20000, 3))["federal"]["s8812"]
+        self.assertEqual((s["23"], s["24"], s["25"]), (1530, 8046, 0))
+        self.assertEqual(s["27"], 2625)
+
+
 class Returns(unittest.TestCase):
     def test_family(self):
         r = e.compute(example())
@@ -131,13 +259,6 @@ class Stops(unittest.TestCase):
         del r["taxpayer"]["blind"]
         self.stops(r, "blind", e.InputError)
 
-    def test_possible_eitc(self):
-        r = example("single")
-        r["w2s"][0].update(box1=15000, box2=300, box3=15000, box4=930, box5=15000, box6=217.5)
-        self.stops(r, "earned income credit")
-        r["taxpayer"]["birth_date"] = "2003-01-01"                       # too young without children
-        self.assertGreater(e.compute(r)["federal"]["f1040"]["34"], 0)
-
     def test_high_income(self):
         r = example("single")
         r["w2s"][0].update(box1=250000, box2=50000, box3=176100, box4=10918.20, box5=250000, box6=4075)
@@ -168,7 +289,9 @@ class Stops(unittest.TestCase):
         r["address"]["state"] = "CA"
         r["w2s"][0].update(box1=30000, box2=1500, box3=30000, box4=1860, box5=30000, box6=435, state=[{"state": "CA", "wages": 30000, "tax": 300}])
         r["california"] = dict(example()["california"])
-        self.assertIn("3514", e.compute(r)["california_stop"])
+        x = e.compute(r)
+        self.assertIn("3514", x["california_stop"])
+        self.assertIsNotNone(x["federal"])
 
     def test_other_year(self):
         self.stops(example(tax_year=2026), "2026 is not supported")

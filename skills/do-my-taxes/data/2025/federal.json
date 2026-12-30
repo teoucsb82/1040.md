@@ -4,7 +4,9 @@
   "sources": {
     "instructions": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",
     "schedule_1a": "https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf",
-    "schedule_8812": "https://www.irs.gov/pub/irs-prior/f1040s8--2025.pdf"
+    "schedule_8812": "https://www.irs.gov/pub/irs-prior/f1040s8--2025.pdf",
+    "schedule_eic": "https://www.irs.gov/pub/irs-prior/f1040sei--2025.pdf",
+    "earned_income_credit": "https://www.irs.gov/pub/irs-drop/rp-24-40.pdf"
   },
   "standard_deduction": {"single": 15750, "mfj": 31500, "qss": 31500, "hoh": 23625},
   "extra_standard_deduction": {"single": 2000, "hoh": 2000, "mfj": 1600, "qss": 1600},
@@ -32,6 +34,9 @@
     "child_born_after": "2008-12-31"
   },
   "eitc": {
+    "rate": [7.65, 34, 40, 45], "phaseout_rate": [7.65, 15.98, 21.06, 21.06],
+    "earned_income_amount": [8490, 12730, 17880, 17880], "maximum": [649, 4328, 7152, 8046],
+    "phaseout_starts": {"mfj": [17730, 30470, 30470, 30470], "other": [10620, 23350, 23350, 23350]},
     "limits": {"mfj": [26214, 57554, 64430, 68675], "other": [19104, 50434, 57310, 61555]},
     "investment_income_limit": 11950,
     "childless_born_after": "1960-12-31", "childless_born_before": "2001-01-02"

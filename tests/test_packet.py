@@ -65,6 +65,24 @@ class Packet(unittest.TestCase):
         self.assertIn("Sacramento, CA 94240-0001", text)
         self.assertIn("109,610", text)
 
+    def test_schedule_eic(self):
+        r = load("single")
+        r["filing_status"] = "hoh"
+        r["w2s"][0].update(box1=25000, box2=300, box3=25000, box4=1550, box5=25000, box6=362.5)
+        kid = dict(load("family")["dependents"][1], birth_date="2004-06-15", months_lived_with_you=11)
+        r["dependents"] = [kid]
+        private = prepare.clean_private({"dependent_ssns": ["000-98-7654"]}, [])
+        result, pages = build(r, private)
+        schedule = next(p for p in pages if "Schedule EIC (Form 1040) 2025" in p and "Leo Sample" in p)
+        self.assertIn("000-98-7654", schedule)
+        self.assertIn("4,060", " ".join(pages[2:4]))
+        self.assertIn("Earned income credit (line 27a)", pages[0])
+        self.assertIn("Form 1040, Schedule EIC, Schedule 8812", pages[1])
+        self.assertIn("Form 1040,27a,Earned income credit,4060", export.line_sheet(result))
+        self.assertIn("L27\t4060", export.opentaxsolver_1040(r, result["federal"]))
+        _, pages = build(r)
+        self.assertIn("Schedule EIC, line 2", " ".join(pages[1].split()))
+
     def test_exports(self):
         r = load("family")
         result = engine.compute(r)

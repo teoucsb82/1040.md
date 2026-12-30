@@ -62,5 +62,9 @@
     "nonresident_or_dual_status": false,
     "registered_domestic_partner": false,
     "identity_protection_pin_or_notice": false
+  },
+  "eitc": {
+    "qualifying_child_of_another": false,
+    "other_children": []
   }
 }
