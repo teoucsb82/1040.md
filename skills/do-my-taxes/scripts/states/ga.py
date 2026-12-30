@@ -405,5 +405,6 @@ class Georgia(State):
             "stack": "Don't staple anything.",
             "pay": f"You can pay online at gtc.dor.ga.gov. To pay by check, make it out to \"Georgia Department of Revenue\" and write your Social Security number and \"{year} income tax\" on it. Type and print the payment voucher, Form 525-TV, and put both in the envelope with the return. The voucher: {data['sources']['voucher']}",
             "address": data["mail"]["payment" if st["owed"] else "refund"],
-            "online": "Georgia says certified mail slows down the return and the refund. It does prove the date, so it's your choice. Some people can e-file for free: see dor.georgia.gov/taxes/free-file-alliance.",
+            "mail_step": ("Mail it separately from your federal return.", "USPS Certified Mail proves the date, but Georgia says it slows down the return and the refund. It's your choice."),
+            "online": "Some people can e-file for free: see dor.georgia.gov/taxes/free-file-alliance.",
         }

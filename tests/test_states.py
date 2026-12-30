@@ -182,8 +182,29 @@ class NumbersOnly(unittest.TestCase):
         st = self.st
         for n in range(1, 45):
             sheets = {"Form A": {str(i): ("Line", i) for i in range(1, n + 1)}, "Form B": {"900": ("Its first line", 901)}}
-            pages = [p.extract_text() for p in packet.numbers(example("IL"), {"people": {}}, dict(st, sheets=sheets), mock.Mock(NAME="Illinois", filing=lambda *a: {}), {})]
+            pages = [p.extract_text() for p in packet.numbers(example("IL"), {"people": {}}, dict(st, sheets=sheets), mock.Mock(NAME="Illinois", BY_HAND=False, filing=lambda *a: {}), {})]
             self.assertTrue(all(("Form B" in t) == ("Its first line" in t) for t in pages), n)
+
+    def test_forms_without_boxes(self):
+        """Some blank forms aren't locked but have nothing to type in, so people print them first and write on them."""
+        class ByHand(type(STATES["IL"])):
+            PRINTS, BY_HAND, WHY_NO_FORMS = False, True, "they have no boxes to type in"
+
+            def filing(self, *a):
+                return {"sign": "Form A", "address": ["Springfield"], "pay": "", "mail_step": ("Mail it separately from your federal return.", "Certified mail is slower there.")}
+        r, state = example("IL"), ByHand()
+        with mock.patch.dict(STATES, {"IL": state}):
+            page = lambda pdf: " ".join(" ".join(p.extract_text() for p in pdf).split())
+            how = page(packet.mailing(r, {"people": {}}, "IL", self.st, "pages 8 to 9", [], {}, date(2026, 3, 1)))
+            table = page(packet.numbers(r, {"people": {}}, self.st, state, {}))
+        self.assertIn("because they have no boxes to type in", how)
+        self.assertLess(how.index("Print the forms."), how.index("write in the numbers"))
+        self.assertIn("Certified mail is slower there.", how)
+        for text in ("Type in the numbers", "locks", "USPS Certified Mail"):
+            self.assertNotIn(text, how)
+        self.assertIn("Write this", table)
+        self.assertNotIn("Type this", table)
+        self.assertIn("Type in the numbers", self.pages[self.at])
 
     def test_nobody_mails_the_list(self):
         self.assertIn("no Illinois form", self.pages[self.at])

@@ -96,52 +96,6 @@
    "paper_rules": "not read: site blocks curl",
    "notes": "GAP. tax.colorado.gov answers curl with 403 for pages and PDFs, so nothing here was opened. Web search shows these official addresses, NOT fetched and to be opened by hand in a browser: https://tax.colorado.gov/sites/default/files/documents/DR0104_2025.pdf , https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf . Forms to look for: DR 0104, DR 0104AD (subtractions), DR 0104CR (credits), DR 0104CN (child credits), DR 0104CH (contributions), DR 0347 (child care), DR 0900 (payment). Search text says DR 0104US was dropped in favor of DR 0252."
   },
-  "CT": {
-   "name": "Connecticut",
-   "plan": "no boxes",
-   "why": "unlocked, but text has to be placed by position",
-   "agency": "Connecticut Department of Revenue Services",
-   "proof": "https://portal.ct.gov/drs/drs-forms/2025-forms/individual-income-tax-forms",
-   "forms_page": "https://portal.ct.gov/drs/drs-forms/2025-forms/individual-income-tax-forms",
-   "main_form": {
-    "CT-1040": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040_1225.pdf"
-   },
-   "schedules": {
-    "Schedule CT-1040WH (withholding)": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-1040wh_1225.pdf",
-    "Schedule CT-EITC (earned income credit)": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-eitc_1225.pdf",
-    "Schedule CT-Dependent": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-dependent_1225.pdf",
-    "Schedule CT-CHET (refund to college savings)": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-chet_1225.pdf",
-    "Schedule CT-IT Credit": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-it-credit_1225.pdf",
-    "Schedule CT-PE (pass-through entity credit)": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-pe_1225.pdf",
-    "CT-6251 (alternative minimum tax)": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-6251_1225.pdf",
-    "CT-2210 (estimated tax underpayment)": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-2210_1225.pdf",
-    "CT-1040 EXT (extension)": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-ext_1225.pdf",
-    "CT-1040V payment voucher (for e-filed returns)": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040v_1225.pdf"
-   },
-   "instructions": {
-    "CT-1040 booklet": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf"
-   },
-   "tax_tables": {
-    "CT-1040 TCS (tax calculation schedule)": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
-    "Income tax tables to $102,000": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-income-tax-tables.pdf"
-   },
-   "paper_rules": "Form CT-1040 p.1: \"Clip check here. Do not use staples.\" \"Complete return in blue or black ink only. Please note that each form is year specific.\" Nothing found on substitute forms or commas.",
-   "notes": "No fillable versions: every CT PDF has zero boxes, so text would have to be drawn on top. The tables PDF has no year printed (pdftotext finds none); it sits in the 2025 folder. The \"current year\" page already links 2026 tables.",
-   "link_problems": {
-    "CT-1040": "no boxes to fill",
-    "Schedule CT-1040WH (withholding)": "no boxes to fill",
-    "Schedule CT-EITC (earned income credit)": "no boxes to fill",
-    "Schedule CT-Dependent": "no boxes to fill",
-    "Schedule CT-CHET (refund to college savings)": "no boxes to fill",
-    "Schedule CT-IT Credit": "no boxes to fill",
-    "Schedule CT-PE (pass-through entity credit)": "no boxes to fill",
-    "CT-6251 (alternative minimum tax)": "no boxes to fill",
-    "CT-2210 (estimated tax underpayment)": "no boxes to fill",
-    "CT-1040 EXT (extension)": "no boxes to fill",
-    "CT-1040V payment voucher (for e-filed returns)": "no boxes to fill",
-    "Income tax tables to $102,000": "2025 isn't on the first pages"
-   }
-  },
   "DC": {
    "name": "District of Columbia",
    "plan": "read the paper rules first",

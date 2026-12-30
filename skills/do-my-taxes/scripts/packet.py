@@ -566,7 +566,8 @@ def mailing(ret, fd, code, st, pages, names, private, today):
         s = [f"<b>Print packet pages {pages}.</b> {escape(paper)} Don't mail this page."]
     else:
         names = [n for n in st["data"]["blank_forms"] if n in st["sheets"]] + names
-        s = [f"<b>Open the state's own forms.</b> There's no {state.NAME} form in this packet, because the state locks its blank forms so that programs can't fill them. The links are on packet {pages}.",
+        s = [f"<b>Open the state's own forms.</b> There's no {state.NAME} form in this packet, because {state.WHY_NO_FORMS}. The links are on packet {pages}.",
+             f"<b>Print the forms.</b> {escape(paper)} Then write in the numbers from packet {pages}, line by line." if state.BY_HAND else
              f"<b>Type in the numbers</b> from packet {pages}, line by line. Then print the forms. {escape(paper)}"]
     s.append("<b>Check every number</b> against your own forms and records.")
     if state.PRINTS:
@@ -577,7 +578,7 @@ def mailing(ret, fd, code, st, pages, names, private, today):
     s.append(f"<b>Stack the forms in this order:</b> {', '.join(names)}. {escape(x.get('stack') or '')}")
     if st["owed"]:
         s.append(f"<b>Pay {usd(st['owed'])}.</b> {escape(x['pay'])}")
-    s += ["<b>Make a copy</b> for yourself.", "<b>Mail it separately from your federal return,</b> with USPS Certified Mail so you can prove the date."]
+    s += ["<b>Make a copy</b> for yourself.", bold(x.get("mail_step") or ("Mail it separately from your federal return,", "with USPS Certified Mail so you can prove the date."))]
     story = [para(f"How to file your {state.NAME} return by mail", H1), para(f"Tax year {year}. {state.AGENCY}.", SMALL), Spacer(1, 8)]
     if x.get("warning"):
         story += [para(escape(x["warning"])), Spacer(1, 8)]
@@ -590,14 +591,15 @@ def mailing(ret, fd, code, st, pages, names, private, today):
 
 
 def numbers(ret, fd, st, state, private):
-    """For a state that locks its forms: a table of what to type on each line."""
-    links, story = st["data"]["blank_forms"], [para(f"{state.NAME} numbers to copy", H1), para("Type these on the state's own forms. Leave a line empty if it isn't listed.", SMALL)]
+    """For a state whose forms a program can't fill: a table of what goes on each line."""
+    verb = "Write" if state.BY_HAND else "Type"
+    links, story = st["data"]["blank_forms"], [para(f"{state.NAME} numbers to copy", H1), para(f"{verb} these on the state's own forms. Leave a line empty if it isn't listed.", SMALL)]
     fill_in = state.filing(ret, fd, st, private).get("fill_in") or []
     if fill_in:
         story += [para("Boxes that don't hold an amount", H2), ListFlowable([ListItem(para(bold(t), FINE), spaceAfter=2) for t in fill_in], bulletType="bullet", leftIndent=14)]
     for form in sorted(st["sheets"], key=lambda f: list(links).index(f) if f in links else len(links)):
         rows = [[para(escape(str(x)), ROW) for x in (line, label, "" if n is None else n)] for line, (label, n) in st["sheets"][form].items()]
-        t = Table([[para(f"<b>{h}</b>", ROW) for h in ("Line", "What it is", "Type this")]] + rows, colWidths=[54, 336, 114], repeatRows=1)
+        t = Table([[para(f"<b>{h}</b>", ROW) for h in ("Line", "What it is", f"{verb} this")]] + rows, colWidths=[54, 336, 114], repeatRows=1)
         t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE), ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 1.5),
                                ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5), ("LEFTPADDING", (0, 0), (-1, -1), 2), ("RIGHTPADDING", (0, 0), (-1, -1), 2)]))
         where = f'Blank form: <link href="{escape(links[form])}">{escape(links[form])}</link>' if form in links else "A worksheet. Keep it with your records."
