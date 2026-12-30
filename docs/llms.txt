@@ -1,8 +1,10 @@
 # 1040.md
 
-> Free, open source tax skill for Claude and other AI agents. It prepares a US federal Form 1040 and a California (Form 540), New York (Form IT-201) or Illinois (Form IL-1040) return as a PDF to print, sign and mail. Tested Python does the math. Tax year 2025 is ready to file, and 2026 is draft only. A second skill does small C corporations: Form 1120, California Form 100 and the Delaware franchise tax. It can also check a filed 2025 return and prepare Form 1040-X.
+> Free, open source TurboTax alternative: a tax skill for AI agents, including ChatGPT Codex, Claude Code, Grok Build, Gemini CLI, Cursor and GitHub Copilot. It prepares a US federal Form 1040 and a California (Form 540), New York (Form IT-201) or Illinois (Form IL-1040) return as a PDF to print, sign and mail. Tested Python does the math. Tax year 2025 is ready to file, and 2026 is draft only. A second skill does small C corporations: Form 1120, California Form 100 and the Delaware franchise tax. It can also check a filed 2025 return and prepare Form 1040-X.
 
 - [Install](https://teoucsb82.github.io/1040.md/install.html)
+- [How to use AI for taxes](https://teoucsb82.github.io/1040.md/use-ai-for-taxes.html)
+- [Compared with TurboTax](https://teoucsb82.github.io/1040.md/turbotax-alternative.html)
 - [Guide](https://teoucsb82.github.io/1040.md/guide.html)
 - [Common questions](https://teoucsb82.github.io/1040.md/faq.html)
 - [Roadmap](https://github.com/teoucsb82/1040.md/blob/main/ROADMAP.md)

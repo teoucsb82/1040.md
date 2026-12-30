@@ -2,7 +2,7 @@
 
 I got tired of paying TurboTax, then paying fees on top of the fees. So I made this.
 
-It's a free skill for Claude and other AI agents. Say "do my taxes", hand over your PDFs, and answer some questions. You get your finished return as a PDF to print, sign and mail.
+It's a free, open source TurboTax alternative that runs inside the AI you already use: Codex, Claude Code, Grok Build, Gemini CLI, Cursor, GitHub Copilot and others. Say "do my taxes", hand over your PDFs, and answer some questions. You get your finished return as a PDF to print, sign and mail.
 
 > [!WARNING]
 > **Use this at your own risk.** I'm not a tax professional and this isn't tax advice. It can make mistakes, and you're responsible for the return you sign. If you get audited or owe tax, penalties or interest, I'm not liable. Check every number.
@@ -13,16 +13,22 @@ It's a free skill for Claude and other AI agents. Say "do my taxes", hand over y
 
 ## Get started
 
-In Claude Code:
+1. Install [Node.js](https://nodejs.org) 22.20 or later and Python 3.9 or later.
+2. Run `python3 -m pip install pypdf 'reportlab<5'`.
+3. Run the line for your AI:
 
-```
-/plugin marketplace add teoucsb82/1040.md
-/plugin install do-my-taxes@1040md
-```
+| Your AI | Run this in a terminal |
+|---|---|
+| ChatGPT Codex (OpenAI) | `npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a codex` |
+| Claude Code (Anthropic) | `npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a claude-code` |
+| Grok Build (xAI) | `npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a grok` |
+| Gemini CLI (Google) | `npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a gemini-cli` |
+| Antigravity CLI (Google) | `npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a antigravity-cli` |
+| Cursor | `npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a cursor` |
+| GitHub Copilot | `npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a github-copilot` |
+| Something else | `npx skills add teoucsb82/1040.md` |
 
-Using another agent? Run `npx skills add teoucsb82/1040.md`.
-
-You also need Python 3.9 or later, plus `python3 -m pip install pypdf 'reportlab<5'`.
+It needs an AI that can open files on your computer and run Python. I've done full returns in Claude Code only. For the others I've checked that it installs, so [tell me](https://github.com/teoucsb82/1040.md/issues/new/choose) if something breaks.
 
 Then say **"do my taxes"**. New to this? Start with the [install steps](https://teoucsb82.github.io/1040.md/install.html), the [guide](https://teoucsb82.github.io/1040.md/guide.html) or the [FAQ](https://teoucsb82.github.io/1040.md/faq.html).
 
@@ -118,4 +124,4 @@ The full list is in [CHANGELOG.md](CHANGELOG.md).
 
 </details>
 
-[MIT license](LICENSE). Not affiliated with the IRS, any state, Anthropic or TurboTax.
+[MIT license](LICENSE). Not affiliated with the IRS, any state, any AI company or Intuit, which makes TurboTax.
