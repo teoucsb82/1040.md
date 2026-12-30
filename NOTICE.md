@@ -15,4 +15,4 @@ State forms and instructions are not in this repository. `setup_state.py` downlo
 
 The text was converted from XML and PDF, and amendment notes were removed. It isn't an official copy. When it matters, read the original.
 
-This project is not affiliated with the IRS, the States of California, Delaware, Illinois or New York, Anthropic or OpenTaxSolver.
+This project is not affiliated with the IRS, any state, Anthropic or OpenTaxSolver.

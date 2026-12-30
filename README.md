@@ -35,7 +35,7 @@ Then say **"do my taxes"**. New to this? Start with the [install steps](https://
 ## What it can do today
 
 - Federal Form 1040 for 2025, ready to file. For 2026 it makes drafts until the IRS posts the final forms.
-- State returns for 2025, if you lived there all year: **California** (income over $32,900), **New York** (with New York City and Yonkers tax) and **Illinois**. More are on the way.
+- State returns for 2025, if you lived there all year: **California** (income over $32,900), **Illinois**, **New Jersey**, **New York** (with New York City and Yonkers tax), **Ohio**, **Oregon**, **Pennsylvania** and **Virginia**. Other city and school district taxes aren't included. More states are on the way.
 - Income from W-2 jobs, gig work, freelancing, stocks, crypto, retirement, Social Security and unemployment
 - Standard or itemized deductions, and the new ones for tips and overtime
 - Credits for kids, child care, college, Marketplace insurance and lower incomes
@@ -115,9 +115,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 <summary>Recent changes</summary>
 
 <!-- auto:changelog -->
+- **0.13.0 (2026-12-30):** Adds New Jersey, Ohio, Oregon, Pennsylvania and Virginia, for people who lived there all of 2025.
 - **0.12.0 (2026-12-29):** Adds New York and Illinois, for people who lived there all of 2025.
 - **0.11.0 (2026-12-29):** Adds a second skill, `do-corporate-taxes`, for small C corporations. Tax year 2025.
-- **0.10.0 (2026-12-29):** Covers college, child care and Marketplace insurance, for 2025 returns and 2026 drafts.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->

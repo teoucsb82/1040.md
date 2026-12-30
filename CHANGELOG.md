@@ -2,6 +2,20 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.13.0 (2026-12-30)
+
+Adds New Jersey, Ohio, Oregon, Pennsylvania and Virginia, for people who lived there all of 2025.
+
+- New Jersey Form NJ-1040, with the property tax deduction or credit, the retirement exclusion and refunds of extra payroll tax
+- Ohio Form IT 1040 with its credits. City and school district income taxes are separate returns that it doesn't do, but it says when a school district has one
+- Oregon Form OR-40, with the kicker, the federal tax subtraction and Oregon's own itemized deductions
+- Pennsylvania Form PA-40, with Tax Forgiveness
+- Virginia Form 760, with the age deduction, the Spouse Tax Adjustment and the low-income credits
+- **New York packets made with 0.12.0:** the numbers were right, but they were printed with commas, and New York asks for none. If you haven't mailed yours, make the packet again
+- California can now estimate use tax from the state's own table
+
+All five match every row of their state's printed tax tables or rates, and were compared with OpenTaxSolver on random returns. Nobody has mailed one yet, so check every number. North Carolina and Michigan lock their forms, so they come next as numbers to copy by hand.
+
 ## 0.12.0 (2026-12-29)
 
 Adds New York and Illinois, for people who lived there all of 2025.

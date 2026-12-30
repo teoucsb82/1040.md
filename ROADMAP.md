@@ -21,8 +21,8 @@ Personal returns, in waves. After each wave, the shared parts get rebuilt from w
 
 1. ~~New York and Illinois~~ Done, in 0.12.0
 2. ~~Move California onto the base the other two share~~ Done
-3. Pennsylvania, Ohio, New Jersey, Virginia and Oregon, then update the first three with anything learned
-4. North Carolina and Michigan as numbers only. Both lock their PDFs against changes, so the skill will do the math and list what to type on each line of the state's own form
+3. ~~Pennsylvania, Ohio, New Jersey, Virginia and Oregon~~ Done, in 0.13.0
+4. North Carolina and Michigan as numbers only. Both lock their PDFs against changes, so the skill will do the math and list what to type on each line of the state's own form. Then rebuild the shared parts from what these states taught us
 5. Ten more, then another update
 6. Ten more, then another update
 7. The rest

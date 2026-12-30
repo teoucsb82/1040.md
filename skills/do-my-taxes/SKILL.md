@@ -1,10 +1,10 @@
 ---
 name: do-my-taxes
-description: Prepares a US federal tax return (Form 1040) and California, New York and Illinois returns from W-2s and 1099s, with side income, crypto, stock sales, retirement income, HSAs, education and child care credits, 1095-A insurance and itemized deductions, using tested code. Produces a PDF packet to print and mail, plus exports for other tax software. Covers tax year 2025, and makes drafts for 2026. Can read last year's IRS transcript, sort a folder of tax PDFs, add up receipts and photos, look for missed deductions, and use a finance app the user connects. Can check a 2025 return against the documents, and amend it (Form 1040-X). Also answers US tax questions from a bundled copy of the tax code. Use when someone says "do my taxes", "do my taxes for this year", "help me amend last year's taxes", "review these taxes", "help process these PDFs into taxes", "find every deduction", "file my taxes", "fill out my 1040", "how much will my refund be", or asks a US income tax question.
+description: Prepares a US federal tax return (Form 1040) and California, Illinois, New Jersey, New York, Ohio, Oregon, Pennsylvania and Virginia returns from W-2s and 1099s, with side income, crypto, stock sales, retirement income, HSAs, education and child care credits, 1095-A insurance and itemized deductions, using tested code. Produces a PDF packet to print and mail, plus exports for other tax software. Covers tax year 2025, and makes drafts for 2026. Can read last year's IRS transcript, sort a folder of tax PDFs, add up receipts and photos, look for missed deductions, and use a finance app the user connects. Can check a 2025 return against the documents, and amend it (Form 1040-X). Also answers US tax questions from the tax code. Use when someone says "do my taxes", "do my taxes for this year", "help me amend last year's taxes", "review these taxes", "help process these PDFs into taxes", "find every deduction", "file my taxes", "fill out my 1040", "how much will my refund be", or asks a US income tax question.
 license: MIT
 compatibility: Needs Python 3.9 or later with pypdf and reportlab. Works offline, except for one download of state forms.
 metadata:
-  version: "0.12.0"
+  version: "0.13.0"
   tax-years: "2025, 2026 (draft only)"
 ---
 
