@@ -1,10 +1,10 @@
 ---
 name: do-my-taxes
-description: Prepares a US federal tax return (Form 1040) and a California return (Form 540) from W-2s and 1099s, with side income, crypto, stock sales, retirement income, HSAs, education and child care credits, 1095-A insurance and itemized deductions, using tested code. Produces a ready-to-mail PDF packet with completed IRS forms and mailing steps, plus exports for other tax software. Covers tax year 2025, and makes drafts for 2026. Can read last year's IRS transcript, sort a folder of tax PDFs, add up receipts and photos, look for missed deductions, and use a finance app the user connects. Can check a 2025 return against the documents, and amend it (Form 1040-X). Also answers US tax questions from a bundled copy of the tax code. Use when someone says "do my taxes", "do my taxes for this year", "help me amend last year's taxes", "review these taxes", "help process these PDFs into taxes", "find every deduction", "file my taxes", "fill out my 1040", "how much will my refund be", or asks a US income tax question.
+description: Prepares a US federal tax return (Form 1040) and California, New York and Illinois returns from W-2s and 1099s, with side income, crypto, stock sales, retirement income, HSAs, education and child care credits, 1095-A insurance and itemized deductions, using tested code. Produces a PDF packet to print and mail, plus exports for other tax software. Covers tax year 2025, and makes drafts for 2026. Can read last year's IRS transcript, sort a folder of tax PDFs, add up receipts and photos, look for missed deductions, and use a finance app the user connects. Can check a 2025 return against the documents, and amend it (Form 1040-X). Also answers US tax questions from a bundled copy of the tax code. Use when someone says "do my taxes", "do my taxes for this year", "help me amend last year's taxes", "review these taxes", "help process these PDFs into taxes", "find every deduction", "file my taxes", "fill out my 1040", "how much will my refund be", or asks a US income tax question.
 license: MIT
-compatibility: Needs Python 3.9 or later with pypdf and reportlab. Works offline, except for one download of California forms.
+compatibility: Needs Python 3.9 or later with pypdf and reportlab. Works offline, except for one download of state forms.
 metadata:
-  version: "0.11.0"
+  version: "0.12.0"
   tax-years: "2025, 2026 (draft only)"
 ---
 
@@ -94,10 +94,10 @@ Then show a short summary: income, deductions, tax, withholding, refund or amoun
 
 ### 6. Build the packet
 
-Only if they want a California return, run this once first:
+Only if they want a state return, download that state's blank forms once first. Use `CA`, `IL` or `NY`, or several:
 
 ```bash
-python3 scripts/setup_california.py
+python3 scripts/setup_state.py CA
 ```
 
 Then:
@@ -144,6 +144,7 @@ python3 scripts/search.py "qualified overtime"        # everything
 python3 scripts/search.py "head of household" --in irs
 python3 scripts/search.py --section 63                # 26 U.S.C. 63
 python3 scripts/search.py --section ca:17054          # California R&TC 17054
+python3 scripts/search.py "school tax credit" --in ny # a state's instructions, once downloaded
 ```
 
 Prefer IRS instructions for "what do I enter" and the code for "what's the rule". Dollar amounts in the code are often base figures from before inflation adjustments, so take 2025 amounts from the IRS instructions or `data/2025/`. The federal code here is the December 2026 release, so check effective dates before applying it to 2025.

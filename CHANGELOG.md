@@ -2,6 +2,18 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.12.0 (2026-12-29)
+
+Adds New York and Illinois, for people who lived there all of 2025.
+
+- New York Form IT-201, with New York City and Yonkers tax, itemized deductions (IT-196), and credits for children, earned income, child care and college. It picks the better deduction, even when that's different from the federal return
+- Illinois Form IL-1040, with credits for property tax, school costs, earned income and children
+- Blank state forms now come from `setup_state.py`. If you do a California return, run `setup_state.py CA`. It replaces `setup_california.py`
+- W-2 local tax now counts as state and local tax when itemizing on the federal return
+- Every state is now its own file that builds on a shared base, so adding the next ones is faster
+
+New York's tax matches every row of the state's printed tables, and was compared with OpenTaxSolver on random returns. Illinois has no outside program to compare with, so its numbers were only checked by hand.
+
 ## 0.11.0 (2026-12-29)
 
 Adds a second skill, `do-corporate-taxes`, for small C corporations. Tax year 2025.

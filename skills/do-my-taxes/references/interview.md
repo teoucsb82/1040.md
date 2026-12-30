@@ -26,11 +26,12 @@ Ask this early, and never assume it from the address: **"Which states did you li
 
 Then:
 
-- **Only California full-year returns are prepared so far.** For anything else, say so now. The federal return still gets done.
+- **Only full-year California, New York and Illinois returns are prepared so far.** For anything else, say so now. The federal return still gets done.
+- California's questions are in section 6. For the others, read [states/README.md](states/README.md) and that state's file now, because some answers are on papers they'll have out anyway.
 - For a state this skill can't do, point them to that state's own tax site. The IRS lists them at irs.gov/businesses/small-businesses-self-employed/state-government-websites. Don't guess whether a return is due, or say a state has no income tax, without checking there.
 - Someone who worked in one state and lived in another may need a return for both.
 - Look at W-2 box 15. If it shows a state they didn't mention, ask.
-- Only download the California forms, or ask the California questions, if they want a California return.
+- Only download a state's forms, or ask its questions, if they want that state's return.
 
 ## 1. Screening
 
@@ -212,7 +213,7 @@ California doesn't allow these four deductions. The scripts handle that.
 
 ## 5. Itemized deductions
 
-Ask everyone, even if they always take the standard deduction. The script works out both and uses the larger one. It decides separately for California, where the standard deduction is only $5,706 for a single person. Enter 2025 totals in `itemized_deductions`:
+Ask everyone, even if they always take the standard deduction. The script works out both and uses the larger one. It decides separately for California and New York. California's standard deduction is only $5,706 for a single person. Enter 2025 totals in `itemized_deductions`:
 
 - **Mortgage interest:** Form 1098 box 1, plus box 6 for points. Points that aren't on a 1098 go in `points_not_on_1098`.
 - **Is all of that interest deductible?** `mortgage_within_limits` is true only if both are true. Read the rules with them: `search.py "home mortgage interest limit"`.

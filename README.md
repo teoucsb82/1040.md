@@ -29,7 +29,7 @@ Then say **"do my taxes"**. New to this? Start with the [install steps](https://
 ## What it can do today
 
 - Federal Form 1040 for 2025, ready to file. For 2026 it makes drafts until the IRS posts the final forms.
-- California Form 540 for 2025, if you lived there all year and made more than $32,900. No other states yet.
+- State returns for 2025, if you lived there all year: **California** (income over $32,900), **New York** (with New York City and Yonkers tax) and **Illinois**. More are on the way.
 - Income from W-2 jobs, gig work, freelancing, stocks, crypto, retirement, Social Security and unemployment
 - Standard or itemized deductions, and the new ones for tips and overtime
 - Credits for kids, child care, college, Marketplace insurance and lower incomes
@@ -61,11 +61,11 @@ It doesn't do LLC returns with more than one owner yet. If your return needs som
 
 </details>
 
-**Coming next:** filing for 2026, then LLCs, then more states, starting with New York and Illinois. See the [roadmap](ROADMAP.md).
+**Coming next:** filing for 2026, then more states, then LLCs. See the [roadmap](ROADMAP.md).
 
 ## Where the numbers come from
 
-The rules come from the federal tax code, IRS instructions, and California and Delaware law. It's all public, and [every source is listed](NOTICE.md). Ask a tax question and it names the section or page, so you can check it yourself. The math is plain Python code, not the AI guessing.
+The rules come from the federal tax code, IRS instructions, and state instructions and law. It's all public, and [every source is listed](NOTICE.md). Ask a tax question and it names the section or page, so you can check it yourself. The math is plain Python code, not the AI guessing.
 
 ## Before you file
 
@@ -109,13 +109,13 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 <summary>Recent changes</summary>
 
 <!-- auto:changelog -->
+- **0.12.0 (2026-12-29):** Adds New York and Illinois, for people who lived there all of 2025.
 - **0.11.0 (2026-12-29):** Adds a second skill, `do-corporate-taxes`, for small C corporations. Tax year 2025.
 - **0.10.0 (2026-12-29):** Covers college, child care and Marketplace insurance, for 2025 returns and 2026 drafts.
-- **0.9.0 (2026-12-29):** Covers retirement income, Social Security, unemployment and health savings accounts, for 2025 returns and 2026 drafts.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->
 
 </details>
 
-[MIT license](LICENSE). Not affiliated with the IRS, the State of California, Anthropic or TurboTax.
+[MIT license](LICENSE). Not affiliated with the IRS, any state, Anthropic or TurboTax.

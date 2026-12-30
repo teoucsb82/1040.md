@@ -20,4 +20,20 @@ The rest of this page is the maintainer's own checklist.
 
 ## Add a state
 
-Use California as the model: one data file, one function in `engine.py`, a field map, and tests against the state's printed tax table. Start with full-year residents who only have W-2 income.
+Each state is one file in `scripts/states` that inherits from `State` in `base.py` and changes only what's different there. Illinois is the simple example and New York the hard one.
+
+1. Download the official instructions, every form a full-year resident might need, and the printed tax tables. Read all of it before writing code.
+2. Put every amount in `data/YEAR/<state>.json`, with its sources, and each form's address and checksum.
+3. Write `scripts/states/xx.py`: `compute()` for the math, `forms()` for the paper, `filing()` for the mailing page. Then add it to the index in `states/__init__.py`.
+4. Write `references/states/xx.md` with only what's different from the shared README there, and a made-up family in `examples/states/xx.json`.
+5. `tests/test_states.py` then checks the new state by itself. Add `tests/test_state_xx.py` with numbers worked out by hand from the instructions.
+6. Compare every row of the printed tax table, and random returns against OpenTaxSolver if it does that state. When they differ, the state's instructions decide.
+7. Print packets that use every form, and look at every page. Tests can't tell when a number is in the wrong box.
+
+What went wrong so far:
+
+- PDF field names lie. New York's Form IT-1099-R calls box 14 "Box 12a", so the tax landed one box too low.
+- Printed tables can start a bracket at an amount with cents, even though the instructions show whole dollars.
+- Codes, such as school districts, have to come from the state's own page. A remembered one was wrong.
+- States copy federal numbers but not federal limits. Property tax caps, child care limits and itemizing rules often differ.
+- If two rows of the same table give the same tax, choose the larger deduction, as the instructions say.

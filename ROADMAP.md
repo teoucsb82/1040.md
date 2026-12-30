@@ -15,26 +15,26 @@ This one goes first whenever the forms come out.
 - Self-employed health insurance and retirement plans
 - Marketplace policies shared between two families, or for people who married during the year
 
-## 3. Businesses
-
-- LLCs: one owner first, then several owners (Form 1065 and K-1s), and California Form 568
-- Bigger C corporations: a balance sheet (Schedules L, M-1 and M-2), equipment, and income from several states
-- 2026 corporate returns, once the forms are out
-
-## 4. More states
+## 3. More states
 
 Personal returns, in waves. After each wave, the shared parts get rebuilt from what went wrong before the next one starts.
 
-1. New York and Illinois. They're very different: New York has rising rates and city taxes, and Illinois has one flat rate
-2. Compare those two with California, and write down the common steps, code and tests
-3. Five more states, then update California, New York and Illinois with anything learned
+1. ~~New York and Illinois~~ Done, in 0.12.0
+2. Move California onto the base the other two share
+3. Five more states, then update the first three with anything learned
 4. Ten more, then another update
 5. Ten more, then another update
 6. The rest
 
-A state only ships after its printed tax tables or worked examples match. California also still needs part-year residents, its earned income credit (CalEITC) and amended returns.
+A state only ships after its printed tax tables or worked examples match. Part-year residents, people with income in two states, and amended state returns aren't covered anywhere yet. California also still needs its earned income credit (CalEITC).
 
 Want yours sooner? [Open an issue](https://github.com/teoucsb82/1040.md/issues/new/choose) and ask for it.
+
+## 4. Businesses
+
+- LLCs: one owner first, then several owners (Form 1065 and K-1s), and California Form 568
+- Bigger C corporations: a balance sheet (Schedules L, M-1 and M-2), equipment, and income from several states
+- 2026 corporate returns, once the forms are out
 
 ## 5. Less common situations
 

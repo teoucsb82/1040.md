@@ -14,7 +14,7 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
-from test_privacy import DOWNLOADER, problems
+from test_privacy import problems
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "skills/do-corporate-taxes/scripts"
@@ -296,7 +296,7 @@ class CaliforniaBoxes(unittest.TestCase):
 class Private(unittest.TestCase):
     def test_no_network_or_programs(self):
         for path in SCRIPTS.glob("*.py"):
-            if path.name != DOWNLOADER:
+            if path.name != "setup_california.py":
                 self.assertEqual(problems(path.read_text(encoding="utf-8")), [], path.name)
 
     def test_numbers_are_caught(self):
