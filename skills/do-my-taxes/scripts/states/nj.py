@@ -12,7 +12,7 @@ from reportlab.pdfgen import canvas
 import pdfkit
 from common import InputError, Unsupported, by_status, dollars, flag, money
 from names import anyone_ssn, couple, full_name, given, ssn, surname
-from states.base import FEDERAL_COPY, State
+from states.base import FEDERAL_COPY, State, part_of
 
 KEY = "new_jersey"
 
@@ -70,15 +70,6 @@ def owner(x, name, people):
     return who
 
 
-def part(x, key, name, most, why):
-    if x.get(key) is None:
-        raise InputError(f"{name}: {key} is missing. {why} Enter 0 if none.")
-    n = money(x[key], f"{name} {key}")
-    if n > most:
-        raise InputError(f"{name}: {key} is more than the whole amount.")
-    return n
-
-
 def interest_and_dividends(ret, fd, q, people):
     """[(line, whose, name, exact amount)] for lines 16a, 16b, 17 and part of 19."""
     out = []
@@ -88,17 +79,17 @@ def interest_and_dividends(ret, fd, q, people):
     for i, x in enumerate(ret.get("tax_exempt_interest") or [], 1):
         name, total = f"tax_exempt_interest #{i}", money(x.get("amount"))
         who, fund = owner(x, name, people), flag(x, "from_fund", name)
-        free = part(x, f"{KEY}_exempt", name, total, "It's the part New Jersey doesn't tax: bonds of New Jersey and its towns, or everything the fund says is exempt there. A fund's part only counts if the fund is a New Jersey qualified investment fund.")
+        free = part_of(x, f"{KEY}_exempt", name, total, "It's the part New Jersey doesn't tax: bonds of New Jersey and its towns, or everything the fund says is exempt there. A fund's part only counts if the fund is a New Jersey qualified investment fund.")
         out += [("16b", who, x["payer"], free), ("17" if fund else "16a", who, x["payer"], total - free)]
     us = money(q.get("us_government_dividends"), f"{KEY}.us_government_dividends")
     if fd["dividends"]:
-        us = part(q, "us_government_dividends", KEY, sum(money(x.get("ordinary")) for x in fd["dividends"]), "It's the part of fund dividends that came from US government bonds. The fund's yearly tax notice says how much.")
+        us = part_of(q, "us_government_dividends", KEY, sum(money(x.get("ordinary")) for x in fd["dividends"]), "It's the part of fund dividends that came from US government bonds. The fund's yearly tax notice says how much.")
         out += [("16b", None, "US government bonds held in funds", us), ("17", None, "", -us)]
     for i, x in enumerate(fd["dividends"], 1):
         who = owner(x, f"dividends #{i}", people)
         out += [("17", who, x["payer"], money(x.get("ordinary"))), ("19", who, x["payer"], money(x.get("capital_gain_distributions")))]
     if fd["hsa"]:
-        out.append(("16a", None, "Health savings account", part(q, "hsa_earnings", KEY, D("Infinity"), "It's the interest or other earnings inside their health savings accounts in the year. New Jersey has no law that exempts it.")))
+        out.append(("16a", None, "Health savings account", part_of(q, "hsa_earnings", KEY, D("Infinity"), "It's the interest or other earnings inside their health savings accounts in the year. New Jersey has no law that exempts it.")))
     return out
 
 
@@ -134,7 +125,7 @@ def businesses(ret, fd, q):
     if not isinstance(asked, list) or len(asked) != len(fd["sc"]):
         raise InputError(f"{KEY}.businesses needs one entry for each business, in the same order: {{\"income_taxes_deducted\": 0}}.")
     for i, (c, b, x) in enumerate(zip(fd["sc"], ret["businesses"], asked), 1):
-        taxes = dollars(part(x, "income_taxes_deducted", f"{KEY}.businesses #{i}", D(c["23"]), "It's any tax on income that's in taxes_and_licenses. New Jersey doesn't allow those."))
+        taxes = dollars(part_of(x, "income_taxes_deducted", f"{KEY}.businesses #{i}", D(c["23"]), "It's any tax on income that's in taxes_and_licenses. New Jersey doesn't allow those."))
         out.append({"owner": c["owner"], "name": c["C"] or c["A"], "profit": c["31"] + taxes - (dollars(money(b.get("meals"))) - c.get("24b", 0))})
     if len(out) > 3:
         raise Unsupported("Schedule NJ-BUS-1 has room for three businesses.")
@@ -176,14 +167,14 @@ def retirement(ret, fd, q, data, notes):
             raise InputError(f"{name}: {KEY}_reason must be one of {', '.join(REASONS)}.")
         if reason in ("military", "railroad") or reason == "disability" and data["year"] - fd["people"][who]["_born"].year < data["retirement"]["disability_age"]:
             continue
-        taxed = dollars(part(x, f"{KEY}_taxable", name, D(total), "It's the part New Jersey taxes, which isn't box 2a if they paid into the plan. references/states/nj.md says how to work it out."))
+        taxed = dollars(part_of(x, f"{KEY}_taxable", name, D(total), "It's the part New Jersey taxes, which isn't box 2a if they paid into the plan. references/states/nj.md says how to work it out."))
         out[who][0] += taxed
         out[who][1] += total - taxed
     for who, total in iras.items():                                                     # Worksheet C
         x, name = (q.get("iras") or {}).get(who), f"{KEY}.iras.{who}"
         if not isinstance(x, dict):
             raise InputError(f"{name} is missing. New Jersey taxed IRA contributions going in, so it needs value, what all their IRAs were worth on December 31, and contributions_already_taxed, line 15 of last year's Worksheet C or everything they put in themselves that hasn't come back out.")
-        value, paid = (dollars(part(x, k, name, D("Infinity"), why)) for k, why in (("value", "It's what all their IRAs were worth on December 31."), ("contributions_already_taxed", "It's what they put in themselves that hasn't come back out yet, not rollovers.")))
+        value, paid = (dollars(part_of(x, k, name, D("Infinity"), why)) for k, why in (("value", "It's what all their IRAs were worth on December 31."), ("contributions_already_taxed", "It's what they put in themselves that hasn't come back out yet, not rollovers.")))
         whole = value + total
         taxed = dollars(D(total) * max(0, whole - paid) / whole)
         out[who][0] += taxed
@@ -216,12 +207,12 @@ def exclusions(fd, q, E, L, pensions, own, data):
 def deductions(q, L, data):
     """Lines 31, 32 and 37."""
     x, c, name = q.get("medical") or {}, data["college"], f"{KEY}.medical"
-    spent = part(x, "expenses", name, D("Infinity"), "It's all they paid themselves for doctors, dentists, prescriptions and health insurance, even if they don't itemize.")
+    spent = part_of(x, "expenses", name, D("Infinity"), "It's all they paid themselves for doctors, dentists, prescriptions and health insurance, even if they don't itemize.")
     L["31"] = max(0, dollars(spent) - dollars(D(L["29"]) * data["medical_floor_percent"] / 100))
-    L["32"] = dollars(part(q, "alimony_paid", KEY, D("Infinity"), "Ask about court-ordered alimony they paid, even if the federal return leaves it out. Not child support."))
+    L["32"] = dollars(part_of(q, "alimony_paid", KEY, D("Infinity"), "Ask about court-ordered alimony they paid, even if the federal return leaves it out. Not child support."))
     for line, key, why in (("37a", "njbest", "It's what they put into NJBEST, New Jersey's own 529 plan."), ("37b", "njclass", "It's what they paid on NJCLASS student loans, principal and interest."),
                            ("37c", "nj_tuition", "It's tuition they paid to New Jersey colleges for themselves or a dependent.")):
-        n = dollars(part(q, key, KEY, D("Infinity"), why))
+        n = dollars(part_of(q, key, KEY, D("Infinity"), why))
         L[line] = min(n, c[key]) if L["29"] <= c["income_most"] else 0
 
 
@@ -233,8 +224,8 @@ def home_costs(q, E, L, data):
     if x["kind"] == "none" or not flag(x, "qualifies", name) or not L["taxed"] and not E["7"] + E["8"]:
         return 0, 0
     any_amount = D("Infinity")
-    owned = part(x, "property_tax", name, any_amount, "It's their share of the property tax due and paid on the home in the year.") if x["kind"] != "renter" else D(0)
-    rent = part(x, "rent", name, any_amount, "It's their share of the rent paid in the year.") if x["kind"] != "owner" else D(0)
+    owned = part_of(x, "property_tax", name, any_amount, "It's their share of the property tax due and paid on the home in the year.") if x["kind"] != "renter" else D(0)
+    rent = part_of(x, "rent", name, any_amount, "It's their share of the rent paid in the year.") if x["kind"] != "owner" else D(0)
     paid = dollars(owned + rent * data["property_tax"]["rent_percent"] / 100)
     base = x.get("senior_freeze_base")
     return paid, paid if base is None else dollars(money(base, f"{name}.senior_freeze_base"))
@@ -293,7 +284,7 @@ def health(q, fd, L, data, notes):
     gap = sum(missed.values())
     if not gap or H["help"]:
         return H
-    theirs = dollars(part(x, "dependents_income", name, D("Infinity"), "It's all the income of the dependents on the return, including tax-exempt interest.")) if fd["deps"] else 0
+    theirs = dollars(part_of(x, "dependents_income", name, D("Infinity"), "It's all the income of the dependents on the return, including tax-exempt interest.")) if fd["deps"] else 0
     income = D(max(0, L["27"] + L["16b"] + theirs - by_status(data["filing_threshold"], fd["status"]))) * D(r["income_percent"]) / 100
     never = gap == 12 * len(members)
     each_one = lambda w: D(r["adult" if w["adult"] else "child"]) if never else missed[w["who"]] * D(r["adult_month" if w["adult"] else "child_month"])
@@ -520,7 +511,7 @@ class NewJersey(State):
 
         L["51"] = self.use_tax(q, L["29"], data["use_tax"])
         if q.get("use_tax") == "table":
-            L["51"] = dollars(L["51"] + part(q, "big_purchases", KEY, D("Infinity"), "It's what they spent on things costing $1,000 or more each with no sales tax. The state's estimate leaves those out.") * D(data["use_tax"]["rate"]) / 100)
+            L["51"] = dollars(L["51"] + part_of(q, "big_purchases", KEY, D("Infinity"), "It's what they spent on things costing $1,000 or more each with no sales tax. The state's estimate leaves those out.") * D(data["use_tax"]["rate"]) / 100)
         HCC = health(q, fd, L, data, notes)
         L["53c"] = HCC["pay"]
         L["54"] = L.get("50", 0) + L["51"] + L["53c"]
@@ -531,7 +522,7 @@ class NewJersey(State):
         L["64"], L["65"], young = care_and_child_credits(fd, L.get("42", 0), data)
         held += sum(x[-1] for x in self.payers({k: [dict(x, owner="taxpayer") for x in ret.get(k) or []] for k in ("interest", "dividends", "retirement_income", "unemployment", "ssa_1099")}, people))
         L["55"] = dollars(held)
-        L["57"] = self.estimated(ret) + self.amount(q, "credit_from_last_year", "It's line 69 of last year's NJ-1040, the refund they left as a credit.") + dollars(money(q.get("extension_payment"), f"{KEY}.extension_payment"))
+        L["57"] = self.estimated(ret) + self.last_years_credit(q, "It's line 69 of last year's NJ-1040.") + self.extension(q)
         credits = sum(L.get(str(k), 0) for k in range(55, 66) if k != 57)
         L["66"] = credits + L["57"]
         L["67"] = L["79"] = max(0, L["54"] - L["66"])
@@ -600,13 +591,14 @@ class NewJersey(State):
 
     def fill(self, folder, st, form, values):
         """Rows of digit boxes, ovals and names that are used twice go on top of what pdfkit prints."""
-        path, fields = folder / st["data"]["forms"][form]["url"].rsplit("/", 1)[-1], self.MAPS[form]
+        path, fields = self.blank(folder, st, form), self.MAPS[form]
         values = {k: x for k, x in values.items() if x is not None and x is not False and x != ""}
         sharing = {}
         for k, name in fields.items():
             sharing.setdefault(name, []).append(k)
-        ours = {k: x for k, x in values.items() if isinstance(fields[k], tuple) or len(sharing[fields[k]]) > 1 or x is True and (form == "nj-1040" or k in ("yes", "no"))}
-        pages = pdfkit.fill(path, fields, {k: x for k, x in values.items() if k not in ours}, self.FULL_NAMES, self.WRITE)
+        ours = {k: x for k, x in values.items() if x is not True and (isinstance(fields[k], tuple) or len(sharing[fields[k]]) > 1)}
+        ovals = fields if form == "nj-1040" else ("yes", "no")
+        pages = pdfkit.fill(path, fields, {k: x for k, x in values.items() if k not in ours}, self.FULL_NAMES, self.WRITE, ovals)
         blanks = [list(pdfkit.widgets(p)) for p in PdfReader(str(path)).pages]
         lost = set(ours)
         for page, boxes in zip(pages, blanks):
@@ -614,12 +606,6 @@ class NewJersey(State):
             c = canvas.Canvas(buf, pagesize=(float(page.mediabox.width), float(page.mediabox.height)))
             for k, x in ours.items():
                 spot = fields[k]
-                if x is True:
-                    name, _, option = spot.rpartition("/")
-                    for r in (r for n, r, options, *_ in boxes if n == name and option in options):
-                        c.roundRect(r[0] + 1, r[1] + 1, r[2] - r[0] - 2, r[3] - r[1] - 2, (r[3] - r[1]) / 2 - 1, stroke=0, fill=1)
-                        lost.discard(k)
-                    continue
                 if isinstance(spot, tuple):
                     first = next((r for n, r, *_ in boxes if n == spot[0]), None)
                     row = sorted((r[0], n, r) for n, r, options, *_ in boxes if first and not options and abs(r[1] + r[3] - first[1] - first[3]) < 14 and r[0] >= first[0])

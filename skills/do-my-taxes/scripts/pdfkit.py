@@ -83,8 +83,9 @@ def draw_text(c, rect, text, maxlen, flags, right):
         c.drawString(x0 + 2, y, text)
 
 
-def fill(pdf_path, fields, values, full=False, write=amount):
-    """Print values onto a blank form and drop the interactive fields. Every value must land somewhere. write turns a number into text."""
+def fill(pdf_path, fields, values, full=False, write=amount, ovals=()):
+    """Print values onto a blank form and drop the interactive fields. Every value must land somewhere. write turns a number into text.
+    ovals has the keys of ovals to fill in, for forms that don't take an X."""
     todo, pages = {}, PdfReader(str(pdf_path)).pages
     names = {name for page in pages for name, *_ in widgets(page, full)}
     for key, value in values.items():
@@ -102,9 +103,12 @@ def fill(pdf_path, fields, values, full=False, write=amount):
             for key, state, value in todo.get(name, ()):
                 if state:
                     if any(s == state or s.startswith(state + " ") for s in states):
-                        x, y = (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
-                        c.setFont("Helvetica-Bold", 10)
-                        c.drawCentredString(x, y - 3.4, "X")
+                        if key in ovals:
+                            c.roundRect(rect[0] + 1, rect[1] + 1, rect[2] - rect[0] - 2, rect[3] - rect[1] - 2, (rect[3] - rect[1]) / 2 - 1, stroke=0, fill=1)
+                        else:
+                            x, y = (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
+                            c.setFont("Helvetica-Bold", 10)
+                            c.drawCentredString(x, y - 3.4, "X")
                         placed.add((name, key))
                 elif isinstance(value, list):  # a box ruled into rows, one item per row
                     step = (rect[3] - rect[1]) / len(value)

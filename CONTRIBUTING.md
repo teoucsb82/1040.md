@@ -31,6 +31,28 @@ Each state is one file in `scripts/states` that inherits from `State` in `base.p
 7. Compare every row of the printed tax table, and random returns against OpenTaxSolver if it does that state. When they differ, the state's instructions decide.
 8. Print packets that use every form, and look at every page. Tests can't tell when a number is in the wrong box.
 
+### What `base.py` already does
+
+Look here before writing a helper. The first ten states each wrote most of these again.
+
+| You need | Use |
+| --- | --- |
+| Tax withheld, for each person | `self.withheld(ret, fd)`, or `self.w2s(fd)` and `self.payers(ret, people)` for each form |
+| Other payments | `self.estimated(ret)`, `self.extension(q)`, `self.last_years_credit(q)` |
+| Interest from other states' bonds | `self.other_bonds(ret, why)`. Add up the exact amounts, then round |
+| US government interest | `self.government_interest(fd, q)` |
+| Taxable 1099-R money, checked against the federal return | `self.taxed_retirement(ret, F)` |
+| Use tax | `self.use_tax(q, income, table)` |
+| Pay from a state with an agreement | `SAME_TAX`, and `self.withheld_elsewhere(fd)` for the note |
+| An answer in dollars, by person, or as part of a total | `self.amount`, `self.by_person`, `part_of`. `self.people_in` is for answers by person that aren't dollars |
+| Stopping on something that isn't covered | `self.stop_on(q, other_credits="Why")` |
+| A percentage, or a row of a table | `percent`, `up_to` ("but not over"), `under` ("but less than") |
+| The line-by-line file | `line_sheets(LABELS, {form: amounts})` |
+| Ovals to fill in instead of an X | `pdfkit.fill(..., ovals=keys)` |
+| A link that doesn't end in the file's name | `"file"` beside its `url` in the data file |
+
+If two states need the same new thing, put it in `base.py`, with a test in `tests/test_state_base.py`.
+
 ### Numbers only
 
 North Carolina and Michigan encrypt their PDFs and don't allow changes. For a state like that the skill does all the math, and the packet lists what to type on each line of the state's own form. `nc.py` is the example.
@@ -66,4 +88,5 @@ What went wrong so far:
 - A booklet can say more than the law does. Oregon's denies the standard deduction to everyone without a green card, and the statute only names nonresidents. When a rule looks harsh, read the statute. If they disagree, stop and say so.
 - A form can ask for "actual size" printing or capital letters at the top of page 1. Put it on the mailing page.
 - `or` can't be a Python module name, so Oregon's file is `or_.py`. Indiana's needs the same.
+- Add amounts with their cents and round the total. Five states rounded each bond first, and came out $1 off.
 - A shared test may use your state as its example of one that isn't supported. Pick another.

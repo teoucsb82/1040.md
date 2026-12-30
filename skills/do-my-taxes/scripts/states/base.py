@@ -2,11 +2,47 @@
 from decimal import Decimal as D
 
 import pdfkit
-from common import SKILL, InputError, Unsupported, dollars, load, money
+from common import SKILL, InputError, Unsupported, dollars, flag, load, money
 from names import given, ssn, surname
 
 FEDERAL_COPY = "a copy of your federal return"
 SCHEDULE_A_COPY = "a copy of federal Schedule A"
+
+
+def percent(amount, rate):
+    """Rounded to dollars. rate is from a data file, like 4.25."""
+    return dollars(D(amount) * D(str(rate)) / 100)
+
+
+def up_to(rows, x, past_end):
+    """For a table of [top, value] that says "but not over": the first row x doesn't go over."""
+    return next((value for top, value in rows if x <= top), past_end)
+
+
+def under(rows, x, past_end):
+    """For a table of [top, value] that says "but less than": the first row x is below."""
+    return next((value for top, value in rows if x < top), past_end)
+
+
+def part_of(x, key, name, most, why):
+    """An exact amount that has to be answered and can't be more than the whole. name is what x is, like "interest #2"."""
+    if x.get(key) is None:
+        raise InputError(f"{name}: {key} is missing. {why} Enter 0 if none.")
+    n = money(x[key], f"{name} {key}")
+    if n > most:
+        raise InputError(f"{name}: {key} is more than the whole amount.")
+    return n
+
+
+def line_sheets(labels, values, always=None):
+    """The sheets compute() returns, from {form: {line: label}} and {form: {line: amount}}. Zeros are left out, apart from the lines in always: {form: lines}."""
+    out = {form: {k: (label, values[form][k]) for k, label in names.items() if values.get(form, {}).get(k) or k in (always or {}).get(form, ()) and k in values.get(form, {})} for form, names in labels.items()}
+    return {form: x for form, x in out.items() if x}
+
+
+def file_name(form):
+    """Of a form in the data file. Most links end in the file's name. When one doesn't, the data file has it as "file"."""
+    return form.get("file") or form["url"].rsplit("/", 1)[-1]
 
 
 class State:
@@ -71,6 +107,27 @@ class State:
             raise InputError(f"{self.KEY}.{key} is missing. {why} Enter 0 if none.")
         return dollars(money(x, f"{self.KEY}.{key}"))
 
+    def people_in(self, q, key, people, why):
+        """{person: answer}, for the people it applies to. {} means nobody."""
+        x = q.get(key)
+        if not isinstance(x, dict):
+            like = "" if "{" in why else ' like {"taxpayer": 400},'
+            raise InputError(f"{self.KEY}.{key} is missing. {why} Answer by person,{like} or {{}} if none.")
+        if set(x) - set(people):
+            raise InputError(f"{self.KEY}.{key} is by person: {' or '.join(people)}. {why}")
+        return x
+
+    def by_person(self, q, key, people, why, limit=None):
+        """{person: dollars}, up to a limit for each. Leaves out anyone with zero."""
+        out = {who: dollars(money(x, f"{self.KEY}.{key}")) for who, x in self.people_in(q, key, people, why).items()}
+        return {who: x if limit is None else min(x, limit) for who, x in out.items() if x}
+
+    def stop_on(self, q, **reasons):
+        """Yes or no answers that mean this skill can't do the return: stop_on(q, other_credits="They have a credit that ...")."""
+        for key, why in reasons.items():
+            if flag(q, key, self.KEY):
+                raise Unsupported(why)
+
     def w2s(self, fd):
         """[(W-2, wages here, tax here)]. Stops when another state taxed the pay."""
         out = []
@@ -99,6 +156,50 @@ class State:
                 out.append((kind, who, x.get("payer") or "", dollars(money(x.get(box))), held))
         return out
 
+    def withheld(self, ret, fd):
+        """{person: exact tax withheld for this state, on W-2s and 1099s}."""
+        out = dict.fromkeys(fd["people"], D(0))
+        for w, _, tax in self.w2s(fd):
+            out[w["owner"]] += tax
+        for _, who, _, _, tax in self.payers(ret, fd["people"]):
+            out[who] += tax
+        return out
+
+    def withheld_elsewhere(self, fd):
+        """[(employer, state)] for each state in SAME_TAX that took tax out of pay it doesn't tax. They have to file there to get it back."""
+        return list(dict.fromkeys((w["employer"], r["state"]) for w in fd["w2s"] for r in w.get("state") or [] if r.get("state") in self.SAME_TAX and money(r.get("tax"))))
+
+    def wages(self, fd, who):
+        """One person's exact federal wages."""
+        return sum((money(w["box1"]) for w in fd["w2s"] if w["owner"] == who), D(0))
+
+    def taxed_retirement(self, ret, F):
+        """[(1099-R, its name, dollars)] for each one the federal return taxes."""
+        out = []
+        for i, x in enumerate(ret["retirement_income"], 1):
+            moved = dollars(money(x.get("rolled_over"))) + dollars(money(x.get("charity_direct")))
+            taxed = 0 if str(x.get("code")).upper() in ("G", "Q") else dollars(money(x["box1"] if x["kind"] == "ira" else x["box2a"])) - moved
+            if taxed:
+                out.append((x, f"retirement_income #{i}", taxed))
+        if sum(taxed for *_, taxed in out) != F["4b"] + F["5b"]:
+            raise Unsupported(f"The 1099-Rs don't add up to the retirement income on the federal return, so {self.NAME}'s part can't be worked out.")
+        return out
+
+    def other_bonds(self, ret, why):
+        """[(entry, its name, exact amount this state taxes)] for tax-exempt interest. why says what's exempt here. Add them up before rounding."""
+        out = []
+        for i, x in enumerate(ret["tax_exempt_interest"], 1):
+            name, whole = f"tax_exempt_interest #{i}", money(x.get("amount"))
+            out.append((x, name, whole - part_of(x, f"{self.KEY}_exempt", name, whole, f"{why} {self.NAME} taxes the rest.")))
+        return out
+
+    def extension(self, q):
+        return dollars(money(q.get("extension_payment"), f"{self.KEY}.extension_payment"))
+
+    def last_years_credit(self, q, where=""):
+        """where can add the line of last year's form."""
+        return self.amount(q, "credit_from_last_year", f"It's the part of last year's {self.NAME} refund they left with the state for this year.{where and ' ' + where}")
+
     def estimated(self, ret):
         return dollars(money((ret.get("estimated_payments") or {}).get(self.KEY), f"estimated_payments.{self.KEY}"))
 
@@ -109,11 +210,10 @@ class State:
             raise InputError(f"{self.KEY}.use_tax is missing. It's tax on things bought without sales tax. Enter the amount, 0 if none, or \"table\" to use the state's estimate.")
         if x != "table":
             return dollars(money(x, f"{self.KEY}.use_tax"))
-        for top, tax in table["rows"]:
-            if income <= top:
-                return tax
-        tax = dollars(D(income) * D(table["percent_above"]) / 100)
-        return min(tax, table["most"]) if "most" in table else tax
+        tax = up_to(table["rows"], income, None)
+        if tax is None:
+            tax = min(percent(income, table["percent_above"]), table.get("most", D("Infinity")))
+        return tax
 
     def government_interest(self, fd, q):
         """Interest from US government debt, held directly or through a fund. States can't tax it."""
@@ -146,6 +246,10 @@ class State:
         at = next(i for i, x in enumerate(fd["w2s"]) if x is w)
         return f"{ids[at][:2]}-{ids[at][2:]}" if at < len(ids) and ids[at] else ""
 
+    def blank(self, folder, st, form):
+        """Where the downloaded form is."""
+        return folder / file_name(st["data"]["forms"][form])
+
     def fill(self, folder, st, form, values):
         """Fill one of the forms listed in the state's data file."""
-        return pdfkit.fill(folder / st["data"]["forms"][form]["url"].rsplit("/", 1)[-1], self.MAPS[form], values, self.FULL_NAMES, self.WRITE)
+        return pdfkit.fill(self.blank(folder, st, form), self.MAPS[form], values, self.FULL_NAMES, self.WRITE)

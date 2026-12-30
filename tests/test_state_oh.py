@@ -436,7 +436,7 @@ class Payments(Ohio):
         r["w2s"][0]["state"] = [{"state": "PA", "wages": 58000, "tax": 500}]
         x = everything(r)
         self.assertEqual(x["states"]["OH"]["L"]["14"], 0)
-        self.assertTrue(any("Pennsylvania" in n or "another state" in n for n in x["notes"]))
+        self.assertTrue(any("File with PA to get it back" in n for n in x["notes"]))
         r["w2s"][0]["state"] = [{"state": "NY", "wages": 58000, "tax": 500}]
         self.stops(r, "NY")
 

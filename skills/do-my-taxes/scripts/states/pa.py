@@ -2,12 +2,11 @@
 
 Pennsylvania doesn't start from federal income. It taxes each kind of income by its own rules, and a loss in one kind, or by one spouse, never lowers another.
 """
-from datetime import date
 from decimal import Decimal as D
 
 from common import InputError, Unsupported, dollars, flag, money
 from names import anyone_ssn, couple, full_name, provider_id
-from states.base import FEDERAL_COPY, State
+from states.base import FEDERAL_COPY, State, part_of
 
 KEY = "pennsylvania"
 JOB = {"owner", "employer", "duties", "union", "union_dues", "work_clothes", "work_clothes_what", "tools", "tools_what", "licenses", "licenses_what",
@@ -67,12 +66,12 @@ def interest_and_dividends(ret, fd, people):
         a.append((owner(x, f"interest #{i}", people), {"1": money(x.get("amount")), "7": money(x.get("us_treasury"))}))
     for i, x in enumerate(fd["dividends"], 1):
         name, all_of_it = f"dividends #{i}", money(x.get("ordinary"))
-        b.append((owner(x, name, people), {"1": all_of_it, "3": exempt(x, name, all_of_it, "It's the part of the ordinary dividends from US or Pennsylvania government bonds. The fund's yearly tax notice says how much."),
+        b.append((owner(x, name, people), {"1": all_of_it, "3": part_of(x, f"{KEY}_exempt", name, all_of_it, "It's the part of the ordinary dividends from US or Pennsylvania government bonds. The fund's yearly tax notice says how much."),
                                            "10": money(x.get("capital_gain_distributions"))}))
     for i, x in enumerate(ret.get("tax_exempt_interest") or [], 1):
         name, all_of_it = f"tax_exempt_interest #{i}", money(x.get("amount"))
         fund = flag(x, "from_fund", name)
-        part = exempt(x, name, all_of_it, "It's the part from Pennsylvania's own bonds, or its towns' and schools'. Pennsylvania taxes the rest.")
+        part = part_of(x, f"{KEY}_exempt", name, all_of_it, "It's the part from Pennsylvania's own bonds, or its towns' and schools'. Pennsylvania taxes the rest.")
         (b if fund else a).append((owner(x, name, people), {"7": all_of_it, "3": part} if fund else {"2": all_of_it, "6": part}))
     a += [(who, {"14": D(h["16"])}) for who, h in fd["hsa"].items() if h.get("16")]
     A, B = by_owner(a, people) if a else {}, by_owner(b, people) if b else {}
@@ -86,15 +85,6 @@ def interest_and_dividends(ret, fd, people):
         x["6"] = x.get("1", 0) - x["5"]
         x["12"] = x["6"] + x.get("7", 0) + x.get("10", 0)
     return A, B
-
-
-def exempt(x, name, most, why):
-    if x.get(f"{KEY}_exempt") is None:
-        raise InputError(f"{name}: {KEY}_exempt is missing. {why} Enter 0 if none.")
-    part = money(x[f"{KEY}_exempt"], f"{name} {KEY}_exempt")
-    if part > most:
-        raise InputError(f"{name}: {KEY}_exempt is more than the whole amount.")
-    return part
 
 
 def sales(ret, people, data):
@@ -455,10 +445,8 @@ class Pennsylvania(State):
 
     def compute(self, ret, fd, q, data, notes):
         people = fd["people"]
-        if flag(q, "special_income", KEY):
-            raise Unsupported("Pennsylvania has special rules for property bought before June 1, 1971, life insurance, commercial and charity annuities, and college savings spent on something else. This skill doesn't do those yet.")
-        if flag(q, "other_credits", KEY):
-            raise Unsupported("Pennsylvania's credit for tax paid to another state and its Schedule OC credits aren't supported.")
+        self.stop_on(q, special_income="Pennsylvania has special rules for property bought before June 1, 1971, life insurance, commercial and charity annuities, and college savings spent on something else. This skill doesn't do those yet.",
+                     other_credits="Pennsylvania's credit for tax paid to another state and its Schedule OC credits aren't supported.")
         district = q.get("school_district")
         if not isinstance(district, dict) or not district.get("name") or not (str(district.get("code") or "").isdigit() and len(str(district["code"])) == 5):
             raise InputError(f"{KEY}.school_district needs the name and 5-digit code of the district where they lived on December 31: {{\"name\": \"Carlisle Area\", \"code\": \"21110\"}}. The PA-40 instructions list them by county.")
@@ -537,8 +525,8 @@ class Pennsylvania(State):
 
         # Payments and credits
         held += sum(x[-1] for x in self.payers({k: [dict(x, owner="taxpayer") for x in ret.get(k) or []] for k in ("interest", "dividends", "retirement_income", "unemployment", "ssa_1099")}, people))
-        L["13"], L["14"] = dollars(held), self.amount(q, "credit_from_last_year", "It's any of last year's Pennsylvania refund they left as a credit.")
-        L["15"], L["16"] = self.estimated(ret), dollars(money(q.get("extension_payment"), f"{KEY}.extension_payment"))
+        L["13"], L["14"] = dollars(held), self.last_years_credit(q)
+        L["15"], L["16"] = self.estimated(ret), self.extension(q)
         L["18"] = L["14"] + L["15"] + L["16"]
         F = forgiveness(ret, fd, q, L, sum(x.get("9", 0) for x in A.values()) + sum(x["3"] for x in B.values()), sum(dollars(money(x)) for x in military.values()), data)
         K = child_care(fd, L["9"], data)

@@ -2,6 +2,8 @@
 
 What the skill can't do yet, in the order I plan to build it. There are no dates, because the IRS and the states set some of them. If a missing item stops your return, [open an issue](https://github.com/teoucsb82/1040.md/issues) and say which one. That can move it up.
 
+**Version 1.0** is personal returns in every state, plus LLCs and small C corporations: parts 1 to 6 below. **Version 2.0** adds S corporations and business returns in every state. Both follow lists of IRS and state forms, and every rule comes from a government source.
+
 ## 1. Tax year 2026, ready to file
 
 - The last federal forms, once the IRS posts them: Schedule A, Schedule 3-A, Forms 8949 and 8995, and the Form 1040 instructions
@@ -14,6 +16,11 @@ This one goes first whenever the forms come out.
 - Retirement money that needs Form 5329 or Form 8606: exceptions to the early withdrawal tax, Roth conversions and nondeductible IRA contributions
 - Self-employed health insurance and retirement plans
 - Marketplace policies shared between two families, or for people who married during the year
+- Married filing separately
+- Incomes over $500,000, and the alternative minimum tax
+- Home sales and rental income
+- K-1 income, gambling and other income
+- Home energy and clean vehicle credits
 
 ## 3. More states
 
@@ -22,32 +29,50 @@ Personal returns, in waves. After each wave, the shared parts get rebuilt from w
 1. ~~New York and Illinois~~ Done, in 0.12.0
 2. ~~Move California onto the base the other two share~~ Done
 3. ~~Pennsylvania, Ohio, New Jersey, Virginia and Oregon~~ Done, in 0.13.0
-4. ~~North Carolina and Michigan, as numbers to copy, because both lock their forms~~ Done, in 0.14.0. Next, rebuild the shared parts from what these states taught us
+4. ~~North Carolina and Michigan, as numbers to copy, because both lock their forms~~ Done, in 0.14.0. The shared parts were rebuilt from all ten states in 0.14.1
 5. Massachusetts, Colorado, Maryland, Georgia, Minnesota, Arizona, Connecticut, Utah, Wisconsin and Indiana, then another update
 6. District of Columbia, New Hampshire, South Carolina, Kansas, Hawaii, Vermont, Rhode Island, Alabama, Maine and Nebraska, then another update
 7. Montana, Iowa, Kentucky, Louisiana, Delaware, Idaho, New Mexico, Arkansas, North Dakota, Mississippi and West Virginia, then Oklahoma and Missouri
 
 The order goes by population and by the share of adults with a college degree, counted equally ([2025 population](https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/) and [2024 education](https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/1YRData/) from the Census Bureau). Texas, Florida, Washington and the other states without a tax on wages don't need a return for them.
 
-A state only ships after its printed tax tables or worked examples match. Part-year residents, people with income in two states, and amended state returns aren't covered anywhere yet. California also still needs its earned income credit (CalEITC).
+A state only ships after its printed tax tables or worked examples match. Once the states are in, these come next, in every one of them:
+
+- Part-year residents, and people with income in two states
+- Amended state returns
+- City and school district returns, such as Detroit's and Ohio's
+- California's earned income credit (CalEITC)
 
 Want yours sooner? [Open an issue](https://github.com/teoucsb82/1040.md/issues/new/choose) and ask for it.
 
-## 4. Businesses
+## 4. Small businesses
 
 - LLCs: one owner first, then several owners (Form 1065 and K-1s), and California Form 568
-- Bigger C corporations: a balance sheet (Schedules L, M-1 and M-2), equipment, and income from several states
+- Bigger C corporations: a balance sheet (Schedules L, M-1 and M-2) and equipment
 - 2026 corporate returns, once the forms are out
 
 ## 5. Less common situations
 
-- Home sales and rental income
 - Equipment depreciation, actual car expenses, and businesses with employees
-- Alternative minimum tax
-- K-1 income, gambling and other income
 - Household employees
 - Foreign accounts and foreign income
+- IRS identity PINs
 - Amending years before 2025
+
+## 6. Before it's called 1.0
+
+- 2026 returns filed with the final forms
+- Real returns mailed and accepted, federal and state
+- A review by a tax professional
+- The TurboTax file imported into TurboTax itself
+
+Nice to have by then: one command that says what's still missing before you start, a script for the yearly update, and advice on next year's estimated payments and W-4.
+
+## 7. Version 2.0
+
+- S corporations (Form 1120-S)
+- Business returns in every state. Today it's only California, plus Delaware's franchise tax
+- C corporations with income from several states
 
 ## Not planned
 

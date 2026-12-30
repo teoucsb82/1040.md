@@ -7,7 +7,7 @@ from pypdf import PdfReader
 import pdfkit
 from common import InputError, Unsupported, by_status, dollars, flag, money
 from names import anyone_ssn, provider_id, ssn, surname
-from states.base import State
+from states.base import State, line_sheets, percent, under
 
 KEY = "oregon"
 LABELS = {
@@ -79,15 +79,6 @@ def relationship(text, name):
     return code
 
 
-def percent(amount, rate):
-    return dollars(D(amount) * D(str(rate)) / 100)
-
-
-def limit(rows, amount):
-    """Tables that say "at least" and "but less than": the value in the first row the amount is under, or 0 past the end."""
-    return next((value for under, value in rows if amount < under), 0)
-
-
 def tax(income, status, data):
     """The printed table under $50,000, which works out the tax at the middle of each row. The rate charts from there."""
     table = data["tax_table"]
@@ -105,7 +96,7 @@ def tax(income, status, data):
 def federal_tax(F, s2, premium_credit, status, data):
     """The federal tax liability subtraction worksheet. The earned income credit doesn't lower it, and self-employment and Medicare taxes don't count."""
     before = max(0, F["22"] - s2.get("1a", 0)) + s2.get("8", 0) + s2.get("17c", 0)
-    return min(max(0, before - F["29"] - premium_credit), limit(by_status(data["federal_tax"], status), F["11a"]))
+    return min(max(0, before - F["29"] - premium_credit), under(by_status(data["federal_tax"], status), F["11a"], 0))
 
 
 def standard_deduction(status, boxes, earned, data):
@@ -129,7 +120,7 @@ def itemized(sa, agi, other_tax, credited_gifts, data):
 
 def older_medical(own, A, agi, status, data):
     """The special Oregon medical subtraction. A is Schedule OR-A, if medical costs are on it. Then only the part under its income floor counts."""
-    most, total = limit(by_status(data["medical_subtraction"], status), agi), 0
+    most, total = under(by_status(data["medical_subtraction"], status), agi, 0), 0
     for paid in own.values():
         if A:
             paid = dollars((D(paid) / A["1"]).quantize(D("0.001"), ROUND_HALF_UP) * min(A["1"], A["3"]))
@@ -179,56 +170,11 @@ def care_percent(size, agi, age, data):
     return next((p for n, p in zip(r["rows"], column) if agi <= n * step), 0)
 
 
-def by_person(q, key, people, why):
-    """{person: answer}. {} means nobody."""
-    x = q.get(key)
-    if not isinstance(x, dict) or set(x) - set(people):
-        raise InputError(f"{KEY}.{key} is missing, or has a name other than {' or '.join(people)}. {why} Use {{}} if none.")
-    return x
-
-
 def names_of(q, key, choices, why):
     x = q.get(key)
     if not isinstance(x, list) or set(x) - set(choices):
         raise InputError(f"{KEY}.{key} is missing, or has a name that isn't one of these: {', '.join(choices) or 'nobody'}. {why} Use [] if none.")
     return x
-
-
-def retirement(ret, F):
-    """({person: what the federal return taxes}, {code: {person: subtraction}})."""
-    taxed, off = {}, {"307": {}, "330": {}}
-    for i, x in enumerate(ret["retirement_income"], 1):
-        name, moved = f"retirement_income #{i}", dollars(money(x.get("rolled_over"))) + dollars(money(x.get("charity_direct")))
-        part = 0 if str(x.get("code")).upper() in ("G", "Q") else dollars(money(x["box1"] if x["kind"] == "ira" else x["box2a"])) - moved
-        if not part:
-            continue
-        who, kind = x["owner"], x.get("oregon_kind")
-        taxed[who] = taxed.get(who, 0) + part
-        if kind not in ("federal", "railroad", "other"):
-            raise InputError(f"{name}: oregon_kind is missing. Say what it is: federal for a US government or military pension, or a Thrift Savings Plan paid to someone who has retired, railroad for railroad retirement, or other.")
-        if kind == "federal":
-            before, months = x.get("months_before_october_1991"), x.get("months")
-            if type(before) is not int or type(months) is not int or not 0 <= before <= months or not months:
-                raise InputError(f"{name}: Oregon doesn't tax the part of a federal pension earned before October 1991. Give months_before_october_1991 and months, the total months of service. Points work too.")
-            off["307"][who] = off["307"].get(who, 0) + dollars(part * (D(before) / months).quantize(D("0.001"), ROUND_HALF_UP))
-        elif kind == "railroad":
-            off["330"][who] = off["330"].get(who, 0) + part
-    if sum(taxed.values()) != F["4b"] + F["5b"]:
-        raise Unsupported("The 1099-Rs don't add up to the retirement income on the federal return, so Oregon's part can't be worked out.")
-    return taxed, off
-
-
-def military_pay(q, fd, data):
-    why = "Pay in W-2 box 1 from the armed forces, like {\"taxpayer\": {\"away\": 8000, \"other\": 2500}}."
-    total = 0
-    for who, x in by_person(q, "military_pay", fd["people"], why).items():
-        if not isinstance(x, dict) or set(x) != {"away", "other"}:
-            raise InputError(f"{KEY}.military_pay needs away and other for the {who}. {why}")
-        away, other = (dollars(money(x[k], f"{KEY}.military_pay")) for k in ("away", "other"))
-        if away + other > dollars(sum((money(w["box1"]) for w in fd["w2s"] if w["owner"] == who), D(0))):
-            raise InputError(f"{KEY}.military_pay is more than the {who}'s wages.")
-        total += away + min(other, data["other_military_pay"])
-    return total
 
 
 class Oregon(State):
@@ -237,22 +183,42 @@ class Oregon(State):
     WANTS_EMPLOYER_IDS = False
     OPTIONAL = ("extension_payment", "refund_from_oregon", "older_medical", "household_income", "care", "transit_district", "metro_or_multnomah", "new_ssn", "extension_filed")
 
+    def retirement(self, ret, F):
+        """({person: what the federal return taxes}, {code: {person: subtraction}})."""
+        taxed, off = {}, {"307": {}, "330": {}}
+        for x, name, part in self.taxed_retirement(ret, F):
+            who, kind = x["owner"], x.get("oregon_kind")
+            taxed[who] = taxed.get(who, 0) + part
+            if kind not in ("federal", "railroad", "other"):
+                raise InputError(f"{name}: oregon_kind is missing. Say what it is: federal for a US government or military pension, or a Thrift Savings Plan paid to someone who has retired, railroad for railroad retirement, or other.")
+            if kind == "federal":
+                before, months = x.get("months_before_october_1991"), x.get("months")
+                if type(before) is not int or type(months) is not int or not 0 <= before <= months or not months:
+                    raise InputError(f"{name}: Oregon doesn't tax the part of a federal pension earned before October 1991. Give months_before_october_1991 and months, the total months of service. Points work too.")
+                off["307"][who] = off["307"].get(who, 0) + dollars(part * (D(before) / months).quantize(D("0.001"), ROUND_HALF_UP))
+            elif kind == "railroad":
+                off["330"][who] = off["330"].get(who, 0) + part
+        return taxed, off
+
+    def military_pay(self, q, fd, data):
+        why = "Pay in W-2 box 1 from the armed forces, like {\"taxpayer\": {\"away\": 8000, \"other\": 2500}}."
+        total = 0
+        for who, x in self.people_in(q, "military_pay", fd["people"], why).items():
+            if not isinstance(x, dict) or set(x) != {"away", "other"}:
+                raise InputError(f"{KEY}.military_pay needs away and other for the {who}. {why}")
+            away, other = (dollars(money(x[k], f"{KEY}.military_pay")) for k in ("away", "other"))
+            if away + other > dollars(self.wages(fd, who)):
+                raise InputError(f"{KEY}.military_pay is more than the {who}'s wages.")
+            total += away + min(other, data["other_military_pay"])
+        return total
+
     def codes(self, ret, fd, q, data, notes):
         """({code: additions}, {code: subtractions}, {person: retirement income Oregon taxes}). The older people's medical subtraction depends on the deduction, so it isn't here."""
         F, s1a = fd["f1040"], fd["s1a"] or {}
-        if flag(q, "other_adjustments", KEY):
-            raise Unsupported("Something they have needs a line of Oregon's Schedule OR-ASC that this skill doesn't do yet.")
-        bonds = 0
-        for i, x in enumerate(ret["tax_exempt_interest"], 1):
-            name, whole = f"tax_exempt_interest #{i}", dollars(money(x.get("amount")))
-            if x.get("oregon_exempt") is None:
-                raise InputError(f"{name}: oregon_exempt is missing. It's the part from Oregon and its cities, counties and districts, or from Puerto Rico, Guam or another US territory. Oregon taxes the rest. Enter 0 if none.")
-            part = dollars(money(x["oregon_exempt"], f"{name} oregon_exempt"))
-            if part > whole:
-                raise InputError(f"{name}: oregon_exempt is more than the whole amount.")
-            bonds += whole - part
-        taxed, off = retirement(ret, F)
-        subtract = {"307": sum(off["307"].values()), "315": self.government_interest(fd, q), "319": military_pay(q, fd, data), "330": sum(off["330"].values()), "390": s1a.get("13", 0), "391": s1a.get("21", 0), "392": s1a.get("30", 0)}
+        self.stop_on(q, other_adjustments="Something they have needs a line of Oregon's Schedule OR-ASC that this skill doesn't do yet.")
+        bonds = dollars(sum(taxed for _, _, taxed in self.other_bonds(ret, "It's the part from Oregon and its cities, counties and districts, or from Puerto Rico, Guam or another US territory.")))
+        taxed, off = self.retirement(ret, F)
+        subtract = {"307": sum(off["307"].values()), "315": self.government_interest(fd, q), "319": self.military_pay(q, fd, data), "330": sum(off["330"].values()), "390": s1a.get("13", 0), "391": s1a.get("21", 0), "392": s1a.get("30", 0)}
         if s1a.get("37"):
             notes.append("The federal deduction for people 65 or older doesn't lower Oregon income. Oregon gives its own larger standard deduction instead.")
         return {"158": bonds}, subtract, {who: x - off["307"].get(who, 0) - off["330"].get(who, 0) for who, x in taxed.items()}
@@ -276,9 +242,9 @@ class Oregon(State):
         r, people = data["medical_subtraction"], fd["people"]
         old = [who for who, p in people.items() if fd["data"]["year"] - p["_born"].year >= r["age"]]
         x = q.get("older_medical")
-        if x is None and (not old or not limit(by_status(r, fd["status"]), fd["f1040"]["11a"])):
+        if x is None and (not old or not under(by_status(r, fd["status"]), fd["f1040"]["11a"], 0)):
             return {}
-        x = by_person(q, "older_medical", old, f"It's what each person who was {r['age']} or older paid for their own medical and dental care and insurance, like {{\"taxpayer\": 1600}}. Leave out anyone younger.")
+        x = self.people_in(q, "older_medical", old, f"It's what each person who was {r['age']} or older paid for their own medical and dental care and insurance, like {{\"taxpayer\": 1600}}. Leave out anyone younger.")
         own = {who: dollars(money(v, f"{KEY}.older_medical")) for who, v in x.items()}
         if fd["sa"]["1"] and sum(own.values()) > fd["sa"]["1"]:
             raise InputError(f"{KEY}.older_medical is more than itemized_deductions.medical_expenses, which should have everyone's medical costs.")
@@ -364,8 +330,7 @@ class Oregon(State):
     def compute(self, ret, fd, q, data, notes):
         F, people, deps, status, s1, year = fd["f1040"], fd["people"], fd["deps"], fd["status"], fd["s1"] or {}, ret["tax_year"]
         agi, sa = F["11a"], fd["sa"]
-        if flag(q, "other_credits", KEY):
-            raise Unsupported("They have an Oregon credit that this skill doesn't do yet.")
+        self.stop_on(q, other_credits="They have an Oregon credit that this skill doesn't do yet.")
         if flag(q, "noncitizen_without_green_card", KEY):
             raise Unsupported("Oregon's booklet gives no standard deduction, and no joint return, to someone who isn't a US citizen or permanent resident. The law (ORS 316.695) only says that about a \"nonresident noncitizen\", which may not mean "
                               "someone living here on a work visa. It can change the tax a lot, so ask the Oregon Department of Revenue first, at 503-378-4988.")
@@ -416,8 +381,8 @@ class Oregon(State):
         if not q["kicker"]:
             notes.append(f"No kicker is claimed. It's {data['kicker_percent']}% of last year's Oregon tax, for anyone who filed a {year - 1} Oregon return and had tax before credits. If they still have to file for {year - 1}, do that first.")
         L["33"] = dollars(sum((t for _, _, t in self.w2s(fd)), D(0)) + sum((x[4] for x in self.payers(ret, people)), D(0)))
-        L["34"] = self.amount(q, "credit_from_last_year", "It's the part of last year's Oregon refund they left for this year.")
-        L["35"] = self.estimated(ret) + dollars(money(q.get("extension_payment"), f"{KEY}.extension_payment"))
+        L["34"] = self.last_years_credit(q)
+        L["35"] = self.estimated(ret) + self.extension(q)
         x = data["eic_percent"]
         L["37"] = percent(F["27a"], x["young" if any(year - d["_born"].year < x["under_age"] for d in deps) else "other"])
         x = data["kids"]
@@ -439,9 +404,9 @@ class Oregon(State):
         C = {letter: [(code, x) for code, x in sorted(rows.items()) if x] for letter, rows in (("A", add), ("B", subtract), ("D", standard_credits), ("F", refundable))}
         cover = [("Income after subtractions (line 15)", L["15"]), ("Oregon taxable income (line 19)", L["19"]), ("Tax (line 20)", L["20"]), ("Tax after credits (line 31)", L["31"])]
         cover += [(name, x) for name, x in (("Kicker (line 32)", L["32"]), ("Oregon tax withheld (line 33)", L["33"]), ("Other payments (lines 34 and 35)", L["34"] + L["35"]), ("Refundable credits (lines 37 to 39)", L["37"] + L["38"] + L["39"])) if x]
-        sheets = {form: {k: (name, x[k]) for k, name in LABELS[form].items() if x.get(k)} for form, x in (("Form OR-40", L), ("Schedule OR-A", A if itemize else {}), ("Schedule OR-WFHDC", W or {}))}
-        sheets["Schedule OR-ASC"] = {f"code {code}": (CODES[code], x) for rows in C.values() for code, x in rows}
-        return {"refund": L["47"], "owed": L["46"], "cover": cover, "sheets": {k: x for k, x in sheets.items() if x}, "L": L, "A": A if itemize else None, "C": C, "W": W, "E": E, "boxes": boxes}
+        pages = line_sheets(LABELS, {"Form OR-40": L, "Schedule OR-A": A if itemize else {}, "Schedule OR-WFHDC": W or {}})
+        pages["Schedule OR-ASC"] = {f"code {code}": (CODES[code], x) for rows in C.values() for code, x in rows}
+        return {"refund": L["47"], "owed": L["46"], "cover": cover, "sheets": {k: x for k, x in pages.items() if x}, "L": L, "A": A if itemize else None, "C": C, "W": W, "E": E, "boxes": boxes}
 
     def retirement_credit(self, ret, fd, q, pensions, data):
         """Schedule OR-ASC code 811. Household income includes money that isn't on a return, so it's only asked for when the rest could qualify."""
@@ -457,13 +422,13 @@ class Oregon(State):
     def warnings(self, fd, q, L, data, notes):
         """Other Oregon taxes with forms of their own."""
         people, r = fd["people"], data["transit"]
-        for who, wages in by_person(q, "wages_without_transit_tax", people, "It's W-2 pay from an employer outside Oregon that didn't take out the statewide transit tax, by person, like {\"taxpayer\": 30000}.").items():
+        for who, wages in self.people_in(q, "wages_without_transit_tax", people, "It's W-2 pay from an employer outside Oregon that didn't take out the statewide transit tax, by person, like {\"taxpayer\": 30000}.").items():
             wages = dollars(money(wages, f"{KEY}.wages_without_transit_tax"))
             if wages:
                 notes.append(f"The {who} owes about ${percent(wages, r['statewide_percent']):,} of Oregon statewide transit tax on ${wages:,} of pay. File Form OR-STI by the same due date, online at oregon.gov/dor or by mail. It isn't in this packet.")
         earners = {who: se["3"] for who, se in fd["se"].items() if se["3"] > r["earnings_over"]}
         if earners:
-            places = by_person(q, "transit_district", people, "Did they do business in the TriMet district (the Portland area) or the Lane Transit District (Eugene and Springfield)? Use {\"taxpayer\": \"TriMet\"} or \"Lane\".")
+            places = self.people_in(q, "transit_district", people, "Did they do business in the TriMet district (the Portland area) or the Lane Transit District (Eugene and Springfield)? Use {\"taxpayer\": \"TriMet\"} or \"Lane\".")
             if set(places.values()) - {"TriMet", "Lane"}:
                 raise InputError(f"{KEY}.transit_district has to be \"TriMet\" or \"Lane\" for each person. Leave out anyone who did no business in either.")
             for who, place in places.items():
@@ -558,7 +523,7 @@ class Oregon(State):
 
     def fill(self, folder, st, form, values):
         """Capital letters, and numbers at the right end of the digit boxes. The commas, dashes and slashes are printed in between, so each takes a space."""
-        path, fields, text = folder / st["data"]["forms"][form]["url"].rsplit("/", 1)[-1], self.MAPS[form], {}
+        path, fields, text = self.blank(folder, st, form), self.MAPS[form], {}
         size = {name: int(most) for page in PdfReader(str(path)).pages for name, _, _, most, flags in pdfkit.widgets(page) if flags & pdfkit.COMB and most}
         for k, x in values.items():
             if x is None or isinstance(x, bool):

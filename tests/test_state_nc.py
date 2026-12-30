@@ -14,6 +14,7 @@ from pypdf import PdfReader  # noqa: E402
 import engine  # noqa: E402
 import packet  # noqa: E402
 import prepare  # noqa: E402
+from states import STATES  # noqa: E402
 
 EXAMPLE = json.loads((ROOT / "examples/states/nc.json").read_text())
 
@@ -42,20 +43,19 @@ def run(r):
 class Rules(unittest.TestCase):
     def test_child_deduction_table(self):
         """Every row of the table on page 13, at both of its ends."""
-        from states.nc import per_child
+        from states.base import up_to
         for status, tops in (("mfj", (40000, 60000, 80000, 100000, 120000, 140000)), ("qss", (40000, 60000, 80000, 100000, 120000, 140000)), ("hoh", (30000, 45000, 60000, 75000, 90000, 105000)),
                              ("single", (20000, 30000, 40000, 50000, 60000, 70000))):
             for i, top in enumerate(tops):
                 each = 3000 - 500 * i
-                self.assertEqual(per_child(top, status, data()), each, (status, top))
-                self.assertEqual(per_child(top + 1, status, data()), each - 500, (status, top + 1))
-        self.assertEqual(per_child(-500, "single", data()), 3000)
+                self.assertEqual(up_to(data()["child_deduction"][status], top, 0), each, (status, top))
+                self.assertEqual(up_to(data()["child_deduction"][status], top + 1, 0), each - 500, (status, top + 1))
+        self.assertEqual(up_to(data()["child_deduction"]["single"], -500, 0), 3000)
 
     def test_use_tax_table(self):
         """The printed rows run from "at least" to "less than", so 2,200 is the start of the second one. 45,200 x .000675 = 30.51."""
-        from states.nc import use_tax_estimate
         for income, tax in ((-900, 1), (0, 1), (2199, 1), (2200, 2), (15599, 10), (15600, 11), (30399, 20), (30400, 21), (45199, 30), (45200, 31), (100000, 68)):
-            self.assertEqual(use_tax_estimate(income, data()), tax, income)
+            self.assertEqual(STATES["NC"].use_tax({"use_tax": "table"}, income, data()["use_tax"]), tax, income)
 
     def test_use_tax_by_county(self):
         """$1,000 of purchases: 7.5% in Durham, 7.25% in Wake, 7% in Buncombe, 6.75% in Guilford. Tax paid elsewhere comes off, but not below zero."""

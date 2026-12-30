@@ -1,18 +1,16 @@
 """Virginia, full-year residents: Form 760 with Schedule ADJ, Schedule ADJS and Virginia Schedule A."""
 from datetime import date
 from decimal import Decimal as D, ROUND_HALF_UP
-from io import BytesIO
 from itertools import product
 from xml.sax.saxutils import escape
 
 from pypdf import PdfReader
-from reportlab.pdfgen import canvas
 from reportlab.platypus import Spacer
 
 import pdfkit
 from common import InputError, Unsupported, by_status, dollars, flag, money
 from names import couple, full_name, ssn, surname
-from states.base import State
+from states.base import State, line_sheets
 
 KEY = "virginia"
 OTHER_DEDUCTIONS = ("foster_children", "bone_marrow_fee", "teacher_courses", "long_term_care_premiums", "school_construction_gifts", "energy_sales_tax", "organ_donor_costs", "older_worker_premiums")
@@ -140,16 +138,6 @@ def itemized(sa, agi, status, data):
     return A
 
 
-def by_person(q, key, people, why):
-    """{person: dollars} from an answer like {"taxpayer": 400}. {} means nobody."""
-    x = q.get(key)
-    if not isinstance(x, dict):
-        raise InputError(f"{KEY}.{key} is missing. {why} Use {{\"taxpayer\": 400}}, or {{}} if none.")
-    if set(x) - set(people):
-        raise InputError(f"{KEY}.{key} is by person: {' or '.join(people)}.")
-    return {who: dollars(money(v, f"{KEY}.{key}")) for who, v in x.items() if money(v, f"{KEY}.{key}")}
-
-
 def savings(q, key, kind, limit, people, year, no_limit_age, notes):
     """What went into each account, up to a limit for each one until its owner is 70. The rest carries over."""
     asked, total, left = q.get(key), 0, []
@@ -167,30 +155,6 @@ def savings(q, key, kind, limit, people, year, no_limit_age, notes):
     if left:
         notes.append(f"Virginia takes off up to ${limit:,} a year for each {kind}. Left for next year's Virginia return: {', '.join(left)}.")
     return total
-
-
-def retirement(ret, F):
-    """({code: {person: subtraction}}, {person: what the federal return taxes})."""
-    out, taxed = {"22": {}, "60": {}}, {}
-    for i, x in enumerate(ret["retirement_income"], 1):
-        name, moved = f"retirement_income #{i}", dollars(money(x.get("rolled_over"))) + dollars(money(x.get("charity_direct")))
-        part = 0 if str(x.get("code")).upper() in ("G", "Q") else dollars(money(x["box1"] if x["kind"] == "ira" else x["box2a"])) - moved
-        if not part:
-            continue
-        taxed[x["owner"]] = taxed.get(x["owner"], 0) + part
-        kind = x.get("virginia_kind")
-        if kind not in ("military", "railroad", "other"):
-            raise InputError(f"{name}: virginia_kind is missing. Say what it is: military for retired pay or a survivor benefit from the US Armed Forces, railroad for railroad retirement, or other.")
-        if kind == "military" and x.get("military_part") is not None:
-            whole, part = part, dollars(money(x["military_part"], f"{name} military_part"))
-            if part > whole:
-                raise InputError(f"{name}: military_part is more than the ${whole:,} that's taxed.")
-        if kind != "other":
-            code = out["60" if kind == "military" else "22"]
-            code[x["owner"]] = code.get(x["owner"], 0) + part
-    if sum(taxed.values()) != F["4b"] + F["5b"]:
-        raise Unsupported("The 1099-Rs don't add up to the retirement income on the federal return, so Virginia's part can't be worked out.")
-    return out, taxed
 
 
 class Shares:
@@ -273,29 +237,39 @@ class Virginia(State):
     MAPS = MAPS
     OPTIONAL = ("extension_payment", "dependents_income", "dependents_took_other_breaks", "charity_miles", "loss_carryover_owner", "student_loan_owner", "us_government_dividends_spouse")
 
+    def retirement(self, ret, F):
+        """({code: {person: subtraction}}, {person: what the federal return taxes})."""
+        out, taxed = {"22": {}, "60": {}}, {}
+        for x, name, part in self.taxed_retirement(ret, F):
+            taxed[x["owner"]] = taxed.get(x["owner"], 0) + part
+            kind = x.get("virginia_kind")
+            if kind not in ("military", "railroad", "other"):
+                raise InputError(f"{name}: virginia_kind is missing. Say what it is: military for retired pay or a survivor benefit from the US Armed Forces, railroad for railroad retirement, or other.")
+            if kind == "military" and x.get("military_part") is not None:
+                whole, part = part, dollars(money(x["military_part"], f"{name} military_part"))
+                if part > whole:
+                    raise InputError(f"{name}: military_part is more than the ${whole:,} that's taxed.")
+            if kind != "other":
+                code = out["60" if kind == "military" else "22"]
+                code[x["owner"]] = code.get(x["owner"], 0) + part
+        return out, taxed
+
     def adjustments(self, ret, fd, q, data):
         """Additions and subtractions, by person. joint means it doesn't matter whose, or half each."""
         F, people = fd["f1040"], fd["people"]
-        if flag(q, "other_adjustments", KEY):
-            raise Unsupported("Something they have needs a line of Virginia's Schedule ADJ that this skill doesn't do yet.")
+        self.stop_on(q, other_adjustments="Something they have needs a line of Virginia's Schedule ADJ that this skill doesn't do yet.")
         bonds = Shares()
-        for i, x in enumerate(ret["tax_exempt_interest"], 1):
-            name, whole = f"tax_exempt_interest #{i}", dollars(money(x.get("amount")))
-            if x.get("virginia_exempt") is None:
-                raise InputError(f"{name}: virginia_exempt is missing. It's the part from Virginia and its counties and cities, or from Puerto Rico, Guam or the Virgin Islands. Virginia taxes the rest. Enter 0 if none.")
-            part = dollars(money(x["virginia_exempt"], f"{name} virginia_exempt"))
-            if part > whole:
-                raise InputError(f"{name}: virginia_exempt is more than the whole amount.")
-            bonds.add(x.get("owner") if "spouse" in people else "taxpayer", whole - part, name)
-        subtract, taxed = retirement(ret, F)
+        for x, name, amount in self.other_bonds(ret, "It's the part from Virginia and its counties and cities, or from Puerto Rico, Guam or the Virgin Islands."):
+            bonds.add(x.get("owner") if "spouse" in people else "taxpayer", amount, name)
+        subtract, taxed = self.retirement(ret, F)
         subtract["60"] = {who: min(x, data["military_benefits_limit"]) for who, x in subtract["60"].items()}
 
-        pay = {who: sum((money(w["box1"]) for w in fd["w2s"] if w["owner"] == who), D(0)) for who in people}
+        pay = {who: self.wages(fd, who) for who in people}
         salary = {who: sum((max(money(w["box1"]), money(w["box5"])) for w in fd["w2s"] if w["owner"] == who), D(0)) for who in people}
-        disability = by_person(q, "disability_pay", people, "Pay in W-2 box 1 because they're permanently and totally disabled.")
-        guard = by_person(q, "national_guard_pay", people, "W-2 pay from the Virginia National Guard, for up to 39 days, at rank O6 or below.")
-        basic = by_person(q, "military_basic_pay", people, "Basic pay for more than 90 days in a row on active duty.")
-        government = by_person(q, "government_salary", people, f"Pay from a federal or state job, if all their jobs together paid ${data['government_salary']:,} or less.")
+        disability = self.by_person(q, "disability_pay", people, "Pay in W-2 box 1 because they're permanently and totally disabled.")
+        guard = self.by_person(q, "national_guard_pay", people, "W-2 pay from the Virginia National Guard, for up to 39 days, at rank O6 or below.")
+        basic = self.by_person(q, "military_basic_pay", people, "Basic pay for more than 90 days in a row on active duty.")
+        government = self.by_person(q, "government_salary", people, f"Pay from a federal or state job, if all their jobs together paid ${data['government_salary']:,} or less.")
         for who in people:
             if sum(x.get(who, 0) for x in (disability, guard, basic, government)) > dollars(pay[who]):
                 raise InputError(f"{KEY}: disability_pay, national_guard_pay, military_basic_pay and government_salary add up to more than the {who}'s wages. The same pay only counts once.")
@@ -353,8 +327,7 @@ class Virginia(State):
             raise InputError(f"{KEY}.locality must be the three-digit code, in quotes, of the city or county where they lived on January 1, {ret['tax_year'] + 1}, like \"760\" for Richmond City. data/{ret['tax_year']}/{KEY}.json lists them.")
         for key in ("filed_last_year", "name_or_status_changed", "address_changed"):
             flag(q, key, KEY)
-        if flag(q, "other_credits", KEY):
-            raise Unsupported("They have a Virginia credit that this skill doesn't do yet.")
+        self.stop_on(q, other_credits="They have a Virginia credit that this skill doesn't do yet.")
         bonds, subtract, taxed, disability, service = self.adjustments(ret, fd, q, data)
         us, idle = self.government_interest(fd, q), s1.get("7", 0)
         A = itemized(fd["sa"], agi, status, data) if fd["itemized"] else None
@@ -443,15 +416,11 @@ class Virginia(State):
             notes.append("Someone 65 or older takes the disability subtraction instead of the age deduction, because it lowers the tax more. Virginia allows only one of them.")
         self.other_way(fd, A, standard, L, data, notes)
 
-        for w in fd["w2s"]:
-            for r in w.get("state") or []:
-                if r.get("state") in self.SAME_TAX and money(r.get("tax")):
-                    notes.append(f"{w['employer']} withheld {r['state']} tax. {r['state']} usually doesn't tax wages of Virginians who only commute there, and this return has no credit for it. File with {r['state']} to get it back.")
-        held = {who: sum((t for w, _, t in self.w2s(fd) if w["owner"] == who), D(0)) for who in people}
-        for _, who, _, _, x in self.payers(ret, people):
-            held[who] += x
+        for employer, code in self.withheld_elsewhere(fd):
+            notes.append(f"{employer} withheld {code} tax. {code} usually doesn't tax wages of Virginians who only commute there, and this return has no credit for it. File with {code} to get it back.")
+        held = self.withheld(ret, fd)
         L["19a"], L["19b"] = dollars(held["taxpayer"]), dollars(held.get("spouse", 0))
-        L["20"], L["21"], L["22"] = self.estimated(ret), self.amount(q, "credit_from_last_year", "It's the part of last year's Virginia refund they left for this year."), dollars(money(q.get("extension_payment"), f"{KEY}.extension_payment"))
+        L["20"], L["21"], L["22"] = self.estimated(ret), self.last_years_credit(q), self.extension(q)
         L["26"] = sum(L[k] for k in ("19a", "19b", "20", "21", "22", "23"))
         L["27"], L["28"] = max(0, L["18"] - L["26"]), max(0, L["26"] - L["18"])
         L["33"] = L["34"] = self.own_use_tax(q, data)
@@ -462,9 +431,9 @@ class Virginia(State):
         cover = [("Virginia adjusted gross income (line 9)", L["9"]), ("Virginia taxable income (line 15)", L["15"]), ("Tax (line 16)", L["16"])]
         cover += [(f"{name} (line {k})", L[k]) for name, k in (("Spouse Tax Adjustment", "17"), ("Net tax", "18"), ("Low-income or earned income credit", "23"), ("Use tax", "33")) if L[k] or k == "18"]
         cover += [(name, x) for name, x in (("Virginia tax withheld (lines 19a and 19b)", L["19a"] + L["19b"]), ("Other payments (lines 20 to 22)", L["20"] + L["21"] + L["22"])) if x]
-        sheets = {form: {k: (name, x[k]) for k, name in LABELS[form].items() if x.get(k)} for form, x in (("Form 760", L), ("Schedule ADJ", {**J, **C}), ("Virginia Schedule A", A or {}))}
-        sheets["Schedule ADJ"].update({f"code {code}": (CODES[code], x) for code, x in J["6"] + J["8"]})
-        return {"refund": L["36"], "owed": L["35"], "cover": cover, "sheets": {k: x for k, x in sheets.items() if x}, "L": L, "J": J, "A": A, "C": C, "extra": extra, "spouse_income": best["spouse_income"]}
+        pages = line_sheets(LABELS, {"Form 760": L, "Schedule ADJ": {**J, **C}, "Virginia Schedule A": A or {}})
+        pages.setdefault("Schedule ADJ", {}).update({f"code {code}": (CODES[code], x) for code, x in J["6"] + J["8"]})
+        return {"refund": L["36"], "owed": L["35"], "cover": cover, "sheets": {k: x for k, x in pages.items() if x}, "L": L, "J": J, "A": A, "C": C, "extra": extra, "spouse_income": best["spouse_income"]}
 
     def other_way(self, fd, A, standard, L, data, notes):
         """Virginia has to follow the federal choice to itemize. Say so when the other choice might cost less overall."""
@@ -553,42 +522,22 @@ class Virginia(State):
 
     def fill(self, folder, st, form, values):
         """Numbers go to the right end of the digit boxes, a loss fills the box marked LOSS, and ovals are filled in, not checked."""
-        fields, path = self.MAPS[form], folder / st["data"]["forms"][form]["url"].rsplit("/", 1)[-1]
+        fields, path = self.MAPS[form], self.blank(folder, st, form)
         blanks = [list(pdfkit.widgets(p)) for p in PdfReader(str(path)).pages]
         size = {name: int(most) for page in blanks for name, _, _, most, flags in page if flags & pdfkit.COMB and most}
-        text, ours = {}, []
+        text = {}
         for k, x in values.items():
-            if x is True:
-                ours.append(k)
-            elif isinstance(x, int) and x is not False and fields[k] in size:
+            if isinstance(x, int) and x is not False and fields[k] in size:
                 if x < 0:
                     if f"{k}_loss" not in fields:
                         raise RuntimeError(f"{path.name}: {k} can't be negative")
-                    ours.append(f"{k}_loss")
+                    text[f"{k}_loss"] = True
                 if len(str(abs(x))) > size[fields[k]]:
                     raise RuntimeError(f"{path.name}: {x} doesn't fit in {k}")
                 text[k] = str(abs(x)).rjust(size[fields[k]])
             else:
                 text[k] = x
-        out = pdfkit.fill(path, fields, text)
-        self.ovals(form, out, blanks, ours)
-        return out
-
-    def ovals(self, form, out, blanks, keys):
-        todo = {tuple(self.MAPS[form][k].rsplit("/", 1)) for k in keys}
-        for page, boxes in zip(out, blanks):
-            buf = BytesIO()
-            c = canvas.Canvas(buf, pagesize=(float(page.mediabox.width), float(page.mediabox.height)))
-            for name, r, options, *_ in boxes:
-                hit = {(name, o) for o in options} & todo
-                if hit:
-                    c.roundRect(r[0] + 1, r[1] + 1, r[2] - r[0] - 2, r[3] - r[1] - 2, (r[3] - r[1]) / 2 - 1, stroke=0, fill=1)
-                    todo -= hit
-            c.showPage()
-            c.save()
-            page.merge_page(PdfReader(BytesIO(buf.getvalue())).pages[0])
-        if todo:
-            raise RuntimeError(f"{form}: no place on the form for {sorted(todo)}")
+        return pdfkit.fill(path, fields, text, ovals=fields)
 
     def filing(self, ret, fd, st, private):
         L, C, data, year = st["L"], st["C"], st["data"], ret["tax_year"]

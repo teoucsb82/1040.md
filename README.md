@@ -67,7 +67,7 @@ It doesn't do LLC returns with more than one owner yet. If your return needs som
 
 </details>
 
-**Coming next:** filing for 2026, then more states, then LLCs. See the [roadmap](ROADMAP.md).
+**Coming next:** filing for 2026, then more states, then LLCs. The [roadmap](ROADMAP.md) lists everything left before version 1.0.
 
 ## Where the numbers come from
 
@@ -115,9 +115,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 <summary>Recent changes</summary>
 
 <!-- auto:changelog -->
+- **0.14.1 (2026-12-30):** - **Michigan, North Carolina, Ohio, Oregon and Virginia returns with tax-exempt interest:** the interest taxed by the state could be $1 off when the 1099s had cents, because each one was rounded before adding. Now only the total is. Most of the time the tax comes out the same. If you haven't mailed yours, make the packet again - The ten states now share the code they used to repeat, which makes the next ones quicker to add. In a comparison of 15,000 made-up returns, including ones the skill stops on, no other number changed - ROADMAP.md says what has to be done before version 1.0, and what waits for 2.0
 - **0.14.0 (2026-12-30):** Adds Michigan and North Carolina, for people who lived there all of 2025.
 - **0.13.0 (2026-12-30):** Adds New Jersey, Ohio, Oregon, Pennsylvania and Virginia, for people who lived there all of 2025.
-- **0.12.0 (2026-12-29):** Adds New York and Illinois, for people who lived there all of 2025.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->

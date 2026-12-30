@@ -97,7 +97,7 @@ class Illinois(unittest.TestCase):
         r["w2s"][0]["state"] = [{"state": "WI", "wages": 58000, "tax": 900}]
         x = engine.compute(r)
         self.assertEqual((x["states"]["IL"]["L"]["9"], x["states"]["IL"]["L"]["25"]), (58000, 0))
-        self.assertTrue(any("File with the other state" in n for n in x["notes"]))
+        self.assertTrue(any("File with WI to get it back" in n for n in x["notes"]))
 
     def test_first_return_gets_a_check(self):
         r = family(filed_illinois_before=False)

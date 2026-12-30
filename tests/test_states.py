@@ -98,7 +98,7 @@ class EveryState(unittest.TestCase):
                 self.skipTest(f"{code} forms not downloaded")
             data = json.loads((SKILL / f"data/2025/{s.KEY}.json").read_text())
             for form, fields in s.MAPS.items():
-                path = setup_state.folder(2025, s.KEY) / data["forms"][form]["url"].rsplit("/", 1)[-1]
+                path = setup_state.folder(2025, s.KEY) / setup_state.file_name(data["forms"][form])
                 boxes = {}
                 for page in PdfReader(str(path)).pages:
                     for name, _, options, *_ in pdfkit.widgets(page, s.FULL_NAMES):

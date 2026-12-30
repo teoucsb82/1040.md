@@ -64,19 +64,6 @@ def check_amt(L, part2, sa, agi, status, ca):
         raise Unsupported("This return may owe California's alternative minimum tax (Schedule P), which this skill doesn't fill in.")
 
 
-def outside_interest(ret):
-    """Federally tax-exempt interest that California does tax, because it isn't from California."""
-    total = D(0)
-    for i, x in enumerate(ret["tax_exempt_interest"], 1):
-        if "california_exempt" not in x:
-            raise InputError(f"tax_exempt_interest #{i}: california_exempt is missing. It's the part from California bonds, or from a fund that says its dividends are exempt there.")
-        part = money(x["california_exempt"], f"tax_exempt_interest #{i} california_exempt")
-        if part > money(x["amount"]):
-            raise InputError(f"tax_exempt_interest #{i}: california_exempt is more than the amount.")
-        total += money(x["amount"]) - part
-    return dollars(total)
-
-
 def care_credit(ret, fd, ca, agi):
     """Form FTB 3506. It starts from the federal numbers, but the federal tax limit doesn't apply."""
     x, F, q = fd["care"], fd["f1040"], ret[KEY]
@@ -247,7 +234,7 @@ class California(State):
         L["12"] = dollars(state_wages)
         s1 = fd["s1"] or {}
         adj = {"2b_B": treasury, "6b_B": F["6b"], "s1_B": s1.get("1", 0), "s7_B": s1.get("7", 0), "8f_B": s1.get("8f", 0), "11_B": s1.get("11", 0), "13_B": s1.get("13", 0),
-               "1h_C": dollars(hsa_work), "2b_C": outside_interest(ret), "3b_C": 0}
+               "1h_C": dollars(hsa_work), "2b_C": dollars(sum(taxed for _, _, taxed in self.other_bonds(ret, "It's the part from California bonds, or from a fund that says its dividends are exempt there."))), "3b_C": 0}
         if ret["hsa"]:
             if flag(q, "hsa_investments_sold", KEY):
                 raise Unsupported("California taxes gains inside a health savings account, which needs Schedule D (540).")

@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from states import STATES  # noqa: E402
+from states.base import file_name  # noqa: E402
 
 SKILL = Path(__file__).resolve().parent.parent
 KEYS = {code: s.KEY for code, s in STATES.items()}
@@ -25,11 +26,6 @@ def folder(year, key):
     """key is the state's name in lower case, such as new_york."""
     base = os.environ.get("TAX_SKILL_CACHE") or Path.home() / ".cache" / "1040md"
     return Path(base) / str(year) / key
-
-
-def file_name(form):
-    """Most links end in the file's name. When one doesn't, the data file names it."""
-    return form.get("file") or form["url"].rsplit("/", 1)[-1]
 
 
 def ready(year, code):

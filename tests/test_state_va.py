@@ -5,6 +5,7 @@ import sys
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "skills/do-my-taxes/scripts"))
@@ -524,13 +525,16 @@ def filled(r, private=PRIVATE):
 
 def ovals(r):
     """The names of the ovals and LOSS boxes that get filled in, by form."""
-    from states.va import Virginia as state
-    seen, real = {}, state.ovals
-    try:
-        state.ovals = lambda self, form, out, blanks, keys: seen.update({form: set(keys)}) or real(self, form, out, blanks, keys)
+    seen, real = {}, pdfkit.fill
+    names = {f["url"].rsplit("/", 1)[-1]: form for form, f in DATA["forms"].items()}
+
+    def watch(path, fields, values, *rest, ovals=(), **more):
+        if path.name in names:
+            seen[names[path.name]] = {k for k, x in values.items() if x is True and k in ovals}
+        return real(path, fields, values, *rest, ovals=ovals, **more)
+
+    with mock.patch.object(pdfkit, "fill", watch):
         pages(r)
-    finally:
-        state.ovals = real
     return seen
 
 

@@ -4,7 +4,7 @@ from decimal import Decimal as D
 
 import credits
 from common import InputError, Unsupported, by_status, dollars, flag, money
-from names import child_ssn, couple, full_name, given, ssn, surname
+from names import child_ssn, couple, full_name, ssn, surname
 from pdfkit import lines
 from states.base import FEDERAL_COPY, State
 
@@ -275,10 +275,9 @@ class NewYork(State):
 
     def compute(self, ret, fd, q, data, notes):
         F, s1, status, people, deps = fd["f1040"], fd["s1"] or {}, fd["status"], fd["people"], fd["deps"]
-        for key, why in (("other_additions", "New York adds back some income on Form IT-225"), ("other_subtractions", "Those subtractions go on Form IT-225"),
-                         ("other_credits", "Those credits need Form IT-201-ATT or a form of their own")):
-            if flag(q, key, KEY):
-                raise Unsupported(f"{why}, and this skill doesn't do that yet.")
+        self.stop_on(q, other_additions="New York adds back some income on Form IT-225, and this skill doesn't do that yet.",
+                     other_subtractions="Those subtractions go on Form IT-225, and this skill doesn't do that yet.",
+                     other_credits="Those credits need Form IT-201-ATT or a form of their own, and this skill doesn't do that yet.")
         if len(deps) > 7:
             raise Unsupported("More than seven dependents needs an extra page with Form IT-201.")
 

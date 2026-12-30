@@ -14,6 +14,7 @@ from pypdf import PdfReader  # noqa: E402
 import engine  # noqa: E402
 import packet  # noqa: E402
 import prepare  # noqa: E402
+from states import STATES  # noqa: E402
 
 DATA = json.loads((ROOT / "skills/do-my-taxes/data/2025/michigan.json").read_text())
 PLAIN = {"college_savings": [], "use_tax": 0, "property_tax_credit": {}}
@@ -157,9 +158,8 @@ class Tax(Michigan):
 
     def test_use_tax_table(self):
         """Every row of the booklet's Table 1."""
-        from states.mi import use_tax_estimate
         for agi, tax in ((0, 2), (10000, 2), (10001, 6), (20000, 6), (20001, 10), (30000, 10), (30001, 14), (40000, 14), (40001, 18), (50000, 18), (50001, 25), (75000, 25), (75001, 35), (100000, 35), (150000, 60)):
-            self.assertEqual(use_tax_estimate(agi, DATA), tax, agi)
+            self.assertEqual(STATES["MI"].use_tax({"use_tax": "table"}, agi, DATA["use_tax"]), tax, agi)
 
     def test_booklet_use_tax_example(self):
         """Ed: $18 from the table plus 6% of $1,437.50 is $104.25."""
@@ -429,9 +429,10 @@ class PropertyTax(Michigan):
 
     def test_senior_table(self):
         """Every row of Table A."""
-        from states.mi import from_rows
+        from states.base import up_to
+        rows = DATA["property_tax_credit"]["senior_percent"]
         for thr, percent in ((0, 100), (21000, 100), (21001, 96), (22001, 92), (23001, 88), (24001, 84), (25001, 80), (26001, 76), (27001, 72), (28001, 68), (29001, 64), (30000, 64), (30001, 60), (71500, 60)):
-            self.assertEqual(from_rows(DATA["property_tax_credit"]["senior_percent"], thr), percent, thr)
+            self.assertEqual(up_to(rows, thr, rows[-1][1]), percent, thr)
 
     def test_low_income_table(self):
         """Table 2: a senior with 3,500 loses 1% of it (35), while everyone else loses 3.2% (112)."""

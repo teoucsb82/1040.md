@@ -2,6 +2,12 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.14.1 (2026-12-30)
+
+- **Michigan, North Carolina, Ohio, Oregon and Virginia returns with tax-exempt interest:** the interest taxed by the state could be $1 off when the 1099s had cents, because each one was rounded before adding. Now only the total is. Most of the time the tax comes out the same. If you haven't mailed yours, make the packet again
+- The ten states now share the code they used to repeat, which makes the next ones quicker to add. In a comparison of 15,000 made-up returns, including ones the skill stops on, no other number changed
+- ROADMAP.md says what has to be done before version 1.0, and what waits for 2.0
+
 ## 0.14.0 (2026-12-30)
 
 Adds Michigan and North Carolina, for people who lived there all of 2025.

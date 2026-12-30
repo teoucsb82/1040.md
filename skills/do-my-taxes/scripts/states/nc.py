@@ -1,8 +1,6 @@
 """North Carolina, full-year residents: Form D-400 with Schedules S and A. The state locks its forms, so the packet lists what to type on each line."""
-from decimal import Decimal as D
-
-from common import InputError, Unsupported, by_status, dollars, flag, money
-from states.base import FEDERAL_COPY, State
+from common import InputError, by_status, dollars
+from states.base import FEDERAL_COPY, State, line_sheets, percent, up_to
 
 KEY = "north_carolina"
 LABELS = {
@@ -19,16 +17,6 @@ ALWAYS = ("6", "14", "15")       # typed even when they're zero
 STATUS = {"single": "1, Single", "mfj": "2, Married Filing Jointly", "hoh": "4, Head of Household", "qss": "5, Qualifying Widow(er)"}
 
 
-def per_child(agi, status, data):
-    return next((each for top, each in data["child_deduction"][status] if agi <= top), 0)
-
-
-def use_tax_estimate(taxable, data):
-    """The table for people without records. The first row starts at zero."""
-    table = data["use_tax"]
-    return next((tax for top, tax in table["rows"] if taxable <= top), None) or dollars(D(taxable) * D(str(table["percent_above"])) / 100)
-
-
 def itemized(sa, agi, data):
     """Schedule A. sa is the federal one, filled in even when the federal return takes the standard deduction."""
     r = data["itemized"]
@@ -36,7 +24,7 @@ def itemized(sa, agi, data):
     A["3"] = A["1"] + A["2"]
     A["5"] = min(A["3"], A["4"])
     if sa["1"]:
-        A["7a"], A["7b"], A["7c"] = sa["1"], agi, dollars(D(max(0, agi)) * D(str(r["medical_floor_percent"])) / 100)
+        A["7a"], A["7b"], A["7c"] = sa["1"], agi, percent(max(0, agi), r["medical_floor_percent"])
         A["7d"] = max(0, A["7a"] - A["7c"])
     A["10"] = A["5"] + A["6"] + A.get("7d", 0)
     return A
@@ -50,15 +38,8 @@ class NorthCarolina(State):
 
     def adjustments(self, ret, fd, q):
         F, S = fd["f1040"], {}
-        for i, x in enumerate(ret["tax_exempt_interest"], 1):
-            name, whole = f"tax_exempt_interest #{i}", dollars(money(x.get("amount")))
-            if x.get("north_carolina_exempt") is None:
-                raise InputError(f"{name}: north_carolina_exempt is missing. It's the part from North Carolina and its counties and cities, or from Puerto Rico, Guam or the Virgin Islands. North Carolina taxes the rest. Enter 0 if none.")
-            part = dollars(money(x["north_carolina_exempt"], f"{name} north_carolina_exempt"))
-            if part > whole:
-                raise InputError(f"{name}: north_carolina_exempt is more than the whole amount.")
-            S["1"] = S.get("1", 0) + whole - part
-        S["16"] = S.get("1", 0)
+        S["1"] = dollars(sum(taxed for _, _, taxed in self.other_bonds(ret, "It's the part from North Carolina and its counties and cities, or from Puerto Rico, Guam or the Virgin Islands.")))
+        S["16"] = S["1"]
         S["17"], S["18"], S["19"] = (fd["s1"] or {}).get("1", 0), self.government_interest(fd, q), F["6b"]
         if ret["retirement_income"]:
             S["20"] = self.amount(q, "bailey_retirement", "It's the taxable part of a North Carolina or federal government pension, if the retiree had five years of service by August 12, 1989.")
@@ -70,22 +51,18 @@ class NorthCarolina(State):
 
     def own_use_tax(self, q, taxable, data):
         x = q.get("use_tax")
-        if x == "table":
-            return use_tax_estimate(taxable, data)
         if not isinstance(x, dict):
             return self.use_tax(q, taxable, data["use_tax"])
         bought, paid = (self.amount(x, f"use_tax.{k}", why) for k, why in (("purchases", "It's what they paid, delivery included, for things bought without North Carolina sales tax."), ("sales_tax_paid", "It's sales tax they paid to another state on those things.")))
-        percent = next((r["percent"] for r in data["use_tax_rates"] if q["county"] in r["counties"]), data["use_tax_other_counties_percent"])
-        return max(0, dollars(D(bought) * D(str(percent)) / 100 - paid))
+        rate = next((r["percent"] for r in data["use_tax_rates"] if q["county"] in r["counties"]), data["use_tax_other_counties_percent"])
+        return max(0, percent(bought, rate) - paid)
 
     def compute(self, ret, fd, q, data, notes):
         F, people, status, year = fd["f1040"], fd["people"], fd["status"], ret["tax_year"]
         if q.get("county") not in data["counties"]:
             raise InputError(f"{KEY}.county must be the North Carolina county where they lived on December 31, {year}, spelled like \"New Hanover\".")
-        if flag(q, "other_adjustments", KEY):
-            raise Unsupported("Something they have needs a line of North Carolina's Schedule S or Schedule A that this skill doesn't do yet.")
-        if flag(q, "other_credits", KEY):
-            raise Unsupported("They have a North Carolina tax credit (Form D-400TC), which this skill doesn't do yet.")
+        self.stop_on(q, other_adjustments="Something they have needs a line of North Carolina's Schedule S or Schedule A that this skill doesn't do yet.",
+                     other_credits="They have a North Carolina tax credit (Form D-400TC), which this skill doesn't do yet.")
         S, agi = self.adjustments(ret, fd, q), F["11a"]
         A, standard, limits = itemized(fd["sa"], agi, data), by_status(data["standard_deduction"], status), data["itemized"]
         if A["10"] <= standard:
@@ -97,18 +74,16 @@ class NorthCarolina(State):
         if kids and not F["19"] + F["28"]:
             notes.append("North Carolina's child deduction isn't claimed. It's only for children who got the federal child tax credit, and this federal return got none.")
             kids = []
-        L = {"6": agi, "7": S["16"], "8": agi + S["16"], "9": S["41"], "10b": len(kids) * per_child(agi, status, data), "11": A["10"] if A else standard}
+        L = {"6": agi, "7": S["16"], "8": agi + S["16"], "9": S["41"], "10b": len(kids) * up_to(data["child_deduction"][status], agi, 0), "11": A["10"] if A else standard}
         L["10a"] = len(kids)
         L["12a"] = L["9"] + L["10b"] + L["11"]
         L["12b"] = L["14"] = L["8"] - L["12a"]
-        L["15"] = L["17"] = dollars(D(max(0, L["14"])) * D(str(data["rate_percent"])) / 100)
+        L["15"] = L["17"] = percent(max(0, L["14"]), data["rate_percent"])
         L["18"] = self.own_use_tax(q, L["14"], data)
         L["19"] = L["17"] + L["18"]
-        held = {who: sum((t for w, _, t in self.w2s(fd) if w["owner"] == who), D(0)) for who in people}
-        for _, who, _, _, x in self.payers(ret, people):
-            held[who] += x
+        held = self.withheld(ret, fd)
         L["20a"], L["20b"] = dollars(held["taxpayer"]), dollars(held.get("spouse", 0))
-        L["21a"], L["21b"] = self.estimated(ret), dollars(money(q.get("extension_payment"), f"{KEY}.extension_payment"))
+        L["21a"], L["21b"] = self.estimated(ret), self.extension(q)
         L["23"] = L["25"] = L["20a"] + L["20b"] + L["21a"] + L["21b"]
         L["26a"] = L["27"] = max(0, L["19"] - L["25"])
         L["28"] = L["34"] = max(0, L["25"] - L["19"])
@@ -119,8 +94,7 @@ class NorthCarolina(State):
         cover += [(name, x) for name, x in (("Additions (line 7)", L["7"]), ("Income North Carolina doesn't tax (line 9)", -L["9"]), ("Child deduction (line 10b)", -L["10b"]), (("Itemized" if A else "Standard") + " deduction (line 11)", -L["11"])) if x]
         cover += [("North Carolina taxable income (line 14)", L["14"]), ("Tax (line 15)", L["15"])]
         cover += [(name, x) for name, x in (("Use tax (line 18)", L["18"]), ("North Carolina tax withheld (lines 20a and 20b)", L["20a"] + L["20b"]), ("Other payments (line 21)", L["21a"] + L["21b"])) if x]
-        sheets = {form: {k: (name, x[k]) for k, name in LABELS[form].items() if x.get(k) or (form == "Form D-400" and k in ALWAYS)} for form, x in (("Form D-400", L), ("Form D-400 Schedule S", S), ("Form D-400 Schedule A", A or {}))}
-        return {"refund": L["34"], "owed": L["27"], "cover": cover, "sheets": {k: x for k, x in sheets.items() if x}, "L": L, "S": S, "A": A}
+        return {"refund": L["34"], "owed": L["27"], "cover": cover, "sheets": line_sheets(LABELS, {"Form D-400": L, "Form D-400 Schedule S": S, "Form D-400 Schedule A": A or {}}, {"Form D-400": ALWAYS}), "L": L, "S": S, "A": A}
 
     def forms(self, ret, fd, st, private, folder):
         """They only want the federal return when it shows an address outside North Carolina."""

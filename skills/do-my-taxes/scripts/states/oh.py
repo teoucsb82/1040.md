@@ -8,7 +8,7 @@ from reportlab.platypus import Spacer
 from common import InputError, Unsupported, dollars, flag, money
 from names import full_name, ssn, surname
 from pdfkit import H1, H2, ROW, lines, make_pdf, money_table, para
-from states.base import FEDERAL_COPY, State
+from states.base import FEDERAL_COPY, State, percent, up_to
 
 KEY = "ohio"
 # Why a pension or IRA was paid decides its line on the Schedule of Adjustments. Money from "retired" counts for the retirement credit instead.
@@ -73,17 +73,6 @@ def exemption(magi, data):
     return next((x["each"] for x in data["exemptions"] if magi <= x["up_to"]), 0)
 
 
-def by_person(q, key, people, why, limit=None):
-    """{person: dollars} from an answer like {"taxpayer": 400}. {} means nobody."""
-    x = q.get(key)
-    if not isinstance(x, dict):
-        raise InputError(f"{KEY}.{key} is missing. {why} Use {{\"taxpayer\": 400}}, or {{}} if none.")
-    if set(x) - set(people):
-        raise InputError(f"{KEY}.{key} is by person: {' or '.join(people)}.")
-    out = {who: dollars(money(v, f"{KEY}.{key}")) for who, v in x.items()}
-    return {who: v if limit is None else min(v, limit) for who, v in out.items() if v}
-
-
 def savings(q, key, plan, limit, notes):
     """What went into a 529 or ABLE plan, up to a limit for each person it's for. The rest carries over."""
     asked, each = q.get(key), {}
@@ -102,37 +91,6 @@ def savings(q, key, plan, limit, notes):
         notes.append(f"Ohio takes off up to ${limit:,} a year for each person in {plan}. Left for next year's Ohio return: {', '.join(left)}.")
     return sum(min(dollars(paid), limit) for _, paid in each.values())
 
-
-def retirement(ret, F):
-    """({line: deduction}, what counts for the retirement credit, {person: what Ohio still taxes})."""
-    out, counts, total, left = {}, 0, 0, {}
-    for i, x in enumerate(ret["retirement_income"], 1):
-        name, code = f"retirement_income #{i}", str(x.get("code")).upper()
-        moved = dollars(money(x.get("rolled_over"))) + dollars(money(x.get("charity_direct")))
-        taxed = 0 if code in ("G", "Q") else dollars(money(x["box1"] if x["kind"] == "ira" else x["box2a"])) - moved
-        total += taxed
-        if not taxed:
-            continue
-        why = x.get("ohio_reason")
-        if why not in REASONS:
-            raise InputError(f"{name}: ohio_reason is missing. Say why it was paid: retired, military, disability, survivor, railroad, or other for money taken out before retiring or from an inherited account.")
-        if why == "retired" and code == "1":
-            raise InputError(f"{name}: ohio_reason can't be retired, because code 1 means an early withdrawal. Use other.")
-        part = taxed
-        if why == "military" and x.get("military_part") is not None:
-            part = dollars(money(x["military_part"], f"{name} military_part"))
-            if part > taxed:
-                raise InputError(f"{name}: military_part is more than the ${taxed:,} that's taxed.")
-            counts += taxed - part
-        if REASONS[why]:
-            out[REASONS[why]] = out.get(REASONS[why], 0) + part
-            taxed -= part
-        elif why == "retired":
-            counts += taxed
-        left[x["owner"]] = left.get(x["owner"], 0) + taxed
-    if total != F["4b"] + F["5b"]:
-        raise Unsupported("The 1099-Rs don't add up to the retirement income on the federal return, so Ohio's part can't be worked out.")
-    return out, counts, left
 
 
 MEDICAL = {"own_premiums": "What they paid for health, dental and vision insurance in months when nobody could get Medicare or a plan paid for by an employer.",
@@ -176,7 +134,7 @@ def care_credit(magi, form, data):
 
 
 def joint_percent(income, data):
-    return next((p for top, p in data["joint_credit"]["rows"] if income <= top), data["joint_credit"]["percent_above"])
+    return up_to(data["joint_credit"]["rows"], income, data["joint_credit"]["percent_above"])
 
 
 class Ohio(State):
@@ -186,35 +144,50 @@ class Ohio(State):
     OPTIONAL = ("extension_payment", "federal_extension", "lump_sum_credit_before")
     WRITE = staticmethod(lambda n: str(abs(n)))     # a loss gets a "-" in a box of its own
 
+    def retirement(self, ret, F):
+        """({line: deduction}, what counts for the retirement credit, {person: what Ohio still taxes})."""
+        out, counts, left = {}, 0, {}
+        for x, name, taxed in self.taxed_retirement(ret, F):
+            code = str(x.get("code")).upper()
+            why = x.get("ohio_reason")
+            if why not in REASONS:
+                raise InputError(f"{name}: ohio_reason is missing. Say why it was paid: retired, military, disability, survivor, railroad, or other for money taken out before retiring or from an inherited account.")
+            if why == "retired" and code == "1":
+                raise InputError(f"{name}: ohio_reason can't be retired, because code 1 means an early withdrawal. Use other.")
+            part = taxed
+            if why == "military" and x.get("military_part") is not None:
+                part = dollars(money(x["military_part"], f"{name} military_part"))
+                if part > taxed:
+                    raise InputError(f"{name}: military_part is more than the ${taxed:,} that's taxed.")
+                counts += taxed - part
+            if REASONS[why]:
+                out[REASONS[why]] = out.get(REASONS[why], 0) + part
+                taxed -= part
+            elif why == "retired":
+                counts += taxed
+            left[x["owner"]] = left.get(x["owner"], 0) + taxed
+        return out, counts, left
+
     def adjustments(self, ret, fd, q, data, notes):
         """Schedule of Adjustments, except the business income deduction. Also the medical worksheet, and what the credits need to know."""
         F, people = fd["f1040"], fd["people"]
-        if flag(q, "other_adjustments", KEY):
-            raise Unsupported("Something they have needs a line of Ohio's Schedule of Adjustments that this skill doesn't do yet.")
-        A = {"1": 0}
-        for i, x in enumerate(ret["tax_exempt_interest"], 1):
-            name, whole = f"tax_exempt_interest #{i}", dollars(money(x.get("amount")))
-            if x.get("ohio_exempt") is None:
-                raise InputError(f"{name}: ohio_exempt is missing. It's the part from Ohio's own bonds, or from its towns and schools. Ohio taxes the rest. Enter 0 if none.")
-            part = dollars(money(x["ohio_exempt"], f"{name} ohio_exempt"))
-            if part > whole:
-                raise InputError(f"{name}: ohio_exempt is more than the whole amount.")
-            A["1"] += whole - part
+        self.stop_on(q, other_adjustments="Something they have needs a line of Ohio's Schedule of Adjustments that this skill doesn't do yet.")
+        A = {"1": dollars(sum(taxed for _, _, taxed in self.other_bonds(ret, "It's the part from Ohio's own bonds, or from its towns and schools.")))}
         A["12"] = A["1"]
 
         A["15"], A["16"] = (fd["s1"] or {}).get("1", 0), F["6b"]
-        lines, counts, left = retirement(ret, F)
+        lines, counts, left = self.retirement(ret, F)
         A.update(lines)
         A["37"] = savings(q, "college_savings", "a 529 plan", data["savings_limit"], notes)
         A["20"] = savings(q, "able_savings", "STABLE, Ohio's ABLE plan", data["savings_limit"], notes)
-        A["25"] = sum(by_person(q, "pregnancy_center_gifts", people, "Gifts to a pregnancy resource center from September 30 to December 31.", data["pregnancy_center_limit"]).values())
+        A["25"] = sum(self.by_person(q, "pregnancy_center_gifts", people, "Gifts to a pregnancy resource center from September 30 to December 31.", data["pregnancy_center_limit"]).values())
         A["26"] = self.government_interest(fd, q)
-        away = by_person(q, "military_pay", people, "Active duty pay in W-2 box 1, earned while stationed outside Ohio.")
+        away = self.by_person(q, "military_pay", people, "Active duty pay in W-2 box 1, earned while stationed outside Ohio.")
         for who, x in away.items():
-            if x > dollars(sum((money(w["box1"]) for w in fd["w2s"] if w["owner"] == who), D(0))):
+            if x > dollars(self.wages(fd, who)):
                 raise InputError(f"{KEY}.military_pay is more than the {who}'s wages.")
         A["32"] = sum(away.values())
-        spent = by_person(q, "educator_expenses", people, "Everything a K-12 teacher, counselor, principal or aide spent on their classroom, before any federal deduction.")
+        spent = self.by_person(q, "educator_expenses", people, "Everything a K-12 teacher, counselor, principal or aide spent on their classroom, before any federal deduction.")
         taken = ret["adjustments"].get("educator_expenses") or {}
         limit = fd["data"]["educator_limit"]
         A["39"] = sum(min(data["educator_limit"], max(0, x - min(dollars(money(taken.get(who))), limit))) for who, x in spent.items())
@@ -250,10 +223,9 @@ class Ohio(State):
     def credits(self, ret, fd, q, L, A, B, retired, away, pensions, data, notes):
         """Schedule of Credits, and each spouse's income for the joint filing credit's statement."""
         F, people = fd["f1040"], fd["people"]
-        if flag(q, "other_credits", KEY):
-            raise Unsupported("They have a credit on Ohio's Schedule of Credits that this skill doesn't do yet.")
+        self.stop_on(q, other_credits="They have a credit on Ohio's Schedule of Credits that this skill doesn't do yet.")
         campaign = min(self.amount(q, "campaign_gifts", "Gifts to people running for governor, other statewide office, the state Board of Education or the General Assembly."), data["campaign_limit"] * len(people))
-        gifts = sum(by_person(q, "scholarship_gifts", people, "Gifts to an Ohio scholarship granting organization.", data["scholarship_limit"]).values())
+        gifts = sum(self.by_person(q, "scholarship_gifts", people, "Gifts to an Ohio scholarship granting organization.", data["scholarship_limit"]).values())
         tuition = self.amount(q, "private_school_tuition", "Tuition paid to a nonchartered, nonpublic K-12 school on Ohio's list.")
         home = q.get("home_school")
         if not isinstance(home, dict):
@@ -297,10 +269,10 @@ class Ohio(State):
                 raise InputError(f"{name}: {key} is missing. Ohio's Schedule of Withholding asks for it. Use \"\" if the form leaves it blank.")
             return "".join(c for c in str(x[key]) if c.isdigit())
 
+        for employer, code in self.withheld_elsewhere(fd):
+            notes.append(f"{employer} withheld {code} tax, but only Ohio taxes that pay. File with {code} to get it back.")
         for i, (w, wages, held) in enumerate(self.w2s(fd), 1):
             rows = w.get("state") or []
-            if any(r.get("state") in self.SAME_TAX and money(r.get("tax")) for r in rows):
-                notes.append(f"{w['employer']} withheld another state's tax, but only Ohio taxes that pay. File with the other state to get it back.")
             if held:
                 ids = [number(r, "id", f"W-2 #{i} state") for r in rows if r.get("state") == self.CODE]
                 W2.append({"PS": w["owner"][0].upper().replace("T", "P"), "WAGE": dollars(money(w["box1"])), "FITW": dollars(money(w.get("box2"))), "OHID": ids[0][:8], "OHWAGE": dollars(wages), "OHIT": dollars(held), "w2": w})
@@ -341,7 +313,7 @@ class Ohio(State):
         other = next((c for c in rates if c.startswith(f"{county} (")), None)
         if other and flag(x, "transit_area", f"{KEY}.use_tax"):
             county = other
-        return dollars(D(spent) * D(str(rates[county])) / 100)
+        return percent(spent, rates[county])
 
     def district(self, q, data, notes):
         number = q.get("school_district")
@@ -384,7 +356,7 @@ class Ohio(State):
         L["13"] = L["10"] + L["12"]
         W = self.withholding(ret, fd, notes)
         L["14"] = sum(r.get("OHIT", 0) + r.get("OHTW", 0) for rows in W.values() for r in rows)
-        L["15"] = self.estimated(ret) + self.amount(q, "credit_from_last_year", "It's the part of the 2024 Ohio refund they left for 2025.") + dollars(money(q.get("extension_payment"), f"{KEY}.extension_payment"))
+        L["15"] = self.estimated(ret) + self.last_years_credit(q) + self.extension(q)
         L["16"] = 0
         L["17"] = L["19"] = L["14"] + L["15"] + L["16"]
         L["20"] = L["22"] = max(0, L["13"] - L["19"])

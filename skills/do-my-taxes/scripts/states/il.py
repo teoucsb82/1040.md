@@ -213,16 +213,14 @@ class Illinois(State):
     def compute(self, ret, fd, q, data, notes):
         F, s1, status, people, deps = fd["f1040"], fd["s1"] or {}, fd["status"], fd["people"], fd["deps"]
         agi, year = F["11a"], data["year"]
-        if flag(q, "other_additions", KEY):
-            raise Unsupported("Illinois adds back some income, such as a withdrawal from another state's college savings plan (Schedule M, lines 1 to 11). This skill doesn't do that yet.")
-        if flag(q, "other_credits", KEY):
-            raise Unsupported("Illinois credits other than property tax, school costs, earned income and children aren't supported.")
+        self.stop_on(q, other_additions="Illinois adds back some income, such as a withdrawal from another state's college savings plan (Schedule M, lines 1 to 11). This skill doesn't do that yet.",
+                     other_credits="Illinois credits other than property tax, school costs, earned income and children aren't supported.")
 
         # Withholding, one row for each W-2 or 1099
         rows = {who: [] for who in people}
+        for employer, code in self.withheld_elsewhere(fd):
+            notes.append(f"{employer} withheld {code} tax, but only Illinois taxes that pay. File with {code} to get it back.")
         for w, wages, tax in self.w2s(fd):
-            if any(r.get("state") in self.SAME_TAX and money(r.get("tax")) for r in w.get("state") or []):
-                notes.append(f"{w['employer']} withheld another state's tax, but only Illinois taxes that pay. File with the other state to get it back.")
             if tax:
                 rows[w["owner"]].append(("W", dollars(money(w["box1"])), dollars(wages), dollars(tax), w))
         for kind, who, payer, income, held in self.payers(ret, people):

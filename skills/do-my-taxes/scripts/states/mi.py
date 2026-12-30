@@ -5,7 +5,7 @@ from decimal import Decimal as D
 from common import InputError, Unsupported, by_status, day, dollars, flag, money
 from credits import person
 from income import birthday_plus
-from states.base import FEDERAL_COPY, State
+from states.base import FEDERAL_COPY, State, percent, up_to
 
 KEY = "michigan"
 # What a 1099-R's money is. Only the first three go on Form 4884.
@@ -37,15 +37,6 @@ SECTION_LINE = {"A": "16", "B": "17", "C": "18", "D": "19"}
 ALWAYS = {"MI-1040": ("10", "14", "16", "17", "21", "24", "25"), "MI-1040CR": ("33", "34", "43", "44")}      # typed even when they're zero
 
 
-def part(amount, percent):
-    return dollars(D(amount) * D(str(percent)) / 100)
-
-
-def from_rows(rows, x):
-    """The value for the first row that x doesn't go over, or the last one."""
-    return next((v for top, v in rows if x <= top), rows[-1][1])
-
-
 def by(born, text):
     return born <= date.fromisoformat(text)
 
@@ -55,16 +46,11 @@ def reached(born, age, on):
     return birthday_plus(born, age, 0) - timedelta(days=1) <= on
 
 
-def use_tax_estimate(agi, data):
-    table = data["use_tax"]
-    return next((tax for top, tax in table["rows"] if agi <= top), None) or part(agi, table["percent_above"])
-
-
 def section(name, public, private, military, exempt, status, r):
     """What one section of Form 4884 allows (Worksheets 3.1 to 3.3). exempt is how many of boxes 24C and 24G are checked."""
     room = max(0, by_status(r["private_limit"], status) - military)
     if name == "D":
-        return min(part(room, r["phase_in_percent"]), public + private)
+        return min(percent(room, r["phase_in_percent"]), public + private)
     total = public + min(max(0, room - public), private)
     extra = exempt * r["exempt_each"]
     return {"A": total, "B": min(total, by_status(r["standard"], status) + extra), "C": min(total, extra)}[name]
@@ -223,15 +209,7 @@ class Michigan(State):
 
     def schedule_1(self, ret, fd, q, late, exemptions, data):
         F, s1, S, status, year = fd["f1040"], fd["s1"] or {}, {}, fd["status"], ret["tax_year"]
-        S["1"] = 0
-        for i, x in enumerate(ret["tax_exempt_interest"], 1):
-            name, whole = f"tax_exempt_interest #{i}", dollars(money(x.get("amount")))
-            if x.get("michigan_exempt") is None:
-                raise InputError(f"{name}: michigan_exempt is missing. It's the part from Michigan, its cities and schools, or a US territory. Michigan taxes the rest. Enter 0 if none.")
-            mine = dollars(money(x["michigan_exempt"], f"{name} michigan_exempt"))
-            if mine > whole:
-                raise InputError(f"{name}: michigan_exempt is more than the whole amount.")
-            S["1"] += whole - mine
+        S["1"] = dollars(sum(taxed for _, _, taxed in self.other_bonds(ret, "It's the part from Michigan, its cities and schools, or a US territory.")))
         S["2"] = s1.get("15", 0)
         S["9"] = S["1"] + S["2"]
         S["10"] = self.government_interest(fd, q)
@@ -343,16 +321,16 @@ class Michigan(State):
                 taxes = x["_tax"]
                 continue
             col = "A" if x["_end"] else "B"
-            percent = (D(x["days"]) * 100 / 365).quantize(D("0.01"))
-            H.update({"45" if x["_end"] else "46": x["_value"], f"47{col}": x["days"], f"48{col}": str(percent), f"49{col}": x["_tax"], f"50{col}": part(x["_tax"], percent)})
+            share = (D(x["days"]) * 100 / 365).quantize(D("0.01"))
+            H.update({"45" if x["_end"] else "46": x["_value"], f"47{col}": x["days"], f"48{col}": str(share), f"49{col}": x["_tax"], f"50{col}": percent(x["_tax"], share)})
             taxes = H["51"] = H.get("51", 0) + H[f"50{col}"]
         H["53"] = sum(x["_total"] for x in rentals if x["kind"] in ("regular", "mobile_home_lot"))
         H["55"] = sum(x["_total"] for x in rentals if x["kind"] in ("subsidized", "service_fee"))
         service = any(x["kind"] == "service_fee" for x in rentals)
-        H["56"] = part(H["55"], r["service_fee_percent"]) if service else 0
+        H["56"] = percent(H["55"], r["service_fee_percent"]) if service else 0
         H["10"] = taxes + H["56"] + sum(x["_lot"] for x in rentals)
         H["11"] = H["53"] + (0 if service else H["55"])
-        H["12"] = part(H["11"], r["rent_percent"])
+        H["12"] = percent(H["11"], r["rent_percent"])
         H["13"] = H["10"] + H["12"]
         return H["53"] + H["55"], rentals
 
@@ -379,32 +357,32 @@ class Michigan(State):
             return None
         if not H["13"]:
             return None
-        percent = r["percent_of_resources"]
+        rate = r["percent_of_resources"]
         if senior or disabled:
-            percent = next((p for top, p in r["low_income_percent"] if thr <= top), percent)
-        H["34"] = max(0, part(thr, percent))
+            rate = up_to(r["low_income_percent"], thr, rate)
+        H["34"] = max(0, percent(thr, rate))
         H["35"] = max(0, H["13"] - H["34"])
         if disabled:
             H["39"] = credit = min(H["35"], r["most"])
         elif senior:
-            H["36"], H["37"] = H["35"], from_rows(r["senior_percent"], thr)
-            H["38"] = credit = min(part(H["36"], H["37"]), r["most"])
+            H["36"], H["37"] = H["35"], up_to(r["senior_percent"], thr, r["senior_percent"][-1][1])
+            H["38"] = credit = min(percent(H["36"], H["37"]), r["most"])
         else:
             H["40"] = H["35"]
-            H["41"] = credit = min(part(H["40"], r["other_percent"]), r["most"])
+            H["41"] = credit = min(percent(H["40"], r["other_percent"]), r["most"])
         sheets = {}
         if H["27"]:
             if thr <= 0 or credit > thr:
                 raise Unsupported("With MDHHS benefits and this little other money, Michigan's worksheet and its law can give different property tax credits. Ask Treasury, or a free VITA tax site.")
             left = max(0, thr - H["27"])
             share = (D(left) * 100 / thr).quantize(D("0.01"))
-            sheets["MI-1040CR Worksheet 4"] = {"A": ("MDHHS benefits", H["27"]), "B": ("Total household resources", thr), "C": ("Line B minus line A", left), "D": ("Line C divided by line B", f"{share}%"), "E": ("Credit so far", credit), "F": ("Line E times line D", part(credit, share))}
-            credit = part(credit, share)
-        H["42"], H["43"] = credit, from_rows(r["phase_out"], thr)
-        H["44"] = part(credit, H["43"])
+            sheets["MI-1040CR Worksheet 4"] = {"A": ("MDHHS benefits", H["27"]), "B": ("Total household resources", thr), "C": ("Line B minus line A", left), "D": ("Line C divided by line B", f"{share}%"), "E": ("Credit so far", credit), "F": ("Line E times line D", percent(credit, share))}
+            credit = percent(credit, share)
+        H["42"], H["43"] = credit, up_to(r["phase_out"], thr, r["phase_out"][-1][1])
+        H["44"] = percent(credit, H["43"])
         if senior and rent:
             paid = min(rent, before * 12) if before else rent
-            share = part(max(0, thr), r["renter_65_percent_of_resources"])
+            share = percent(max(0, thr), r["renter_65_percent_of_resources"])
             other = max(0, paid - share)
             best = min(max(H["44"], other), r["most"])
             sheets["MI-1040CR Worksheet 5"] = {"A": ("Line 42 times line 43", H["44"]), "B": ("Rent", paid), "C": ("40% of total household resources", share), "D": ("Line B minus line C", other), "E": ("The larger of A and D, for line 44", best)}
@@ -420,10 +398,8 @@ class Michigan(State):
         code = q.get("school_district")
         if not (isinstance(code, str) and len(code) == 5 and code.isdigit() and code != "10000"):
             raise InputError(f"{KEY}.school_district must be the five-digit code of the public school district where they lived on December 31, {year}, in quotes. The list: {data['sources']['school_districts']}")
-        if flag(q, "other_adjustments", KEY):
-            raise Unsupported("Something they have needs a line of Michigan's Schedule 1 that this skill doesn't do yet.")
-        if flag(q, "other_credits", KEY):
-            raise Unsupported("They have a Michigan credit that this skill doesn't do yet.")
+        self.stop_on(q, other_adjustments="Something they have needs a line of Michigan's Schedule 1 that this skill doesn't do yet.",
+                     other_credits="They have a Michigan credit that this skill doesn't do yet.")
         claimed = [w for w, p in people.items() if p["can_be_claimed_as_dependent"]]
         if claimed and len(people) > 1:
             raise Unsupported("Someone else can claim one of the spouses. Michigan's exemption line doesn't cover that on a joint return.")
@@ -445,7 +421,7 @@ class Michigan(State):
         L["12"] = L["10"] + L["11"]
         L["14"] = max(0, L["12"] - L["13"])
         L["16"] = max(0, L["14"] - L["15"])
-        L["17"] = part(L["16"], data["rate_percent"])
+        L["17"] = percent(L["16"], data["rate_percent"])
         L["20a"] = dollars(money(q.get("organ_donation_costs"), f"{KEY}.organ_donation_costs"))
         L["20b"] = min(L["20a"], data["organ_donation_limit"])
         L["21"] = max(0, L["17"] - L["20b"])
@@ -454,7 +430,7 @@ class Michigan(State):
             if q.get("use_tax_big_purchases") is None:
                 raise InputError(f"{KEY}.use_tax_big_purchases is missing. The table is only for things under $1,000. Enter what they paid for each thing of $1,000 or more with no sales tax, added up, or 0.")
             big = money(q["use_tax_big_purchases"], f"{KEY}.use_tax_big_purchases") * data["use_tax"]["percent"] / 100
-            small = use_tax_estimate(L["10"], data)
+            small = self.use_tax(q, L["10"], data["use_tax"])
             L["24"] = dollars(small + big)
             sheets["Worksheet 1 (use tax)"] = {"1": ("From Table 1", small), "2": ("6% of single purchases of $1,000 or more", f"{big:.2f}"), "3": ("Use tax", L["24"])}
         else:
@@ -464,10 +440,10 @@ class Michigan(State):
         cr = self.property_tax_credit(ret, fd, q, late, special, data, notes)
         H = cr["H"] if cr else {}
         L["26"], L["28a"] = H.get("44", 0), F["27a"]
-        L["28b"] = part(L["28a"], data["eitc_percent"])
+        L["28b"] = percent(L["28a"], data["eitc_percent"])
         one, two, W = self.withholding(ret, fd, st)
         L["31"] = W["6"]
-        L["32"] = self.estimated(ret) + self.amount(q, "credit_from_last_year", f"It's the part of the {year - 1} Michigan refund they left with the state for {year}.") + dollars(money(q.get("extension_payment"), f"{KEY}.extension_payment"))
+        L["32"] = self.estimated(ret) + self.last_years_credit(q) + self.extension(q)
         L["34"] = sum(L[k] for k in ("26", "28b", "31", "32"))
         L["36"] = max(0, L["25"] - L["34"])
         L["37"] = L["39"] = max(0, L["34"] - L["25"])
@@ -483,9 +459,8 @@ class Michigan(State):
     def remarks(self, ret, fd, q, st, L, W, data, notes):
         year = ret["tax_year"]
         notes.append("Some Michigan cities, such as Detroit and Grand Rapids, have their own income tax and return. This skill doesn't do those. If you lived or worked in one, check with that city.")
-        away = sorted({r["state"] for w in fd["w2s"] for r in w.get("state") or [] if r.get("state") in self.SAME_TAX and money(r.get("tax"))})
-        for code in away:
-            notes.append(f"{code} withheld its own tax, but only Michigan taxes that pay. File with {code} to get it back, and give the employer that state's form to stop it.")
+        for employer, code in self.withheld_elsewhere(fd):
+            notes.append(f"{employer} withheld {code} tax, but only Michigan taxes that pay. File with {code} to get it back, and give the employer that state's form to stop it.")
         if st["choices"]:
             names = {"25": "Tier 2 standard deduction", "26": "Tier 3 standard deduction", **{s: f"Form 4884, Section {s}" for s in SECTION_LINE}}
             options = ", ".join(f"{names[k]} ${n:,}" for k, n in st["choices"].items())
