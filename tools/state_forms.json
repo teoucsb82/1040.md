@@ -455,48 +455,6 @@
    "paper_rules": "not checked, booklet not opened",
    "notes": "GAP. maine.gov returns 403 (CloudFront 'Request blocked') to curl for pages and PDFs, so nothing was opened. Search results show a 2025 forms page and a fillable 1040ME. Missing: 1040ME, Schedules 1A, 1S, 2, A, PTFC/STFC, others, general instructions, voucher. income_tax is from search results, unproven here. A person must download these in a browser."
   },
-  "MN": {
-   "name": "Minnesota",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "Minnesota Department of Revenue",
-   "proof": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-   "forms_page": "https://www.revenue.state.mn.us/find-form",
-   "main_form": {
-    "Form M1": "https://www.revenue.state.mn.us/sites/default/files/2026-03/m1-25.pdf"
-   },
-   "schedules": {
-    "M1W withholding": "https://www.revenue.state.mn.us/sites/default/files/2026-03/m1w-25.pdf",
-    "M1M additions/subtractions": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
-    "M1MB business additions/subtractions": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1mb-25.pdf",
-    "M1SA itemized": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-25_0.pdf",
-    "M1C nonrefundable credits": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1c-25.pdf",
-    "M1REF refundable credits": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1ref-25.pdf",
-    "M1DQC dependents": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1dqc-25.pdf",
-    "M1CWFC child and working family": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf",
-    "M1CD child care": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cd-25.pdf",
-    "M1ED K-12": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1ed-25.pdf",
-    "M1RENT renter": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1rent-25.pdf",
-    "M1MA marriage": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1ma-25.pdf",
-    "M1LTI long-term care": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1lti-25.pdf",
-    "M1529 education savings": "https://www.revenue.state.mn.us/sites/default/files/2026-08/m1529-25.pdf",
-    "M1UE employee expenses": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1ue-25.pdf",
-    "M1CR other-state tax": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cr-25.pdf",
-    "M1RCR Wisconsin tax": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1rcr-25.pdf",
-    "M1MT AMT": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1mt-25.pdf",
-    "NIIT": "https://www.revenue.state.mn.us/sites/default/files/2025-12/niit-25.pdf",
-    "M15 underpayment": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m15-25.pdf",
-    "M1PR homestead refund (separate return)": "https://www.revenue.state.mn.us/sites/default/files/2026-06/m1pr-25.pdf",
-    "M1NC federal adjustments": "https://www.revenue.state.mn.us/system/files/filefield_paths/m1nc_25.pdf"
-   },
-   "instructions": {
-    "M1 instructions": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-    "M1PR instructions": "https://www.revenue.state.mn.us/sites/default/files/2026-06/m1pr-inst-25.pdf"
-   },
-   "paper_rules": "p.9: 'Use capital letters and black ink.' 'Do not write extra numbers, symbols, or notes on your return, such as cents, dashes, decimal points, or dollar signs.' p.10: 'Do not staple or tape anything to your return.' Substitute forms, commas: nothing found.",
-   "free_efile": "https://www.revenue.state.mn.us/free-tax-preparation-sites",
-   "notes": "State reissues 2025 files in new month folders, so links can go stale. M1 instructions are the 2026-10 reissue; an older 2026-07 copy also exists. Whole return is flattened into many schedules."
-  },
   "MO": {
    "name": "Missouri",
    "plan": "ready",
