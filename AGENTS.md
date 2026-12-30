@@ -7,5 +7,6 @@
 - Tax math lives in `skills/do-my-taxes/scripts/engine.py`. Yearly amounts live in `skills/do-my-taxes/data/YEAR/`. Never put an amount in code.
 - Every amount needs an official source. Never use a blog or your own memory.
 - Run `python3 -m unittest discover tests` before every commit.
+- Changed what the skill covers, its output or CHANGELOG.md? Update "What it covers" and "Coming next" in README.md by hand, then run `python3 tools/build_readme.py`. If the packet looks different, add `--images`. Never edit between the `auto:` markers. Keep the README short.
 - When a situation isn't handled, raise `Unsupported`. A return that stops is better than a wrong one.
 - Never commit a real person's tax data. Use the made-up people in `examples/`.
