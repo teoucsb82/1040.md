@@ -7,6 +7,8 @@ __pycache__/
 private*.json
 return.json
 prior-year.json
+receipts.json
+*-DRAFT-do-not-file.pdf
 *-tax-packet.pdf
 *-line-by-line.csv
 *-opentaxsolver-1040.txt

@@ -7,7 +7,7 @@ A free, open source tax skill for Claude and other AI agents. Say "do my taxes",
 > [!WARNING]
 > **Use this at your own risk.** This is free software, not tax advice, and I'm not a tax professional. It can make mistakes. You are responsible for everything on the return you sign. If you use this skill and get audited, or end up owing tax, penalties or interest, **I am not liable**. Check every number before you file, and see a tax professional if you're unsure.
 
-> **Tax year 2025 only, for now.** Those returns were due April 15, 2026, so today this helps late filers. Tax year 2026 is next.
+> **Tax year 2026: drafts only, for now.** The IRS is still posting its 2026 forms. Start your draft today, and the same answers become the return you mail once they're out. Tax year 2025 is ready to file, for anyone late.
 
 ## Install
 
@@ -22,7 +22,11 @@ In other agents: `npx skills add teoucsb82/1040.md`
 
 You also need Python 3.9 or later: `python3 -m pip install pypdf 'reportlab<5'`
 
-Then say **"do my taxes"**.
+Then try:
+
+- **"do my taxes"**
+- **"here's a folder of W-2s, 1099s and receipts, find every deduction"**
+- **"what would my 2026 refund be?"**
 
 ## Try it with a made-up person
 
@@ -94,11 +98,13 @@ If your return needs something else, it stops and says so.
 
 **A pile of PDFs:** say "help process this folder into taxes". It sorts them, says what's covered and what may be missing, and you confirm the amounts.
 
+**Receipts, photos and emails:** the AI lists them, you confirm what each was for, and a script adds them up. It holds back likely duplicates and anything without proof. Another script then looks for savings you may have missed.
+
 **Your finance app:** say "check my finances app" if your AI is connected to one. It only looks, and it uses what it finds as questions to ask you.
 
 **TurboTax Desktop:** you also get a `.txf` file to import. It doesn't carry everything, so the skill lists what to type in yourself. TurboTax Online can't read it. Not tested in TurboTax itself yet, so [tell us](https://github.com/teoucsb82/1040.md/issues) how it goes.
 
-**Coming next:** tax year 2026, sorting receipts and photos to find every deduction, corporations and LLCs, more states.
+**Coming next:** filing for tax year 2026, corporations and LLCs, more states.
 
 ## Before you use it
 
@@ -118,9 +124,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 ## Changelog
 
 <!-- auto:changelog -->
+- **0.7.0 (2026-12-29):** Makes draft returns for tax year 2026, adds up receipts, and looks for deductions you may have missed.
 - **0.6.0 (2026-12-29):** Adds side income (gig work, freelancing, reselling) and crypto.
 - **0.5.0 (2026-12-29):** Sorts a folder of tax documents, works with a finance app you connect, exports a TurboTax Desktop import file, and asks which states you need.
-- **0.4.0 (2026-12-29):** Adds itemized deductions, stock and fund sales, and the two extra taxes on higher incomes (Forms 8959 and 8960).
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->

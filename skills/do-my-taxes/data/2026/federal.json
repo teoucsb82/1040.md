@@ -70,5 +70,9 @@
   "additional_medicare": {"rate": 0.9, "withheld_over": 200000},
   "niit_rate": 3.8,
   "amt": {"exemption": {"mfj": 140200, "qss": 140200, "other": 90100}, "rate_change": 244500, "low": 26, "high": 28, "less": 4890},
-  "mail": {"groups": [{"states": ["AK","AL","AR","AZ","CA","CO","CT","DC","DE","FL","GA","HI","IA","ID","IL","IN","KS","KY","LA","MA","MD","ME","MI","MN","MO","MS","MT","NC","ND","NE","NH","NJ","NM","NV","NY","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VA","VT","WA","WI","WV","WY"]}]}
+  "mail": {"groups": [{"states": ["AK","AL","AR","AZ","CA","CO","CT","DC","DE","FL","GA","HI","IA","ID","IL","IN","KS","KY","LA","MA","MD","ME","MI","MN","MO","MS","MT","NC","ND","NE","NH","NJ","NM","NV","NY","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VA","VT","WA","WI","WV","WY"]}]},
+  "charity_letter_from": 250,
+  "home_and_car_credits": [
+    {"what": "Home electric car charger", "source": "26 USC 30C", "when": "Only in some areas, and only if installed by June 30, 2026."}
+  ]
 }

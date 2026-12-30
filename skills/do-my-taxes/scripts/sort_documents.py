@@ -22,7 +22,7 @@ from redact import CantRead, read, redact  # noqa: E402
 MAX_FILES = 300
 READABLE = {".pdf", ".txt", ".csv", ".tsv"}
 PICTURES = {".jpg", ".jpeg", ".png", ".heic", ".tif", ".tiff", ".gif", ".webp"}
-SKIP = re.compile(r"-tax-packet\.pdf$|-line-by-line\.csv$|-opentaxsolver-1040\.txt$|-turbotax\.txf$|^(?:return|prior-year|private.*)\.json$", re.I)
+SKIP = re.compile(r"-DRAFT-do-not-file\.pdf$|-tax-packet\.pdf$|-line-by-line\.csv$|-opentaxsolver-1040\.txt$|-turbotax\.txf$|^(?:return|receipts|prior-year|private.*)\.json$", re.I)
 
 # name: (number, words from the official title, what to do with it)
 FORMS = {
@@ -82,7 +82,7 @@ def look(path, year, seen):
     """(forms found, lines to show) for one file."""
     kind = path.suffix.lower()
     if kind in PICTURES:
-        return [], ["A picture, which can't be masked. Cover the private numbers first, or type the amounts in."]
+        return [], ["A picture. A receipt can go in receipts.json. For a tax form, cover the private numbers first, or type the amounts in."]
     if kind not in READABLE:
         return [], ["Not a type this reads. Save it as a PDF or CSV."]
     try:

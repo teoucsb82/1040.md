@@ -78,5 +78,12 @@
        "no_payment": ["Department of the Treasury","Internal Revenue Service","Kansas City, MO 64999-0002"],
        "with_payment": ["Internal Revenue Service","P.O. Box 931000","Louisville, KY 40293-1000"]}
     ]
-  }
+  },
+  "charity_letter_from": 250,
+  "home_and_car_credits": [
+    {"what": "Efficient windows, doors, insulation, heat pumps and similar", "source": "26 USC 25C", "when": "Ended for anything installed after December 31, 2025."},
+    {"what": "Solar, battery storage or geothermal", "source": "26 USC 25D", "when": "Ended for spending after December 31, 2025."},
+    {"what": "New or used electric car", "source": "26 USC 30D and 25E", "when": "Only if bought by September 30, 2025."},
+    {"what": "Home electric car charger", "source": "26 USC 30C", "when": "Only in some areas."}
+  ]
 }

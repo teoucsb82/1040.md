@@ -1,18 +1,18 @@
 ---
 name: do-my-taxes
-description: Prepares a US federal tax return (Form 1040) and a California return (Form 540) from W-2s and 1099s, with side income (gig work, freelancing, reselling), crypto, itemized deductions and stock sales, using tested code for the math. Produces a ready-to-mail PDF packet with a cover sheet, completed IRS forms, and print, sign and mail steps, plus exports for other tax software. Can read last year's IRS transcript, sort a folder of tax PDFs, and use a finance app the user connects. Also answers US tax questions from a bundled copy of the tax code and IRS instructions. Use when someone says "do my taxes", "help process these PDFs into taxes", "file my taxes", "help with my tax return", "fill out my 1040", "how much will my refund be", or asks a US income tax question.
+description: Prepares a US federal tax return (Form 1040) and a California return (Form 540) from W-2s and 1099s, with side income (gig work, freelancing, reselling), crypto, itemized deductions and stock sales, using tested code for the math. Produces a ready-to-mail PDF packet with a cover sheet, completed IRS forms, and print, sign and mail steps, plus exports for other tax software. Covers tax year 2025, and makes drafts for 2026. Can read last year's IRS transcript, sort a folder of tax PDFs, add up receipts and photos, look for missed deductions, and use a finance app the user connects. Also answers US tax questions from a bundled copy of the tax code and IRS instructions. Use when someone says "do my taxes", "help process these PDFs into taxes", "find every deduction", "file my taxes", "help with my tax return", "fill out my 1040", "how much will my refund be", or asks a US income tax question.
 license: MIT
 compatibility: Needs Python 3.9 or later with pypdf and reportlab. Works offline, except for one download of California forms.
 metadata:
-  version: "0.6.0"
-  tax-years: "2025"
+  version: "0.7.0"
+  tax-years: "2025, 2026 (draft only)"
 ---
 
 # Do my taxes
 
 You interview the taxpayer and explain things. The scripts do all the math. The taxpayer checks, signs and files.
 
-Paths below are relative to this skill's folder. Tax year covered: **2025** (returns that were due April 15, 2026).
+Paths below are relative to this skill's folder. Tax years covered: **2025** (returns that were due April 15, 2026), and **2026 as a draft only**. Ask which year first. For 2026, also read [references/year-2026.md](references/year-2026.md) before anything else.
 
 ## Rules
 
@@ -53,7 +53,7 @@ Not covered means stop. Give the reason and these options: IRS VITA (irs.gov/vit
 
 ### 4. Collect the numbers
 
-If the taxpayer has a pile of documents, or an app with their finances, read [references/sources.md](references/sources.md) first. It covers sorting a folder and what you may look at in an app.
+If the taxpayer has a pile of documents, or an app with their finances, read [references/sources.md](references/sources.md) first. It covers sorting a folder and what you may look at in an app. For receipts, photos and emails, follow [references/receipts.md](references/receipts.md).
 
 Follow the rest of the interview guide. Write the answers to `return.json` in the working folder, using [references/return-format.md](references/return-format.md). Read each W-2 back box by box and get a yes.
 
@@ -75,6 +75,12 @@ python3 scripts/prepare.py WORKING_FOLDER/return.json --check
 - `STOP` means the return isn't covered. Explain why. Don't change an answer to get past it.
 - `Note` lines matter. Read them to the taxpayer, especially likely W-2 typos.
 
+**Look for savings.** Run this, and ask what it lists before you call the return done:
+
+```bash
+python3 scripts/savings.py WORKING_FOLDER/return.json
+```
+
 Then show a short summary: income, deductions, tax, withholding, refund or amount owed. Ask if anything looks wrong, and explain any big change from last year. If you imported a transcript, add `--compare WORKING_FOLDER/prior-year.json` to see both side by side.
 
 ### 6. Build the packet
@@ -91,7 +97,7 @@ Then:
 python3 scripts/prepare.py WORKING_FOLDER/return.json --out WORKING_FOLDER
 ```
 
-It writes four files:
+For 2026 it writes only `2026-DRAFT-do-not-file.pdf`. Never help anyone file or mail that. For 2025 it writes four files:
 
 | File | Use |
 |---|---|

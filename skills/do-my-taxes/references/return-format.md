@@ -64,6 +64,7 @@ Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or
 Notes:
 
 - `filing_status`: `single`, `mfj`, `hoh` or `qss`. For `mfj`, add a `spouse` object shaped like `taxpayer`.
+- `tax_year`: 2025, or 2026 for a draft. The extra answers 2026 needs are in [year-2026.md](year-2026.md).
 - `states`: required. One entry for each state return they want, or `[]` for none. `residency` is `full_year`, `part_year` or `nonresident`. A split year is two `part_year` entries. Only California for the full year is prepared, and the rest are listed as not prepared.
 - `california`: only needed when `states` has California for the full year.
 - `w2s`: boxes 1 to 6 are required. Enter 0 for an empty box. Also enter boxes 8, 10 and 11 if they have amounts. Leave out empty `interest`, `dividends` and `car_loans` entries.
@@ -83,11 +84,11 @@ Notes:
   - `digital`: true for crypto. Then `on_1099b` means it's on a 1099-DA, and `collectible` is required.
 - `digital_income`: required. `[]` means no crypto rewards. Each entry has a `source` and an `amount`, the value in dollars when received.
 - `businesses`: required. `[]` means no self-employed work. Each entry:
-  - Required: `owner`, `what`, `code` (6 digits), `started_this_year`, `cash_method`, `materially_participates`, `employees_or_equipment`, `paid_contractors_600`, `gross_receipts`. If contractors were paid $600 or more, add `filed_1099s`. If it lost money, add `all_at_risk`.
+  - Required: `owner`, `what`, `code` (6 digits), `started_this_year`, `cash_method`, `materially_participates`, `employees_or_equipment`, `paid_contractors_600`, `gross_receipts`. If contractors were paid $600 or more ($2,000 for 2026), add `filed_1099s`. If it lost money, add `all_at_risk`.
   - Optional: `name`, `returns`, `other_income`, `meals` (the full cost), `other_expenses` (a list of `description` and `amount`).
   - `expenses`: `advertising`, `commissions_and_fees`, `contract_labor`, `insurance_not_health`, `business_loan_interest`, `legal_and_professional`, `office`, `rent_equipment`, `rent_property`, `repairs`, `supplies`, `taxes_and_licenses`, `travel`, `utilities`.
   - `inventory`: `start`, `purchases` and `end`, plus `materials` and `other` if there are any. All at cost.
-  - `vehicle`: `business_miles` (a list with one number for each mileage rate that year, so one number for 2025), `commuting_miles`, `other_miles`, `in_service`, `personal_use_off_duty`, `another_vehicle`, `has_mileage_log`, `log_is_written`, `standard_mileage_not_allowed`.
+  - `vehicle`: `business_miles` (a list with one number for each mileage rate that year, so one number for 2025 and two for 2026), `commuting_miles`, `other_miles`, `in_service`, `personal_use_off_duty`, `another_vehicle`, `has_mileage_log`, `log_is_written`, `standard_mileage_not_allowed`.
   - `home_office`: `home_square_feet`, `office_square_feet`, `regular_exclusive_all_year`.
 - `qbi_loss_carryforward`: required with a business. Line 16 of last year's Form 8995, or 0.
 - `capital_loss_carryover`: required, as positive numbers. `same_capital_loss_carryover` is needed for California if either isn't 0.

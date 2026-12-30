@@ -2,6 +2,17 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.7.0 (2026-12-29)
+
+Makes draft returns for tax year 2026, adds up receipts, and looks for deductions you may have missed.
+
+- Tax year 2026 on the final forms the IRS has posted. Every page says "DRAFT, DO NOT FILE". Schedule A and Forms 8949 and 8995 aren't out, so they're placeholder pages
+- New 2026 rules: charity without itemizing, the 0.5% charity floor, mortgage insurance, two mileage rates, the smallest business deduction, and W-2 codes for tips and overtime
+- Not in the draft: Schedule 3-A, which may lower some refundable credits, and California. Neither is out yet
+- `receipts.py` totals confirmed receipts by where they go on the return. It holds back likely duplicates, other years, and gifts that need a letter from the charity
+- `savings.py` shows how close a return is to itemizing, what $1,000 more in deductions would save, and what to ask about
+- For 2026, `return.json` also needs `citizen_or_authorized_to_work` for each person, and `first_owner` and `assembled_in_us` for each car loan
+
 ## 0.6.0 (2026-12-29)
 
 Adds side income (gig work, freelancing, reselling) and crypto.
