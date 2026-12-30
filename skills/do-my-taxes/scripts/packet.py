@@ -361,7 +361,7 @@ def cover(ret, result, index, today, draft=False):
 def by_hand(private, people, deps, bank, where, more=False):
     out = []
     if not private.get("taxpayer_ssn") or ("spouse" in people and not private.get("spouse_ssn")) or (deps and len(private.get("dependent_ssns") or []) < len(deps)) or more:
-        out.append(f"<b>Write in the Social Security numbers by hand.</b> {where} Use black ink.")
+        out.append(f"<b>Write in the Social Security numbers by hand.</b> {where} Use black ink." if isinstance(where, str) else bold(where))
     if bank and not private.get("routing"):
         out.append(f"<b>For direct deposit,</b> write your routing and account numbers {bank} and check the account type. "
                    "If you leave them blank, your refund may be delayed.")

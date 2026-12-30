@@ -21,10 +21,11 @@ Personal returns, in waves. After each wave, the shared parts get rebuilt from w
 
 1. ~~New York and Illinois~~ Done, in 0.12.0
 2. ~~Move California onto the base the other two share~~ Done
-3. Five more states, then update the first three with anything learned
-4. Ten more, then another update
+3. Pennsylvania, Ohio, New Jersey, Virginia and Oregon, then update the first three with anything learned
+4. North Carolina and Michigan as numbers only. Both lock their PDFs against changes, so the skill will do the math and list what to type on each line of the state's own form
 5. Ten more, then another update
-6. The rest
+6. Ten more, then another update
+7. The rest
 
 A state only ships after its printed tax tables or worked examples match. Part-year residents, people with income in two states, and amended state returns aren't covered anywhere yet. California also still needs its earned income credit (CalEITC).
 

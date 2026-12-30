@@ -6,6 +6,7 @@ from states.base import FEDERAL_COPY, SCHEDULE_A_COPY  # noqa: F401
 from states.ca import California
 from states.il import Illinois
 from states.ny import NewYork
+from states.oh import Ohio
 from states.pa import Pennsylvania
 
-STATES = {s.CODE: s() for s in (California, Illinois, NewYork, Pennsylvania)}
+STATES = {s.CODE: s() for s in (California, Illinois, NewYork, Ohio, Pennsylvania)}

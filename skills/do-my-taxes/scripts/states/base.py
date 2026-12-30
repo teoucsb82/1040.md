@@ -41,7 +41,7 @@ class State:
 
     def filing(self, ret, fd, st, private):
         """What the mailing page says: sign, ssn_where, address, and optionally print, bank_where, write, attach, stack, pay, online, warning.
-        A step in write or attach is text, or (the part in bold, the rest)."""
+        A step in write or attach is text, or (the part in bold, the rest). ssn_where can be that too, for a state that doesn't take handwritten numbers."""
         raise NotImplementedError
 
     # ------------------------------------------------ the same for every state

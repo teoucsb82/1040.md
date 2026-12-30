@@ -44,3 +44,5 @@ What went wrong so far:
 - A state can owe people a credit that has no line on its form, as with the Working Pennsylvanians Tax Credit. Look at the state's list of credits too, not only its forms.
 - Not every state starts from federal income. Check each federal number before using it.
 - States have rules for how to write numbers. New York wants no commas and a minus sign for losses, and its first release printed commas. Look for "commas" in the instructions, and set `WRITE`.
+- Ohio's scanners skip handwriting on a form filled by computer. If a state says that, the mailing page has to tell people to type the numbers in, not write them.
+- Filling a form drops the values it came with. Compare each page with the blank one, because some of those values are supposed to print.
