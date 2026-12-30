@@ -29,7 +29,8 @@ def amount(n):
     return f"{n:,}" if n >= 0 else f"({-n:,})"
 
 
-def widgets(page):
+def widgets(page, full=False):
+    """Every box on a page. full joins a box's name to its parents' names, for forms whose names have periods in them."""
     for ref in page.get("/Annots") or []:
         a = ref.get_object()
         if a.get("/Subtype") != "/Widget":
@@ -38,6 +39,12 @@ def widgets(page):
         name = a.get("/T") or parent.get("/T") or ""
         # IRS radio groups keep the group name on the kids; California keeps it on the parent.
         name = str(name).split("[")[0]
+        if full:
+            parts, at = [], a
+            while at:
+                parts += [str(at["/T"])] if "/T" in at else []
+                at = at["/Parent"].get_object() if "/Parent" in at else None
+            name = ".".join(reversed(parts))
         flags = int(a.get("/Ff", parent.get("/Ff", 0)) or 0)
         states = []
         if "/AP" in a and "/N" in a["/AP"] and (a.get("/FT") or parent.get("/FT")) == "/Btn":
@@ -76,10 +83,10 @@ def draw_text(c, rect, text, maxlen, flags, right):
         c.drawString(x0 + 2, y, text)
 
 
-def fill(pdf_path, fields, values):
+def fill(pdf_path, fields, values, full=False):
     """Print values onto a blank form and drop the interactive fields. Every value must land somewhere."""
     todo, pages = {}, PdfReader(str(pdf_path)).pages
-    names = {name for page in pages for name, *_ in widgets(page)}
+    names = {name for page in pages for name, *_ in widgets(page, full)}
     for key, value in values.items():
         if value is None or value is False or value == "":
             continue
@@ -91,7 +98,7 @@ def fill(pdf_path, fields, values):
     for page in pages:
         buf = io.BytesIO()
         c = canvas.Canvas(buf, pagesize=(float(page.mediabox.width), float(page.mediabox.height)))
-        for name, rect, states, maxlen, flags in widgets(page):
+        for name, rect, states, maxlen, flags in widgets(page, full):
             for key, state, value in todo.get(name, ()):
                 if state:
                     if any(s == state or s.startswith(state + " ") for s in states):

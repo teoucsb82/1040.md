@@ -1,0 +1,52 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+    "forgiveness": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40sp.pdf",
+    "child_care": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40dc.pdf",
+    "other_deductions": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40o.pdf",
+    "employee_expenses": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40ue.pdf",
+    "student_loan_interest": "72 P.S. section 7303(a.11), added by Act 56 of 2024",
+    "working_credit": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax/working-pennsylvanians-tax-credit",
+    "guide": "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide"
+  },
+  "rate": 3.07,
+  "forgiveness": {"single": 6500, "married": 13000, "each_child": 9500, "step": 250, "steps": 10},
+  "college_savings_limit": 19000,
+  "able_limit": 19000,
+  "student_loan_limit": 2500,
+  "child_care": {
+    "over": 43000,
+    "low": {"one": 1050, "two_or_more": 2100},
+    "high": {"one": 600, "two_or_more": 1200}
+  },
+  "working_credit_percent": 10,
+  "smallest_payment": 2,
+  "electronic_from": 15000,
+  "estimated_tax_income_over": 11000,
+  "old_property_before": "1971-06-01",
+  "use_tax_tables": {
+    "philadelphia": {"rows": [[15000, 8], [30000, 17], [50000, 22], [75000, 30], [100000, 43], [150000, 59], [200000, 76]], "percent_above": 0.04, "most": 100},
+    "allegheny": {"rows": [[15000, 7], [30000, 14], [50000, 19], [75000, 26], [100000, 37], [150000, 52], [200000, 66]], "percent_above": 0.035, "most": 88},
+    "other": {"rows": [[15000, 6], [30000, 12], [50000, 17], [75000, 23], [100000, 32], [150000, 44], [200000, 57]], "percent_above": 0.03, "most": 75}
+  },
+  "mail": {
+    "payment": ["PA DEPT OF REVENUE", "PAYMENT ENCLOSED", "1 REVENUE PLACE", "HARRISBURG, PA 17129-0001"],
+    "neither": ["PA DEPT OF REVENUE", "NO PAYMENT OR NO REFUND", "2 REVENUE PLACE", "HARRISBURG, PA 17129-0002"],
+    "refund": ["PA DEPT OF REVENUE", "REFUND OR CREDIT REQUESTED", "3 REVENUE PLACE", "HARRISBURG, PA 17129-0003"]
+  },
+  "forms": {
+    "pa-40": {"url": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40.pdf", "sha256": "fcd7648601f3ce5a7a258be49c54aa1c604e1c61c1fe9175351451ac6087d8b3"},
+    "schedule-a": {"url": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40a.pdf", "sha256": "dd32da96a856d033725e772c9a7dc4339131b4abe776e4caa4e7de722c0cbfce"},
+    "schedule-b": {"url": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40b.pdf", "sha256": "c6d8f5cdd63045e1e40b6deeced2c80b23006b7700befe3b8f0c430f2b40a0d4"},
+    "schedule-c": {"url": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/pa-40c.pdf", "sha256": "520555065fec4b85f757fa5cd2f3564c507464954553e376d1922bc7a75b8098"},
+    "schedule-d": {"url": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40d.pdf", "sha256": "154a86698c3c7e81d2487ce518c767a8253781a7aa2b8fcd9974d8bb5ce4b30e"},
+    "schedule-dc": {"url": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40dc.pdf", "sha256": "6abbe9cbaf97a405392191dbe311bead6bcbde876faa8f6349aad2fe9a3cd795"},
+    "schedule-o": {"url": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40o.pdf", "sha256": "06ff7081ab1dd95ea5956969a61db7d58a97b5159471c7b505df102ec6eed9f5"},
+    "schedule-sp": {"url": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40sp.pdf", "sha256": "cf8c6d0b819f90fa56993f0647895e7e4000e36e42607c36a6a89d9170d82a5b"},
+    "schedule-ue": {"url": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40ue.pdf", "sha256": "4e953c03cea74e9134724fac863ccf94ae3d0be2884a01777dcbbbb7c9bda7a8"},
+    "pa-40-v": {"url": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40v.pdf", "sha256": "528ec071c98d9f50b4811f5e6a9433a68b1a232f819100961baa5343c68ebfa6"},
+    "instructions": {"url": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf", "sha256": "e8996504a4302a65055e697ba6301a3e41a411a4802645a5fc5f653f7538c172", "searchable": "Pennsylvania Form PA-40 instructions"}
+  }
+}

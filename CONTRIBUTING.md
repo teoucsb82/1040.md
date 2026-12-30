@@ -24,7 +24,7 @@ Each state is one file in `scripts/states` that inherits from `State` in `base.p
 
 1. Download the official instructions, every form a full-year resident might need, and the printed tax tables. Read all of it before writing code.
 2. Put every amount in `data/YEAR/<state>.json`, with its sources, and each form's address and checksum.
-3. Write `scripts/states/xx.py`: `compute()` for the math, `forms()` for the paper, `filing()` for the mailing page. Then add it to the index in `states/__init__.py`.
+3. Write `scripts/states/xx.py`: `compute()` for the math, `forms()` for the paper, `filing()` for the mailing page. Then add it to the index in `states/__init__.py`. Work test first: take the expected number from the official instructions, write the test, watch it fail, then write the code. Never copy an expected number from the code's own output.
 4. Write `references/states/xx.md` with only what's different from the shared README there, and a made-up family in `examples/states/xx.json`.
 5. `tests/test_states.py` then checks the new state by itself. Add `tests/test_state_xx.py` with numbers worked out by hand from the instructions.
 6. Compare every row of the printed tax table, and random returns against OpenTaxSolver if it does that state. When they differ, the state's instructions decide.
@@ -38,3 +38,7 @@ What went wrong so far:
 - States copy federal numbers but not federal limits. Property tax caps, child care limits and itemizing rules often differ.
 - If two rows of the same table give the same tax, choose the larger deduction, as the instructions say.
 - Python 3.9 can't reuse the same quotes inside an f-string. Run the tests on 3.9 as well as a newer version.
+- Some PDFs reuse one box name, or split a name at its periods. Check for duplicates before mapping, and set `FULL_NAMES` if joining the parents' names fixes it. Then map by where the box is on the page, not by what it's called.
+- Some blank forms have pages of instructions behind them. Keep only the form.
+- A state can owe people a credit that has no line on its form, as with the Working Pennsylvanians Tax Credit. Look at the state's list of credits too, not only its forms.
+- Not every state starts from federal income. Check each federal number before using it.

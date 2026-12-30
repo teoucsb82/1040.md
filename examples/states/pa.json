@@ -1,0 +1,216 @@
+{
+  "tax_year": 2025,
+  "filing_status": "mfj",
+  "taxpayer": {
+    "first": "Maria",
+    "middle_initial": "T",
+    "last": "Sample",
+    "birth_date": "1985-04-12",
+    "occupation": "Nurse",
+    "blind": false,
+    "can_be_claimed_as_dependent": false,
+    "phone": "555-555-0100",
+    "email": "maria@example.com"
+  },
+  "spouse": {
+    "first": "James",
+    "last": "Sample",
+    "birth_date": "1983-09-30",
+    "occupation": "Server",
+    "blind": false,
+    "can_be_claimed_as_dependent": false
+  },
+  "address": {
+    "street": "100 Example Street",
+    "apt": "4B",
+    "city": "Carlisle",
+    "state": "PA",
+    "zip": "17013",
+    "county": "Cumberland"
+  },
+  "states": [
+    {
+      "state": "PA",
+      "residency": "full_year"
+    }
+  ],
+  "main_home_in_us_over_half_year": true,
+  "digital_assets": false,
+  "dependents": [
+    {
+      "first": "Ana",
+      "last": "Sample",
+      "relationship": "Daughter",
+      "birth_date": "2015-02-01",
+      "qualifying_child": true,
+      "lived_with_you_over_half_year": true,
+      "in_us": true,
+      "full_time_student": false,
+      "disabled": false,
+      "months_lived_with_you": 12
+    },
+    {
+      "first": "Leo",
+      "last": "Sample",
+      "relationship": "Son",
+      "birth_date": "2007-06-15",
+      "qualifying_child": true,
+      "lived_with_you_over_half_year": true,
+      "in_us": true,
+      "full_time_student": true,
+      "disabled": false,
+      "months_lived_with_you": 12
+    }
+  ],
+  "w2s": [
+    {
+      "owner": "taxpayer",
+      "employer": "Example Hospital",
+      "box1": 21000,
+      "box2": 420,
+      "box3": 22000,
+      "box4": 1364.0,
+      "box5": 22000,
+      "box6": 319.0,
+      "box12": {
+        "D": 1000
+      },
+      "state": [
+        {
+          "state": "PA",
+          "wages": 22000,
+          "tax": 675.4
+        }
+      ]
+    },
+    {
+      "owner": "spouse",
+      "employer": "Sample Diner",
+      "box1": 11500,
+      "box2": 0,
+      "box3": 11500,
+      "box4": 713.0,
+      "box5": 11500,
+      "box6": 166.75,
+      "state": [
+        {
+          "state": "PA",
+          "wages": 11500,
+          "tax": 353.05
+        }
+      ]
+    }
+  ],
+  "interest": [
+    {
+      "payer": "Example Credit Union",
+      "owner": "joint",
+      "amount": 62.33
+    },
+    {
+      "payer": "US Treasury bills",
+      "owner": "joint",
+      "amount": 40.1,
+      "us_treasury": 40.1
+    }
+  ],
+  "dividends": [],
+  "estimated_payments": {
+    "federal": 0,
+    "pennsylvania": 0
+  },
+  "extra_deductions": {},
+  "screening": {
+    "sold_home_or_special_property": false,
+    "rental_or_k1_income": false,
+    "other_income": false,
+    "foreign_accounts_or_income": false,
+    "other_adjustments": false,
+    "retirement_account_penalty": false,
+    "energy_or_vehicle_credits": false,
+    "household_employee": false,
+    "unreported_tips": false,
+    "itin_or_no_work_ssn": false,
+    "nonresident_or_dual_status": false,
+    "registered_domestic_partner": false,
+    "identity_protection_pin_or_notice": false
+  },
+  "itemized_deductions": {},
+  "sales": [],
+  "capital_loss_carryover": {
+    "short": 0,
+    "long": 0
+  },
+  "businesses": [],
+  "digital_income": [],
+  "retirement_income": [],
+  "ssa_1099": [],
+  "unemployment": [],
+  "tax_exempt_interest": [],
+  "hsa": [],
+  "state_refund": {},
+  "education": [],
+  "care": {},
+  "marketplace": {},
+  "adjustments": {},
+  "eitc": {
+    "qualifying_child_of_another": false,
+    "other_children": []
+  },
+  "retirement_savings": {
+    "taxpayer": {
+      "full_time_student": false,
+      "distributions": 0
+    },
+    "spouse": {
+      "full_time_student": false,
+      "distributions": 0
+    }
+  },
+  "pennsylvania": {
+    "school_district": {
+      "name": "Carlisle Area",
+      "code": "21110"
+    },
+    "special_income": false,
+    "other_credits": false,
+    "military_pay": {},
+    "job_expenses": [
+      {
+        "owner": "taxpayer",
+        "employer": "Example Hospital",
+        "duties": "Nurse",
+        "union": "Example Nurses Local 1",
+        "union_dues": 180,
+        "work_clothes": 220,
+        "work_clothes_what": "Scrubs",
+        "miles": 200,
+        "reimbursed": 0
+      }
+    ],
+    "college_savings": [
+      {
+        "beneficiary": "Ana Sample",
+        "taxpayer": 600,
+        "spouse": 0
+      }
+    ],
+    "able_savings": [],
+    "student_loan_interest": {
+      "taxpayer": 0,
+      "spouse": 0
+    },
+    "forgiveness": {
+      "alimony": 0,
+      "insurance_and_inheritances": 0,
+      "gifts_and_prizes": 300,
+      "other_military_pay": 0,
+      "home_sale_gain": 0,
+      "education_grants": 0,
+      "pretax_health_plan": 0,
+      "other_support": 0
+    },
+    "use_tax": "table",
+    "credit_from_last_year": 0
+  }
+}

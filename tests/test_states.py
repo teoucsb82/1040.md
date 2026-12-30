@@ -92,7 +92,7 @@ class EveryState(unittest.TestCase):
                 path = setup_state.folder(2025, s.KEY) / data["forms"][form]["url"].rsplit("/", 1)[-1]
                 boxes = {}
                 for page in PdfReader(str(path)).pages:
-                    for name, _, options, *_ in pdfkit.widgets(page):
+                    for name, _, options, *_ in pdfkit.widgets(page, s.FULL_NAMES):
                         boxes.setdefault(name, []).extend(options)
                 for key, spots in fields.items():
                     for spot in (spots,) if isinstance(spots, str) else spots:
