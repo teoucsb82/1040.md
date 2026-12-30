@@ -3,11 +3,15 @@
 
   python3 prepare.py return.json --check                 validate and show the numbers, write nothing
   python3 prepare.py return.json --out OUTPUT_FOLDER     write the PDF packet, line sheet and exports
+  python3 prepare.py return.json --check --compare prior-year.json
+                                                         also show last year's lines, from import_transcript.py
 
 Social Security and bank numbers are optional and never printed. Three ways to handle them:
   (default)                 leave the boxes blank and write them in by hand
   --ask-private             type them at a hidden prompt in your own terminal
   --private private.json    read them from a file you made yourself
+
+They never belong in return.json. If something there looks like one, this stops and says where.
 """
 import argparse
 import getpass
@@ -20,7 +24,47 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import engine  # noqa: E402
 import export  # noqa: E402
+import redact  # noqa: E402
 import setup_california  # noqa: E402
+
+
+PRIVATE_WORDS = {"ssn", "ssns", "itin", "itins", "atin", "atins", "routing", "account", "accounts", "iban"}
+
+
+def find_private(x, where="return"):
+    """Places in the return file that seem to hold a Social Security or bank number. Never includes the number."""
+    if isinstance(x, dict):
+        hits = []
+        for k, v in x.items():
+            words = re.sub(r"([a-z])([A-Z])", r"\1_\2", str(k)).lower()
+            place = f"{where}.{k}" if not re.search(r"\d{4}", str(k)) else f"an entry in {where}"
+            if redact.looks_like_ssn(str(k)):
+                hits.append(f"the name of an entry in {where}")
+            elif k not in engine.SCREENING and (PRIVATE_WORDS & set(re.split(r"[^a-z]+", words))
+                                                or "socialsecurity" in re.sub(r"[^a-z]", "", words)):
+                hits.append(place)
+            else:
+                hits += find_private(v, place)
+        return hits
+    if isinstance(x, list):
+        return [h for i, v in enumerate(x, 1) for h in find_private(v, f"{where} #{i}")]
+    if isinstance(x, bool) or x is None:
+        return []
+    if isinstance(x, float) and x.is_integer():
+        x = int(x)
+    text = str(x).strip()
+    if where == "return.address.zip" and re.fullmatch(r"\d{9}", text):
+        return []                                                   # ZIP+4 without the dash
+    if re.fullmatch(r"(?=.*[A-Za-z])[A-Za-z0-9]{17}", text):
+        return []                                                   # a VIN
+    return [where] if redact.looks_like_ssn(text) else []
+
+
+def stop_if_private(ret):
+    hits = find_private(ret)
+    if hits:
+        raise engine.InputError("The return file seems to hold a Social Security or bank number, which must never be in it. "
+                                "Remove it from: " + "; ".join(hits) + ". Leave it out, or use --ask-private in your own terminal.")
 
 
 def clean_private(p, deps):
@@ -77,18 +121,63 @@ def summary(result):
         print("Note: " + n)
 
 
+# import_transcript.py's name for each Form 1040 line. A refund there is negative.
+COMPARE = (("1z", "Wages", "wages"), ("2b", "Taxable interest", "taxable_interest"), ("3a", "Qualified dividends", "qualified_dividends"),
+           ("3b", "Ordinary dividends", "ordinary_dividends"), ("7a", "Capital gain or loss", "capital_gain_or_loss"),
+           ("9", "Total income", "total_income"), ("11a", "Adjusted gross income", "agi"), ("15", "Taxable income", "taxable_income"),
+           ("24", "Total tax", "total_tax"), ("25d", "Federal tax withheld", "federal_withheld"),
+           ("26", "Estimated tax payments", "estimated_payments"), ("27a", "Earned income credit", "earned_income_credit"),
+           ("28", "Additional child tax credit", "additional_child_tax_credit"), ("33", "Total payments", "total_payments"),
+           ("35a", "Refund", "refund_amount"))
+
+
+def load_prior(path):
+    prior = json.loads(Path(path).read_text(encoding="utf-8"))
+    totals = prior.get("totals") if isinstance(prior, dict) else None
+    if (not isinstance(totals, dict) or not isinstance(prior.get("tax_year"), int)
+            or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in totals.values())):
+        raise engine.InputError("The --compare file isn't a prior-year.json from import_transcript.py.")
+    return prior
+
+
+def compare(year, F, prior):
+    """Print this return beside the transcript. Differences are only shown, never treated as errors."""
+    other, totals = prior["tax_year"], prior["totals"]
+    if year - other not in (0, 1):
+        print(f"\nNot compared: the transcript is for {other}, and this return is for {year}.")
+        return
+    print(f"\nThis return beside the {other} transcript" + (" (same year, so a difference means one of them needs a look):" if year == other else ":"))
+    print(f"{'Line':<34}{f'{year} return':>16}{f'{other} IRS':>16}{'Difference':>16}")
+    for line, name, key in COMPARE:
+        ours = F.get(line) or 0
+        if key not in totals:
+            print(f"{line + ' ' + name:<34}{ours:>16,}{'not found':>16}")
+            continue
+        theirs = engine.dollars(engine.D(str(totals[key])))
+        if key == "refund_amount":
+            theirs = max(0, -theirs)
+        if ours or theirs:
+            gap = ours - theirs
+            print(f"{line + ' ' + name:<34}{ours:>16,}{theirs:>16,}{f'{gap:+,}' if gap else 'same':>16}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("return_file")
     ap.add_argument("--out")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--compare", metavar="PRIOR_YEAR_JSON")
     ap.add_argument("--private")
     ap.add_argument("--ask-private", action="store_true")
     a = ap.parse_args()
     try:
         ret = json.loads(Path(a.return_file).read_text(encoding="utf-8"))
+        stop_if_private(ret)
+        prior = load_prior(a.compare) if a.compare else None
         result = engine.compute(ret)
         summary(result)
+        if prior:
+            compare(ret["tax_year"], result["federal"]["f1040"], prior)
         if a.check or not a.out:
             return 0
         if result["california"] and setup_california.ready(ret["tax_year"]):

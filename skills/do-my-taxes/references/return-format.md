@@ -2,7 +2,7 @@
 
 Complete examples are in the repository's `examples/` folder: [family.json](https://github.com/teoucsb82/1040.md/blob/main/examples/family.json) and [single.json](https://github.com/teoucsb82/1040.md/blob/main/examples/single.json).
 
-Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or-no answers are `true` or `false`, and a missing one is an error. **Never put Social Security or bank numbers in this file.**
+Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or-no answers are `true` or `false`, and a missing one is an error. **Never put Social Security or bank numbers in this file.** `prepare.py` stops if it finds one, or an entry named like `ssn`, `routing` or `account`.
 
 ```json
 {
@@ -60,3 +60,16 @@ Notes:
 - `married_but_lived_apart`: true for a married person filing as head of household.
 - `accept_standard_deduction`: true at the top level (federal) or inside `california`, only after the taxpayer chooses it.
 - `mailing_address_is_home`: if false, the home address on Form 540 Side 1 must be written in by hand.
+
+## prior-year.json
+
+`import_transcript.py` writes this file. It's separate from `return.json`, and nothing in it is copied there. Every item is last year's fact, to confirm with the taxpayer.
+
+- `tax_year`, `filing_status`: last year's. `mfs` can appear here, though this skill can't prepare one.
+- `totals`: last year's amounts by name, as filed. A negative `refund_amount` is a refund.
+- `irs_changed`: lines where the IRS computer's figure differs from the return.
+- `not_found`, `repeated`: lines to check against the taxpayer's own copy.
+- `carry_over`: a `topic`, a `hint` and its `source`.
+- `ask`: a `topic`, a `question`, its `source`, and sometimes the form to `expect`.
+
+`prepare.py return.json --check --compare prior-year.json` shows the two years side by side. With a transcript for the same year, it checks a return against what the IRS has. Differences are shown, and never stop the return.

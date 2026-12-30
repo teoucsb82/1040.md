@@ -2,6 +2,20 @@
 
 Ask a few questions at a time, in plain words. Don't read out key names. Anything unclear: look it up with `scripts/search.py`, explain it, then ask again.
 
+## Last year's return
+
+Offer this before the screening questions. It's optional.
+
+- The taxpayer gets last year's **Tax Return Transcript** (Form 1040) free from their IRS online account, irs.gov/account. The menus there change, so don't give click-by-click steps. An Account Transcript, Record of Account or Wage & Income Transcript won't work.
+- Run `scripts/import_transcript.py`, then go through `carry_over` and `ask` in `prior-year.json` a few at a time.
+- Confirm every item. "You had interest last year. Do you have any for 2025?" is right. Assuming they do is not.
+- **Still ask every screening question.** A blank on last year's return says nothing about this year.
+- **State refund:** if they itemized last year, ask whether they deducted state income tax or sales tax, because the transcript can't tell. That decides `taxable_state_refund`.
+- **Capital loss left over from last year:** a carryover belongs on this year's return even if nothing was sold. This version can't enter one, so stop, the same as a yes to `sold_investments_or_property`.
+- **Last year's refund applied to this year:** once confirmed, it goes in `estimated_payments`.
+- If it says the IRS changed a figure, ask whether they got a letter about it.
+- The transcript has no birth dates, employers, dependents' names, state return or individual trades.
+
 ## 1. Screening
 
 Every key in `screening` needs a real answer. "Yes" to any of them means this version can't do the return.
@@ -59,6 +73,7 @@ Claiming this credit without qualifying can mean a ban of 2 to 10 years. If an a
 
 ## 3. Income
 
+- Read PDFs with `scripts/redact.py`, never directly. It masks Social Security, employer ID and account numbers. For a scan or photo, the taxpayer covers those or types the amounts in.
 - Every W-2. Ask "is that all of them?", including jobs they left.
 - 1099-INT and 1099-DIV. For interest, ask how much is from US Treasury bills, bonds or savings bonds, because California doesn't tax it.
 - Money market and bond funds may also hold Treasuries. This version doesn't subtract that part for California, so say the state tax may be slightly high.
