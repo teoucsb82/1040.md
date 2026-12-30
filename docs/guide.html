@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to do your taxes with Claude, step by step | 1040.md</title>
+<meta name="description" content="What to gather, what the AI asks, what you get, and how to print, sign and mail your Form 1040.">
+<link rel="canonical" href="https://teoucsb82.github.io/1040.md/guide.html">
+<meta property="og:title" content="How to do your taxes with Claude, step by step | 1040.md">
+<meta property="og:description" content="What to gather, what the AI asks, what you get, and how to print, sign and mail your Form 1040.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://teoucsb82.github.io/1040.md/guide.html">
+<meta property="og:image" content="https://teoucsb82.github.io/1040.md/images/form-1040.png">
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<main>
+<nav><a href="./">Home</a><a href="install.html">Install</a><a href="guide.html" aria-current="page">Guide</a><a href="faq.html">FAQ</a><a href="https://github.com/teoucsb82/1040.md">GitHub</a></nav>
+<h1>Guide</h1>
+<h2>1. Gather your documents</h2>
+<ul>
+<li>Every W-2 and 1099, and Form 1098 if you have a mortgage</li>
+<li>Records for deductions: receipts, charity letters, property tax and medical bills</li>
+<li>For side income: yearly reports from each platform, expenses, and a mileage log</li>
+<li>Optional: last year's Tax Return Transcript, free from <a href="https://www.irs.gov/account">irs.gov/account</a></li>
+</ul>
+<p>Cover Social Security and account numbers on anything you photograph.</p>
+<h2>2. Say "do my taxes"</h2>
+<p>The AI asks which year and which states, then checks early whether your return is covered. If it isn't, it says why and stops.</p>
+<h2>3. Answer the questions</h2>
+<p>Your answers go in a file on your computer called <code>return.json</code>. You confirm every amount before it's used.</p>
+<h2>4. Look for savings</h2>
+<p>A script adds up the receipts you've confirmed. Another shows how close you are to itemizing, what more deductions would be worth, and what else to ask about.</p>
+<h2>5. Get your files</h2>
+<div class="scroll"><table>
+<tr><th>File</th><th>What it's for</th></tr>
+<tr><td>Tax packet (PDF)</td><td>Summary, mailing steps and completed forms</td></tr>
+<tr><td>Line-by-line sheet (CSV)</td><td>Typing your numbers into e-file software</td></tr>
+<tr><td>TurboTax file (TXF)</td><td>Importing into TurboTax Desktop. Not tested there yet</td></tr>
+<tr><td>OpenTaxSolver file</td><td>Checking the federal return in another free program</td></tr>
+</table></div>
+<p>For 2026 you get one PDF, marked as a draft on every page. Don't file it. Once the IRS posts the rest of its forms, update the skill and run it again with the same answers.</p>
+<h2>6. Check, sign and mail</h2>
+<ol>
+<li>Compare every number with your own documents.</li>
+<li>Write in your Social Security number, and your bank details for direct deposit.</li>
+<li>Follow the packet's steps to print, sign and mail it.</li>
+</ol>
+<h2>More documentation</h2>
+<ul>
+<li><a href="https://github.com/teoucsb82/1040.md/blob/main/skills/do-my-taxes/references/return-format.md">The return.json format</a></li>
+<li><a href="https://github.com/teoucsb82/1040.md/blob/main/skills/do-my-taxes/references/receipts.md">Receipts, photos and emails</a></li>
+<li><a href="https://github.com/teoucsb82/1040.md/blob/main/skills/do-my-taxes/references/year-2026.md">What's different for 2026</a></li>
+<li><a href="https://github.com/teoucsb82/1040.md/blob/main/SECURITY.md">Privacy and security</a></li>
+<li><a href="https://github.com/teoucsb82/1040.md/blob/main/CONTRIBUTING.md">Contributing a state or a tax year</a></li>
+<li><a href="https://github.com/teoucsb82/1040.md/blob/main/CHANGELOG.md">Changelog</a></li>
+</ul>
+<p class="note"><strong>Use this at your own risk.</strong> This is free software, not tax advice, and it can make mistakes. You are responsible for everything on the return you sign. If you use this skill and get audited, or end up owing tax, penalties or interest, the author is not liable.</p>
+<footer><p>Free software under the MIT license, with no warranty. No tax professional reviews your return. Not affiliated with the IRS, the State of California or Anthropic.</p></footer>
+</main>
+</body>
+</html>

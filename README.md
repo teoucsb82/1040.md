@@ -2,6 +2,8 @@
 
 A free, open source tax skill for Claude and other AI agents. Say "do my taxes", answer some questions, and get a completed federal Form 1040 (plus California Form 540 if you want it) as a PDF that's ready to print, sign and mail. The AI only asks the questions. Tested Python code does the math, and the tax code comes built in.
 
+**Website:** [install](https://teoucsb82.github.io/1040.md/install.html), [guide](https://teoucsb82.github.io/1040.md/guide.html) and [FAQ](https://teoucsb82.github.io/1040.md/faq.html)
+
 [![tests](https://github.com/teoucsb82/1040.md/actions/workflows/test.yml/badge.svg)](https://github.com/teoucsb82/1040.md/actions/workflows/test.yml)
 
 > [!WARNING]

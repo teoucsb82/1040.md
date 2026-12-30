@@ -1,0 +1,9 @@
+# 1040.md
+
+> Free, open source tax skill for Claude and other AI agents. It prepares a US federal Form 1040 and California Form 540 as a PDF to print, sign and mail. Tested Python does the math. Tax year 2025 is ready to file, and 2026 is draft only.
+
+- [Install](https://teoucsb82.github.io/1040.md/install.html)
+- [Guide](https://teoucsb82.github.io/1040.md/guide.html)
+- [Common questions](https://teoucsb82.github.io/1040.md/faq.html)
+- [Source code](https://github.com/teoucsb82/1040.md)
+- [Skill instructions](https://raw.githubusercontent.com/teoucsb82/1040.md/main/skills/do-my-taxes/SKILL.md)
