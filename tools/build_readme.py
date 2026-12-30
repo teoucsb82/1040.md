@@ -2,7 +2,7 @@
 """Refresh the generated parts of README.md from the code, the sample return and CHANGELOG.md.
 
   python3 tools/build_readme.py             update the text between the auto markers
-  python3 tools/build_readme.py --images    also redraw the screenshots (needs pdftoppm)
+  python3 tools/build_readme.py --images    also redraw the screenshots and the website's sample packet (needs pdftoppm)
 
 GitHub Actions runs the first one after every push to main.
 """
@@ -24,8 +24,21 @@ def quickstart(folder):
     return "```\n" + r.stdout.strip().replace(str(folder), "sample") + "\n```"
 
 
+def more_stops():
+    """Stops that come from the numbers, not from a screening question. tests/test_docs.py sets off each one."""
+    fed = engine.load(2025, "federal")
+    return {
+        "separately": "Married filing separately",
+        "income": f"Income over ${fed['max_agi_supported']:,}",
+        "amt": "A return that may owe the alternative minimum tax",
+        "dependents": "More than four dependents",
+        "form_8606": "Roth conversions and nondeductible IRA contributions (Form 8606)",
+        "goods": f"Donated goods worth more than ${fed['schedule_a']['noncash_without_form_8283']} (Form 8283)",
+    }
+
+
 def stops():
-    return "\n".join(f"- {text}" for text in engine.SCREENING.values())
+    return "\n".join(f"- {text}" for text in [*more_stops().values(), *engine.SCREENING.values()])
 
 
 def changelog(keep=3):
@@ -54,6 +67,7 @@ def images():
     with tempfile.TemporaryDirectory() as tmp:
         pdf = Path(tmp) / "packet.pdf"
         pdf.write_bytes(packet.build(ret, engine.compute(ret), {}, None, date(2026, 3, 1)))
+        (ROOT / "docs/sample-packet.pdf").write_bytes(pdf.read_bytes())
         for page, name in ((1, "quickstart-cover"), (3, "quickstart-1040")):
             subprocess.run(["pdftoppm", "-r", "100", "-f", str(page), "-singlefile", "-png", str(pdf),
                             str(ROOT / "docs/images" / name)], check=True)

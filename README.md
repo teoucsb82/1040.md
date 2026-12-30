@@ -2,10 +2,12 @@
 
 I got tired of paying TurboTax, then paying fees on top of the fees. So I made this.
 
-It's a free, open source TurboTax alternative that runs inside the AI you already use: Codex, Claude Code, Grok Build, Gemini CLI, Cursor, GitHub Copilot and others. Say "do my taxes", hand over your PDFs, and answer some questions. You get your finished return as a PDF to print, sign and mail.
+It's a free, open source TurboTax alternative that runs inside the AI you already use: Codex, Claude Code, Grok Build, Gemini CLI, Cursor, GitHub Copilot and others. Say "do my taxes", hand over your PDFs, and answer some questions. You get your finished return as a PDF to print, sign and mail. Already filed for 2025? Say "review my 2025 return" and it shows each line that doesn't match your documents.
+
+**2025 returns:** ready, but the April 15, 2026 deadline has passed, so that means [late returns and amendments](https://teoucsb82.github.io/1040.md/late-2025-tax-return.html). **2026:** drafts only, until the IRS posts its final forms.
 
 > [!WARNING]
-> **Use this at your own risk.** I'm not a tax professional and this isn't tax advice. It can make mistakes, and you're responsible for the return you sign. If you get audited or owe tax, penalties or interest, I'm not liable. Check every number.
+> **Use this at your own risk.** I'm not a tax professional and this isn't tax advice. It can make mistakes, and you're responsible for the return you sign. If you get audited or owe tax, penalties or interest, I'm not liable. No tax professional has reviewed it, so check every number. [What's tested and what isn't](https://teoucsb82.github.io/1040.md/testing.html).
 
 | Your summary | The form you mail |
 |---|---|
@@ -13,20 +15,34 @@ It's a free, open source TurboTax alternative that runs inside the AI you alread
 
 ## Get started
 
-1. Install [Node.js](https://nodejs.org) 22.20 or later and Python 3.9 or later.
-2. Run `python3 -m pip install pypdf 'reportlab<5'`.
-3. Run the line for your AI:
+1. Install Python 3.9 or later, then run `python3 -m pip install pypdf 'reportlab<5'`.
+2. Add the skill. In **Claude Code**, run these two lines in a terminal:
+
+```
+claude plugin marketplace add teoucsb82/1040.md
+claude plugin install do-my-taxes@1040md
+```
+
+<details>
+<summary>Codex, Grok, Gemini, Cursor, Copilot and others</summary>
+
+These need [Node.js](https://nodejs.org) 22.20 or later.
 
 | Your AI | Run this in a terminal |
 |---|---|
 | ChatGPT Codex (OpenAI) | `npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a codex` |
-| Claude Code (Anthropic) | `npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a claude-code` |
 | Grok Build (xAI) | `npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a grok` |
 | Gemini CLI (Google) | `npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a gemini-cli` |
 | Antigravity CLI (Google) | `npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a antigravity-cli` |
 | Cursor | `npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a cursor` |
 | GitHub Copilot | `npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a github-copilot` |
 | Something else | `npx skills add teoucsb82/1040.md` |
+
+`npx skills` is Vercel's tool, and it [sends anonymous usage data](https://github.com/vercel-labs/skills#telemetry). Run `export DISABLE_TELEMETRY=1` first to turn that off.
+
+</details>
+
+3. Restart your AI and say **"check my tax setup"**. It says READY or tells you what to fix.
 
 It needs an AI that can open files on your computer and run Python. I've done full returns in Claude Code only. For the others I've checked that it installs, so [tell me](https://github.com/teoucsb82/1040.md/issues/new/choose) if something breaks.
 
@@ -50,6 +66,12 @@ It doesn't do LLC returns with more than one owner yet. If your return needs som
 <summary>What makes it stop</summary>
 
 <!-- auto:stops -->
+- Married filing separately
+- Income over $500,000
+- A return that may owe the alternative minimum tax
+- More than four dependents
+- Roth conversions and nondeductible IRA contributions (Form 8606)
+- Donated goods worth more than $500 (Form 8283)
 - Sales of a home, collectibles, business property, futures, or shares from incentive stock options
 - Rental, royalty, partnership, trust or S corporation income
 - Other income: gambling, prizes, jury pay, canceled debt, alimony and so on
@@ -109,7 +131,7 @@ The TurboTax file can't carry everything. Enter these there by hand:
 
 ## Help out
 
-Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issues/new/choose) with the form, the line and a link to the official rule. Issues only, please: this repo doesn't take pull requests. Never post real tax data. If it saved you money, you can [donate](https://teoucsb82.github.io/1040.md/donate.html).
+Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issues/new/choose) with the form, the line and a link to the official rule. Issues only, please: this repo doesn't take pull requests. Never post real tax data.
 
 <details>
 <summary>Recent changes</summary>

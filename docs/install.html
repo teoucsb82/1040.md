@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install the AI tax skill: Codex, Claude, Grok, Gemini and more | 1040.md</title>
-<meta name="description" content="Install 1040.md, the free tax skill, in ChatGPT Codex, Claude Code, Grok Build, Gemini CLI, Cursor and GitHub Copilot. One command each, plus Python.">
+<meta name="description" content="Install 1040.md, the free tax skill, in ChatGPT Codex, Claude Code, Grok Build, Gemini CLI, Cursor and GitHub Copilot. Steps for each, plus a setup check.">
 <link rel="canonical" href="https://teoucsb82.github.io/1040.md/install.html">
 <meta property="og:title" content="Install the AI tax skill: Codex, Claude, Grok, Gemini and more | 1040.md">
-<meta property="og:description" content="Install 1040.md, the free tax skill, in ChatGPT Codex, Claude Code, Grok Build, Gemini CLI, Cursor and GitHub Copilot. One command each, plus Python.">
+<meta property="og:description" content="Install 1040.md, the free tax skill, in ChatGPT Codex, Claude Code, Grok Build, Gemini CLI, Cursor and GitHub Copilot. Steps for each, plus a setup check.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://teoucsb82.github.io/1040.md/install.html">
-<meta property="og:image" content="https://teoucsb82.github.io/1040.md/images/form-1040.png">
+<meta property="og:image" content="https://teoucsb82.github.io/1040.md/images/share.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 
 </head>
@@ -18,47 +19,47 @@
 <main>
 <nav><a href="./">Home</a><a href="install.html" aria-current="page">Install</a><a href="guide.html">Guide</a><a href="faq.html">FAQ</a><a href="donate.html">Donate</a><a href="https://github.com/teoucsb82/1040.md">GitHub</a></nav>
 <h1>Install</h1>
-<h2>1. Get Python and Node.js</h2>
-<p>You need <a href="https://www.python.org/downloads/">Python</a> 3.9 or later and <a href="https://nodejs.org">Node.js</a> 22.20 or later. Then run this in a terminal:</p>
+<h2>1. Get Python</h2>
+<p>You need <a href="https://www.python.org/downloads/">Python</a> 3.9 or later. Then run this in a terminal:</p>
 <pre>python3 -m pip install pypdf 'reportlab&lt;5'</pre>
-<h2>2. Run the line for your AI</h2>
-<h3>ChatGPT Codex (OpenAI)</h3>
-<pre>npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a codex</pre>
-<h3>Claude Code (Anthropic)</h3>
-<pre>npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a claude-code</pre>
-<h3>Grok Build (xAI)</h3>
-<pre>npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a grok</pre>
-<h3>Gemini CLI (Google)</h3>
-<pre>npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a gemini-cli</pre>
-<h3>Antigravity CLI (Google)</h3>
-<pre>npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a antigravity-cli</pre>
-<h3>Cursor</h3>
-<pre>npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a cursor</pre>
-<h3>GitHub Copilot</h3>
-<pre>npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a github-copilot</pre>
-<h3>Something else</h3>
-<pre>npx skills add teoucsb82/1040.md</pre>
-<p>It asks which AI tools you have and installs the skill in the ones you pick.</p>
-<h2>3. Restart it and say "do my taxes"</h2>
-<p>The <a href="guide.html">guide</a> shows what happens next.</p>
-<h2>What's been tested</h2>
-<p>Full returns have been done in Claude Code. For the other tools listed, the install has been checked but not a full return. If something breaks, <a href="https://github.com/teoucsb82/1040.md/issues/new/choose">open an issue</a>.</p>
+<p>If it says "externally managed", skip this line. The setup check in step 3 gives you one that works.</p>
+<h2>2. Add the skill</h2>
+<h3>Claude Code</h3>
+<p>This is the one full returns have been done in. Run both lines in a terminal:</p>
+<pre>claude plugin marketplace add teoucsb82/1040.md
+claude plugin install do-my-taxes@1040md</pre>
+<p>That also adds the skill for C corporations.</p>
+<h3>Other AI tools</h3>
+<p>These need <a href="https://nodejs.org">Node.js</a> 22.20 or later. I've checked that the skill installs in them, but not a full return.</p>
+<div class="scroll"><table>
+<tr><th>Your AI</th><th>Run this in a terminal</th></tr>
+<tr><td>ChatGPT Codex (OpenAI)</td><td><code>npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a codex</code></td></tr>
+<tr><td>Grok Build (xAI)</td><td><code>npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a grok</code></td></tr>
+<tr><td>Gemini CLI (Google)</td><td><code>npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a gemini-cli</code></td></tr>
+<tr><td>Antigravity CLI (Google)</td><td><code>npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a antigravity-cli</code></td></tr>
+<tr><td>Cursor</td><td><code>npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a cursor</code></td></tr>
+<tr><td>GitHub Copilot</td><td><code>npx skills add teoucsb82/1040.md --skill do-my-taxes -g -a github-copilot</code></td></tr>
+<tr><td>Something else</td><td><code>npx skills add teoucsb82/1040.md</code></td></tr>
+</table></div>
+<p>The last line asks which AI tools you have, and installs the skill in the ones you pick.</p>
+<p><strong>About <code>npx skills</code>:</strong> it's made by Vercel, not by this project, and it <a href="https://github.com/vercel-labs/skills#telemetry">sends anonymous usage data</a>. To turn that off, run <code>export DISABLE_TELEMETRY=1</code> first (on Windows, <code>set DISABLE_TELEMETRY=1</code>).</p>
+<h2>3. Check the setup, then start</h2>
+<p>Restart your AI and say <strong>"check my tax setup"</strong>. It runs a small script that says READY, or prints the command that fixes what's missing.</p>
+<p>Then say "do my taxes" or "review my 2025 return". The <a href="guide.html">guide</a> shows what happens next. If something breaks, <a href="https://github.com/teoucsb82/1040.md/issues/new/choose">open an issue</a>.</p>
 <h2>What about the chat websites and phone apps?</h2>
 <p>Use one of the tools above instead. The skill has to open files on your computer and run Python there, and it hasn't been tested in the ChatGPT, Claude, Grok or Gemini websites or phone apps.</p>
-<h2>Claude Code plugin</h2>
-<p>Claude Code can also install it as a plugin, along with the skill for C corporations. Do this or the line above, not both:</p>
-<pre>/plugin marketplace add teoucsb82/1040.md
-/plugin install do-my-taxes@1040md</pre>
 <h2>Have a C corporation?</h2>
-<p>In the line for your AI, change <code>do-my-taxes</code> to <code>do-corporate-taxes</code>.</p>
+<p>In Claude Code you already have it. For another AI, change <code>do-my-taxes</code> to <code>do-corporate-taxes</code> in its line.</p>
 <h2>Try it with a made-up person</h2>
 <pre>git clone https://github.com/teoucsb82/1040.md &amp;&amp; cd 1040.md
 python3 skills/do-my-taxes/scripts/prepare.py examples/single.json --out sample</pre>
 <p>Open <code>sample/2025-tax-packet.pdf</code>. You should see a summary page showing a $365 refund, then the mailing steps and Form 1040.</p>
 <h2>Update</h2>
-<p>Tax forms change, so update before you file:</p>
+<p>Tax forms change, so update before you file. In Claude Code:</p>
+<pre>claude plugin marketplace update 1040md
+claude plugin update do-my-taxes@1040md</pre>
+<p>In the others, this updates every skill you installed with <code>npx</code>:</p>
 <pre>npx skills update -g</pre>
-<p>That updates every skill you installed this way. If you used the Claude Code plugin, type <code>/plugin marketplace update 1040md</code> instead.</p>
 <p class="note"><strong>Use this at your own risk.</strong> This is free software, not tax advice, and it can make mistakes. You are responsible for everything on the return you sign. If you use this skill and get audited, or end up owing tax, penalties or interest, the author is not liable.</p>
 <footer><p>Free software under the MIT license, with no warranty. No tax professional reviews your return. Not affiliated with the IRS, any state, any AI company or Intuit, which makes TurboTax.</p></footer>
 </main>

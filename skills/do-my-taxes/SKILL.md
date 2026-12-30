@@ -21,6 +21,7 @@ Paths below are relative to this skill's folder. Tax years covered: **2025** (re
 | "Do my taxes", "for this year" | The steps below. "This year" and "last year" can mean the year they earned the money or the year they file, so name the tax year and get a yes |
 | "Review these taxes", "did I miss anything", "did I do anything illegal" | [references/check-or-amend.md](references/check-or-amend.md), checking part |
 | "Help me amend last year's taxes" | The same guide. Check first, then amend. Tax year 2025 only |
+| "Check my tax setup" | Run `python3 scripts/check_setup.py` and say what it found |
 | A tax question | "Answering tax questions" at the end |
 
 ## Rules
@@ -38,7 +39,7 @@ Paths below are relative to this skill's folder. Tax years covered: **2025** (re
 
 ### 1. Set up
 
-- Check Python: `python3 -c "import pypdf, reportlab"`. If that fails, ask before running `python3 -m pip install pypdf 'reportlab<5'` (version 5 dropped Python 3.9, which many Macs still use).
+- Run `python3 scripts/check_setup.py`. If it says `NOT READY`, it prints the fix. Ask before you run it. (reportlab stays below 5 because version 5 dropped Python 3.9, which many Macs still use.)
 - Tell the taxpayer, in your own words: their documents are read by whichever AI provider they're using, the files stay on their computer, and they can cover their Social Security number or type the box amounts in.
 - Make a working folder outside any git repository, such as `~/Documents/taxes-2025`.
 
@@ -94,7 +95,7 @@ Then show a short summary: income, deductions, tax, withholding, refund or amoun
 
 ### 6. Build the packet
 
-Only if they want a state return, download that state's blank forms once first. Use `CA`, `IL` or `NY`, or several:
+Only if they want a state return, download that state's blank forms once first. Use its two-letter code, or several codes. The guides in `references/states/` show which states are covered:
 
 ```bash
 python3 scripts/setup_state.py CA

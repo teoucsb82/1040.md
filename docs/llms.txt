@@ -5,6 +5,8 @@
 - [Install](https://teoucsb82.github.io/1040.md/install.html)
 - [How to use AI for taxes](https://teoucsb82.github.io/1040.md/use-ai-for-taxes.html)
 - [Compared with TurboTax](https://teoucsb82.github.io/1040.md/turbotax-alternative.html)
+- [Late or amended 2025 returns](https://teoucsb82.github.io/1040.md/late-2025-tax-return.html)
+- [How it's tested, and what isn't proven](https://teoucsb82.github.io/1040.md/testing.html)
 - [Guide](https://teoucsb82.github.io/1040.md/guide.html)
 - [Common questions](https://teoucsb82.github.io/1040.md/faq.html)
 - [Roadmap](https://github.com/teoucsb82/1040.md/blob/main/ROADMAP.md)

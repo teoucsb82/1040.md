@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1040.md: free, open source TurboTax alternative that uses AI</title>
-<meta name="description" content="Use AI to do your taxes, free. Works with Codex, Claude Code, Grok, Gemini and more. Get a completed Form 1040 and a state return for California, Illinois, Michigan, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania or Virginia to print, sign and mail.">
+<meta name="description" content="Check your 2025 tax return against your W-2s and 1099s, or prepare Form 1040 and a state return to mail. Free, open source, and runs in the AI you use.">
 <link rel="canonical" href="https://teoucsb82.github.io/1040.md/">
 <meta property="og:title" content="1040.md: free, open source TurboTax alternative that uses AI">
-<meta property="og:description" content="Use AI to do your taxes, free. Works with Codex, Claude Code, Grok, Gemini and more. Get a completed Form 1040 and a state return for California, Illinois, Michigan, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania or Virginia to print, sign and mail.">
+<meta property="og:description" content="Check your 2025 tax return against your W-2s and 1099s, or prepare Form 1040 and a state return to mail. Free, open source, and runs in the AI you use.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://teoucsb82.github.io/1040.md/">
-<meta property="og:image" content="https://teoucsb82.github.io/1040.md/images/form-1040.png">
+<meta property="og:image" content="https://teoucsb82.github.io/1040.md/images/share.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "1040.md", "applicationCategory": "FinanceApplication", "operatingSystem": "macOS, Linux, Windows", "softwareVersion": "0.14.1", "license": "https://opensource.org/license/mit", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://teoucsb82.github.io/1040.md/", "description": "Open source tax preparation skill for AI agents, including Codex, Claude Code, Grok Build and Gemini CLI."}
@@ -19,18 +20,41 @@
 <body>
 <main>
 <nav><a href="./" aria-current="page">Home</a><a href="install.html">Install</a><a href="guide.html">Guide</a><a href="faq.html">FAQ</a><a href="donate.html">Donate</a><a href="https://github.com/teoucsb82/1040.md">GitHub</a></nav>
-<h1>Use AI to do your taxes, free</h1>
-<p class="lead">1040.md is a free, open source TurboTax alternative. It's a skill for the AI you already use, such as ChatGPT Codex, Claude Code, Grok Build, Gemini CLI, Cursor and GitHub Copilot. Answer some questions and get a completed Form 1040, ready to print, sign and mail.</p>
-<p><a href="install.html">Install it</a> or <a href="https://github.com/teoucsb82/1040.md">see the code on GitHub</a></p>
-<p>New here? Read <a href="use-ai-for-taxes.html">how to use AI for taxes</a> or <a href="turbotax-alternative.html">how it compares with TurboTax</a>.</p>
-<p class="note"><strong>Tax year 2026: drafts only, for now.</strong> The IRS is still posting its 2026 forms. Start your draft today, and the same answers become the return you mail once they're out. Tax year 2025 is ready to file.</p>
-<div class="pages">
-<figure><img src="images/cover.png" width="850" height="1100" alt="Sample cover sheet showing federal and California refunds"><figcaption>The cover sheet you keep</figcaption></figure>
-<figure><img src="images/form-1040.png" width="850" height="1100" alt="Sample completed Form 1040 with made-up data"><figcaption>The form you mail (made-up data)</figcaption></figure>
+<h1>Check your 2025 tax return with AI, free</h1>
+<p class="lead">Does the return you filed match your W-2s and 1099s? 1040.md rebuilds it from your documents and shows the lines that differ. It can also prepare your return from scratch, as a PDF to print, sign and mail.</p>
+<p class="buttons"><a class="button" href="install.html">Install it</a><a class="button second" href="sample-packet.pdf">See a sample packet (PDF)</a></p>
+<p>It's a free, open source TurboTax alternative that runs inside the AI you already use, such as Claude Code, ChatGPT Codex, Gemini CLI, Grok Build or Cursor. <a href="turbotax-alternative.html">How it compares</a>.</p>
+<div class="note">
+<p><strong>Before you install:</strong></p>
+<ul>
+<li><strong>2025:</strong> ready. The April 15, 2026 deadline has passed, so that means <a href="late-2025-tax-return.html">late returns and amendments</a>. Checking and amending are federal only.</li>
+<li><strong>2026:</strong> drafts only, until the IRS posts its final forms. The same answers become the return you mail.</li>
+<li>It can't e-file.</li>
+<li>No tax professional has reviewed it, and nobody has reported having a return from it accepted yet. <a href="testing.html">What's tested and what isn't</a>.</li>
+<li>Use it at your own risk. You're responsible for the return you sign, and the author isn't liable for tax, penalties, interest or an audit.</li>
+</ul>
 </div>
-<p class="note"><strong>Use this at your own risk.</strong> This is free software, not tax advice, and it can make mistakes. You are responsible for everything on the return you sign. If you use this skill and get audited, or end up owing tax, penalties or interest, the author is not liable.</p>
+<h2>What it looks like</h2>
+<p>A shortened example with a made-up person. The dollar amounts come from running the real code.</p>
+<div class="chat">
+<p class="you"><b>You</b> Review my 2025 return. Here's the return, my W-2 and a 1099-INT.</p>
+<div class="ai"><p><b>AI</b> I rebuilt it from your documents. The return you filed leaves out $640 of interest from Second Bank.</p>
+<div class="scroll"><table>
+<tr><th>Form 1040 line</th><th>You filed</th><th>Your documents</th></tr>
+<tr><td>11a Adjusted gross income</td><td>$58,000</td><td>$58,640</td></tr>
+<tr><td>24 Total tax</td><td>$4,835</td><td>$4,907</td></tr>
+<tr><td>34 Overpaid (your refund)</td><td>$365</td><td>$293</td></tr>
+</table></div>
+<p>So the refund was $72 too high. The other lines I compared follow from this one or match. Is that account yours, and was it open all year?</p></div>
+<p class="you"><b>You</b> Yes, I forgot about it. Help me amend.</p>
+<div class="ai"><p><b>AI</b> You'd pay back $72, and the IRS may add interest and penalties. I'll make Form 1040-X, the corrected return and mailing steps. Read them before you sign.</p></div>
+</div>
+<div class="pages">
+<figure><img src="images/cover.png" width="850" height="1100" alt="Sample cover sheet for a made-up family, showing a federal refund and a California refund"><figcaption>The cover sheet you keep</figcaption></figure>
+<figure><img src="images/form-1040.png" width="850" height="1100" alt="First page of a sample Form 1040, filled in with made-up data"><figcaption>The form you mail (made-up data)</figcaption></figure>
+</div>
 <h2>The AI doesn't do the math</h2>
-<p>AI models make arithmetic mistakes. Here the AI asks the questions, and tested code fills in every line. The code matches the 2025 tax tables printed by the IRS, California and New York, and hundreds of random returns gave the same results as an independent tax program.</p>
+<p>AI models make arithmetic mistakes. Here the AI asks the questions, and plain Python code fills in every line. The code is checked against printed tax tables and a second tax program. <a href="testing.html">See how, and what's still unproven</a>.</p>
 <p>Tax questions are answered from the federal tax code, California tax law and IRS instructions, which come with the skill. State instructions are downloaded when you need them.</p>
 <h2>Things you can say</h2>
 <ul>
@@ -54,11 +78,12 @@
 <tr><td>Pensions, IRA and 401(k) withdrawals, Social Security, unemployment</td><td>Roth conversions, exceptions to the early withdrawal tax</td></tr>
 <tr><td>HSAs, student loan interest, IRA contributions, teacher expenses</td><td>Self-employed health insurance and retirement plans</td></tr>
 <tr><td>Checking or amending a 2025 federal return</td><td>Amending state returns or earlier years</td></tr>
-<tr><td>California Form 540, full-year residents, income over $32,900</td><td>CalEITC, other states</td></tr>
+<tr><td>California Form 540, full-year residents, income over $32,900</td><td>California's earned income credit (CalEITC)</td></tr>
 <tr><td>New York Form IT-201 with New York City and Yonkers tax, and the Illinois, New Jersey, Ohio, Oregon, Pennsylvania and Virginia returns, full-year residents. For Michigan and North Carolina, a list of what to type on the state's own forms</td><td>Part-year residents, income in two states</td></tr>
 <tr><td>Small C corporations: Form 1120, California Form 100, Delaware franchise tax</td><td>S corporations, receipts or assets of $250,000 or more</td></tr>
 </table></div>
 <p>If your return isn't covered, it stops and tells you why. The <a href="https://github.com/teoucsb82/1040.md/blob/main/ROADMAP.md">roadmap</a> shows what's planned and in what order.</p>
+<p>New here? Read <a href="use-ai-for-taxes.html">how to use AI for taxes</a>.</p>
 <footer><p>Free software under the MIT license, with no warranty. No tax professional reviews your return. Not affiliated with the IRS, any state, any AI company or Intuit, which makes TurboTax.</p></footer>
 </main>
 </body>
