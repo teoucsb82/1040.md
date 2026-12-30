@@ -900,36 +900,6 @@
    "proof": "https://comptroller.texas.gov/economy/fiscal-notes/industry/2025/small-biz-info/",
    "notes": "Page says 'Texas has no state income tax'."
   },
-  "UT": {
-   "name": "Utah",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "Utah State Tax Commission",
-   "proof": "https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf",
-   "forms_page": "https://tax.utah.gov/forms-pubs/",
-   "main_form": {
-    "TC-40": "https://files.tax.utah.gov/tax/forms/2025/tc-40.pdf"
-   },
-   "schedules": {
-    "TC-40A (additions, subtractions, credits)": "https://files.tax.utah.gov/tax/forms/2025/tc-40a.pdf",
-    "TC-40S (tax paid to another state)": "https://files.tax.utah.gov/tax/forms/2025/tc-40s.pdf",
-    "TC-40W (withholding)": "https://files.tax.utah.gov/tax/forms/2025/tc-40w.pdf",
-    "TC-40 full packet": "https://files.tax.utah.gov/tax/forms/2025/tc-40full.pdf",
-    "TC-90CB (renter refund)": "https://files.tax.utah.gov/tax/forms/current/tc-90cb.pdf",
-    "TC-547 (payment coupon)": "https://files.tax.utah.gov/tax/forms/current/tc-547.pdf"
-   },
-   "instructions": {
-    "TC-40 instructions": "https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf"
-   },
-   "paper_rules": "TC-40 instructions p.3: 'Use black or dark blue ink only. Do not use felt tip pen.' 'Enter only whole dollar amounts - no cents.' 'Do not use dollar signs, commas or parentheses.' 'If entering a loss, use a minus sign'. 'Sign and mail the original return'. p.8: do not staple the check. Nothing found on substitute forms.",
-   "notes": "The forms page (tax.utah.gov) and incometax.utah.gov answer curl with a browser check (403), so the list of forms could not be read there; PDFs on files.tax.utah.gov open fine. /forms/2025/ is the permanent folder, /current/ will move to 2026. TC-40A, TC-40S and TC-40W print no year in their text, but come from the 2025 folder. TC-90CB and TC-547 exist only under /current/: TC-90CB is for rent year 2025, TC-547 is undated by tax year (Rev. 10/26). The state has a free filing site (TAP), not listed because its pages could not be read.",
-   "link_problems": {
-    "TC-40A (additions, subtractions, credits)": "2025 isn't on the first pages",
-    "TC-40S (tax paid to another state)": "2025 isn't on the first pages",
-    "TC-40W (withholding)": "2025 isn't on the first pages",
-    "TC-547 (payment coupon)": "2025 isn't on the first pages"
-   }
-  },
   "VT": {
    "name": "Vermont",
    "plan": "read the paper rules first",

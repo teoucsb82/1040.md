@@ -13,7 +13,8 @@ from states.ny import NewYork
 from states.oh import Ohio
 from states.or_ import Oregon
 from states.pa import Pennsylvania
+from states.ut import Utah
 from states.va import Virginia
 from states.wi import Wisconsin
 
-STATES = {s.CODE: s() for s in (Arizona, California, Illinois, Michigan, NewJersey, NewYork, NorthCarolina, Ohio, Oregon, Pennsylvania, Virginia, Wisconsin)}
+STATES = {s.CODE: s() for s in (Arizona, California, Illinois, Michigan, NewJersey, NewYork, NorthCarolina, Ohio, Oregon, Pennsylvania, Utah, Virginia, Wisconsin)}

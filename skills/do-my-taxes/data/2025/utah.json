@@ -1,0 +1,40 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf",
+    "forms": "https://tax.utah.gov/forms-pubs/",
+    "online_instructions": "https://incometax.utah.gov/",
+    "government_interest": "https://files.tax.utah.gov/tax/forms/pubs/pub-33.pdf",
+    "renter_refund": "https://files.tax.utah.gov/tax/forms/current/tc-90cb.pdf",
+    "rate_law": "https://le.utah.gov/xcode/Title59/Chapter10/59-10-S104.html",
+    "taxpayer_credit_law": "https://le.utah.gov/xcode/Title59/Chapter10/59-10-S1018.html",
+    "2025_rate_and_child_credit": "https://le.utah.gov/~2025/bills/static/HB0106.html",
+    "2025_social_security": "https://le.utah.gov/~2025/bills/static/SB0071.html"
+  },
+  "rate_percent": 4.5,
+  "exemption": {"each": 2111, "young_age": 16},
+  "taxpayer_credit": {"percent": 6, "phase_out_percent": 1.3, "from": {"single": 18213, "hoh": 27320, "mfj": 36426, "qss": 36426}, "income_tax_in_law": 10000},
+  "no_tax_under": {"single": 15750, "hoh": 23625, "mfj": 31500, "qss": 31500},
+  "retirement_credit": {"born_by": "1952-12-31", "each": 450, "phase_out_percent": 2.5, "from": {"single": 25000, "other": 32000}},
+  "social_security_credit": {"percent": 4.5, "phase_out_percent": 2.5, "from": {"single": 54000, "other": 90000}},
+  "military_percent": 4.5,
+  "child_credit": {"oldest": 5, "each": 1000, "phase_out_percent": 10, "from": {"single": 43000, "hoh": 43000, "mfj": 54000, "qss": 54000}},
+  "earned_income_percent": 20,
+  "health_credit": {"percent": 4.5, "most": {"mfj": 600, "other": 300}, "most_with_dependents": 900},
+  "able_percent": 4.5,
+  "at_home_parent": {"each": 100, "born_from": "2024-12-31", "unclear_from": "2024-12-01", "agi": 50000, "own_pay": 3000},
+  "election_fund": {"from": {"mfj": 4, "other": 2}, "parties": ["C", "D", "F", "G", "L", "M", "R", "N"]},
+  "renter_refund": {"age": 66, "income": 44221, "apply_by": "December 31, 2026"},
+  "mail": {
+    "refund": ["Utah State Tax Commission", "210 N 1950 W", "Salt Lake City, UT 84134-0260"],
+    "payment": ["Utah State Tax Commission", "210 N 1950 W", "Salt Lake City, UT 84134-0266"]
+  },
+  "forms": {
+    "tc-40": {"url": "https://files.tax.utah.gov/tax/forms/2025/tc-40.pdf", "sha256": "0eac22fb3d1487c465d29a4351d5fe3a29c5a511febd5975e0fc2b6688637cdf"},
+    "tc-40a": {"url": "https://files.tax.utah.gov/tax/forms/2025/tc-40a.pdf", "sha256": "fda1c2790f871d2066d3c8c1d09182990063ba1512c6ca2df98e4c1df2c47223"},
+    "tc-40w": {"url": "https://files.tax.utah.gov/tax/forms/2025/tc-40w.pdf", "sha256": "2652705e4c20022f3f9153a2f24852e345e401dfcda5282f353d84cf26089898"},
+    "tc-547": {"url": "https://files.tax.utah.gov/tax/forms/current/tc-547.pdf", "sha256": "fdb07749c48cddd4b3a4fc35aa810a75a28707423d495789cbbcaea87a0e28bf"},
+    "instructions": {"url": "https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf", "sha256": "9ea2823d81494434fb4a3d77be1ad103042ba4bdd1462dcfdca33f8a2fdcddda", "searchable": "Utah TC-40 instructions"}
+  }
+}
