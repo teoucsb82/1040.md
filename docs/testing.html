@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How 1040.md is tested, and what isn't proven | 1040.md</title>
+<meta name="description" content="How the tax math in 1040.md is checked against printed tax tables and another tax program, and what nobody has checked yet.">
+<link rel="canonical" href="https://teoucsb82.github.io/1040.md/testing.html">
+<meta property="og:title" content="How 1040.md is tested, and what isn't proven | 1040.md">
+<meta property="og:description" content="How the tax math in 1040.md is checked against printed tax tables and another tax program, and what nobody has checked yet.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://teoucsb82.github.io/1040.md/testing.html">
+<meta property="og:image" content="https://teoucsb82.github.io/1040.md/images/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav><a href="./">Home</a><a href="install.html">Install</a><a href="guide.html">Guide</a><a href="faq.html">FAQ</a><a href="donate.html">Donate</a><a href="https://github.com/teoucsb82/1040.md">GitHub</a></nav>
+<h1>How it's tested, and what isn't proven</h1>
+<p class="lead">You're trusting software with a legal document. Here's what has been checked, what the checks found, and what's still open. This describes version 0.14.1, from December 30, 2026.</p>
+<h2>Not proven yet</h2>
+<ul>
+<li><strong>No tax professional has reviewed it.</strong></li>
+<li>Nobody has reported mailing a return made with it and having it accepted.</li>
+<li>Full returns have only been done in Claude Code. In the other AI tools, only the install was checked.</li>
+<li>The tests cover the math, not the conversation. If the AI misreads a W-2 or you forget a 1099, you get a carefully calculated wrong return.</li>
+<li>The TurboTax import file hasn't been opened in TurboTax.</li>
+</ul>
+<p>The professional review, accepted returns and the TurboTax test are on the <a href="https://github.com/teoucsb82/1040.md/blob/main/ROADMAP.md">list for version 1.0</a>.</p>
+<h2>Printed tax tables</h2>
+<p>The tests compare the code with every row of three printed 2025 tables: the federal Tax Table, the federal Earned Income Credit table and California's tax table. A wrong bracket or rounding rule would show up here.</p>
+<p>What about the other states? The release notes say New York, New Jersey, Ohio, Oregon, Pennsylvania and Virginia matched every row of their tables or rates when they were added. The tests keep a sample of numbers for each state, not the whole table.</p>
+<h2>A second tax program</h2>
+<p><a href="https://opentaxsolver.sourceforge.net/">OpenTaxSolver</a> is a separate free program. Made-up returns with random numbers went through both:</p>
+<div class="scroll"><table>
+<tr><th>What was compared</th><th>Result</th></tr>
+<tr><td>2,000 returns with itemized deductions and stock sales</td><td>The few differences were a few dollars. The one that was traced came from rounding, which the IRS allows</td></tr>
+<tr><td>400 returns, most with side income</td><td>One California return was $2 off from rounding. Some with negative income differed on Schedule A or Form 8995, line 11, with no effect on the tax</td></tr>
+<tr><td>New York, New Jersey, Ohio, Oregon, Pennsylvania, Virginia, Michigan and North Carolina</td><td>Compared on random returns when each was added</td></tr>
+</table></div>
+<p>Some things had no such comparison:</p>
+<ul>
+<li>Illinois. OpenTaxSolver doesn't do it, so its numbers were checked by hand.</li>
+<li>Returns that mix stock and crypto sales, because OpenTaxSolver drops one of the two.</li>
+<li>Retirement income, health savings accounts, college, child care, Marketplace insurance and the C corporation skill have tests, but their release notes don't record an outside comparison.</li>
+</ul>
+<p>The script that made these comparisons isn't in the repository, so you can't repeat them yet.</p>
+<h2>Privacy checks</h2>
+<p>Tests read the code and fail if anything except the state form downloader could use the network. Others feed in made-up Social Security and bank numbers, then check that they only appear in the PDF. <a href="https://github.com/teoucsb82/1040.md/blob/main/SECURITY.md">What these can't promise</a>.</p>
+<h2>Run the tests yourself</h2>
+<pre>git clone https://github.com/teoucsb82/1040.md &amp;&amp; cd 1040.md
+python3 -m pip install pypdf 'reportlab&lt;5'
+python3 -m unittest discover tests</pre>
+<p>GitHub runs the same tests on <a href="https://github.com/teoucsb82/1040.md/actions/workflows/test.yml">every change to the main branch</a>. Tests that need a state's blank forms are skipped unless you download the forms first.</p>
+<h2>Found a wrong number?</h2>
+<p><a href="https://github.com/teoucsb82/1040.md/issues/new/choose">Open an issue</a> with the form, the line and a link to the official rule. Use made-up amounts. Every fix to a wrong number gets its own release, and the <a href="https://github.com/teoucsb82/1040.md/blob/main/CHANGELOG.md">changelog</a> says who was affected.</p>
+<p class="note"><strong>Use this at your own risk.</strong> This is free software, not tax advice, and it can make mistakes. You are responsible for everything on the return you sign. If you use this skill and get audited, or end up owing tax, penalties or interest, the author is not liable.</p>
+<footer><p>Free software under the MIT license, with no warranty. No tax professional reviews your return. Not affiliated with the IRS, any state, any AI company or Intuit, which makes TurboTax.</p></footer>
+</main>
+</body>
+</html>
