@@ -1,0 +1,49 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+    "tax_cuts_worksheet": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_MCTCP.pdf",
+    "law_change_2026": "https://www.azleg.gov/legtext/57leg/2R/laws/0140.htm",
+    "itemized": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140SCHAi.pdf",
+    "property_tax_credit": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PTCi.pdf",
+    "credits": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_301_i.pdf",
+    "form_321": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_321_i.pdf",
+    "form_322": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_322_i.pdf",
+    "form_323": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_323_i.pdf",
+    "form_348": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_348_i.pdf",
+    "form_352": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_352_i.pdf",
+    "underpayment": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_221i.pdf"
+  },
+  "tax_percent": 2.5,
+  "standard_deduction": {"single": 15750, "mfj": 31500, "hoh": 23625, "qss": 23625},
+  "charity_percent": 34,
+  "state_tax_limit": 40000,
+  "gain": {"acquired_after": "2011-12-31", "percent": 25},
+  "government_pension": 2500,
+  "savings": {"mfj": 4000, "other": 2000},
+  "fireplace": 500,
+  "born_by_for_65": "1961-01-01",
+  "exemptions": {"65": 2100, "blind": 1500, "parent": 10000},
+  "dependent_credit": {"age": 17, "under": 100, "over": 25, "from": {"mfj": 400000, "other": 200000}, "step": 1000, "percent_each": 5, "steps": 19},
+  "family_credit": {"each": 40, "most": {"single": 120, "other": 240}, "income": {"mfj": [20000, 20000, 23600, 27300, 31000], "hoh": [20000, 20000, 20135, 23800, 25200, 26575], "qss": [20000, 20000, 20135, 23800, 25200, 26575], "single": [10000]}},
+  "excise_credit": {"each": 25, "most": 100, "income": {"single": 12500, "other": 25000}},
+  "property_tax_credit": {"income_under": 5501, "most": 502},
+  "credits": {"years": [2020, 2021, 2022, 2023, 2024], "gifts_until": "2026-04-15", "most": {"321": {"mfj": 987, "other": 495}, "322": {"mfj": 400, "other": 200}, "323": {"mfj": 1535, "other": 769}, "348": {"mfj": 1527, "other": 766}, "352": {"mfj": 1234, "other": 618}}},
+  "estimated_payments": {"income_over": {"mfj": 150000, "other": 75000}, "tax_from": 1000},
+  "mail": {
+    "refund": ["Arizona Department of Revenue", "PO Box 52138", "Phoenix, AZ 85072-2138"],
+    "payment": ["Arizona Department of Revenue", "PO Box 52016", "Phoenix, AZ 85072-2016"]
+  },
+  "forms": {
+    "140": {"url": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140_f.pdf", "sha256": "2acdda2a07ab46d7f6bd701618e63d1af8d45ac7921c38572a740940437edf84"},
+    "a": {"url": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140SCHA_f.pdf", "sha256": "4ecef553756cd1f29ce378be10f1d0be565a67628095d67ebeb1fea0f092f450"},
+    "301": {"url": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_301_f.pdf", "sha256": "0c36f5fc6efceed4b2f0d52fbd8d8ff5317dc962134e7eb6d29205bea9e4d464"},
+    "321": {"url": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_321_f.pdf", "sha256": "6152d8a65765063c2d355875addf12ec061662abf3f423112a6fab557e5ddcea"},
+    "322": {"url": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_322_f.pdf", "sha256": "0491cd5039f4c0cfa30abe221cd5244c8a8782514fc625533ba6585c9e3fdeff"},
+    "323": {"url": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_323_f.pdf", "sha256": "86f3a15e0aee2b3c568d38337620d1792267a63fa69da7c5fc84ec04aea36a9b"},
+    "348": {"url": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_348_f.pdf", "sha256": "bb1ee8d393c8fb0544eff5d8b4019b73e38e5bdfda9319f3e9d39f1b80dd028c"},
+    "352": {"url": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_352_f.pdf", "sha256": "b8827c69a365a23802d0223ed947928124f65f4d0f9bb55c4396b876f4e876ec"},
+    "instructions": {"url": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf", "sha256": "fc5de97b82a807ea89296e4512985ff0a5b01bc9253682a3022c59d810fdfa04", "searchable": "Arizona Form 140 instructions"}
+  }
+}

@@ -86,57 +86,6 @@
     "AR1000ADJ instructions": "2025 isn't on the first pages"
    }
   },
-  "AZ": {
-   "name": "Arizona",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "Arizona Department of Revenue",
-   "proof": "https://azdor.gov/individual-income-tax-information",
-   "forms_page": "https://azdor.gov/forms/individual",
-   "main_form": {
-    "Form 140": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140_f.pdf"
-   },
-   "schedules": {
-    "Schedule A, itemized deduction adjustments": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140SCHA_f.pdf",
-    "Form 301 (nonrefundable credits summary)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_301_f.pdf",
-    "Form 309 (tax paid to other states)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_309_f.pdf",
-    "Form 310 (solar energy)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_310_f.pdf",
-    "Form 321 (qualifying charities)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_321_f.pdf",
-    "Form 322 (public schools)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_322_f.pdf",
-    "Form 323 (private school tuition organizations)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_323_f.pdf",
-    "Form 348 (certified school tuition organizations)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_348_f.pdf",
-    "Form 340 (military family relief)": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_340_f.pdf",
-    "Form 140PTC (property tax refund)": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PTC_f.pdf",
-    "Form 201 (renter certificate)": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_201_f.pdf",
-    "Form 140ET (excise tax credit, non-filers)": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140ET_f.pdf",
-    "Form 221 (estimated tax underpayment)": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_221_f.pdf",
-    "Form 204 (extension)": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_204_f.pdf",
-    "AZ-140V payment voucher": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_AZ-140V_f.pdf"
-   },
-   "instructions": {
-    "Form 140 instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
-    "Form 140 booklet": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140Booklet.pdf",
-    "Schedule A instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140SCHAi.pdf",
-    "Form 301 instructions": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_301_i.pdf",
-    "Form 309 instructions": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_309_i.pdf",
-    "Form 310 instructions": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_310_i.pdf",
-    "Form 321 instructions": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_321_i.pdf",
-    "Form 322 instructions": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_322_i.pdf",
-    "Form 323 instructions": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_323_i.pdf",
-    "Form 348 instructions": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_348_i.pdf",
-    "Form 140PTC instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PTCi.pdf",
-    "Form 201 instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_201i.pdf",
-    "Form 140ET instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140ETi.pdf",
-    "Form 221 instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_221i.pdf",
-    "Form 204 instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_204i.pdf"
-   },
-   "paper_rules": "Form 140 instructions p.4: \"Complete your return using black ink.\" p.30: \"Do not staple your return.\" Nothing found on substitute forms or commas.",
-   "free_efile": "https://azdor.gov/e-file-process/free-electronic-filing-individuals",
-   "notes": "No tax tables for 2025: the flat rate replaced them (the site's tables stop at 2022). File names end _f for fillable. Forms 140A and 140EZ are shorter versions of the same return.",
-   "link_problems": {
-    "Form 204 instructions": "looks like the 2026 version"
-   }
-  },
   "CO": {
    "name": "Colorado",
    "plan": "blocked",
