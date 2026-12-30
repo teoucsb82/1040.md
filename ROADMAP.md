@@ -2,7 +2,7 @@
 
 What the skill can't do yet, in the order I plan to build it. There are no dates, because the IRS and the states set some of them. If a missing item stops your return, [open an issue](https://github.com/teoucsb82/1040.md/issues) and say which one. That can move it up.
 
-**Version 1.0** is personal returns in every state, plus LLCs and small C corporations: parts 1 to 6 below. **Version 2.0** adds S corporations and business returns in every state. Both follow lists of IRS and state forms, and every rule comes from a government source.
+**Version 1.0** is personal returns in every state, plus LLCs and small C corporations: parts 1 to 7 below. **Version 2.0** adds S corporations and business returns in every state. Both follow lists of IRS and state forms, and every rule comes from a government source.
 
 ## 1. Tax year 2026, ready to file
 
@@ -30,7 +30,7 @@ Personal returns, in waves. After each wave, the shared parts get rebuilt from w
 2. ~~Move California onto the base the other two share~~ Done
 3. ~~Pennsylvania, Ohio, New Jersey, Virginia and Oregon~~ Done, in 0.13.0
 4. ~~North Carolina and Michigan, as numbers to copy, because both lock their forms~~ Done, in 0.14.0. The shared parts were rebuilt from all ten states in 0.14.1
-5. Massachusetts, Colorado, Maryland, Georgia, Minnesota, Arizona, Connecticut, Utah, Wisconsin and Indiana, then another update
+5. Massachusetts, Colorado, Maryland, Georgia, Minnesota, Arizona, Connecticut, Utah, Wisconsin and Indiana, then another update. The savings planner (part 4) comes right after this wave
 6. District of Columbia, New Hampshire, South Carolina, Kansas, Hawaii, Vermont, Rhode Island, Alabama, Maine and Nebraska, then another update
 7. Montana, Iowa, Kentucky, Louisiana, Delaware, Idaho, New Mexico, Arkansas, North Dakota, Mississippi and West Virginia, then Oklahoma and Missouri
 
@@ -45,13 +45,30 @@ A state only ships after its printed tax tables or worked examples match. Once t
 
 Want yours sooner? [Open an issue](https://github.com/teoucsb82/1040.md/issues/new/choose) and ask for it.
 
-## 4. Small businesses
+## 4. A savings planner
+
+Hand over everything in one folder, in any format: bank exports, 1099s, receipts, photos, old returns. The skill already sorts tax documents, asks questions and looks for missed savings. This joins those steps and adds a planner, `plan.py`.
+
+1. **Read it all.** List every file and what was found in it. Say which ones couldn't be read, instead of skipping them.
+2. **Interview.** Confirm what it saw, then ask only about what's missing or doesn't match.
+3. **Try combinations.** Run the real tax math on many versions of the return, federal and state together, because one change can cancel another. Examples: an IRA or HSA payment, itemizing in one place but not the other, gifts moved into one year, stock sold now or in January.
+4. **Rank them.** Show dollars saved, what each one costs in cash, its deadline, and whether it helps the return being filed or only next year's.
+
+Each idea gets a risk level, with the rule behind it and the records it needs:
+
+- **Low:** the rule is clear and the papers are there. A standard deduction, or an HSA payment within the limit.
+- **Medium:** the rule allows it, but it depends on facts the IRS could question. A home office, or the business share of a phone or car.
+- **Not offered:** anything the facts or the law don't support. Calling personal spending a business expense isn't a risk level.
+
+People choose how far to go, and low is where it starts. Medium ideas never go on the return until they confirm the facts.
+
+## 5. Small businesses
 
 - LLCs: one owner first, then several owners (Form 1065 and K-1s), and California Form 568
 - Bigger C corporations: a balance sheet (Schedules L, M-1 and M-2) and equipment
 - 2026 corporate returns, once the forms are out
 
-## 5. Less common situations
+## 6. Less common situations
 
 - Equipment depreciation, actual car expenses, and businesses with employees
 - Household employees
@@ -59,7 +76,7 @@ Want yours sooner? [Open an issue](https://github.com/teoucsb82/1040.md/issues/n
 - IRS identity PINs
 - Amending years before 2025
 
-## 6. Before it's called 1.0
+## 7. Before it's called 1.0
 
 - 2026 returns filed with the final forms
 - Real returns mailed and accepted, federal and state
@@ -68,7 +85,7 @@ Want yours sooner? [Open an issue](https://github.com/teoucsb82/1040.md/issues/n
 
 Nice to have by then: one command that says what's still missing before you start, a script for the yearly update, and advice on next year's estimated payments and W-4.
 
-## 7. Version 2.0
+## 8. Version 2.0
 
 - S corporations (Form 1120-S)
 - Business returns in every state. Today it's only California, plus Delaware's franchise tax

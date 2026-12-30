@@ -67,7 +67,7 @@ It doesn't do LLC returns with more than one owner yet. If your return needs som
 
 </details>
 
-**Coming next:** filing for 2026, then more states, then LLCs. The [roadmap](ROADMAP.md) lists everything left before version 1.0.
+**Coming next:** filing for 2026, then more states, then a savings planner, then LLCs. The [roadmap](ROADMAP.md) lists everything left before version 1.0.
 
 ## Where the numbers come from
 
