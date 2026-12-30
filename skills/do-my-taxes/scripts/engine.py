@@ -448,7 +448,7 @@ def schedule_a(ret, agi, w2s, payers, fed):
     income_tax = v["other_state_income_tax"] + sum((money(x, k) for p in payers for k, x in p.items() if k.endswith("_withheld") and k != "federal_withheld"), D(0))
     for w in w2s:
         for row in w.get("state") or []:
-            income_tax += money(row.get("tax")) + money(row.get("disability_insurance"))
+            income_tax += money(row.get("tax")) + money(row.get("disability_insurance")) + money(row.get("local_tax"))
     L["5a_sales"] = v["sales_tax"] > income_tax
     L["5a"] = dollars(max(income_tax, v["sales_tax"]))
     L["5b"], L["5c"] = dollars(v["real_estate_tax"]), dollars(v["personal_property_tax"])

@@ -5,5 +5,6 @@ California is older and still lives in engine.py and packet.py.
 """
 from states.base import FEDERAL_COPY  # noqa: F401
 from states.il import Illinois
+from states.ny import NewYork
 
-STATES = {s.CODE: s() for s in (Illinois,)}
+STATES = {s.CODE: s() for s in (Illinois, NewYork)}
