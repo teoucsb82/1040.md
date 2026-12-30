@@ -135,6 +135,7 @@ class Repo(unittest.TestCase):
         skill = (SCRIPTS.parent / "SKILL.md").read_text()
         version = re.search(r'version: "([\d.]+)"', skill).group(1)
         self.assertEqual(json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"], version)
+        self.assertIn(f'"softwareVersion": "{version}"', (ROOT / "docs/index.html").read_text())
         self.assertIn(f"## {version}", (ROOT / "CHANGELOG.md").read_text())
         self.assertLessEqual(len(re.search(r"description: (.*)", skill).group(1)), 1024)
 
