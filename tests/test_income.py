@@ -238,11 +238,11 @@ class California(Case):
 class Packet(unittest.TestCase):
     def pages(self, r):
         import packet
-        import setup_california
-        cache = setup_california.folder(2025)
+        import setup_state
+        cache = setup_state.folder(2025, "california")
         if not (cache / "2025-3805p.pdf").exists():
             r["states"] = []
-        return packet.build(r, e.compute(r), {}, cache, date(2026, 3, 1))
+        return packet.build(r, e.compute(r), {}, lambda key: setup_state.folder(2025, key), date(2026, 3, 1))
 
     def test_every_new_line_has_a_place(self):
         """fill() raises if a value has nowhere to go."""

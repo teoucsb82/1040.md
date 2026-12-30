@@ -78,6 +78,10 @@ def line_sheet(result):
             if isinstance(value, bool) or not isinstance(value, int) or (labels is not None and line not in labels):
                 continue
             w.writerow([form, line.replace("_count", " (number of children)"), (labels or {}).get(line, ""), value])
+    for st in result["states"].values():
+        for form, rows in st["sheets"].items():
+            for line, (label, value) in rows.items():
+                w.writerow([form, line, label, value])
     return buf.getvalue()
 
 
@@ -196,8 +200,8 @@ def turbotax_txf(ret, result, today):
         payer_line("615", -money(x.get("federal_withheld")), x["payer"])
     if any(money(x.get(k)) for x in fd["dividends"] for k in ("section_199a", "foreign_tax_paid")):
         by_hand.append("1099-DIV section 199A dividends and foreign tax paid")
-    if any(money(x.get("california_withheld")) for x in fd["withholders"]):
-        by_hand.append("California tax withheld on 1099s")
+    if any(money(v) for x in fd["withholders"] for k, v in x.items() if k.endswith("_withheld") and k != "federal_withheld"):
+        by_hand.append("state tax withheld on 1099s")
 
     left_out = 0
     if any(r["box"] > "F" for r in fd["sales"]):
@@ -242,8 +246,9 @@ def turbotax_txf(ret, result, today):
     paid = ret.get("estimated_payments") or {}
     if money(paid.get("federal")):
         record("268", 1, 1, amount(-money(paid["federal"])))
-    if money(paid.get("california")):
-        by_hand.append("California estimated payments")
+    if any(money(x) for k, x in paid.items() if k != "federal"):
+        by_hand.append("state estimated payments")
     if result["california"]:
         by_hand.append("California answers: health coverage, renter's credit and use tax")
+    by_hand += [f"{st['name']} answers" for st in result["states"].values()]
     return "\r\n".join(out) + "\r\n", by_hand

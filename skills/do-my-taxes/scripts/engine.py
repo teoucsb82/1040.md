@@ -445,7 +445,7 @@ def schedule_a(ret, agi, w2s, payers, fed):
         L["2"] = agi
         L["3"] = dollars(D(max(0, agi)) * D(rules["medical_floor_percent"]) / 100)
         L["4"] = max(0, L["1"] - L["3"])
-    income_tax = v["other_state_income_tax"] + sum((money(p.get("california_withheld")) for p in payers), D(0))
+    income_tax = v["other_state_income_tax"] + sum((money(x, k) for p in payers for k, x in p.items() if k.endswith("_withheld") and k != "federal_withheld"), D(0))
     for w in w2s:
         for row in w.get("state") or []:
             income_tax += money(row.get("tax")) + money(row.get("disability_insurance"))
@@ -1066,17 +1066,20 @@ def check_states(ret, fed, notes):
 
 
 def compute(ret):
-    """Returns {federal, california, state_stops, notes}. A state problem never blocks the federal return."""
+    """Returns {federal, california, states, state_stops, notes}. A state problem never blocks the federal return."""
+    from states import STATES
     notes = []
     fd = federal(ret, notes)
-    result = {"federal": fd, "california": None, "state_stops": {}, "notes": notes}
+    result = {"federal": fd, "california": None, "states": {}, "state_stops": {}, "notes": notes}
     if "estimate_only" in fd["data"] and (fd["f1040"]["27a"] or fd["f1040"]["28"]):
         notes.append(fd["data"]["estimate_only"]["unknown"])
     for code, residency in check_states(ret, fd["data"], notes).items():
         try:
+            if code in STATES:
+                result["states"][code] = STATES[code].prepare(ret, fd, residency, notes)
+                continue
             if code != "CA":
-                raise Unsupported("This skill only prepares California state returns so far. The state's own tax site has the forms, "
-                                  "and may have free filing.")
+                raise Unsupported(f"This skill doesn't prepare {code} returns yet. The state's own tax site has the forms, and may have free filing.")
             if not (SKILL / "data" / str(ret["tax_year"]) / "california.json").exists():
                 raise Unsupported(f"California hasn't posted its {ret['tax_year']} forms and amounts yet.")
             if residency != "full_year":

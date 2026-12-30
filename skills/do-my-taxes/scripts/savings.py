@@ -23,7 +23,7 @@ STEP = 1000             # big enough that tax table rounding doesn't matter
 def balance(result):
     """What the taxpayer gets back, or minus what they owe, in total."""
     F, cd = result["federal"]["f1040"], result["california"]
-    return F["34"] - F["37"] + (cd["f540"]["115"] - cd["f540"]["111"] if cd else 0)
+    return F["34"] - F["37"] + (cd["f540"]["115"] - cd["f540"]["111"] if cd else 0) + sum(st["refund"] - st["owed"] for st in result["states"].values())
 
 
 def what_if(ret, result, change):

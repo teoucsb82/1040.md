@@ -16,44 +16,20 @@ from reportlab.platypus import KeepTogether, ListFlowable, ListItem, Paragraph, 
 from xml.sax.saxutils import escape
 
 import pdfkit
+import states
 from common import InputError
 from engine import SKILL, dollars, money
 from formmap import EXPLANATION_BOX, LATER, MAPS
+from names import child_ssn, full_name, given, ssn, surname
 from pdfkit import (BODY, FINE, H1, H2, LINE, ROW, SMALL, TINT, address_box, amount, late_note, lines, make_pdf, money_table, para, steps, tile, usd)
 
 STATUS_NAME = {"single": "Single", "mfj": "Married filing jointly", "hoh": "Head of household", "qss": "Qualifying surviving spouse"}
-
-
-def full_name(p):
-    return " ".join(x for x in (p["first"], p.get("middle_initial"), p["last"], p.get("suffix")) if x)
 
 
 # ------------------------------------------------------------ writing on forms
 
 def fill(pdf_path, form, values):
     return pdfkit.fill(pdf_path, LATER.get(pdf_path.parent.name, {}).get(form) or MAPS[form], values)
-
-
-def given(p):
-    return " ".join(x for x in (p["first"], p.get("middle_initial")) if x)
-
-
-def surname(p):
-    return " ".join(x for x in (p["last"], p.get("suffix")) if x)
-
-
-def ssn(text):
-    return f"{text[:3]}-{text[3:5]}-{text[5:]}" if text else ""
-
-
-def child_ssn(c, ret, fd, private):
-    """Children on Schedule EIC are either dependents or listed under eitc.other_children."""
-    for people, key in ((fd["deps"], "dependent_ssns"), ((ret.get("eitc") or {}).get("other_children") or [], "other_children_ssns")):
-        numbers = private.get(key) or []
-        for i, x in enumerate(people):
-            if x is c:
-                return numbers[i] if i < len(numbers) else ""
-    return ""
 
 
 def anyone_ssn(who, private):
@@ -387,6 +363,7 @@ def cover(ret, result, index, today, draft=False):
     cells = [tile("Federal", F["34"], F["37"])]
     if cd:
         cells.append(tile("California", cd["f540"]["115"], cd["f540"]["111"]))
+    cells += [tile(st["name"], st["refund"], st["owed"]) for st in result["states"].values()]
     t = Table([cells], colWidths=[504 / len(cells)] * len(cells))
     t.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 1, LINE), ("INNERGRID", (0, 0), (-1, -1), 1, LINE), ("BACKGROUND", (0, 0), (-1, -1), TINT),
                            ("TOPPADDING", (0, 0), (-1, -1), 9), ("BOTTOMPADDING", (0, 0), (-1, -1), 11)]))
@@ -450,6 +427,7 @@ def cover(ret, result, index, today, draft=False):
         if L["91"]:
             rows.append(("Use tax (line 91)", L["91"]))
         story += [KeepTogether([para("California", H2), money_table(rows)])]
+    story += [KeepTogether([para(st["name"], H2), money_table(st["cover"])]) for st in result["states"].values()]
     notes = list(result["notes"])
     for state, why in reversed(list(result["state_stops"].items())):
         notes.insert(0, f"No {state} state return is in this packet. {why}")
@@ -689,36 +667,75 @@ def build_draft(ret, result, today=None):
     return buf.getvalue()
 
 
-def build(ret, result, private, ca_folder, today=None):
-    """Returns PDF bytes. Page ranges depend on page counts, so the instructions are laid out twice."""
+def mailing(ret, fd, code, st, pages, names, private, today):
+    """The mailing page for any state in the states folder."""
+    state, x, year = states.STATES[code], states.STATES[code].filing(ret, fd, st, private), ret["tax_year"]
+    due = date.fromisoformat(st["data"]["due_date"])
+    s = [f"<b>Print packet pages {pages}.</b> Use plain white letter paper, one side only. Don't mail this page.", "<b>Check every number</b> against your own forms and records."]
+    s += by_hand(private, fd["people"], fd["deps"], x.get("bank_where") or "", x["ssn_where"])
+    s += [escape(t) for t in x.get("write") or []]
+    s.append(f"<b>Sign and date {x['sign']},</b> in ink. " + ("Both spouses must sign." if "spouse" in fd["people"] else ""))
+    s += [escape(t) for t in x.get("attach") or []]
+    s.append(f"<b>Stack the forms in this order:</b> {', '.join(names)}.")
+    if st["owed"]:
+        s.append(f"<b>Pay {usd(st['owed'])}.</b> {escape(x['pay'])}")
+    s += ["<b>Make a copy</b> for yourself.", "<b>Mail it separately from your federal return,</b> with USPS Certified Mail so you can prove the date."]
+    story = [para(f"How to file your {state.NAME} return by mail", H1), para(f"Tax year {year}. {state.AGENCY}.", SMALL), Spacer(1, 8)]
+    if x.get("warning"):
+        story += [para(escape(x["warning"])), Spacer(1, 8)]
+    if today > due:
+        story += [para(late_note(due, "state")), Spacer(1, 8)]
+    story += [steps(s), para("Mail to", H2), address_box(x["address"])]
+    if x.get("online"):
+        story += [Spacer(1, 9), para(escape(x["online"]), SMALL)]
+    return make_pdf(story, "Instructions. Do not mail this page.")
+
+
+def build(ret, result, private, folder, today=None):
+    """Returns PDF bytes. folder("illinois") is where a state's blank forms are.
+
+    Page ranges depend on page counts, so the instructions are laid out twice."""
     today = today or date.today()
     fd, cd = result["federal"], result["california"]
     fed = federal_forms(ret, fd, private)
-    cal = california_forms(ret, fd, cd, private, ca_folder) if cd else []
-    fed_names, cal_names = [n for n, _ in fed], [n for n, _ in cal]
-    if cd and cd["attach_federal"]:
-        cal.append(("a copy of your federal return", [p for _, pages in fed for p in pages]))
-        cal_names.append(cal[-1][0])
-    if cd and cd["itemized"] and not fd["itemized"]:
-        head = {"name": " & ".join(full_name(p) for p in fd["people"].values()), "ssn": ssn(private.get("taxpayer_ssn"))}
-        cal.append(("a copy of federal Schedule A", schedule_a_pages(fd, SKILL / "forms" / str(ret["tax_year"]), head)[1]))
-        cal_names.append(cal[-1][0])
+    copy = [p for _, pages in fed for p in pages]
+    parts = []                                      # (state's name, its forms, its mailing page)
+    if cd:
+        cal = california_forms(ret, fd, cd, private, folder("california"))
+        if cd["attach_federal"]:
+            cal.append((states.FEDERAL_COPY, copy))
+        if cd["itemized"] and not fd["itemized"]:
+            head = {"name": " & ".join(full_name(p) for p in fd["people"].values()), "ssn": ssn(private.get("taxpayer_ssn"))}
+            cal.append(("a copy of federal Schedule A", schedule_a_pages(fd, SKILL / "forms" / str(ret["tax_year"]), head)[1]))
+        parts.append(("California", cal, lambda r, forms: california_steps(ret, fd, cd, r, [n for n, _ in forms], private, today)))
+    for code, st in result["states"].items():
+        state = states.STATES[code]
+        forms = [(n, copy if p is None else p) for n, p in state.forms(ret, fd, st, private, folder(state.KEY))]
+        parts.append((state.NAME, forms, lambda r, forms, code=code, st=st: mailing(ret, fd, code, st, r, [n for n, _ in forms], private, today)))
 
     def count(forms):
         return sum(len(p) for _, p in forms)
 
-    def layout(c, f, s):
-        f1, s1 = c + f + 1, c + f + count(fed) + s + 1
-        r1, r2 = f"{f1} to {f1 + count(fed) - 1}", f"{s1} to {s1 + count(cal) - 1}"
-        index = [f"Page 1: this summary", f"Page {c + 1}: how to file your federal return", f"Pages {r1}: federal forms to mail"]
-        if cal:
-            index += [f"Page {c + f + count(fed) + 1}: how to file your California return", f"Pages {r2}: California forms to mail"]
-        return (cover(ret, result, index, today), federal_steps(ret, fd, r1, fed_names, private, today),
-                california_steps(ret, fd, cd, r2, cal_names, private, today) if cal else [])
-    parts = layout(1, 1, 1)
-    parts = layout(*(len(p) for p in parts))
+    def layout(sizes):
+        """sizes: pages in the cover, the federal instructions, and each state's instructions."""
+        at = sizes[0] + sizes[1] + 1
+        r1 = f"{at} to {at + count(fed) - 1}"
+        index = ["Page 1: this summary", f"Page {sizes[0] + 1}: how to file your federal return", f"Pages {r1}: federal forms to mail"]
+        at += count(fed)
+        pages = []
+        for (name, forms, steps_for), size in zip(parts, sizes[2:]):
+            r = f"{at + size} to {at + size + count(forms) - 1}"
+            index += [f"Page {at}: how to file your {name} return", f"Pages {r}: {name} forms to mail"]
+            pages.append(steps_for(r, forms))
+            at += size + count(forms)
+        return [cover(ret, result, index, today), federal_steps(ret, fd, r1, [n for n, _ in fed], private, today)] + pages
+    text = layout([1] * (2 + len(parts)))
+    text = layout([len(p) for p in text])
     out = PdfWriter()
-    for page in parts[0] + parts[1] + [p for _, x in fed for p in x] + parts[2] + [p for _, x in cal for p in x]:
+    order = text[0] + text[1] + copy
+    for steps_pages, (_, forms, _) in zip(text[2:], parts):
+        order += steps_pages + [p for _, x in forms for p in x]
+    for page in order:
         out.add_page(page)
     out.add_metadata({"/Title": f"{ret['tax_year']} tax return packet"})
     buf = io.BytesIO()

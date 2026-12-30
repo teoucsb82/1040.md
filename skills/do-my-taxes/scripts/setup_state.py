@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Download a state's official blank forms, and check they're the exact files this skill was tested with.
+
+  python3 setup_state.py CA              download anything missing (more than one state is fine: CA IL)
+  python3 setup_state.py --folder IL     print where they're kept
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from states import STATES  # noqa: E402
+
+SKILL = Path(__file__).resolve().parent.parent
+KEYS = {"CA": "california", **{code: s.KEY for code, s in STATES.items()}}
+YEAR = 2025
+
+
+def folder(year, key):
+    """key is the state's name in lower case, such as new_york."""
+    base = os.environ.get("TAX_SKILL_CACHE") or Path.home() / ".cache" / "1040md"
+    return Path(base) / str(year) / key
+
+
+def ready(year, code):
+    """Names of files that are missing or don't match."""
+    forms = json.loads((SKILL / "data" / str(year) / f"{KEYS[code]}.json").read_text(encoding="utf-8"))["forms"]
+    bad = {}
+    for name, f in forms.items():
+        path = folder(year, KEYS[code]) / f["url"].rsplit("/", 1)[-1]
+        if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != f["sha256"]:
+            bad[name] = (f, path)
+    return bad
+
+
+def fetch(url):
+    if shutil.which("curl"):
+        r = subprocess.run(["curl", "-sSfL", "-A", "Mozilla/5.0", "--max-time", "120", url], capture_output=True)
+        if r.returncode == 0:
+            return r.stdout
+    with urllib.request.urlopen(url, timeout=120) as r:
+        return r.read()
+
+
+def make_searchable(pdf, title, url):
+    """Save the instructions as text next to the PDF so search.py can use them."""
+    try:
+        from pypdf import PdfReader
+    except ModuleNotFoundError:
+        print("Install pypdf to make the instructions searchable: python3 -m pip install pypdf 'reportlab<5'")
+        return
+    pages = [f"\n[[page {i}]]\n{p.extract_text()}\n" for i, p in enumerate(PdfReader(str(pdf)).pages, 1)]
+    pdf.with_suffix(".md").write_text(f"# {title}\n\nSource: {url}\n" + "".join(pages), encoding="utf-8")
+
+
+def download(code, year=YEAR):
+    where = folder(year, KEYS[code])
+    where.mkdir(parents=True, exist_ok=True)
+    failed = False
+    for f, path in ready(year, code).values():
+        try:
+            data = fetch(f["url"])
+        except Exception as e:
+            print(f"Couldn't download {f['url']} ({e}).\nOpen that link in a browser and save the file as {path}")
+            failed = True
+            continue
+        if hashlib.sha256(data).hexdigest() != f["sha256"]:
+            print(f"{f['url']} has changed since this skill was tested, so it wasn't used. Update the skill, or report it on GitHub.")
+            failed = True
+            continue
+        path.write_bytes(data)
+        print(f"Saved {path}")
+        if f.get("searchable"):
+            make_searchable(path, f["searchable"], f["url"])
+    if not failed:
+        print(f"{code} files are ready in {where}")
+    return 1 if failed else 0
+
+
+def main():
+    codes = [a.upper() for a in sys.argv[1:] if a != "--folder"]
+    bad = [c for c in codes if c not in KEYS]
+    if bad or not codes:
+        print(f"Name the state, such as: python3 setup_state.py CA. This skill has {', '.join(sorted(KEYS))}.")
+        return 2
+    if "--folder" in sys.argv:
+        for c in codes:
+            print(folder(YEAR, KEYS[c]))
+        return 0
+    return max([download(c) for c in codes])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

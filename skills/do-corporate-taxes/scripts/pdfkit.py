@@ -42,7 +42,8 @@ def widgets(page):
         states = []
         if "/AP" in a and "/N" in a["/AP"] and (a.get("/FT") or parent.get("/FT")) == "/Btn":
             states = [str(k)[1:].strip() for k in a["/AP"]["/N"].keys() if k != "/Off"]
-        yield name, [float(x) for x in a["/Rect"]], states, a.get("/MaxLen") or parent.get("/MaxLen"), flags
+        x0, y0, x1, y1 = (float(x) for x in a["/Rect"])
+        yield name, [min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)], states, a.get("/MaxLen") or parent.get("/MaxLen"), flags
 
 
 def draw_text(c, rect, text, maxlen, flags, right):
@@ -77,16 +78,17 @@ def draw_text(c, rect, text, maxlen, flags, right):
 
 def fill(pdf_path, fields, values):
     """Print values onto a blank form and drop the interactive fields. Every value must land somewhere."""
-    todo = {}
+    todo, pages = {}, PdfReader(str(pdf_path)).pages
+    names = {name for page in pages for name, *_ in widgets(page)}
     for key, value in values.items():
         if value is None or value is False or value == "":
             continue
         spots = fields[key]
         for spot in (spots,) if isinstance(spots, str) else spots:
-            target, _, state = spot.partition("/")
+            target, _, state = (spot, "", "") if spot in names else spot.rpartition("/")     # some names have a slash of their own
             todo.setdefault(target, []).append((key, state, value))
     out, placed = PdfWriter(), set()
-    for page in PdfReader(str(pdf_path)).pages:
+    for page in pages:
         buf = io.BytesIO()
         c = canvas.Canvas(buf, pagesize=(float(page.mediabox.width), float(page.mediabox.height)))
         for name, rect, states, maxlen, flags in widgets(page):

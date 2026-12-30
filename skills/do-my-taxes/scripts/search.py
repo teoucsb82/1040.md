@@ -2,7 +2,7 @@
 """Search the bundled tax law and IRS instructions. Works offline.
 
   python3 search.py "qualified overtime"           every source, best matches first
-  python3 search.py "renter's credit" --in ca      sources: irs, usc, ca
+  python3 search.py "renter's credit" --in ca      sources: irs, usc, or a state such as ca
   python3 search.py --section 63                   print 26 U.S.C. 63
   python3 search.py --section ca:17054             print California R&TC 17054
 """
@@ -12,16 +12,17 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import setup_california  # noqa: E402
+import setup_state  # noqa: E402
 
 K = Path(__file__).resolve().parent.parent / "knowledge"
-WHERE = {"irs": "irs", "usc": "us-code", "ca": "ca-law"}
+STATE_KEYS = {code.lower(): key for code, key in setup_state.KEYS.items()}
+WHERE = {"irs": "irs", "usc": "us-code", "ca": "ca-law", **{c: f"{c}-law" for c in STATE_KEYS if c != "ca"}}
 
 
 def chunks(source):
     files = sorted((K / WHERE[source]).rglob("*.md"))
-    if source == "ca":      # the Form 540 booklet, once setup_california.py has downloaded it
-        files += sorted(setup_california.folder(2025).glob("*.md"))
+    if source in STATE_KEYS:      # the state's own instructions, once setup_state.py has downloaded them
+        files += sorted(setup_state.folder(setup_state.YEAR, STATE_KEYS[source]).glob("*.md"))
     for path in files:
         text = path.read_text(encoding="utf-8")
         title = text.split("\n", 1)[0].lstrip("# ")

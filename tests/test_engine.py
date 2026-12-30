@@ -454,7 +454,7 @@ class Stops(unittest.TestCase):
         x = e.compute(r)
         self.assertIsNone(x["california"])
         self.assertIn("540NR", x["state_stops"]["CA"])
-        self.assertIn("only prepares California", x["state_stops"]["NY"])
+        self.assertIn("doesn't prepare NY", x["state_stops"]["NY"])
         self.assertEqual(x["federal"]["f1040"]["24"], want)
 
     def test_california_and_a_second_state(self):

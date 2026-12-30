@@ -16,7 +16,7 @@ import engine  # noqa: E402
 import export  # noqa: E402
 import packet  # noqa: E402
 import prepare  # noqa: E402
-import setup_california  # noqa: E402
+import setup_state  # noqa: E402
 
 PRIVATE = prepare.clean_private({"taxpayer_ssn": "000-12-3456", "routing": "021000021", "account": "000123456789", "account_type": "checking"}, [])
 
@@ -27,7 +27,7 @@ def load(name):
 
 def build(ret, private=None, today=date(2026, 3, 1)):
     result = engine.compute(ret)
-    pdf = packet.build(ret, result, private or prepare.clean_private({}, []), setup_california.folder(2025), today)
+    pdf = packet.build(ret, result, private or prepare.clean_private({}, []), lambda key: setup_state.folder(2025, key), today)
     return result, [p.extract_text() for p in PdfReader(BytesIO(pdf)).pages]
 
 
@@ -56,7 +56,7 @@ class Packet(unittest.TestCase):
         self.assertIn("Pay $3,835", pages[1])
         self.assertIn("Charlotte, NC 28201-1214", pages[1])
 
-    @unittest.skipIf(setup_california.ready(2025), "California forms not downloaded")
+    @unittest.skipIf(setup_state.ready(2025, "CA"), "California forms not downloaded")
     def test_family_with_california(self):
         _, pages = build(load("family"), PRIVATE)
         self.assertEqual(sum("at a glance" in p for p in pages), 1)
@@ -104,7 +104,7 @@ class Packet(unittest.TestCase):
         self.assertIn("Schedule A,17,,51500", sheet)
         self.assertIn("Form 8960,17", sheet)
 
-    @unittest.skipIf(setup_california.ready(2025), "California forms not downloaded")
+    @unittest.skipIf(setup_state.ready(2025, "CA"), "California forms not downloaded")
     def test_california_itemizing_pages(self):
         from test_engine import investor
         _, pages = build(investor(), PRIVATE)

@@ -23,7 +23,7 @@ from pypdf import PdfReader  # noqa: E402
 
 import prepare  # noqa: E402
 
-DOWNLOADER = "setup_california.py"
+DOWNLOADER = "setup_state.py"
 MODULES = {"urllib", "urllib3", "http", "socket", "socketserver", "ssl", "requests", "httpx", "aiohttp", "ftplib", "smtplib", "poplib",
            "imaplib", "nntplib", "telnetlib", "xmlrpc", "webbrowser", "asyncio", "select", "selectors", "subprocess", "multiprocessing",
            "concurrent", "pty", "ctypes", "importlib", "runpy", "paramiko", "websocket", "websockets", "pycurl"}
@@ -41,13 +41,13 @@ def problems(source):
             if (node.module or "").split(".")[0] in MODULES:
                 out.append(node.module)
             out += [a.name for a in node.names if node.module in ("os", "posix", "nt") and CALLS.fullmatch(a.name)]
-            if node.module == "setup_california":
-                out += [a.name for a in node.names if a.name not in ("folder", "ready")]
+            if node.module == "setup_state":
+                out += [a.name for a in node.names if a.name not in ("folder", "ready", "KEYS", "YEAR")]
         elif isinstance(node, ast.Attribute):
             if CALLS.fullmatch(node.attr):
                 out.append(node.attr)
-            if isinstance(node.value, ast.Name) and node.value.id == "setup_california" and node.attr not in ("folder", "ready"):
-                out.append(f"setup_california.{node.attr}")
+            if isinstance(node.value, ast.Name) and node.value.id == "setup_state" and node.attr not in ("folder", "ready", "KEYS", "YEAR"):
+                out.append(f"setup_state.{node.attr}")
         elif isinstance(node, ast.Name) and node.id in BUILTINS:
             out.append(node.id)
     return out
@@ -64,25 +64,27 @@ class Offline(unittest.TestCase):
 
     def test_the_check_catches_things(self):
         for bad in ("import urllib.request", "from http import client", "import os\nos.system('x')", "from os import popen", "import socket as s",
-                    "def f():\n    import subprocess", "__import__('ssl')", "import setup_california\nsetup_california.fetch('x')"):
+                    "def f():\n    import subprocess", "__import__('ssl')", "import setup_state\nsetup_state.fetch('x')"):
             self.assertTrue(problems(bad), bad)
         self.assertEqual(problems("import os, re\nos.open('x', 0)\nre.compile('x')"), [])
 
-    def test_downloader_only_names_the_state_tax_site(self):
+    def test_downloader_only_names_government_sites(self):
         text = (SCRIPTS / DOWNLOADER).read_text(encoding="utf-8")
         urls = re.findall(r"https?://[^\s\"'<>)]+", text)
-        for path in (SCRIPTS.parent / "data").glob("*/california.json"):
-            forms = json.loads(path.read_text(encoding="utf-8"))["forms"]
-            self.assertTrue(forms)
-            urls += [f["url"] for f in forms.values()]
+        for path in (SCRIPTS.parent / "data").glob("*/*.json"):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if "mail" in data and path.stem != "federal":
+                self.assertTrue(data["forms"], path)
+                urls += [f["url"] for f in data["forms"].values()]
+        self.assertGreater(len(urls), 5)
         for url in urls:
             parts = urlsplit(url)
             self.assertEqual(parts.scheme, "https", url)
-            self.assertRegex(parts.hostname, r"^(www\.)?ftb\.ca\.gov$")
+            self.assertRegex(parts.hostname, r"\.(gov|state\.[a-z]{2}\.us)$")
         for node in ast.walk(ast.parse(text)):       # a bare host name would count too
             if isinstance(node, ast.Constant) and isinstance(node.value, str):
                 for host in re.findall(r"\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|gov|io|dev)\b", node.value):
-                    self.assertRegex(host, r"(^|\.)ftb\.ca\.gov$")
+                    self.assertRegex(host, r"\.gov$")
 
 
 class PrivateNumbers(unittest.TestCase):

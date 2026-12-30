@@ -30,7 +30,7 @@ import engine  # noqa: E402
 import export  # noqa: E402
 import filed  # noqa: E402
 import redact  # noqa: E402
-import setup_california  # noqa: E402
+import setup_state  # noqa: E402
 
 
 PRIVATE_WORDS = {"ssn", "ssns", "itin", "itins", "atin", "atins", "routing", "account", "accounts", "iban"}
@@ -84,6 +84,9 @@ def clean_private(p, deps):
     for n in [out["taxpayer_ssn"], out["spouse_ssn"], *out["dependent_ssns"], *out["other_children_ssns"]]:
         if n and len(n) != 9:
             raise engine.InputError("A Social Security number in the private details doesn't have 9 digits.")
+    out["employer_ids"] = [re.sub(r"\D", "", str(x or "")) for x in p.get("employer_ids") or []]
+    if any(n and len(n) != 9 for n in out["employer_ids"]):
+        raise engine.InputError("An employer's tax number in the private details doesn't have 9 digits.")
     routing = re.sub(r"\D", "", str(p.get("routing") or ""))
     if routing:
         d = [int(c) for c in routing]
@@ -98,7 +101,7 @@ def clean_private(p, deps):
     return out
 
 
-def ask_private(ret, fd):
+def ask_private(ret, fd, states=()):
     def ask(what):
         return getpass.getpass(f"{what} (hidden, Enter to skip): ").strip()
     p = {"taxpayer_ssn": ask("Your SSN")}
@@ -109,6 +112,8 @@ def ask_private(ret, fd):
         p["other_children_ssns"] = [ask(f"SSN for {c['first']}") for c in ret["eitc"]["other_children"]]
     if fd["care"]:
         p["care_provider_ids"] = ["" if c.get("tax_exempt") else ask(f"SSN or EIN of {c['name']}") for c in fd["care"]["providers"]]
+    if states:
+        p["employer_ids"] = [ask(f"Employer tax number (W-2 box b) for {w['employer']}") for w in fd["w2s"]]
     p["routing"] = ask("Bank routing number for direct deposit")
     if p["routing"]:
         p["account"] = ask("Bank account number")
@@ -125,6 +130,9 @@ def summary(result):
         L = cd["f540"]
         print(f"California: AGI ${L['17']:,}, taxable income ${L['19']:,}, total tax ${L['64']:,}, payments ${L['78']:,}")
         print(f"  {'Refund' if L['115'] else 'Owe'}: ${L['115'] or L['111']:,}")
+    for st in result["states"].values():
+        print(f"{st['name']}: " + ", ".join(f"{name} ${x:,}" for name, x in st["cover"]))
+        print(f"  {'Refund' if st['refund'] else 'Owe'}: ${st['refund'] or st['owed']:,}")
     for state, why in result["state_stops"].items():
         print(f"{state} state return NOT prepared: {why}")
     for n in result["notes"]:
@@ -218,14 +226,16 @@ def main():
             write(out / f"{ret['tax_year']}-DRAFT-do-not-file.pdf", packet.build_draft(ret, result))
             print("Keep return.json. Once the forms are out, update the skill and run this again to get the packet you can mail.")
             return 0
-        if result["california"] and not change and setup_california.ready(ret["tax_year"]):
-            print("\nCalifornia forms aren't downloaded yet. Run setup_california.py, then run this again.")
+        wanted = (["CA"] if result["california"] else []) + list(result["states"])
+        missing = [] if change else [code for code in wanted if setup_state.ready(ret["tax_year"], code)]
+        if missing:
+            print(f"\nState forms aren't downloaded yet. Run setup_state.py {' '.join(missing)}, then run this again.")
             return 3
         private = {}
         if a.private:
             private = json.loads(Path(a.private).read_text(encoding="utf-8"))
         elif a.ask_private:
-            private = ask_private(ret, result["federal"])
+            private = ask_private(ret, result["federal"], result["states"])
         private = clean_private(private, result["federal"]["deps"])
         import packet
         out = Path(a.out)
@@ -235,7 +245,7 @@ def main():
             write(out / f"{year}-amended-packet.pdf", packet.build_amended(ret, result, change, private))
             return 0
         txf, by_hand = export.turbotax_txf(ret, result, date.today())
-        files = {f"{year}-tax-packet.pdf": packet.build(ret, result, private, setup_california.folder(year)),
+        files = {f"{year}-tax-packet.pdf": packet.build(ret, result, private, lambda key: setup_state.folder(year, key)),
                  f"{year}-line-by-line.csv": export.line_sheet(result).encode(),
                  f"{year}-opentaxsolver-1040.txt": export.opentaxsolver_1040(ret, result["federal"]).encode(),
                  f"{year}-turbotax.txf": txf.encode("ascii")}

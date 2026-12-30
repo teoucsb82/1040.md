@@ -1,0 +1,37 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+    "eitc": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic-instr.pdf",
+    "credits": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-icr-instr.pdf",
+    "subtractions": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-m-instr.pdf"
+  },
+  "rate": 4.95,
+  "exemption": 2850,
+  "age_or_blind_exemption": 1000,
+  "high_income": {"mfj": 500000, "other": 250000},
+  "born_before_for_65": "1961-01-01",
+  "college_savings_limit": {"mfj": 20000, "other": 10000},
+  "property_tax_percent": 5,
+  "school": {"first": 250, "percent": 25, "most": 750},
+  "eitc_percent": 20,
+  "eitc_expanded": {"youngest_born_by": "2007-12-31", "earned_limit": {"mfj": 26214, "other": 19104}},
+  "child_credit": {"percent_of_eitc": 40, "born_after": "2013-12-31"},
+  "use_tax_table": {"rows": [[10000, 3], [20000, 8], [30000, 13], [40000, 18], [50000, 23], [75000, 31], [100000, 44]], "percent_above": 0.05},
+  "underpayment_note_over": 1000,
+  "use_tax_limit": {"mfj": 1200, "other": 600},
+  "mail": {
+    "no_payment": ["Illinois Department of Revenue", "PO Box 19041", "Springfield, IL 62794-9041"],
+    "with_payment": ["Illinois Department of Revenue", "PO Box 19027", "Springfield, IL 62794-9027"]
+  },
+  "forms": {
+    "il-1040": {"url": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040.pdf", "sha256": "7af662f99b31f6aa0d00df5ae93c2a50c4c15e01a0c1dcf5f722fc0bde0799cd"},
+    "schedule-icr": {"url": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-icr.pdf", "sha256": "30d34605e1ce9b46238fb8e900e7157f8065125787ac42e2f97989b5055a823e"},
+    "schedule-il-e-eitc": {"url": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic.pdf", "sha256": "1b3f6bf8d9e54cbb98001f75eb7031e908a2bbf837ac1bbe8c877c656ca41695"},
+    "schedule-il-wit": {"url": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-wit.pdf", "sha256": "4fd926e767d546d54047888f7064bc169641db485e830c6e730263e946248190"},
+    "schedule-m": {"url": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-m.pdf", "sha256": "831d8b38496ecf9f7697b85cd6c9aa172d6bb5a10d679b998ec0a5088161abfb"},
+    "il-1040-v": {"url": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-v.pdf", "sha256": "5bd920514b721bebf22af31bd82ec890a344beb3793c150ea05363cae15ff466"},
+    "instructions": {"url": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf", "sha256": "e888e819a62d34fba51dae317960c9bb5e12889d21d153ac78ab6bd67646d35a", "searchable": "Illinois Form IL-1040 instructions"}
+  }
+}
