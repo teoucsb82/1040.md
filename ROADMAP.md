@@ -34,6 +34,8 @@ Personal returns, in waves. After each wave, the shared parts get rebuilt from w
 6. District of Columbia, New Hampshire, South Carolina, Kansas, Hawaii, Vermont, Rhode Island, Alabama, Maine and Nebraska, then another update
 7. Montana, Iowa, Kentucky, Louisiana, Delaware, Idaho, New Mexico, Arkansas, North Dakota, Mississippi and West Virginia, then Oklahoma and Missouri
 
+**Before the wave that starts with the District of Columbia: trace every number.** Each line of the return will show the document and box it came from, how it was worked out, and the rule behind it. Anything you only said out loud gets marked "no document". Accountants need this to check a return without redoing it, and adding it later would mean going back over every state. From then on, no state ships without it.
+
 The order goes by population and by the share of adults with a college degree, counted equally ([2025 population](https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/) and [2024 education](https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/1YRData/) from the Census Bureau). Texas, Florida, Washington and the other states without a tax on wages don't need a return for them.
 
 A state only ships after its printed tax tables or worked examples match. Once the states are in, these come next, in every one of them:
@@ -63,7 +65,9 @@ Want yours sooner? [Open an issue](https://github.com/teoucsb82/1040.md/issues/n
 
 - 2026 returns filed with the final forms
 - Real returns mailed and accepted, federal and state
-- A review by a tax professional
+- A review by a tax professional, with what they looked at and the errors they found published
+- Tests of the interview, not only the math: made-up taxpayers with scripted answers, with the failures published
+- A public list of wrong numbers: which versions, which lines, and who should amend
 - The TurboTax file imported into TurboTax itself
 
 Nice to have by then: one command that says what's still missing before you start, a script for the yearly update, and advice on next year's estimated payments and W-4.
@@ -73,6 +77,11 @@ Nice to have by then: one command that says what's still missing before you star
 - S corporations (Form 1120-S)
 - Business returns in every state. Today it's only California, plus Delaware's franchise tax
 - C corporations with income from several states
+
+## Telling people about it
+
+- A web address of its own, before 2026 filing starts. Google doesn't show a separate site name for a project on github.io
+- A public launch, once the 2026 forms are final and people other than me have finished returns with it
 
 ## Not planned
 
