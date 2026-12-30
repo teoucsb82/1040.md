@@ -26,7 +26,7 @@ Ask this early, and never assume it from the address: **"Which states did you li
 
 Then:
 
-- **Only full-year returns for California, Illinois, New Jersey, New York, Ohio, Oregon, Pennsylvania and Virginia are prepared so far.** For anything else, say so now. The federal return still gets done.
+- **Only full-year returns for California, Illinois, Michigan, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania and Virginia are prepared so far.** Michigan and North Carolina lock their forms, so their packet pages list what to type on each line. Say that early. For anything else, say so now. The federal return still gets done.
 - Read [states/README.md](states/README.md) and that state's own file now, because some answers are on papers they'll have out anyway.
 - For a state this skill can't do, point them to that state's own tax site. The IRS lists them at irs.gov/businesses/small-businesses-self-employed/state-government-websites. Don't guess whether a return is due, or say a state has no income tax, without checking there.
 - Someone who worked in one state and lived in another may need a return for both.

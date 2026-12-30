@@ -2,6 +2,17 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.14.0 (2026-12-30)
+
+Adds Michigan and North Carolina, for people who lived there all of 2025.
+
+- Both states lock their blank forms, so the packet has no state form. It lists what to type on each line of the state's own forms, with the links
+- Michigan Form MI-1040, with Schedule 1, the pension rules on Form 4884, the earned income credit, and the property tax credit for owners and renters
+- North Carolina Form D-400, with Schedules S and A. It follows the state law of July 2026, which changed 2025 returns after the booklet was printed: real estate tax no longer stops at $10,000, though it still shares a $20,000 limit with mortgage interest
+- The next states go in order of population and college degrees. ROADMAP.md has the list
+
+Both were compared with OpenTaxSolver and with a second calculation on random returns. Nobody has mailed one yet, so check every number.
+
 ## 0.13.0 (2026-12-30)
 
 Adds New Jersey, Ohio, Oregon, Pennsylvania and Virginia, for people who lived there all of 2025.

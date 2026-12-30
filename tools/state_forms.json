@@ -550,69 +550,6 @@
    "paper_rules": "not checked, booklet not opened",
    "notes": "GAP. maine.gov returns 403 (CloudFront 'Request blocked') to curl for pages and PDFs, so nothing was opened. Search results show a 2025 forms page and a fillable 1040ME. Missing: 1040ME, Schedules 1A, 1S, 2, A, PTFC/STFC, others, general instructions, voucher. income_tax is from search results, unproven here. A person must download these in a browser."
   },
-  "MI": {
-   "name": "Michigan",
-   "plan": "numbers only",
-   "why": "locks its fillable forms against changes",
-   "agency": "Michigan Department of Treasury",
-   "proof": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
-   "forms_page": "https://www.michigan.gov/taxes/iit-forms/2025-individual-income-tax-forms",
-   "main_form": {
-    "MI-1040": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040.pdf"
-   },
-   "schedules": {
-    "Schedule 1 (additions and subtractions)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/Schedule-1.pdf",
-    "Schedule W (withholding)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/Schedule-W.pdf",
-    "MI-1040CR (homestead property tax credit)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040CR.pdf",
-    "MI-1040CR-2 (homestead property tax credit, veterans and blind)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040CR2.pdf",
-    "Form 4884 (retirement and pension)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4884.pdf",
-    "Form 4973 (retirement and pension continuation)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4973.pdf",
-    "Form 4642 (voluntary contributions)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4642.pdf",
-    "Form 5049 (married filing separately and divorced)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/5049.pdf",
-    "Form 5792 (first-time home buyer savings)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/5792.pdf",
-    "Form 777 (credit for Canadian province tax)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/777.pdf",
-    "Schedule 5674 (net operating loss deduction)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/5674.pdf",
-    "MI-1040D (capital gains)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040D.pdf",
-    "MI-8949": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-8949.pdf",
-    "MI-4797": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-4797.pdf",
-    "MI-1040H (apportionment)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040H.pdf",
-    "MI-2210 (underpayment)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-2210.pdf",
-    "MI-1040-V (payment voucher)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040V.pdf",
-    "Form 4976 (home heating credit supplement)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4976.pdf",
-    "Schedule AMD, Form 5530 (amended)": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/5530.pdf"
-   },
-   "instructions": {
-    "MI-1040 booklet": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
-    "Schedule 1 instructions": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/Schedule-1-Instr.pdf",
-    "MI-1040CR instructions": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040CR-Instr.pdf",
-    "MI-1040CR-2 booklet": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040CR-2-Book.pdf",
-    "Form 4884 instructions": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4884-Instr.pdf"
-   },
-   "paper_rules": "MI-1040 booklet p.5: 'Use black or blue ink. Do not use pencil, red ink, or felt tip pens.' Capital letters, [X] in check boxes, leave zero lines blank, no 'cents, dashes, decimal points, commas, or dollar signs', whole dollars, do not staple. Nothing found on substitute forms.",
-   "notes": "LOCKED: every form is encrypted and refuses changes, so numbers only. Missing: MI-1040CR-7 (home heating credit) and its booklet. Michigan took them down because the 2025 deadline passed; only the 4976 supplement is left. State page: https://www.michigan.gov/taxes/iit/tax-guidance/credits-exemptions/home-heating-credit/hhc-deadline . MI-1040ES in the same TY2025 folder is for 2026. 5049 is dated Rev. 03-24.",
-   "link_problems": {
-    "MI-1040": "locked against changes",
-    "Schedule 1 (additions and subtractions)": "locked against changes",
-    "Schedule W (withholding)": "locked against changes",
-    "MI-1040CR (homestead property tax credit)": "locked against changes",
-    "MI-1040CR-2 (homestead property tax credit, veterans and blind)": "locked against changes",
-    "Form 4884 (retirement and pension)": "locked against changes",
-    "Form 4973 (retirement and pension continuation)": "locked against changes",
-    "Form 4642 (voluntary contributions)": "locked against changes",
-    "Form 5049 (married filing separately and divorced)": "locked against changes",
-    "Form 5792 (first-time home buyer savings)": "locked against changes",
-    "Form 777 (credit for Canadian province tax)": "locked against changes",
-    "Schedule 5674 (net operating loss deduction)": "locked against changes",
-    "MI-1040D (capital gains)": "locked against changes",
-    "MI-8949": "locked against changes",
-    "MI-4797": "locked against changes",
-    "MI-1040H (apportionment)": "locked against changes",
-    "MI-2210 (underpayment)": "locked against changes",
-    "MI-1040-V (payment voucher)": "locked against changes",
-    "Form 4976 (home heating credit supplement)": "locked against changes",
-    "Schedule AMD, Form 5530 (amended)": "locked against changes"
-   }
-  },
   "MN": {
    "name": "Minnesota",
    "plan": "ready",
@@ -762,44 +699,6 @@
     "Schedule V": "locked against changes",
     "Form IIT payment voucher": "2025 isn't on the first pages; locked against changes",
     "Schedule 2EC elderly homeowner/renter": "locked against changes"
-   }
-  },
-  "NC": {
-   "name": "North Carolina",
-   "plan": "numbers only",
-   "why": "locks its fillable forms against changes",
-   "agency": "North Carolina Department of Revenue",
-   "proof": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
-   "forms_page": "https://www.ncdor.gov/taxes-forms/individual-income-tax/individual-income-tax-forms-instructions",
-   "main_form": {
-    "Form D-400 (web-fill)": "https://www.ncdor.gov/2025-d-400-web-filled-version/open",
-    "Form D-400 (handwritten)": "https://www.ncdor.gov/2025-d-400-handwritten-version/open"
-   },
-   "schedules": {
-    "Schedule S (additions and deductions) (web-fill)": "https://www.ncdor.gov/2025-d-400-schedule-s-web-fill-version/open",
-    "Schedule S (additions and deductions) (handwritten)": "https://www.ncdor.gov/2025-d-400-schedule-s-handwritten-version/open",
-    "Schedule A (itemized deductions) (web-fill)": "https://www.ncdor.gov/2025-d-400-schedule-web-fill-version/open",
-    "Schedule A (itemized deductions) (handwritten)": "https://www.ncdor.gov/2025-d-400-schedule-handwritten-version/open",
-    "Form D-400TC (tax credits) (web-fill)": "https://www.ncdor.gov/2025-d-400tc-web-fill-version/open",
-    "Form D-400TC (tax credits) (handwritten)": "https://www.ncdor.gov/2025-d-400tc-handwritten-version/open",
-    "Form D-422 (underpayment)": "https://www.ncdor.gov/2025-form-d-422-underpayment-estimated-tax-individuals/open"
-   },
-   "instructions": {
-    "D-401 booklet": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open"
-   },
-   "paper_rules": "D-401 p.4: 'Do not submit photocopies of the return. Submit original forms only.' 'Use black or blue ink only.' 'Do not use dollar signs ($), commas, decimal points'. Whole dollars, capital letters. 'Do not mix the different versions.' p.7: 'Any facsimile or substitute form must be approved by the Department of Revenue prior to its use.'",
-   "free_efile": "https://www.ncdor.gov/file-pay/efile-resources-taxpayers/nc-free-file",
-   "notes": "LOCKED: every form is encrypted and refuses changes, so numbers only. Two versions of each form (web-fill and handwritten); never mix them in one return. Negative numbers: fill the circle on the web version, minus sign on the web-fill version. D-400V voucher is only a web page: https://eservices.dor.nc.gov/vouchers/d400v.jsp?year=2025 (it did not answer curl). Links end in /open but serve PDFs.",
-   "link_problems": {
-    "Form D-400 (web-fill)": "locked against changes",
-    "Form D-400 (handwritten)": "locked against changes",
-    "Schedule S (additions and deductions) (web-fill)": "locked against changes",
-    "Schedule S (additions and deductions) (handwritten)": "locked against changes",
-    "Schedule A (itemized deductions) (web-fill)": "locked against changes",
-    "Schedule A (itemized deductions) (handwritten)": "locked against changes",
-    "Form D-400TC (tax credits) (web-fill)": "locked against changes",
-    "Form D-400TC (tax credits) (handwritten)": "locked against changes",
-    "Form D-422 (underpayment)": "locked against changes"
    }
   },
   "ND": {
