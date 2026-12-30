@@ -25,7 +25,8 @@ PRIVATE = {"taxpayer_ssn": "000-12-3456", "spouse_ssn": "000-98-7654", "dependen
 
 
 def example(code):
-    return json.loads((ROOT / f"examples/states/{code.lower()}.json").read_text())
+    """California's made-up people are the family in the README."""
+    return json.loads((ROOT / ("examples/family.json" if code == "CA" else f"examples/states/{code.lower()}.json")).read_text())
 
 
 class EveryState(unittest.TestCase):

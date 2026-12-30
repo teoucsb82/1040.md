@@ -27,7 +27,7 @@ Ask this early, and never assume it from the address: **"Which states did you li
 Then:
 
 - **Only full-year California, New York and Illinois returns are prepared so far.** For anything else, say so now. The federal return still gets done.
-- California's questions are in section 6. For the others, read [states/README.md](states/README.md) and that state's file now, because some answers are on papers they'll have out anyway.
+- Read [states/README.md](states/README.md) and that state's own file now, because some answers are on papers they'll have out anyway.
 - For a state this skill can't do, point them to that state's own tax site. The IRS lists them at irs.gov/businesses/small-businesses-self-employed/state-government-websites. Don't guess whether a return is due, or say a state has no income tax, without checking there.
 - Someone who worked in one state and lived in another may need a return for both.
 - Look at W-2 box 15. If it shows a state they didn't mention, ask.
@@ -82,8 +82,7 @@ Claiming this credit without qualifying can mean a ban of 2 to 10 years. If an a
 - Read PDFs with `scripts/redact.py`, never directly. It masks Social Security, employer ID and account numbers. For a scan or photo, the taxpayer covers those or types the amounts in.
 - For a folder of documents or a connected finance app, follow [sources.md](sources.md).
 - Every W-2. Ask "is that all of them?", including jobs they left.
-- 1099-INT and 1099-DIV. For interest, ask how much is from US Treasury bills, bonds or savings bonds, because California doesn't tax it.
-- Money market and bond funds may also hold Treasuries. This version doesn't subtract that part for California, so say the state tax may be slightly high.
+- 1099-INT and 1099-DIV. For interest, ask how much is from US Treasury bills, bonds or savings bonds, because states don't tax it.
 - On a 1099-DIV, look at boxes 2b, 2c and 2d. An amount there means the return isn't covered.
 
 ### Stock and fund sales
@@ -227,18 +226,9 @@ Ask everyone, even if they always take the standard deduction. The script works 
 
 Use `{}` only after they've said no to all of it.
 
-## 6. California
+## 6. State returns
 
-Only if `states` has California for the full year.
-
-- Did everyone on the return have health coverage every month?
-- **Renter's credit:** go through the qualification record in the Form 540 booklet (`search.py "renter's credit" --in ca`). They need to have paid rent on their main home for at least half the year.
-- **Use tax:** did they buy anything online or out of state without paying sales tax? If yes, use the table in the booklet. Don't enter 0 without asking.
-- **Stock losses carried over from last year:** is the California amount the same as the federal one? It's on last year's Schedule D (540). If it's different, the state return isn't covered.
-- **Military retirement pay:** with any 1099-R, ask if some of it is military retirement or survivor pay. California may leave part of it out, and this skill can't.
-- **SDI:** W-2 box 14 often shows CASDI or SDI. Put it in `disability_insurance`, because it counts as state income tax when itemizing. Leave out voluntary plan (VPDI) amounts.
-- **Child care:** was all of it given in California (`all_care_in_california`)? California also wants each provider's phone number and the address where the care was given. `other_household_money` lists other support for the home, such as child support or public assistance.
-- **Other credits:** joint custody head of household, dependent parent, senior head of household, foster youth, adoption. Any of these means the state return isn't covered.
+For each state in `states`, ask what [states/README.md](states/README.md) and that state's own file say to ask. Skip this if they want none.
 
 ## 7. Payments
 

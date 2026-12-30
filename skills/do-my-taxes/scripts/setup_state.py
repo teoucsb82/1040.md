@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from states import STATES  # noqa: E402
 
 SKILL = Path(__file__).resolve().parent.parent
-KEYS = {"CA": "california", **{code: s.KEY for code, s in STATES.items()}}
+KEYS = {code: s.KEY for code, s in STATES.items()}
 YEAR = 2025
 
 

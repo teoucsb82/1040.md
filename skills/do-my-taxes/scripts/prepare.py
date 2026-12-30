@@ -31,6 +31,7 @@ import export  # noqa: E402
 import filed  # noqa: E402
 import redact  # noqa: E402
 import setup_state  # noqa: E402
+from states import STATES  # noqa: E402
 
 
 PRIVATE_WORDS = {"ssn", "ssns", "itin", "itins", "atin", "atins", "routing", "account", "accounts", "iban"}
@@ -112,7 +113,7 @@ def ask_private(ret, fd, states=()):
         p["other_children_ssns"] = [ask(f"SSN for {c['first']}") for c in ret["eitc"]["other_children"]]
     if fd["care"]:
         p["care_provider_ids"] = ["" if c.get("tax_exempt") else ask(f"SSN or EIN of {c['name']}") for c in fd["care"]["providers"]]
-    if states:
+    if any(STATES[code].WANTS_EMPLOYER_IDS for code in states):
         p["employer_ids"] = [ask(f"Employer tax number (W-2 box b) for {w['employer']}") for w in fd["w2s"]]
     p["routing"] = ask("Bank routing number for direct deposit")
     if p["routing"]:
@@ -122,14 +123,9 @@ def ask_private(ret, fd, states=()):
 
 
 def summary(result):
-    fd, cd = result["federal"], result["california"]
-    F = fd["f1040"]
+    F = result["federal"]["f1040"]
     print(f"Federal: AGI ${F['11a']:,}, taxable income ${F['15']:,}, total tax ${F['24']:,}, payments ${F['33']:,}")
     print(f"  {'Refund' if F['34'] else 'Owe'}: ${F['34'] or F['37']:,}")
-    if cd:
-        L = cd["f540"]
-        print(f"California: AGI ${L['17']:,}, taxable income ${L['19']:,}, total tax ${L['64']:,}, payments ${L['78']:,}")
-        print(f"  {'Refund' if L['115'] else 'Owe'}: ${L['115'] or L['111']:,}")
     for st in result["states"].values():
         print(f"{st['name']}: " + ", ".join(f"{name} ${x:,}" for name, x in st["cover"]))
         print(f"  {'Refund' if st['refund'] else 'Owe'}: ${st['refund'] or st['owed']:,}")
@@ -226,7 +222,7 @@ def main():
             write(out / f"{ret['tax_year']}-DRAFT-do-not-file.pdf", packet.build_draft(ret, result))
             print("Keep return.json. Once the forms are out, update the skill and run this again to get the packet you can mail.")
             return 0
-        wanted = (["CA"] if result["california"] else []) + list(result["states"])
+        wanted = list(result["states"])
         missing = [] if change else [code for code in wanted if setup_state.ready(ret["tax_year"], code)]
         if missing:
             print(f"\nState forms aren't downloaded yet. Run setup_state.py {' '.join(missing)}, then run this again.")

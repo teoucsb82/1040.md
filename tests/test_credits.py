@@ -161,7 +161,7 @@ class ChildCare(unittest.TestCase):
             fed(self.care(paid_for_last_year=200))
 
     def test_california(self):
-        x = e.compute(example("parents"))["california"]
+        x = e.compute(example("parents"))["states"]["CA"]
         self.assertEqual((x["care"]["8"], x["care"]["9"], x["f540"]["40"]), (200, "34", 68))
         r = example("parents")
         r["california"]["all_care_in_california"] = False

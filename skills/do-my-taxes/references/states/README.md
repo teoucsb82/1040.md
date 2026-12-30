@@ -1,8 +1,6 @@
 # State returns
 
-Read this for any state except California, then the state's own file here. This page has what every state asks. Each state's file has only what's different.
-
-California is in `../interview.md`, section 6.
+Read this for any state return, then the state's own file here. This page has what every state asks. Each state's file has only what's different.
 
 ## Every state
 

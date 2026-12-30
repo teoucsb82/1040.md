@@ -205,36 +205,6 @@ class Adjustments(Case):
             self.stops(r, key, e.InputError)
 
 
-class California(Case):
-    def state(self, **x):
-        r = example("reseller", businesses=[], sales=[], digital_income=[], digital_assets=False, **x)
-        r["california"].update(military_retirement_pay=False, hsa_investments_sold=False, hsa_interest=0, hsa_dividends=0)
-        return r
-
-    def test_not_taxed_there(self):
-        r = self.state(ssa_1099=[{"owner": "taxpayer", "box5": 20000, "includes_earlier_years": False}],
-                       unemployment=[{"owner": "taxpayer", "amount": 3000}])
-        L = e.compute(r)["california"]["f540"]
-        self.assertEqual((L["13"], L["14"], L["17"]), (78000, 20000, 58000))
-
-    def test_hsa_is_not_recognized(self):
-        r = self.state(hsa=[account(contributions=2000)])
-        r["w2s"][0]["box12"] = {"W": 1000}
-        r["w2s"][0]["state"][0]["wages"] = 59000
-        r["california"]["hsa_interest"] = 25
-        x = e.compute(r)["california"]
-        self.assertEqual((x["f540"]["13"], x["f540"]["14"], x["f540"]["16"], x["f540"]["17"]), (56000, 0, 3025, 59025))
-        self.assertEqual((x["sca"]["27_B"], x["sca"]["27_C"]), (-2000, 1025))
-
-    def test_early_withdrawal(self):
-        L = e.compute(self.state(retirement_income=[r1099(code="1", early_exception=False)]))["california"]
-        self.assertEqual((L["f540"]["63"], L["early"]["taxpayer"]["4"], L["f540"]["64"] - L["f540"]["48"]), (250, 250, 250))
-
-    def test_out_of_state_bonds(self):
-        r = self.state(tax_exempt_interest=[{"payer": "Fund", "amount": 700, "california_exempt": 500}])
-        self.assertEqual(e.compute(r)["california"]["f540"]["16"], 200)
-
-
 class Packet(unittest.TestCase):
     def pages(self, r):
         import packet

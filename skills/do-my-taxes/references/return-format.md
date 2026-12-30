@@ -65,11 +65,6 @@ Amounts are numbers, with cents if you have them. Dates are `YYYY-MM-DD`. Yes-or
     "mortgage_interest": 0, "points_not_on_1098": 0, "mortgage_within_limits": true,
     "charity_cash": 0, "charity_noncash": 0
   },
-  "california": {
-    "full_year_health_coverage": true,
-    "other_state_credits": false, "qualifies_for_renters_credit": false,
-    "same_capital_loss_carryover": true, "military_retirement_pay": false, "use_tax": 0, "mailing_address_is_home": true
-  },
   "screening": {}
 }
 ```
@@ -78,8 +73,7 @@ Notes:
 
 - `filing_status`: `single`, `mfj`, `hoh` or `qss`. For `mfj`, add a `spouse` object shaped like `taxpayer`.
 - `tax_year`: 2025, or 2026 for a draft. The extra answers 2026 needs are in [year-2026.md](year-2026.md).
-- `states`: required. One entry for each state return they want, or `[]` for none. `residency` is `full_year`, `part_year` or `nonresident`. A split year is two `part_year` entries. California, New York and Illinois are prepared for the full year, and the rest are listed as not prepared. New York and Illinois have their own sections, described in [states/](states/README.md).
-- `california`: only needed when `states` has California for the full year.
+- `states`: required. One entry for each state return they want, or `[]` for none. `residency` is `full_year`, `part_year` or `nonresident`. A split year is two `part_year` entries. California, New York and Illinois are prepared for the full year, and the rest are listed as not prepared. Each has its own section, such as `california`, described in [states/](states/README.md).
 - `w2s`: boxes 1 to 6 are required. Enter 0 for an empty box. Also enter boxes 8, 10 and 11 if they have amounts. Leave out empty `interest`, `dividends` and `car_loans` entries.
 - `screening`: every key from [interview.md](interview.md), each answered.
 - Each dependent: `first`, `last`, `relationship`, `birth_date`, `qualifying_child`, `lived_with_you_over_half_year`, `in_us`, `full_time_student`, `disabled`.
@@ -106,7 +100,6 @@ Notes:
   - Required: `owner`, `coverage_by_month` (12 of `self`, `family` or `none`), `failed_testing_period` and `funded_from_ira`.
   - Amounts: `contributions`, `distributions`, `rolled_over`, `medical_expenses`. `disabled` is needed if some money went to anything else. `family_limit_share` splits the family limit unevenly.
   - `failed_testing_period`: true if they put in a full year's money last year because they were covered in December, then lost that coverage.
-  - For California, add `hsa_interest`, `hsa_dividends` and `hsa_investments_sold` to `california`.
 - `education`: required. `[]` means none. One entry for each student:
   - `student` is `taxpayer`, `spouse` or `dependent 1` (the first one in `dependents`).
   - Amounts: `paid`, `other_books`, `tax_free_help`. Also `earlier_american_opportunity_years`, a number.
@@ -123,9 +116,7 @@ Notes:
   - Yes or no: `shared_with_another_family`, `other_coverage_offered`, `changes_not_reported`, `someone_not_lawfully_present`, `married_this_year`.
   - `dependents_income`: with dependents, the income of any who have to file a return. `marketplace_expected_100_percent` only if the script asks.
 - `retirement_savings`: only when the script asks. For each person, `full_time_student`, `distributions`, and `other_contributions` that aren't on a W-2 or in `adjustments`.
-- `all_care_in_california` and `other_household_money` (a list of `source` and `amount`): in `california`, needed with `care`.
 - `adjustments`: required. `{}` means none. `educator_expenses` is by person. With `ira`, list every person on the return, with 0 for anyone who put nothing in.
-- `military_retirement_pay`: in `california`, needed with any retirement income.
 - `digital_income`: required. `[]` means no crypto rewards. Each entry has a `source` and an `amount`, the value in dollars when received.
 - `businesses`: required. `[]` means no self-employed work. Each entry:
   - Required: `owner`, `what`, `code` (6 digits), `started_this_year`, `cash_method`, `materially_participates`, `employees_or_equipment`, `paid_contractors_600`, `gross_receipts`. If contractors were paid $600 or more ($2,000 for 2026), add `filed_1099s`. If it lost money, add `all_at_risk`.
@@ -135,7 +126,7 @@ Notes:
   - `vehicle`: `business_miles` (a list with one number for each mileage rate that year, so one number for 2025 and two for 2026), `commuting_miles`, `other_miles`, `in_service`, `personal_use_off_duty`, `another_vehicle`, `has_mileage_log`, `log_is_written`, `standard_mileage_not_allowed`.
   - `home_office`: `home_square_feet`, `office_square_feet`, `regular_exclusive_all_year`.
 - `qbi_loss_carryforward`: required with a business. Line 16 of last year's Form 8995, or 0.
-- `capital_loss_carryover`: required, as positive numbers. `same_capital_loss_carryover` is needed for California if either isn't 0.
+- `capital_loss_carryover`: required, as positive numbers.
 - `disability_insurance`: CASDI or SDI from W-2 box 14.
 - `mailing_address_is_home`: if false, the home address on Form 540 Side 1 must be written in by hand.
 

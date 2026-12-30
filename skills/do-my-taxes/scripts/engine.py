@@ -5,7 +5,7 @@ every form line, or raises Unsupported when the return is outside what this skil
 """
 import sys
 from datetime import date
-from decimal import Decimal as D, ROUND_HALF_UP
+from decimal import Decimal as D
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -64,20 +64,6 @@ def federal_tax(income, status, fed):
     else:
         low, width = income // 50 * 50, 50
     return dollars(bracket_tax(D(low) + D(width) / 2, b))
-
-
-def california_tax(income, status, ca):
-    """2025 California Tax Table up to $100,000, Tax Rate Schedules above it."""
-    if income <= ca["tax_table_up_to"]:
-        if income <= 50:
-            return 0
-        amount = D((income + 49) // 100 * 100)      # rows run 51-150, 151-250, ...
-        if income > 99950:
-            amount = D(99975)                       # the last row is 99,951-100,000
-    else:
-        amount = D(income)
-    start, base, rate = [r for r in ca["brackets"][status] if amount > r[0]][-1]
-    return dollars(D(base) + ((amount - start) * D(rate) / 100).quantize(D("0.01"), ROUND_HALF_UP))
 
 
 def qualified_dividend_tax(taxable, preferential, status, fed):
@@ -813,229 +799,6 @@ def federal(ret, notes):
             "sd": sd, "sales": sale_rows, "s2": s2 if s2["21"] or s2["3"] else None, "s3": s3 if s3["8"] or s3["15"] else None, "care": care, "s8863": college, "s8880": savers, "s8962": ptc, "s8959": s8959, "s8960": s8960, "carryover": left, "interest": interest, "dividends": dividends}
 
 
-# ---------------------------------------------------------------- California return
-
-def california_itemized(sa, agi, status, std, ca):
-    """Schedule CA (540), Part II. California takes back the state income tax and lifts the federal cap."""
-    names = ("1", "2", "3", "4", "5a", "5b", "5c", "5d", "5e", "7", "8a", "8c", "8e", "10", "11", "12", "14", "17")
-    L = {k: sa[k] for k in names if k in sa}
-    L["5a_B"] = L["5e_B"] = L["7_B"] = L["17_B"] = sa["5a"]
-    L["5e_C"] = L["7_C"] = L["17_C"] = sa["5d"] - sa["5e"]
-    L["18"] = L["26"] = L["28"] = L["17"] - L["17_B"] + L["17_C"]
-    limit, cut = ca["itemized_limit"], 0
-    if agi > limit[status]:
-        base = L["28"] - sa.get("4", 0)
-        if base > 0:
-            cut = dollars(min(D(base) * limit["most"] / 100, D(agi - limit[status]) * limit["rate"] / 100))
-    L["29"] = L["28"] - cut
-    L["30"] = max(L["29"], std)
-    return L
-
-
-def check_california_amt(L, part2, sa, agi, status, ca):
-    """Schedule P (540), only to see whether it would add tax."""
-    a = ca["amt"]
-    if part2:
-        add = min(sa.get("4", 0), dollars(D(max(0, agi)) * D(a["medical_percent"]) / 100)) + sa["5b"] + sa["5c"]
-        add -= part2["28"] - part2["29"]
-    else:
-        add = L["18"]
-    income = L["17"] - L["18"] + add
-    exempt = by_status(a["exemption"], status)
-    exempt = max(D(0), exempt - D(max(0, income - by_status(a["phaseout"], status))) * a["phaseout_rate"] / 100)
-    if dollars(max(D(0), income - exempt) * a["rate"] / 100) > L["31"]:
-        raise Unsupported("This return may owe California's alternative minimum tax (Schedule P), which this skill doesn't fill in.")
-
-
-def outside_california(ret):
-    """Federally tax-exempt interest that California does tax, because it isn't from California."""
-    total = D(0)
-    for i, x in enumerate(ret["tax_exempt_interest"], 1):
-        if "california_exempt" not in x:
-            raise InputError(f"tax_exempt_interest #{i}: california_exempt is missing. It's the part from California bonds, or from a fund that says its dividends are exempt there.")
-        part = money(x["california_exempt"], f"tax_exempt_interest #{i} california_exempt")
-        if part > money(x["amount"]):
-            raise InputError(f"tax_exempt_interest #{i}: california_exempt is more than the amount.")
-        total += money(x["amount"]) - part
-    return dollars(total)
-
-
-def california(ret, fd, notes):
-    ca = load(ret["tax_year"], "california")
-    q, status, people, deps = ret["california"], fd["status"], fd["people"], fd["deps"]
-    if not flag(q, "full_year_health_coverage", "california"):
-        raise Unsupported("Anyone without health coverage all year needs form FTB 3853 for an exemption or penalty.")
-    if flag(q, "other_state_credits", "california"):
-        raise Unsupported("California credits other than the renter's credit aren't supported.")
-    if len(deps) > 3:
-        raise Unsupported("More than three dependents needs an extra statement with Form 540.")
-    F, agi = fd["f1040"], fd["f1040"]["11b"]
-    pensions = ret["retirement_income"]
-    if pensions and flag(q, "military_retirement_pay", "california") and agi <= by_status(ca["military_pay_income_limit"], status):
-        raise Unsupported("California doesn't tax part of military retirement pay, and this skill can't take it out yet.")
-    state_wages = withheld = hsa_work = D(0)
-    for i, w in enumerate(fd["w2s"], 1):
-        rows = w.get("state") or []
-        if [s for s in rows if s.get("state") != "CA"] or not rows:
-            raise Unsupported(f"W-2 #{i} must show California, and only California, in boxes 15 to 17.")
-        wages = sum(money(s.get("wages")) for s in rows)
-        added = money((w.get("box12") or {}).get("W"))     # California taxes what employers put into an HSA
-        if min(abs(wages - money(w["box1"]) - added), abs(wages - money(w["box1"]))) > 1:
-            raise Unsupported(f"W-2 #{i}: California wages (box 16) don't match federal wages (box 1), so Schedule CA "
-                              "needs an adjustment this skill doesn't make.")
-        state_wages += wages
-        hsa_work += added
-        withheld += sum(money(s.get("tax")) for s in rows)
-    withheld += sum(money(x.get("california_withheld")) for x in fd["withholders"])
-    limit = ca["caleitc_income_limit"]
-    adult = any(ca["year"] - p["_born"].year >= 18 for p in people.values())
-    if fd["earned"] <= limit and agi <= limit and not fd["claimed"] and (deps or (adult and fd["earned"] > 0)):
-        raise Unsupported(f"Income is ${limit:,} or less, so this return may qualify for the California earned income "
-                          "credit (form FTB 3514), which this skill doesn't calculate yet. CalFile does, for free: ftb.ca.gov/calfile.")
-
-    treasury = dollars(sum(money(x.get("us_treasury")) for x in fd["interest"]))
-    for x in fd["interest"]:
-        if money(x.get("us_treasury")) > money(x.get("amount")):
-            raise InputError(f"{x['payer']}: us_treasury can't be more than the total interest.")
-    L = {}
-    n = 2 if status in ("mfj", "qss") else 1
-    if fd["claimed"]:
-        n = 1 if status == "mfj" and not all(p["can_be_claimed_as_dependent"] for p in people.values()) else 0
-    cutoff = date.fromisoformat(ca["born_before_for_65"])
-    ok = [p for p in people.values() if not p["can_be_claimed_as_dependent"]]
-    L["6"] = fd["claimed"]
-    L["7n"], L["8n"], L["9n"], L["10n"] = n, sum(p["blind"] for p in ok), sum(p["_born"] < cutoff for p in ok), len(deps)
-    per, dep = ca["personal_exemption"], ca["dependent_exemption"]
-    for k in "789":
-        L[k] = L[f"{k}n"] * per
-    L["10"] = L["10n"] * dep
-    L["11"] = L["7"] + L["8"] + L["9"] + L["10"]
-    L["12"] = dollars(state_wages)
-    s1 = fd["s1"] or {}
-    adj = {"2b_B": treasury, "6b_B": F["6b"], "s1_B": s1.get("1", 0), "s7_B": s1.get("7", 0), "8f_B": s1.get("8f", 0), "11_B": s1.get("11", 0), "13_B": s1.get("13", 0),
-           "1h_C": dollars(hsa_work), "2b_C": outside_california(ret), "3b_C": 0}
-    if ret["hsa"]:
-        if flag(q, "hsa_investments_sold", "california"):
-            raise Unsupported("California taxes gains inside a health savings account, which needs Schedule D (540).")
-        for k, line in (("hsa_interest", "2b_C"), ("hsa_dividends", "3b_C")):
-            if k not in q:
-                raise InputError(f"california.{k} is missing. California taxes what a health savings account earns. It's on the account's statements. Enter 0 if none.")
-            adj[line] += dollars(money(q[k], f"california.{k}"))
-    adj["9a_B"], adj["26_B"] = adj["8f_B"], adj["11_B"] + adj["13_B"]
-    adj["10_B"] = sum(adj[k] for k in ("2b_B", "6b_B", "s1_B", "s7_B", "9a_B"))
-    adj["27_B"] = adj["10_B"] - adj["26_B"]
-    adj["1z_C"] = adj["1h_C"]
-    adj["10_C"] = adj["27_C"] = adj["1z_C"] + adj["2b_C"] + adj["3b_C"]
-    L["13"], L["14"] = agi, max(0, adj["27_B"])
-    L["15"] = L["13"] - L["14"]
-    L["16"] = adj["27_C"] + max(0, -adj["27_B"])    # a negative subtraction moves to the additions line
-    L["17"] = L["15"] + L["16"]
-    std = ca["standard_deduction"][status]
-    if fd["claimed"]:
-        std = min(std, max(ca["dependent_minimum_deduction"], fd["dependent_deduction_base"]))
-    L["18"] = std
-    if any((ret["capital_loss_carryover"] or {}).values()) and not flag(q, "same_capital_loss_carryover", "california"):
-        raise Unsupported("The California capital loss carryover is different from the federal one, which needs Schedule D (540).")
-    part2 = california_itemized(fd["sa"], agi, status, std, ca)
-    itemized = part2["29"] > std
-    if itemized:
-        L["18"] = part2["29"]
-        notes.append("California also allows unpaid job expenses and tax preparation fees above 2% of income. This skill doesn't claim them.")
-    L["19"] = max(0, L["17"] - L["18"])
-    L["31"] = california_tax(L["19"], status, ca)
-    L["31_table"] = L["19"] <= ca["tax_table_up_to"]
-    check_california_amt(L, part2 if itemized else None, fd["sa"], agi, status, ca)
-    credit, p = L["11"], ca["exemption_phaseout"]
-    if agi > p[status]:
-        steps = -(-(agi - p[status]) // p["step"])
-        e = steps * p["per_step"]
-        credit = (max(0, L["7"] + L["8"] + L["9"] - e * (L["7n"] + L["8n"] + L["9n"]))
-                  + max(0, L["10"] - e * L["10n"]))
-    L["32"] = credit
-    L["33"] = max(0, L["31"] - credit)
-    L["35"] = L["33"]
-    cap, amount = ca["renters_credit"][status]
-    L["46"] = amount if flag(q, "qualifies_for_renters_credit", "california") and L["17"] <= cap else 0
-    if q["qualifies_for_renters_credit"] and not L["46"]:
-        notes.append(f"Income is over ${cap:,}, so there's no California renter's credit.")
-    child_care = california_care(ret, fd, ca, agi) if fd["care"] else None
-    L["40"] = child_care["12"] if child_care else 0
-    L["47"] = L["40"] + L["46"]
-    L["48"] = max(0, L["35"] - L["47"])
-    early = {who: {"1": x, "3": x, "4": dollars(D(x) * ca["early_withdrawal_percent"] / 100)} for who, x in fd["early"].items()}
-    L["63"] = sum(x["4"] for x in early.values())
-    L["64"] = L["48"] + L["63"]
-    L["71"] = dollars(withheld)
-    L["72"] = dollars(money((ret.get("estimated_payments") or {}).get("california")))
-    L["78"] = L["71"] + L["72"]
-    if q.get("use_tax") is None:
-        raise InputError("california.use_tax is missing. Enter 0 if no use tax is owed.")
-    L["91"] = dollars(money(q["use_tax"], "use tax"))
-    L["93"] = max(0, L["78"] - L["91"])
-    L["94"] = max(0, L["91"] - L["78"])
-    L["95"], L["96"] = L["93"], 0
-    L["97"] = max(0, L["95"] - L["64"])
-    L["99"] = L["97"]
-    L["100"] = max(0, L["64"] - L["95"])
-    L["111"] = 0 if L["99"] else L["94"] + L["100"]
-    L["114"] = L["111"]
-    L["115"] = L["99"]
-    if L["100"] >= 500 and D(L["71"]) < D(L["64"]) * D("0.9"):
-        notes.append("California may add an underpayment penalty. Line 113 is left blank and the state will bill you if one applies.")
-    sca = None
-    if any(adj.values()) or itemized:
-        sca = {"b3": s1.get("3", 0), "8v": s1.get("8v", 0), "9a": s1.get("9", 0), "26": F["10"], "1a": F["1a"], "1e": F["1e"], "1z": F["1z"], "2b": F["2b"], "2b_B": treasury, "3a": F["3a"], "3b": F["3b"], "7a": F["7a"],
-               "10": F["9"], "27": agi, "s1": s1.get("1", 0), "s7": s1.get("7", 0), **{k: F.get(k, 0) for k in ("2a", "4a", "4b", "5a", "5b", "6a", "6b")},
-               **{k: s1.get(k, 0) for k in ("8f", "11", "13", "15", "20", "21")}, **adj}
-    if itemized:
-        sca.update({f"p2_{k}": v for k, v in part2.items()}, itemized_only_here=not fd["itemized"])
-    return {"data": ca, "f540": L, "sca": sca, "early": early, "care": child_care, "itemized": itemized,
-            "attach_federal": any((fd["s1a"], fd["s8812"], fd["eic"]["children"], fd["sd"], fd["s1"], fd["s2"], fd["s3"], fd["s8962"], fd["care"], fd["s8959"], fd["s8995"], fd["hsa"]))}
-
-
-def california_care(ret, fd, ca, agi):
-    """Form FTB 3506. It starts from the federal numbers, but the federal tax limit doesn't apply."""
-    x, F, q = fd["care"], fd["f1040"], ret["california"]
-    percent = next((p for top, p in ca["care_percent"] if agi <= top), 0)
-    if not percent or not x["people"] or not x["lines"]["6"]:
-        return None
-    if not flag(q, "all_care_in_california", "california"):
-        raise Unsupported("California only counts care given in California, so the costs have to be split, which this skill doesn't do.")
-    if len(x["providers"]) > 2:
-        raise Unsupported("More than two care providers needs an extra sheet with form FTB 3506.")
-    for i, p in enumerate(x["providers"], 1):
-        for k, why in (("phone", "phone number"), ("care_address", "address where the care was given, not a PO box")):
-            if not p.get(k):
-                raise InputError(f"care provider #{i}: {k} is missing. California wants the {why}.")
-        if p.get("kind") not in ("person", "organization"):
-            raise InputError(f"care provider #{i}: kind must be person or organization.")
-    custody = [p.get("custody_percent") for p in x["people"]]
-    if any(c is not None and (isinstance(c, bool) or not isinstance(c, (int, float)) or not 50 < c <= 100) for c in custody):
-        raise Unsupported("California gives no child care credit to a parent with 50% or less custody.")
-    other = q.get("other_household_money")
-    if not isinstance(other, list):
-        raise InputError("california.other_household_money is missing. California asks what else supported the home, such as child support or public assistance. "
-                         "Use [{\"source\": \"Child support\", \"amount\": 0}], or [] if nothing.")
-    s1 = fd["s1"] or {}
-    funds = [(n, a) for n, a in (("Interest", F["2b"] + F["2a"]), ("Dividends", F["3b"]), ("Pensions and IRAs", F["4b"] + F["5b"]), ("Social Security", F["6a"]),
-                                 ("Unemployment", s1.get("7", 0))) if a]
-    funds += [(str(o.get("source") or "Other"), dollars(money(o.get("amount"), "california.other_household_money"))) for o in other]
-    if len(funds) > 6:
-        raise Unsupported("California's child care form has room for six kinds of other money.")
-    f = x["lines"]
-    L = {k: f[k] for k in "3456"}
-    L["7"] = f"{credits.care_rate(agi, fd['status'], ca['care_rates'])}"
-    L["8"] = dollars(D(L["6"]) * int(L["7"]) / 100)
-    L["9"], L["10"] = str(percent), dollars(D(L["8"]) * percent / 100)
-    L["12"] = L["10"]
-    if "12" in f:       # benefits from work: the same steps with other line numbers
-        L.update({ours: f[theirs] for ours, theirs in (("13", "12"), ("14", "13"), ("15", "14"), ("16", "15"), ("17", "16"), ("18", "17"), ("19", "18"), ("20", "19"), ("21", "20"),
-                                                      ("22", "21"), ("24", "23"), ("25", "24"), ("26", "25"), ("27", "26"), ("28", "27"), ("29", "28"), ("30", "29"),
-                                                      ("31", "30"), ("32", "31"), ("33", "31"))})
-    L["funds"] = funds
-    return L
-
-
 RESIDENCY = ("full_year", "part_year", "nonresident")
 
 
@@ -1066,27 +829,18 @@ def check_states(ret, fed, notes):
 
 
 def compute(ret):
-    """Returns {federal, california, states, state_stops, notes}. A state problem never blocks the federal return."""
+    """Returns {federal, states, state_stops, notes}. A state problem never blocks the federal return."""
     from states import STATES
     notes = []
     fd = federal(ret, notes)
-    result = {"federal": fd, "california": None, "states": {}, "state_stops": {}, "notes": notes}
+    result = {"federal": fd, "states": {}, "state_stops": {}, "notes": notes}
     if "estimate_only" in fd["data"] and (fd["f1040"]["27a"] or fd["f1040"]["28"]):
         notes.append(fd["data"]["estimate_only"]["unknown"])
     for code, residency in check_states(ret, fd["data"], notes).items():
         try:
-            if code in STATES:
-                result["states"][code] = STATES[code].prepare(ret, fd, residency, notes)
-                continue
-            if code != "CA":
+            if code not in STATES:
                 raise Unsupported(f"This skill doesn't prepare {code} returns yet. The state's own tax site has the forms, and may have free filing.")
-            if not (SKILL / "data" / str(ret["tax_year"]) / "california.json").exists():
-                raise Unsupported(f"California hasn't posted its {ret['tax_year']} forms and amounts yet.")
-            if residency != "full_year":
-                raise Unsupported("Part-year residents and nonresidents file Form 540NR, which this skill doesn't prepare yet.")
-            if not isinstance(ret.get("california"), dict):
-                raise InputError("They want a California return, but the california section is missing.")
-            result["california"] = california(ret, fd, notes)
+            result["states"][code] = STATES[code].prepare(ret, fd, residency, notes)
         except Unsupported as e:
             result["state_stops"][code] = str(e)
     return result

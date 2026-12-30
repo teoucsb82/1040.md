@@ -19,6 +19,7 @@
   "tax_table_up_to": 100000,
   "renters_credit": {"single": [53994, 60], "mfj": [107988, 120], "hoh": [107988, 120], "qss": [107988, 120]},
   "caleitc_income_limit": 32900,
+  "use_tax_table": {"rows": [[9999, 1], [19999, 1], [29999, 2], [39999, 3], [49999, 4], [59999, 5], [69999, 6], [79999, 7], [89999, 8], [99999, 9], [124999, 11], [149999, 14], [174999, 16], [199999, 19]], "percent_above": 0.01},
   "mail": {
     "refund_or_zero": ["Franchise Tax Board", "PO Box 942840", "Sacramento, CA 94240-0001"],
     "amount_due": ["Franchise Tax Board", "PO Box 942867", "Sacramento, CA 94267-0001"]

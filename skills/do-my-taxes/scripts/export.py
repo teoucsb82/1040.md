@@ -31,13 +31,6 @@ LABELS = {
     "Form 8959": ("s8959", None),
     "Form 8960": ("s8960", None),
     "Form 8995": ("s8995", None),
-    "Form 540": ("f540", {"7": "Personal exemption", "8": "Blind exemption", "9": "Senior exemption", "10": "Dependent exemptions", "11": "Exemption amount",
-                          "12": "State wages", "13": "Federal AGI", "14": "Subtractions from Schedule CA", "15": "Line 13 minus line 14",
-                          "17": "California AGI", "18": "Standard or itemized deduction", "19": "Taxable income", "31": "Tax", "32": "Exemption credits",
-                          "33": "Tax after exemption credits", "35": "Tax", "40": "Child care credit (FTB 3506)", "46": "Renter's credit", "47": "Total credits", "48": "Tax after credits", "63": "Other taxes: early withdrawals (FTB 3805P)", "16": "Additions from Schedule CA",
-                          "64": "Total tax", "71": "California tax withheld", "72": "Estimated payments", "78": "Total payments", "91": "Use tax",
-                          "93": "Payments balance", "94": "Use tax balance", "95": "Payments after penalty", "97": "Overpaid tax", "99": "Overpaid tax available",
-                          "100": "Tax due", "111": "Amount you owe", "114": "Total amount due", "115": "Refund"}),
 }
 
 
@@ -46,7 +39,7 @@ def line_sheet(result):
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["form", "line", "description", "amount"])
-    fd, cd = result["federal"], result["california"]
+    fd = result["federal"]
     if fd["sb"]:
         for kind, line in (("interest", "1"), ("dividends", "5")):
             for payer, amount in fd["sb"][kind]:
@@ -55,7 +48,7 @@ def line_sheet(result):
         w.writerow(["Form 8949", f"box {r['box']}", f"{r['a']}; acquired {r['b'] or 'see statement'}; sold {r['c'] or 'see statement'}; "
                     f"proceeds {r['d']}; cost {r['e']}; code {r['f'] or 'none'}; adjustment {r['g']}", r["h"]])
     for form, parts in (("Schedule C", fd["sc"]), ("Schedule SE", fd["se"].values()), ("Form 8889", fd["hsa"].values()),
-                        ("Form 2441", [fd["care"]["lines"]] if fd["care"] else []), ("FTB 3506", [cd["care"]] if cd and cd["care"] else [])):
+                        ("Form 2441", [fd["care"]["lines"]] if fd["care"] else [])):
         for n, part in enumerate(parts, 1):
             title = f"{form} #{n}" if len(parts) > 1 else form
             for line, value in part.items():
@@ -71,9 +64,9 @@ def line_sheet(result):
         for column, value in row.items():
             w.writerow(["Form 8962", n, f"column {column}", value])
     for form, (key, labels) in LABELS.items():
-        if key == "sa" and not (fd["itemized"] or (cd and cd["itemized"])):
+        if key == "sa" and not (fd["itemized"] or any(st.get("itemized") for st in result["states"].values())):
             continue
-        data = (cd or {}).get(key) if key == "f540" else fd.get(key)
+        data = fd.get(key)
         for line, value in (data or {}).items():
             if isinstance(value, bool) or not isinstance(value, int) or (labels is not None and line not in labels):
                 continue
@@ -248,7 +241,5 @@ def turbotax_txf(ret, result, today):
         record("268", 1, 1, amount(-money(paid["federal"])))
     if any(money(x) for k, x in paid.items() if k != "federal"):
         by_hand.append("state estimated payments")
-    if result["california"]:
-        by_hand.append("California answers: health coverage, renter's credit and use tax")
     by_hand += [f"{st['name']} answers" for st in result["states"].values()]
     return "\r\n".join(out) + "\r\n", by_hand

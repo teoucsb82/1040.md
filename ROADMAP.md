@@ -20,7 +20,7 @@ This one goes first whenever the forms come out.
 Personal returns, in waves. After each wave, the shared parts get rebuilt from what went wrong before the next one starts.
 
 1. ~~New York and Illinois~~ Done, in 0.12.0
-2. Move California onto the base the other two share
+2. ~~Move California onto the base the other two share~~ Done
 3. Five more states, then update the first three with anything learned
 4. Ten more, then another update
 5. Ten more, then another update

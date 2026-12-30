@@ -29,3 +29,16 @@ def child_ssn(c, ret, fd, private):
             if x is c:
                 return numbers[i] if i < len(numbers) else ""
     return ""
+
+
+def anyone_ssn(who, private):
+    """Digits for "taxpayer", "spouse" or "dependent 1"."""
+    if who in ("taxpayer", "spouse"):
+        return private.get(f"{who}_ssn") or ""
+    numbers, n = private.get("dependent_ssns") or [], int(who.split()[1])
+    return numbers[n - 1] if n <= len(numbers) else ""
+
+
+def provider_id(p, i, private):
+    numbers = private.get("care_provider_ids") or []
+    return "Tax-Exempt" if p.get("tax_exempt") else numbers[i] if i < len(numbers) else ""

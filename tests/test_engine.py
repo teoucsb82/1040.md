@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "skills/do-my-taxes/scripts"))
 import engine as e  # noqa: E402
 
-FED, CA = e.load(2025, "federal"), e.load(2025, "california")
+FED = e.load(2025, "federal")
 
 
 def example(name="family", **changes):
@@ -32,23 +32,12 @@ class OfficialTables(unittest.TestCase):
             for income in (low, (low + high) // 2, high - 1):
                 self.assertEqual([e.federal_tax(income, s, FED) for s in ("single", "mfj", "hoh")], [single, mfj, hoh], income)
 
-    def test_every_california_row(self):
-        table = rows("california_2025")
-        self.assertEqual(len(table), 1000)
-        for low, high, single, mfj, hoh in table:
-            for income in (low, (low + high) // 2, high):
-                self.assertEqual([e.california_tax(income, s, CA) for s in ("single", "mfj", "hoh")], [single, mfj, hoh], income)
-
     def test_federal_worksheet_over_100000(self):
         # 2025 Tax Computation Worksheet: income x rate - subtraction amount
         for status, income, rate, less in (("single", 103000, .22, 5086), ("single", 150000, .24, 7153), ("single", 300000, .35, 30452.75),
                                            ("mfj", 150000, .22, 10172), ("mfj", 300000, .24, 14306), ("mfj", 450000, .32, 45874),
                                            ("hoh", 150000, .24, 8892), ("hoh", 220000, .32, 24676), ("hoh", 300000, .35, 32191)):
             self.assertEqual(e.federal_tax(income, status, FED), e.dollars(e.D(str(income * rate - less))), (status, income))
-
-    def test_california_printed_example(self):
-        self.assertEqual(e.california_tax(125000, "mfj", CA), 4768)      # worked example in the 540 booklet
-
 
     def test_every_earned_income_credit_row(self):
         table = rows("eic_2025")
@@ -218,17 +207,17 @@ class ItemizingAndSales(unittest.TestCase):
         # State tax share: 19,800 x 12,400 / 242,400 = 1,013. Then 3.8% of 11,387.
         self.assertEqual((fd["s8960"]["8"], fd["s8960"]["11"], fd["s8960"]["17"]), (12400, 1013, 433))
         self.assertEqual((F["23"], F["24"], F["25d"], F["34"]), (793, 38475, 42360, 3885))
-        L = x["california"]["f540"]
+        L = x["states"]["CA"]["f540"]
         self.assertEqual((L["18"], L["19"], L["31"]), (31700, 210700, 16034))
-        self.assertTrue(x["california"]["attach_federal"])
+        self.assertTrue(x["states"]["CA"]["attach_federal"])
 
     def test_salt_cap_is_federal_only(self):
         r = investor()
         r["itemized_deductions"]["real_estate_tax"] = 30000
         x = e.compute(r)
         self.assertEqual((x["federal"]["sa"]["5d"], x["federal"]["sa"]["5e"]), (50000, 40000))
-        self.assertEqual(x["california"]["sca"]["p2_5e_C"], 10000)
-        self.assertEqual(x["california"]["f540"]["18"], 51700)
+        self.assertEqual(x["states"]["CA"]["sca"]["p2_5e_C"], 10000)
+        self.assertEqual(x["states"]["CA"]["f540"]["18"], 51700)
 
     def test_sales_tax_when_it_is_larger(self):
         r = investor()
@@ -245,22 +234,6 @@ class ItemizingAndSales(unittest.TestCase):
     def test_standard_deduction_wins_when_larger(self):
         x = e.compute(example("single", itemized_deductions={"charity_cash": 1000}))["federal"]
         self.assertEqual((x["itemized"], x["f1040"]["12e"]), (False, 15750))
-
-    def test_itemizing_only_in_california(self):
-        r = example()
-        r["itemized_deductions"] = {"real_estate_tax": 4000, "mortgage_interest": 9000, "mortgage_within_limits": True}
-        x = e.compute(r)
-        self.assertFalse(x["federal"]["itemized"])
-        self.assertTrue(x["california"]["itemized"])
-        self.assertTrue(x["california"]["sca"]["itemized_only_here"])
-        self.assertEqual(x["california"]["f540"]["18"], 13000)
-
-    def test_california_limit_on_itemizing(self):
-        sa = e.schedule_a({"itemized_deductions": {"mortgage_interest": 30000, "mortgage_within_limits": True}}, 302203, [], [], FED)
-        L = e.california_itemized(sa, 302203, "single", 5706, CA)
-        self.assertEqual(L["29"], 30000 - 3000)                          # 6% of 50,000
-        L = e.california_itemized(sa, 1000000, "single", 5706, CA)
-        self.assertEqual(L["29"], 30000 - 24000)                         # never more than 80%
 
     def test_itemizing_stops(self):
         for change, text in (({"charity_noncash": 501}, "8283"), ({"charity_cash": 50000}, "526"), ({"mortgage_within_limits": False}, "936")):
@@ -351,10 +324,10 @@ class ItemizingAndSales(unittest.TestCase):
 class Returns(unittest.TestCase):
     def test_family(self):
         r = e.compute(example())
-        F, L = r["federal"]["f1040"], r["california"]["f540"]
+        F, L = r["federal"]["f1040"], r["states"]["CA"]["f540"]
         self.assertEqual((F["11a"], F["15"], F["16"], F["19"], F["24"], F["34"]), (121962, 74991, 8448, 2700, 5748, 2672))
         self.assertEqual((L["17"], L["19"], L["31"], L["64"], L["115"]), (121022, 109610, 3646, 2390, 711))
-        self.assertTrue(r["california"]["attach_federal"])
+        self.assertTrue(r["states"]["CA"]["attach_federal"])
 
     def test_single(self):
         F = e.compute(example("single"))["federal"]["f1040"]
@@ -399,15 +372,6 @@ class Returns(unittest.TestCase):
         r["dependents"][0]["birth_date"] = "2009-01-01"
         self.assertEqual(e.compute(r)["federal"]["s8812"]["4"], 1)
 
-    def test_renters_credit(self):
-        r = example("single")
-        r["address"]["state"] = "CA"
-        r["w2s"][0].update(box1=50000, box3=50000, box4=3100, box5=50000, box6=725, state=[{"state": "CA", "wages": 50000, "tax": 1500}])
-        r["california"] = dict(example()["california"])
-        r["states"] = [{"state": "CA", "residency": "full_year"}]
-        L = e.compute(r)["california"]["f540"]
-        self.assertEqual(L["46"], 60)
-        self.assertEqual(L["64"], L["33"] - 60)
 
 
 class Stops(unittest.TestCase):
@@ -443,7 +407,7 @@ class Stops(unittest.TestCase):
         r = example()
         r["states"] = []
         x = e.compute(r)
-        self.assertIsNone(x["california"])
+        self.assertNotIn("CA", x["states"])
         self.assertEqual(x["state_stops"], {})
         self.assertTrue(any("shows CA wages" in n for n in x["notes"]))
 
@@ -452,7 +416,7 @@ class Stops(unittest.TestCase):
         want = e.compute(example())["federal"]["f1040"]["24"]
         r["states"] = [{"state": "CA", "residency": "part_year"}, {"state": "OR", "residency": "part_year"}]
         x = e.compute(r)
-        self.assertIsNone(x["california"])
+        self.assertNotIn("CA", x["states"])
         self.assertIn("540NR", x["state_stops"]["CA"])
         self.assertIn("doesn't prepare OR", x["state_stops"]["OR"])
         self.assertEqual(x["federal"]["f1040"]["24"], want)
@@ -461,7 +425,7 @@ class Stops(unittest.TestCase):
         r = example()
         r["states"].append({"state": "OR", "residency": "nonresident"})
         x = e.compute(r)
-        self.assertIsNotNone(x["california"])
+        self.assertIn("CA", x["states"])
         self.assertEqual(list(x["state_stops"]), ["OR"])
 
     def test_impossible_state_answers(self):
@@ -472,24 +436,6 @@ class Stops(unittest.TestCase):
             r["states"] = bad
             with self.assertRaises(e.InputError):
                 e.compute(r)
-
-    def test_california_problem_keeps_federal(self):
-        r = example()
-        r["california"]["full_year_health_coverage"] = False
-        x = e.compute(r)
-        self.assertIsNone(x["california"])
-        self.assertIn("3853", x["state_stops"]["CA"])
-        self.assertEqual(x["federal"]["f1040"]["34"], 2672)
-
-    def test_california_low_income(self):
-        r = example("single")
-        r["address"]["state"] = "CA"
-        r["w2s"][0].update(box1=30000, box2=1500, box3=30000, box4=1860, box5=30000, box6=435, state=[{"state": "CA", "wages": 30000, "tax": 300}])
-        r["california"] = dict(example()["california"])
-        r["states"] = [{"state": "CA", "residency": "full_year"}]
-        x = e.compute(r)
-        self.assertIn("3514", x["state_stops"]["CA"])
-        self.assertIsNotNone(x["federal"])
 
     def test_other_year(self):
         self.stops(example(tax_year=2024), "2024 is not supported")

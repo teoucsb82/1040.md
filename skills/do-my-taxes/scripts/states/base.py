@@ -6,6 +6,7 @@ from common import SKILL, InputError, Unsupported, dollars, load, money
 from names import given, ssn, surname
 
 FEDERAL_COPY = "a copy of your federal return"
+SCHEDULE_A_COPY = "a copy of federal Schedule A"
 
 
 class State:
@@ -23,6 +24,7 @@ class State:
     SAME_TAX = ()           # states whose wages are taxed only at home, by agreement
     MAPS = {}               # {form in the data file: {our name for a box: the PDF's name for it, with /state for a checkbox}}
     OPTIONAL = ()           # answers in its section that can be left out
+    WANTS_EMPLOYER_IDS = True   # does a form there ask for each employer's tax number?
     PART_YEAR = "Part-year residents and nonresidents file a different form there, which this skill doesn't prepare yet."
 
     # ------------------------------------------------ what each state writes
@@ -32,11 +34,12 @@ class State:
         raise NotImplementedError
 
     def forms(self, ret, fd, st, private, folder):
-        """[(form name, pages)] in mailing order. (FEDERAL_COPY, None) adds the federal return."""
+        """[(form name, pages)] in mailing order. (FEDERAL_COPY, None) adds the federal return, and (SCHEDULE_A_COPY, None) only its Schedule A."""
         raise NotImplementedError
 
     def filing(self, ret, fd, st, private):
-        """What the mailing page says: sign, ssn_where, address, and optionally bank_where, write, attach, pay, online, warning."""
+        """What the mailing page says: sign, ssn_where, address, and optionally print, bank_where, write, attach, stack, pay, online, warning.
+        A step in write or attach is text, or (the part in bold, the rest)."""
         raise NotImplementedError
 
     # ------------------------------------------------ the same for every state

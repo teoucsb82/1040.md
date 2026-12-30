@@ -37,3 +37,4 @@ What went wrong so far:
 - Codes, such as school districts, have to come from the state's own page. A remembered one was wrong.
 - States copy federal numbers but not federal limits. Property tax caps, child care limits and itemizing rules often differ.
 - If two rows of the same table give the same tax, choose the larger deduction, as the instructions say.
+- Python 3.9 can't reuse the same quotes inside an f-string. Run the tests on 3.9 as well as a newer version.
