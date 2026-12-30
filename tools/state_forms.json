@@ -195,32 +195,6 @@
    "proof": "https://floridarevenue.com/Forms_library/current/brochure/gt800025.pdf",
    "notes": "No personal income tax (brochure GT-800025 says so)."
   },
-  "GA": {
-   "name": "Georgia",
-   "plan": "numbers only",
-   "why": "locks its fillable forms against changes",
-   "agency": "Georgia Department of Revenue",
-   "proof": "https://dor.georgia.gov/taxes/years-individual-income-tax-forms",
-   "forms_page": "https://dor.georgia.gov/taxes/years-individual-income-tax-forms",
-   "main_form": {
-    "Form 500 (print version, locked; holds Schedules 1-4 and the IND-CR pages)": "https://dor.georgia.gov/document/document/2025-500-individual-income-tax-return-blank-form-printing/download"
-   },
-   "schedules": {
-    "500 UET (estimated tax underpayment)": "https://dor.georgia.gov/document/document/beginning-or-after-january-1-2025-500-uet-underpayment-estimated-tax-individuals/download",
-    "IT-560 (extension payment)": "https://dor.georgia.gov/document/document/2025-it-560-extension-payment-voucher/download",
-    "525-TV payment voucher": "https://dor.georgia.gov/document/document/2025-525-payment-voucher-and-instructions/download"
-   },
-   "instructions": {
-    "IT-511 booklet": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download"
-   },
-   "paper_rules": "Booklet p.8: \"Do complete and submit Form 500 Pages 1-5.\" \"Do not include cents on your return.\" \"Do not staple your W-2(s), 1099(s) and other forms to your return.\" Print numbers in black or blue ink. p.6: the state's own web form prints a 2-D barcode. Nothing found on substitute forms or commas.",
-   "free_efile": "https://dor.georgia.gov/taxes/free-file-alliance",
-   "notes": "The Form 500 PDF is locked (AES-256, no changes allowed) and meant for printing by hand. The only fillable version is a web app (apps.dor.ga.gov/FillableFormsV2), not a PDF. Schedules and IND-CR credit forms are inside the 27-page Form 500 PDF. The separate IND-CR page stops at 2015. Form 500EZ is gone for 2025. The tax tables page stops at 2023; 2025 is a flat rate. The 525-TV PDF has no year in its text; it is the one the site labels 2025.",
-   "link_problems": {
-    "Form 500 (print version, locked; holds Schedules 1-4 and the IND-CR pages)": "locked against changes",
-    "525-TV payment voucher": "2025 isn't on the first pages"
-   }
-  },
   "HI": {
    "name": "Hawaii",
    "plan": "numbers only",

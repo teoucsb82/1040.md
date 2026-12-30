@@ -1,0 +1,48 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+    "form": "https://dor.georgia.gov/document/document/2025-500-individual-income-tax-return-blank-form-printing/download",
+    "web_form": "https://dor.georgia.gov/2025-500-individual-income-tax-return",
+    "underpayment": "https://dor.georgia.gov/document/document/beginning-or-after-january-1-2025-500-uet-underpayment-estimated-tax-individuals/download",
+    "voucher": "https://dor.georgia.gov/document/document/2025-525-payment-voucher-and-instructions/download",
+    "tax_rate_law": "https://www.legis.ga.gov/api/legislation/document/20252026/230219",
+    "law_changed_in_2026": "https://dor.georgia.gov/document/document/2026-legislative-summary/download",
+    "state_and_local_tax_limit": "https://www.legis.ga.gov/api/legislation/document/20212022/212122",
+    "itemizer_credit": "https://dor.georgia.gov/document/document/2023-legislation/download",
+    "surplus_refund": "https://dor.georgia.gov/2025-hb-1000-surplus-tax-refund-faqs",
+    "unborn_dependents": "https://dor.georgia.gov/life-act-guidance",
+    "free_filing": "https://dor.georgia.gov/taxes/free-file-alliance"
+  },
+  "rate_percent": 5.19,
+  "standard_deduction": {"mfj": 24000, "qss": 12000, "hoh": 12000, "single": 12000},
+  "dependent_exemption": 4000,
+  "state_and_local_tax_limit": 10000,
+  "itemizer_credit": 300,
+  "retirement": {"from_age": 62, "senior_age": 65, "limit": 35000, "senior_limit": 65000, "earned_limit": 5000},
+  "military": {"base": 17500, "earned_over": 17500, "with_earnings": 35000},
+  "low_income_credit": {"agi_under": 20000, "senior_age": 65, "each": [[6000, 26], [8000, 20], [10000, 14], [15000, 8], [20000, 5]], "claim_by": "December 31, 2026"},
+  "care_credit_percent": 50,
+  "caregiving": {"percent": 10, "most": 150},
+  "path2college": {"mfj": 8000, "qss": 4000, "hoh": 4000, "single": 4000},
+  "federal_copy_from": 40000,
+  "income_statements": 6,
+  "enough_paid_percent": 70,
+  "surplus_refund": {"single": 250, "hoh": 375, "mfj": 500},
+  "mail": {
+    "refund": ["PROCESSING CENTER", "GEORGIA DEPARTMENT OF REVENUE", "PO BOX 740392", "ATLANTA, GA 30374-0392"],
+    "payment": ["PROCESSING CENTER", "GEORGIA DEPARTMENT OF REVENUE", "PO BOX 740399", "ATLANTA, GA 30374-0399"]
+  },
+  "blank_forms": {
+    "Form 500": "https://dor.georgia.gov/2025-500-individual-income-tax-return",
+    "Form 500 Schedule 1, page 1": "https://dor.georgia.gov/2025-500-individual-income-tax-return",
+    "Form 500 Schedule 1, page 2": "https://dor.georgia.gov/2025-500-individual-income-tax-return",
+    "Form 500 Schedule 1, page 3": "https://dor.georgia.gov/2025-500-individual-income-tax-return",
+    "Form IND-CR 202": "https://dor.georgia.gov/2025-500-individual-income-tax-return",
+    "Form IND-CR 204": "https://dor.georgia.gov/2025-500-individual-income-tax-return"
+  },
+  "forms": {
+    "it511": {"url": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download", "file": "it511.pdf", "sha256": "ae43633e68ca423609607b0f93b1ebcd6056bce06ffb91829c448292e48a693f", "searchable": "2025 Georgia IT-511 instructions"}
+  }
+}
