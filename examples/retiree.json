@@ -76,6 +76,7 @@
     "qualifies_for_renters_credit": false,
     "use_tax": 0,
     "military_retirement_pay": false,
+    "railroad_pension": 0,
     "hsa_investments_sold": false,
     "hsa_interest": 14.2,
     "hsa_dividends": 0

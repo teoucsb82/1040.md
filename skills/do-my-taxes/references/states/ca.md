@@ -24,6 +24,7 @@ Read [README.md](README.md) first. The section is `california`:
 
 - `same_capital_loss_carryover`: with stock losses carried over from last year. Is the California amount the same as the federal one? It's on last year's Schedule D (540). If it's different, the state return isn't covered.
 - `military_retirement_pay`: with any 1099-R. Is some of it military retirement or survivor pay? California may leave part of it out, and this skill can't.
+- `railroad_pension`: with any 1099-R. It's the taxable part of railroad retirement on a green Form RRB-1099-R. California doesn't tax it. Enter 0 if none.
 - `hsa_interest`, `hsa_dividends` and `hsa_investments_sold`: with a health savings account, which California taxes like any other account. The amounts are on its statements.
 - `california_exempt`, on each `tax_exempt_interest` entry: the part that's exempt in California too. The fund's website has the share.
 - With child care costs:

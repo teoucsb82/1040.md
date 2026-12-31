@@ -145,7 +145,7 @@ F540CA = {
 }
 
 F540CA.update({_k: _s(_n) for _k, _n in (
-    ("1h_what", 1023), ("1h_C", 1025), ("1z_C", 1029), ("2a", 1030), ("2b_C", 1033), ("3b_C", 1037), ("4a", 1038), ("4b", 1039), ("5a", 1042), ("5b", 1043), ("6a", 1046),
+    ("1h_what", 1023), ("1h_C", 1025), ("1z_C", 1029), ("2a", 1030), ("2b_C", 1033), ("3b_C", 1037), ("4a", 1038), ("4b", 1039), ("5a", 1042), ("5b", 1043), ("5b_B", 1044), ("6a", 1046),
     ("6b", 1047), ("6b_B", 1048), ("s1", 1052), ("s1_B", 1053), ("s7", 1068), ("s7_B", 1069), ("8f", 2012), ("8f_B", 2013), ("9a_B", 3002), ("10_C", 3009),
     ("11", 3010), ("11_B", 3011), ("13", 3015), ("13_B", 3016), ("20", 3029), ("21", 3032), ("26_B", 4030), ("27_C", 4034))})
 
@@ -196,6 +196,9 @@ class California(State):
         pensions = ret["retirement_income"]
         if pensions and flag(q, "military_retirement_pay", KEY) and agi <= by_status(ca["military_pay_income_limit"], status):
             raise Unsupported("California doesn't tax part of military retirement pay, and this skill can't take it out yet.")
+        railroad = self.amount(q, "railroad_pension", "It's the taxable part of railroad retirement on a green Form RRB-1099-R. California doesn't tax it.") if pensions else 0
+        if railroad > F["5b"]:
+            raise InputError(f"{KEY}.railroad_pension is more than all the taxable pensions.")
         state_wages = withheld = hsa_work = D(0)
         for i, (w, wages, tax) in enumerate(self.w2s(fd), 1):
             if not w.get("state"):
@@ -233,7 +236,7 @@ class California(State):
         L["11"] = L["7"] + L["8"] + L["9"] + L["10"]
         L["12"] = dollars(state_wages)
         s1 = fd["s1"] or {}
-        adj = {"2b_B": treasury, "6b_B": F["6b"], "s1_B": s1.get("1", 0), "s7_B": s1.get("7", 0), "8f_B": s1.get("8f", 0), "11_B": s1.get("11", 0), "13_B": s1.get("13", 0),
+        adj = {"2b_B": treasury, "5b_B": railroad, "6b_B": F["6b"], "s1_B": s1.get("1", 0), "s7_B": s1.get("7", 0), "8f_B": s1.get("8f", 0), "11_B": s1.get("11", 0), "13_B": s1.get("13", 0),
                "1h_C": dollars(hsa_work), "2b_C": dollars(sum(taxed for _, _, taxed in self.other_bonds(ret, "It's the part from California bonds, or from a fund that says its dividends are exempt there."))), "3b_C": 0}
         if ret["hsa"]:
             if flag(q, "hsa_investments_sold", KEY):
@@ -243,7 +246,7 @@ class California(State):
                     raise InputError(f"california.{k} is missing. California taxes what a health savings account earns. It's on the account's statements. Enter 0 if none.")
                 adj[line] += dollars(money(q[k], f"california.{k}"))
         adj["9a_B"], adj["26_B"] = adj["8f_B"], adj["11_B"] + adj["13_B"]
-        adj["10_B"] = sum(adj[k] for k in ("2b_B", "6b_B", "s1_B", "s7_B", "9a_B"))
+        adj["10_B"] = sum(adj[k] for k in ("2b_B", "5b_B", "6b_B", "s1_B", "s7_B", "9a_B"))
         adj["27_B"] = adj["10_B"] - adj["26_B"]
         adj["1z_C"] = adj["1h_C"]
         adj["10_C"] = adj["27_C"] = adj["1z_C"] + adj["2b_C"] + adj["3b_C"]

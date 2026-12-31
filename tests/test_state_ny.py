@@ -84,7 +84,7 @@ class NewYork(unittest.TestCase):
         self.assertEqual([module.cut(20000, x, "single", rules) for x in (100000, 125000, 150000, 475000, 500000, 525001)], [0, 2500, 5000, 5000, 7500, 10000])
 
     def test_retirement(self):
-        r = single(30000, pensions={"taxpayer": {"government": 9000, "other": 26000}})
+        r = single(30000, railroad_pension=0, pensions={"taxpayer": {"government": 9000, "other": 26000}})
         r["taxpayer"]["birth_date"] = "1955-05-05"
         r["retirement_income"] = [{"payer": "Fund", "owner": "taxpayer", "kind": "pension", "code": "7", "box1": 35000, "box2a": 35000, "new_york_withheld": 400}]
         L = ny(r)["L"]
@@ -94,6 +94,8 @@ class NewYork(unittest.TestCase):
             engine.compute(r)
         r["taxpayer"]["birth_date"] = "1966-06-30"
         self.assertEqual(ny(r)["L"]["29"], 20000)
+        r["new_york"]["railroad_pension"] = 500
+        self.assertIn("45 USC 231m", engine.compute(r)["state_stops"]["NY"])
 
     def test_earned_income_credits(self):
         r = family(college_savings=0, union_dues=0, use_tax=0)

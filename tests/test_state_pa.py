@@ -227,6 +227,14 @@ class Income(unittest.TestCase):
         r["unemployment"] = [{"owner": "taxpayer", "amount": 4000}]
         self.assertEqual(pa(r)["L"]["9"], 58000)
 
+    def test_job_expenses_stop_when_the_pay_is_not_taxed(self):
+        """Booklet, PDF page 15: spouses can't use each other's expenses."""
+        cost = {"owner": "taxpayer", "employer": "A", "duties": "Sales", "union": "Local 1", "union_dues": 540, "reimbursed": 0}
+        r = pair(30000, 50000, military_pay={"taxpayer": 30000}, job_expenses=[cost])
+        self.assertIn("job expenses are more than", engine.compute(r)["state_stops"]["PA"])
+        r["pennsylvania"]["military_pay"] = {"taxpayer": 29000}
+        self.assertEqual(engine.compute(r)["states"]["PA"]["L"]["1c"], 50460)
+
     def test_military_pay(self):
         r = single()
         r["pennsylvania"]["military_pay"] = {"taxpayer": 8000}

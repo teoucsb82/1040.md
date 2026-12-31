@@ -171,6 +171,7 @@
     "other_adjustments": false,
     "other_credits": false,
     "bailey_retirement": 0,
+    "railroad_pension": 0,
     "uniformed_services_retirement": 24000,
     "use_tax": {
       "purchases": 200,

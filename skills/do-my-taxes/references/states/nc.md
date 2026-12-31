@@ -8,6 +8,7 @@ Read [README.md](README.md) first. The section is `north_carolina`:
   "other_adjustments": false,
   "other_credits": false,
   "bailey_retirement": 0,
+  "railroad_pension": 0,
   "uniformed_services_retirement": 24000,
   "use_tax": {"purchases": 200, "sales_tax_paid": 0}
 }
@@ -19,9 +20,10 @@ Read [README.md](README.md) first. The section is `north_carolina`:
 
 - **`county`:** where they lived on December 31, 2025.
 - **`use_tax`:** `0`, an amount, `"table"` if they have no records, or what they bought without North Carolina sales tax, with delivery, and any tax they paid to another state. The script uses the county's rate. Boats, aircraft and food go on other forms, so leave them out.
-- **With any 1099-R,** both of these, as the taxable amounts:
+- **With any 1099-R,** all three of these, as the taxable amounts:
   - `bailey_retirement`: from a North Carolina state, North Carolina local or federal government pension, if the retiree had five years of service by August 12, 1989. The state's 401(k) and 457 plans count if they were paying in by that date. Other states' pensions, 403(b)s and local 457 plans don't.
   - `uniformed_services_retirement`: military retired pay after 20 years or a medical retirement, or survivor benefits from it. Don't repeat anything from the line above.
+  - `railroad_pension`: the taxable part of railroad retirement on a green Form RRB-1099-R. North Carolina doesn't tax it. Don't repeat it in the other two
 - **`other_adjustments`:** true for any of these, and the return stops:
   - an employer paid their student loans, or a student loan or mortgage was forgiven
   - bonus depreciation or Section 179, this year or in the last five
