@@ -215,6 +215,19 @@ for _section in ("federal", *STATES):
     setattr(EveryList, f"test_{_section.lower()}", one(_section))
 
 
+class Documents(unittest.TestCase):
+    def test_every_kind_of_entry_can_have_one(self):
+        """Adding a document changes no number and stops nothing."""
+        def add(x):
+            if isinstance(x, dict):
+                return {k: add(v) for k, v in x.items()}
+            return [dict(add(v), document="a.pdf") if isinstance(v, dict) else v for v in x] if isinstance(x, list) else x
+        for section in ("federal", *STATES):
+            for name, ret in cases(section):
+                with self.subTest(section=section, name=name):
+                    self.assertEqual(export.line_sheet(engine.compute(add(ret))), export.line_sheet(engine.compute(copy.deepcopy(ret))))
+
+
 class TheChecksWork(unittest.TestCase):
     """The checks have to catch a bad list, so give them some."""
     RULE = {"source": "book", "page": 1, "quote": "three little words"}

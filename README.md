@@ -118,10 +118,10 @@ Federal: AGI $58,000, taxable income $42,250, total tax $4,835, payments $5,200
   Refund: $365
 
 Wrote sample/2025-tax-packet.pdf
-Wrote sample/2025-where-numbers-came-from.pdf
 Wrote sample/2025-line-by-line.csv
 Wrote sample/2025-opentaxsolver-1040.txt
 Wrote sample/2025-turbotax.txf
+Wrote sample/2025-where-numbers-came-from.pdf
 
 The TurboTax file can't carry everything. Enter these there by hand:
 - names, addresses, birth dates, filing status and dependents

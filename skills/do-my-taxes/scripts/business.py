@@ -11,7 +11,7 @@ EXPENSES = {
 LINE_28 = ("8", "9", "10", "11", "15", "16b", "17", "18", "20a", "20b", "21", "22", "23", "24a", "24b", "25", "27b")
 KNOWN = {"owner", "what", "code", "name", "started_this_year", "cash_method", "materially_participates", "all_at_risk", "employees_or_equipment",
          "paid_contractors_600", "filed_1099s", "gross_receipts", "returns", "other_income", "expenses", "meals", "other_expenses",
-         "inventory", "vehicle", "home_office"}
+         "inventory", "vehicle", "home_office", "document"}
 
 
 def vehicle(v, name, year, rates, L):

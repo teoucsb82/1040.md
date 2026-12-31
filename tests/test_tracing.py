@@ -379,6 +379,96 @@ class Pdf(unittest.TestCase):
             self.assertTrue(made.exists())
             self.assertTrue(sort_documents.SKIP.search(made.name))
 
+    def test_no_tracing_pdf_for_a_draft(self):
+        ret = example("single")
+        ret.update(states=[], tax_year=2026)
+        ret["taxpayer"]["citizen_or_authorized_to_work"] = True
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "return.json"
+            path.write_text(json.dumps(ret), encoding="utf-8")
+            with mock.patch.object(sys, "argv", ["prepare.py", str(path), "--out", tmp]), redirect_stdout(io.StringIO()):
+                self.assertEqual(prepare.main(), 0)
+            self.assertEqual([p.name for p in Path(tmp).glob("*.pdf")], ["2026-DRAFT-do-not-file.pdf"])
+
+    def test_an_error_here_never_costs_them_the_packet(self):
+        ret = example("single")
+        ret["states"] = []
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "return.json"
+            path.write_text(json.dumps(ret), encoding="utf-8")
+            with mock.patch.object(sys, "argv", ["prepare.py", str(path), "--out", tmp]), mock.patch.object(tracing, "build", side_effect=ValueError("x")), redirect_stdout(io.StringIO()) as said:
+                self.assertEqual(prepare.main(), 0)
+            self.assertTrue((Path(tmp) / "2025-tax-packet.pdf").exists())
+            self.assertIn("Couldn't write 2025-where-numbers-came-from.pdf", said.getvalue())
+
+
+class RightSource(unittest.TestCase):
+    """A line lists its own person's, payer's or item's answers, and nobody else's."""
+    def of(self, ret, start, n=0):
+        """What's under From on the nth line that starts this way."""
+        pdf = tracing.build(ret, engine.compute(ret))
+        text = re.sub(r"\s+", " ", " ".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages))
+        return text.split(start)[n + 1].split("Rule:")[0]
+
+    def test_only_the_spouse_is_self_employed(self):
+        ret = example()
+        ret.update(businesses=[dict(example("reseller")["businesses"][0], owner="spouse")], qbi_loss_carryforward=0)
+        text = self.of(ret, "Line 8a: Wages already taxed")
+        self.assertIn("W-2 #2", text)
+        self.assertNotIn("W-2 #1", text)
+
+    def test_payers_with_similar_or_the_same_names(self):
+        ret = example("single")
+        ret["interest"] = [{"payer": "Ally", "amount": 1000}, {"payer": "Ally Invest", "amount": 900}, {"payer": "Ally", "amount": 300}]
+        for n in (1, 2, 3):
+            text = self.of(ret, "Line 1: Ally", n - 1)
+            self.assertEqual([k for k in (1, 2, 3) if f"1099-INT #{k}" in text], [n])
+
+    def test_part_v_and_miles(self):
+        text = self.of(example("reseller"), "Line Part V: Shipping and postage")
+        self.assertIn("other expenses #1", text)
+        self.assertNotIn("other expenses #2", text)
+        self.assertRegex(self.of(example("reseller"), "Line 44a: Business miles"), "^ 640 ")
+
+    def test_long_term_sales_leave_out_short_term_ones(self):
+        ret = example("single")
+        ret["sales"] = [{"broker": "B", "description": f"s{i}", "term": term, "proceeds": 1000 + i, "cost": 500, "on_1099b": True, "basis_reported_to_irs": True} for i, term in enumerate(("short", "long"), 1)]
+        text = self.of(ret, "Line 8a, column (d)")
+        self.assertIn("Sale #2", text)
+        self.assertNotIn("Sale #1", text)
+
+    def test_a_limit_does_not_hide_a_second_w2(self):
+        """Massachusetts line 11a stops at 2,000. Both of the taxpayer's W-2s count toward it, and the spouse's doesn't."""
+        ret = json.loads((ROOT / "examples/states/ma.json").read_text(encoding="utf-8"))
+        mine = next(w for w in ret["w2s"] if w["owner"] == "taxpayer")
+        hers = next(w for w in ret["w2s"] if w["owner"] == "spouse")
+        ret["w2s"] = [mine, dict(mine, employer="Second Job", box1=3000, box3=3000, box4=186, box5=3000, box6=43.5), hers]
+        text = self.of(ret, "Line 11a: Your Social Security")
+        self.assertIn("W-2 #1", text)
+        self.assertIn("W-2 #2", text)
+        self.assertNotIn("W-2 #3", text)
+
+    def test_miles_and_square_feet_need_a_record(self):
+        ret = example("reseller")
+        ret["documents"] = {**{k: "all.pdf" for k, v in ret.items() if isinstance(v, (dict, list)) and v}, "businesses[1].vehicle": "none"}
+        pdf = tracing.build(ret, engine.compute(ret))
+        text = re.sub(r"\s+", " ", " ".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages))
+        self.assertNotIn("Every number behind these lines has a document", text)
+        self.assertIn("business miles #1: 640 (NO DOCUMENT)", text)
+
+    def test_account_numbers_in_file_names(self):
+        for name, want in (("scan 000_12_3456 acct-000123456789.pdf", "scan #######3456 acct-########6789.pdf"), ("w2-20250131.pdf", "w2-20250131.pdf"), ("1099-2025.pdf", "1099-2025.pdf")):
+            self.assertEqual(tracing.paper({"w2s": [{"box1": 1, "document": name}]}, "w2s[1].box1"), want)
+
+    def test_what_the_form_calls_a_line(self):
+        for line, want in (("s2a-1", "1, column (A)"), ("s2-8", "8"), ("23a_income", "23a"), ("1a_d", "1a, column (d)"), ("16b", "16b")):
+            self.assertEqual(tracing.line_name(line), want)
+
+    def test_an_empty_section_can_have_a_document(self):
+        tracing.check_documents({"adjustments": {}, "documents": {"adjustments": "x.pdf"}})
+        with self.assertRaises(engine.InputError):
+            tracing.check_documents({"adjustments": {}, "documents": {"adjustment": "x.pdf"}})
+
 
 class FormNames(unittest.TestCase):
     def test_a_page_for_each_person_or_business(self):

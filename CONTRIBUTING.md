@@ -67,7 +67,7 @@ North Carolina, Michigan and Georgia encrypt their PDFs and don't allow changes.
 
 Every state also needs a list of where its lines come from, in `data/2025/trace/xx.json`. Without one the tests fail.
 
-- Each line has either a formula (`how`), or a plain sentence (`say`) with the lines (`uses`) and answers (`from`) it depends on. Copy the shape of `utah.json`.
+- Each line has either a formula (`how`), or a plain sentence (`say`) with the lines (`lines`) and answers (`from`) it depends on. Copy the shape of `utah.json`.
 - Each line also has its `rule`: a source from the state's data file, a page, and 3 to 15 words quoted from that page.
 - `tests/trace_cases/xx.json` has made-up returns that together reach every line.
 - `python3 tests/test_trace_lists.py XX` changes one number at a time and checks that every line that moves leads back to it. `python3 tools/check_trace.py XX` looks up every quote on its official page.

@@ -2,11 +2,12 @@
 
 data/YEAR/trace/ has one list for each return, {form: {line: entry}}. CONTRIBUTING.md says how to write one.
 """
+import copy
+import functools
 import json
 import re
 
-from common import SKILL, InputError
-
+from common import SKILL, InputError, Unsupported
 
 
 # ------------------------------------------------ the answers, and their documents
@@ -29,6 +30,7 @@ def inputs(ret):
     return out
 
 
+@functools.lru_cache(maxsize=None)
 def pattern(place):
     """w2s[2].box1 is w2s[].box1."""
     return re.sub(r"\[\d+\]", "[]", place)
@@ -66,17 +68,19 @@ def fits(place, pat):
     return inside(place, pat)
 
 
-def document(ret, place):
-    """The file a number came from, "none" when they only said it, or None when nobody wrote it down."""
-    found = {k: v for k, v in named(ret).items() if inside(place, k)}
-    return found[max(found, key=len)] if found else None
+def document(ret, place, papers=None):
+    """The file a number came from, "none" when they only said it, or None when nobody wrote it down. papers is named(ret), to look up many."""
+    papers = named(ret) if papers is None else papers
+    while place and place not in papers:                # the closest name wins
+        place = place[:max(place.rfind("."), place.rfind("["), 0)]
+    return papers.get(place) if place else None
 
 
 def check_documents(ret):
     for place, name in named(ret).items():
         if not isinstance(name, str) or not name.strip():
             raise InputError(f'The document for {place} should be a file name, or "none" if they only said it.')
-    places = inputs(ret)
+    places = {*inputs(ret), *(k for k, v in ret.items() if v in ({}, []))}
     for place in ret.get("documents") or {}:
         if not any(inside(p, place) for p in places):
             raise InputError(f"documents has {place}, which isn't a place in this file. Write it like w2s[1] or utah.use_tax.")
@@ -247,7 +251,9 @@ def back_to(lists, section, form, line, seen=(), done=None, only=None):
 KINDS = {"w2s": ("W-2", "employer"), "interest": ("1099-INT", "payer"), "dividends": ("1099-DIV", "payer"), "sales": ("Sale", "description"), "retirement_income": ("1099-R", "payer"),
          "ssa_1099": ("SSA-1099", "owner"), "unemployment": ("1099-G", "payer"), "tax_exempt_interest": ("Tax-exempt interest", "payer"), "businesses": ("Business", "what"),
          "hsa": ("Health savings account", "owner"), "education": ("Student", "student"), "digital_income": ("Crypto income", "what"), "dependents": ("Dependent", "first")}
-NOT_DOLLARS = re.compile(r"(?:miles(?:\[\])?|\bmonths|_months|months_lived_with_you|square_feet|grade|days|_years|unborn_dependents|tax_year)$")
+NOT_DOLLARS = re.compile(r"(?:miles(?:\[\])?|\bmonths|_months(?:\[\])?|months\.[^.]+\[\]|months_lived_with_you|months_before_october_1991|square_feet|acres|grade|days|_years|tax_year|unborn_dependents"
+                         r"|(?:^|[._])children(?:_last_year)?|students|_certificates|military_w2s(?:\[\])?|claimed_by_others_at_home|boxes_last_year|exemptions(?:\[\])?)$")
+RECORDS = re.compile(r"(?:miles(?:\[\])?|square_feet|acres|days)$")        # not dollars, and still something to have a record of
 MOST = 8                # inputs shown under a line that's made of other lines
 A_CELL = 12               # answers in one table cell, because a cell can't run onto the next page
 
@@ -284,14 +290,16 @@ def shown(place, x):
     return f"${x:,.2f}".replace(".00", "")
 
 
-def paper(ret, place):
-    name = document(ret, place)
-    return "NOT RECORDED" if name is None else "NO DOCUMENT" if name.strip().lower() == "none" else name
+def paper(ret, place, papers=None):
+    name = document(ret, place, papers)
+    if name is None or name.strip().lower() == "none":
+        return "NOT RECORDED" if name is None else "NO DOCUMENT"
+    return re.sub(r"\d{3}_\d{2}_\d{4}|(?<!\d)(?!(?:19|20)\d{6}(?!\d))\d{7,}", lambda m: "#" * (len(m[0]) - 4) + m[0][-4:], name)        # an account number. 20250131 is a date
 
 
 def is_amount(place, x):
-    """Dollars, not a date, a name or a count."""
-    return is_number(x) and not NOT_DOLLARS.search(pattern(place))
+    """Dollars, or something else that needs a record, like miles. Not a date, a name or a count."""
+    return is_number(x) and (not NOT_DOLLARS.search(pattern(place)) or RECORDS.search(pattern(place)) is not None)
 
 
 def answers(places, patterns):
@@ -300,35 +308,102 @@ def answers(places, patterns):
 
 
 def line_name(line):
-    """Schedule D's 1a_d is line 1a, column (d). So is Form 8962's "11 column b"."""
+    """What the form calls it. Schedule D's 1a_d is line 1a, column (d). So is Form 8962's "11 column b"."""
+    line = re.sub(r"^s2([ab])-(\d+)$", lambda m: f"{m[2]}, column ({m[1].upper()})", str(line))       # Wisconsin's Schedule 2
+    line = re.sub(r"^s\d-", "", line)
+    line = {"23a_income": "23a", "c2a": "2a of Schedule C-1", "7_repaid": "7, repaid"}.get(line, line)
     m = re.fullmatch(r"(\w+?)(?:_| column )([a-h])", str(line))
     return f"{m[1]}, column ({m[2]})" if m else str(line)
 
 
-def own(ret, row, some):
-    """Of these answers, the ones for this row, when a form has a row for each payer or a copy for each business or person."""
-    form, copy = form_and_copy(row)
-    if form == "Schedule C" and copy:
-        return [p for p in some if p.startswith(f"businesses[{copy}]")]
-    if form in ("Schedule SE", "Form 8889") and copy:
-        who = ret["hsa"][copy - 1]["owner"] if form == "Form 8889" else ("taxpayer", "spouse")[copy - 1]
-        return [p for p in some if entry_of(ret, p).get("owner", who) == who]
-    if form in ("Schedule B", "Form 8949") or key(row) == "Part V":
-        mine = [p for p in some if any(x and str(x) in row.label for x in (entry_of(ret, p).get(k) for k in ("payer", "description", "broker")))]
-        return mine or some
-    return some
+def put(ret, changes):
+    """A copy of the return with some answers changed. changes is {place: answer}."""
+    ret = copy.deepcopy(ret)
+    for place, value in changes.items():
+        at, steps = ret, [int(n) - 1 if n else word for word, n in re.findall(r"([^.\[\]]+)(?![^\[]*\])|\[(\d+)\]", place)]
+        for s in steps[:-1]:
+            at = at[s]
+        at[steps[-1]] = value
+    return ret
 
 
-def entry_of(ret, place):
-    """The innermost entry of a list that an answer is in, or {}."""
-    x, found = ret, {}
-    for word, n in re.findall(r"(\w+)|\[(\d+)\]", place):
-        if n:
-            x = x[int(n) - 1]
-            found = x if isinstance(x, dict) and ("owner" in x or "payer" in x or "description" in x) else found
-        else:
-            x = x.get(word) if isinstance(x, dict) else None
-    return found
+class Movers:
+    """Which answers really change a line. A W-2 can be behind "wages" and still not behind the other spouse's wages, so this changes one answer at a time and works the return out again."""
+    MOST = 1500                                         # returns to work out, so a long list of sales doesn't take minutes
+
+    def __init__(self, ret):
+        self.ret, self.known, self.left, self.gave_up = ret, {}, self.MOST, False
+        self.places, self.before = inputs(ret), self.lines({})
+
+    def lines(self, changes):
+        """{(section, form): {copy: {line: [values]}}}, or None when the return stops."""
+        import engine
+        import export
+        self.left -= 1
+        try:
+            rows = export.rows(engine.compute(put(self.ret, changes)))
+        except (InputError, Unsupported, KeyError, IndexError, TypeError):
+            return None
+        out = {}
+        for r in rows:
+            form, copy_of = form_and_copy(r)
+            out.setdefault((r.section, form), {}).setdefault(copy_of, {}).setdefault(key(r), []).append(r.value)
+        return out
+
+    def variants(self, place, held):
+        """The return worked out with other amounts in one place. held are places set to 1, to get them out of the way."""
+        if (place, held) not in self.known:
+            x, small = self.places[place], NOT_DOLLARS.search(pattern(place))
+            news = [n for n in ((x + 1, x - 1) if small else (x + 100, x + 5000, 1)) if n != x and n >= 0]
+            if self.left < len(news) + 1:
+                self.gave_up = True
+                return None, []
+            base = self.lines(dict.fromkeys(held, 1)) if held else self.before
+            self.known[place, held] = base, [self.lines({**dict.fromkeys(held, 1), place: n}) for n in news]
+        return self.known[place, held]
+
+    def moves(self, spot, place, held=frozenset()):
+        """True, False, or None when there's no telling. spot is (section, form, copy, line, which one of that name)."""
+        section, form, copy_of, line, n = spot
+        base, others = self.variants(place, held)
+        old = ((base or {}).get((section, form)) or {})
+        answer = None
+        for x in others:
+            new = (x or {}).get((section, form)) or {}
+            if set(new) != set(old) or copy_of not in old:
+                continue                                # another number of pages, so they can't be matched
+            a, b = old[copy_of].get(line, []), new[copy_of].get(line, [])
+            if len(a) != len(b) and max(len(a), len(b)) > 1:
+                continue
+            if len(a) != len(b) or a and a[n] != b[n]:
+                return True
+            answer = False
+        return answer
+
+    def only(self, spot, some):
+        """These answers, without the ones from another person, payer or item. An answer goes only if one like it moves the line and it doesn't."""
+        places, groups, entries, gone = self.places, {}, {}, set()
+        numbers = [p for p in some if is_number(places[p])]
+        for p in numbers:
+            groups.setdefault(pattern(p), []).append(p)
+            entries.setdefault(pattern(entry_of(p)), {}).setdefault(entry_of(p), []).append(p)
+        for group in groups.values():                   # box 3 of one W-2 or another
+            if len(group) > 1:
+                moved = {p: self.moves(spot, p) for p in group}
+                held = frozenset(p for p in group if moved[p])
+                gone |= {p for p in group if held and moved[p] is False and not self.moves(spot, p, held)}          # held: over a limit, a W-2 only counts once the other one is gone
+        for alike in entries.values():                  # one sale or another. The cost doesn't move the proceeds, but it's from the same sale
+            if len(alike) > 1:
+                moved = {e: [self.moves(spot, p) for p in mine] for e, mine in alike.items()}
+                held = frozenset(p for e, mine in alike.items() for p, m in zip(mine, moved[e]) if m)
+                gone |= {p for e, mine in alike.items() if held and not any(moved[e]) and False in moved[e] and not any(self.moves(spot, p, held) for p in mine) for p in mine}
+        empty = {entry_of(p) for p in gone} - {entry_of(p) for p in numbers if p not in gone}
+        return [p for p in some if p not in gone and (is_number(places[p]) or entry_of(p) not in empty)]
+
+
+def entry_of(place):
+    """w2s[2].state[1].tax is in w2s[2].state[1]."""
+    return place[:place.rfind("]") + 1]
 
 
 def in_words(tree):
@@ -373,6 +448,7 @@ def build(ret, result):
     from states import STATES
 
     year, rows, places = ret["tax_year"], export.rows(result), inputs(ret)
+    papers = named(ret)
     lists = {s: load_list(year, s) for s in ("federal", *result["states"])}
     sources = {"federal": result["federal"]["data"]["sources"], **{code: st["data"]["sources"] for code, st in result["states"].items()}}
     tab, behind, done = table(rows), set(), {}
@@ -385,9 +461,15 @@ def build(ret, result):
             text = text.rsplit(", ", 1)[0]                  # "Dependent #1 Ana", not "Dependent #1 Ana, first: Ana"
         else:
             text += f": {shown(place, x)}"
-        if is_amount(place, x) or document(ret, place) is not None:
-            text += f" ({paper(ret, place)})"
+        if is_amount(place, x) or document(ret, place, papers) is not None:
+            text += f" ({paper(ret, place, papers)})"
         return text
+
+    movers, seen, which = Movers(ret), {}, {}
+    for r in rows:                                      # two payers can both be on a line 1
+        spot = (r.section, *form_and_copy(r), key(r))
+        which[id(r)] = (*spot, seen.setdefault(spot, 0))
+        seen[spot] += 1
 
     def explain(row):
         """[(heading, HTML)] for one line."""
@@ -402,17 +484,22 @@ def build(ret, result):
         else:
             how = item["say"]
         out.append(("How", escape(how)))
-        direct = own(ret, row, answers(places, item.get("from", ())))
+        direct = answers(places, item.get("from", ()))
         try:
             found = back_to(lists, row.section, form, key(row), done=done, only=printed)
         except ValueError:
             found = set(item.get("from", ()))
-        rest = [p for p in own(ret, row, answers(places, found)) if p not in direct and is_amount(p, places[p])]        # facts are shown only on the lines that use them directly
+        movers.gave_up = False
+        mine = set(movers.only(which[id(row)], list(dict.fromkeys(direct + answers(places, found)))))
+        direct = [p for p in direct if p in mine]
+        rest = [p for p in answers(places, found) if p in mine and p not in direct and is_amount(p, places[p])]        # facts are shown only on the lines that use them directly
         behind.update(direct, rest)
         room = max(0, MOST - len(direct))
         listed = [escape(with_paper(p)) for p in direct + rest[:room]]
         if rest[room:]:
             listed.append(f"and {len(rest) - room} more, shown on the lines it uses")
+        if movers.gave_up:
+            listed.append("There are too many entries to check one by one, so some of these may belong to other lines.")
         if listed or not used(item):
             out += [("" if i else "From", "<br/>".join(listed[i:i + A_CELL]) or "Nothing entered") for i in range(0, max(1, len(listed)), A_CELL)]
         rule = item["rule"]
@@ -455,13 +542,13 @@ def build(ret, result):
     top = [para("Where every number came from", H1), para(f"Tax year {year}. Keep this with your records. Don't mail it.", SMALL), Spacer(1, 6),
            para("Each line shows how it was worked out, the answers behind it with the document each one came from, and the official rule. Amounts here still need checking against your documents.", FINE),
            para("Numbers without a document", H2)]
-    if need and not any(document(ret, p) for p in need):
+    if need and not any(document(ret, p, papers) for p in need):
         top.append(para("Nobody wrote down where any of these numbers came from. The return still works. To fix it, tell your assistant which file each one is in.", FINE))
-    elif not any(paper(ret, p) in ("NO DOCUMENT", "NOT RECORDED") for p in need):
+    elif not any(paper(ret, p, papers) in ("NO DOCUMENT", "NOT RECORDED") for p in need):
         top.append(para("Every number behind these lines has a document.", FINE))
     else:
         for mark, what in (("NO DOCUMENT", "NO DOCUMENT: you said it, and there's no paper behind it. Find one if you can."), ("NOT RECORDED", "NOT RECORDED: nobody wrote down which file it's in.")):
-            some = [p for p in need if paper(ret, p) == mark]
+            some = [p for p in need if paper(ret, p, papers) == mark]
             if some:
                 top += [para(what, FINE), ListFlowable([ListItem(para(escape(f"{describe(ret, p)}: {shown(p, places[p])}"), FINE)) for p in some], bulletType="bullet", leftIndent=14), Spacer(1, 4)]
     out = PdfWriter()

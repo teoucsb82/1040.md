@@ -159,8 +159,9 @@ def job_expenses(q, pay, data, cents):
         raise InputError(f"{KEY}.job_expenses is missing. Ask what each job cost them that the employer didn't pay back: union dues, uniforms, tools, licenses, driving between work sites. Use [] if nothing.")
     for i, x in enumerate(asked, 1):
         name = f"{KEY}.job_expenses #{i}"
-        if set(x) - JOB:
-            raise InputError(f"{name} has names this skill doesn't know: {', '.join(sorted(set(x) - JOB))}. Actual car costs, a work area at home, moving, classes and depreciation aren't covered.")
+        unknown = sorted(set(x) - JOB - {"document"})
+        if unknown:
+            raise InputError(f"{name} has names this skill doesn't know: {', '.join(unknown)}. Actual car costs, a work area at home, moving, classes and depreciation aren't covered.")
         job = (x.get("owner"), x.get("employer"))
         if job not in pay:
             raise InputError(f"{name}: owner and employer must match a W-2.")
@@ -215,7 +216,7 @@ def other_deductions(q, fd, people, income, data):
             name = x.get("beneficiary")
             if not name or name in [n for n, _ in O[part]]:
                 raise InputError(f"{KEY}.{key} #{i}: beneficiary is missing or listed twice. Give each person one entry.")
-            O[part].append((name, each({f"{key} #{i}": {k: v for k, v in x.items() if k != "beneficiary"}}, f"{key} #{i}", people, "It's what each one put in.")))
+            O[part].append((name, each({f"{key} #{i}": {k: v for k, v in x.items() if k not in ("beneficiary", "document")}}, f"{key} #{i}", people, "It's what each one put in.")))
     O["college"] = [(name, {who: min(n, data["college_savings_limit"]) for who, n in x.items()}) for name, x in O["college"]]
     if any(sum(x.values()) > data["able_limit"] for _, x in O["able"]) or any(sum(x[who] for _, x in O["able"]) > data["able_limit"] for who in people):
         raise Unsupported(f"Pennsylvania only deducts up to ${data['able_limit']:,} a year for one ABLE account, or from one person. Work out what counts by hand.")

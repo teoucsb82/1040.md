@@ -243,13 +243,16 @@ def main():
             return 0
         txf, by_hand = export.turbotax_txf(ret, result, date.today())
         files = {f"{year}-tax-packet.pdf": packet.build(ret, result, private, lambda key: setup_state.folder(year, key)),
-                 f"{year}-where-numbers-came-from.pdf": tracing.build(ret, result),
                  f"{year}-line-by-line.csv": export.line_sheet(result).encode(),
                  f"{year}-opentaxsolver-1040.txt": export.opentaxsolver_1040(ret, result["federal"]).encode(),
                  f"{year}-turbotax.txf": txf.encode("ascii")}
         print()
         for name, data in files.items():
             write(out / name, data)
+        try:
+            write(out / f"{year}-where-numbers-came-from.pdf", tracing.build(ret, result))
+        except Exception as e:                          # it's only for their records, so it never holds up the return
+            print(f"Couldn't write {year}-where-numbers-came-from.pdf ({type(e).__name__}). The other files are fine. Please report this.")
         print("\nThe TurboTax file can't carry everything. Enter these there by hand:\n- " + "\n- ".join(by_hand))
         return 0
     except json.JSONDecodeError as e:
