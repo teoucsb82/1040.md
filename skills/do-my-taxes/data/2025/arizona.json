@@ -3,6 +3,9 @@
   "due_date": "2026-04-15",
   "sources": {
     "instructions": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+    "form_140": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140_f.pdf",
+    "form_140_schedule_a": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140SCHA_f.pdf",
+    "form_301": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_301_f.pdf",
     "tax_cuts_worksheet": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_MCTCP.pdf",
     "law_change_2026": "https://www.azleg.gov/legtext/57leg/2R/laws/0140.htm",
     "itemized": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140SCHAi.pdf",
