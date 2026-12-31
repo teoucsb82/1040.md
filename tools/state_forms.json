@@ -9,44 +9,6 @@
    "proof": "https://courts.alaska.gov/shc/probate/tax-matters.htm",
    "notes": "No personal income tax. The tax agency site (tax.alaska.gov) blocks curl with a 403, so the proof is the state court system page."
   },
-  "AL": {
-   "name": "Alabama",
-   "plan": "numbers only",
-   "why": "locks its fillable forms against changes",
-   "agency": "Alabama Department of Revenue",
-   "proof": "https://www.revenue.alabama.gov/individual-income/",
-   "forms_page": "https://www.revenue.alabama.gov/forms/",
-   "main_form": {
-    "Form 40 package (locked, fillable, 45 pages, holds the schedules)": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40.pdf",
-    "Form 40 print version (unlocked, no boxes, 2 pages)": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40blk.pdf"
-   },
-   "schedules": {
-    "Schedule W-2 (print version, no boxes)": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schw2blk.pdf",
-    "Schedule CR (tax paid to other states, print version)": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schcr_blk.pdf",
-    "Schedule RS (retirement income, print version)": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schrsblk.pdf",
-    "Schedule ATP (print version)": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schatpblk.pdf",
-    "Form 4952A (investment interest, print version)": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f4952ablk.pdf"
-   },
-   "instructions": {
-    "Form 40 booklet": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf"
-   },
-   "tax_tables": {
-    "Tax table": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40taxtable.pdf"
-   },
-   "paper_rules": "Booklet p.17: \"You may not use your own version of a tax form unless it meets the requirements of the Alabama Department of Revenue. All privately designed and printed substitute tax forms must be approved by the Alabama Department of Revenue.\" p.12: sign in black ink only. p.7: round to the nearest whole dollar. p.32: the fillable Form 40 prints its own 2-D barcode; it can still be mailed.",
-   "free_efile": "https://myalabamataxes.alabama.gov/",
-   "notes": "The fillable Form 40 is locked (encrypted, no changes allowed), so a builder cannot fill it without breaking protection. It is a 45-page JavaScript package that also contains Schedules A, B, DC, D, E, OC, CR, RS, W-2, HBC, ATP. Unlocked print versions have no boxes: text would have to be drawn on top. Missing as separate links: Schedules A/B/DC, D/E, OC, HBC, DS and Form 40V (seen on the forms page by search only; the page's 2025 filter runs in the browser and curl can't work it). The tax table has no year printed. Form 40A (short form) also exists.",
-   "link_problems": {
-    "Form 40 package (locked, fillable, 45 pages, holds the schedules)": "locked against changes",
-    "Form 40 print version (unlocked, no boxes, 2 pages)": "no boxes to fill",
-    "Schedule W-2 (print version, no boxes)": "no boxes to fill",
-    "Schedule CR (tax paid to other states, print version)": "no boxes to fill",
-    "Schedule RS (retirement income, print version)": "no boxes to fill",
-    "Schedule ATP (print version)": "no boxes to fill",
-    "Form 4952A (investment interest, print version)": "no boxes to fill",
-    "Tax table": "2025 isn't on the first pages"
-   }
-  },
   "AR": {
    "name": "Arkansas",
    "plan": "ready",

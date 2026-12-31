@@ -3,6 +3,7 @@
 To add one: write xx.py with a class that inherits from base.State, add data/YEAR/<state>.json and references/states/xx.md, and list it here.
 """
 from states.base import FEDERAL_COPY, SCHEDULE_A_COPY  # noqa: F401
+from states.al import Alabama
 from states.az import Arizona
 from states.ca import California
 from states.co import Colorado
@@ -30,4 +31,4 @@ from states.va import Virginia
 from states.vt import Vermont
 from states.wi import Wisconsin
 
-STATES = {s.CODE: s() for s in (Arizona, California, Colorado, Connecticut, DistrictOfColumbia, Georgia, Hawaii, Illinois, Indiana, Kansas, Maryland, Massachusetts, Michigan, Minnesota, NewJersey, NewYork, NorthCarolina, Ohio, Oregon, Pennsylvania, RhodeIsland, SouthCarolina, Utah, Vermont, Virginia, Wisconsin)}
+STATES = {s.CODE: s() for s in (Alabama, Arizona, California, Colorado, Connecticut, DistrictOfColumbia, Georgia, Hawaii, Illinois, Indiana, Kansas, Maryland, Massachusetts, Michigan, Minnesota, NewJersey, NewYork, NorthCarolina, Ohio, Oregon, Pennsylvania, RhodeIsland, SouthCarolina, Utah, Vermont, Virginia, Wisconsin)}

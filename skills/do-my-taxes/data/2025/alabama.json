@@ -1,0 +1,72 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+    "form_40": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40blk.pdf",
+    "form_40_to_type_in": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40.pdf",
+    "tax_table": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40taxtable.pdf",
+    "schedule_w_2": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schw2blk.pdf",
+    "schedule_w_2_instructions": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schw2instr.pdf",
+    "schedule_rs": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schrsblk.pdf",
+    "schedule_atp": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schatpblk.pdf",
+    "schedule_ds": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schdshofblk.pdf",
+    "credits": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schocinstr.pdf",
+    "federal_law_changes": "https://www.revenue.alabama.gov/wp-content/uploads/2025/11/OBBBA-Executive-Summary_FinalwAppendixA_10.31.25.pdf",
+    "deduction_rules": "https://admincode.legislature.state.al.us/api/chapter/810-3-15",
+    "exemption_rules": "https://admincode.legislature.state.al.us/api/chapter/810-3-19",
+    "forms": "https://www.revenue.alabama.gov/forms/",
+    "free_filing": "https://myalabamataxes.alabama.gov/"
+  },
+  "personal_exemption": {"single": 1500, "mfj": 3000, "hoh": 3000},
+  "standard_deduction": {
+    "single": {"most": 3000, "least": 2500, "starts_at": 26000, "step": 500, "less": 25},
+    "mfj": {"most": 8500, "least": 5000, "starts_at": 26000, "step": 500, "less": 175},
+    "hoh": {"most": 5200, "least": 2500, "starts_at": 26000, "step": 500, "less": 135}
+  },
+  "dependent_exemption": {"rows": [[50000, 1000], [100000, 500]], "above": 300},
+  "tax": {
+    "first_rows": [[50, 0], [100, 1]],
+    "row": 100,
+    "table_to": 100000,
+    "percents": [2, 4, 5],
+    "mfj": {"edges": [1000, 6000], "at_table_end": 4918},
+    "other": {"edges": [500, 3000], "at_table_end": 4958}
+  },
+  "schedule_b_from": 1500,
+  "retirement_exclusion": {"most": 6000, "born_before": "1961-01-01"},
+  "medical_floor_percent": 4,
+  "job_costs_floor_percent": 2,
+  "car_loan": {"most": 10000, "starts_at": {"mfj": 200000, "other": 100000}, "step": 1000, "less": 200},
+  "college_savings_limit": {"mfj": 10000, "other": 5000},
+  "able_limit": 5000,
+  "small_employer_health": {"wages": 50000, "income": {"mfj": 150000, "other": 75000}},
+  "storm_retrofit": {"percent": 50, "most": 3000},
+  "use_tax": {
+    "table_below": 2500, "table_row": 50,
+    "percents": {"general": 4, "vehicles_not_titled": 2, "groceries_before_september": 3, "groceries_from_september": 2, "farm_equipment": 1.5}
+  },
+  "underpayment": {"from": 500, "paid_percent": 90},
+  "mail": {
+    "refund": ["Alabama Department of Revenue", "P.O. Box 154", "Montgomery, AL 36135-0001"],
+    "payment": ["Alabama Department of Revenue", "P.O. Box 2401", "Montgomery, AL 36140-0001"],
+    "neither": ["Alabama Department of Revenue", "P.O. Box 327469", "Montgomery, AL 36132-7469"]
+  },
+  "blank_forms": {
+    "Form 40": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40.pdf",
+    "Alabama Schedule A": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40.pdf",
+    "Alabama Schedule B": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40.pdf",
+    "Alabama Schedule D": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40.pdf",
+    "Schedule W-2": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40.pdf",
+    "Schedules DS and HOF": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40.pdf",
+    "Schedule ATP": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40.pdf",
+    "Schedule RS": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40.pdf"
+  },
+  "forms": {
+    "instructions": {
+      "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sha256": "7871a80bd580dff9bbfe0fd8252664bfd2394d3c51bd98199cdd5162a4b46699",
+      "searchable": "2025 Alabama Form 40 booklet"
+    }
+  }
+}

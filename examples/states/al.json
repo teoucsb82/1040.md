@@ -1,0 +1,216 @@
+{
+  "tax_year": 2025,
+  "filing_status": "mfj",
+  "taxpayer": {
+    "first": "Maria",
+    "middle_initial": "T",
+    "last": "Sample",
+    "birth_date": "1985-04-12",
+    "occupation": "Teacher",
+    "blind": false,
+    "can_be_claimed_as_dependent": false,
+    "phone": "555-555-0100",
+    "email": "maria@example.com"
+  },
+  "spouse": {
+    "first": "James",
+    "last": "Sample",
+    "birth_date": "1983-09-30",
+    "occupation": "Machine operator",
+    "blind": false,
+    "can_be_claimed_as_dependent": false
+  },
+  "address": {
+    "street": "100 Example Street",
+    "apt": "4B",
+    "city": "Huntsville",
+    "state": "AL",
+    "zip": "35801"
+  },
+  "states": [
+    {
+      "state": "AL",
+      "residency": "full_year"
+    }
+  ],
+  "main_home_in_us_over_half_year": true,
+  "digital_assets": false,
+  "dependents": [
+    {
+      "first": "Ana",
+      "last": "Sample",
+      "relationship": "Daughter",
+      "birth_date": "2015-02-01",
+      "qualifying_child": true,
+      "lived_with_you_over_half_year": true,
+      "in_us": true,
+      "full_time_student": false,
+      "disabled": false,
+      "months_lived_with_you": 12,
+      "alabama_dependent": true
+    },
+    {
+      "first": "Leo",
+      "last": "Sample",
+      "relationship": "Son",
+      "birth_date": "2007-06-15",
+      "qualifying_child": true,
+      "lived_with_you_over_half_year": true,
+      "in_us": true,
+      "full_time_student": true,
+      "disabled": false,
+      "months_lived_with_you": 12,
+      "alabama_dependent": true
+    }
+  ],
+  "w2s": [
+    {
+      "owner": "taxpayer",
+      "employer": "Sample Public School",
+      "box1": 39900,
+      "box2": 1560,
+      "box3": 42000,
+      "box4": 2604.0,
+      "box5": 42000,
+      "box6": 609.0,
+      "state": [
+        {
+          "state": "AL",
+          "wages": 42000,
+          "tax": 1540
+        }
+      ]
+    },
+    {
+      "owner": "spouse",
+      "employer": "Sample Tool and Die",
+      "box1": 36000,
+      "box2": 1240,
+      "box3": 36000,
+      "box4": 2232.0,
+      "box5": 36000,
+      "box6": 522.0,
+      "alabama_exempt_pay": 900,
+      "state": [
+        {
+          "state": "AL",
+          "wages": 35100,
+          "tax": 1290,
+          "local_tax": 360
+        }
+      ]
+    }
+  ],
+  "interest": [
+    {
+      "payer": "Example Credit Union",
+      "owner": "joint",
+      "amount": 62.33
+    },
+    {
+      "payer": "US Treasury bills",
+      "owner": "joint",
+      "amount": 40.1,
+      "us_treasury": 40.1
+    }
+  ],
+  "dividends": [],
+  "estimated_payments": {
+    "federal": 0,
+    "alabama": 0
+  },
+  "extra_deductions": {
+    "qualified_overtime": 600
+  },
+  "screening": {
+    "sold_home_or_special_property": false,
+    "rental_or_k1_income": false,
+    "other_income": false,
+    "foreign_accounts_or_income": false,
+    "other_adjustments": false,
+    "retirement_account_penalty": false,
+    "energy_or_vehicle_credits": false,
+    "household_employee": false,
+    "unreported_tips": false,
+    "itin_or_no_work_ssn": false,
+    "nonresident_or_dual_status": false,
+    "registered_domestic_partner": false,
+    "identity_protection_pin_or_notice": false
+  },
+  "itemized_deductions": {
+    "mortgage_interest": 5100,
+    "mortgage_within_limits": true,
+    "real_estate_tax": 780,
+    "personal_property_tax": 145,
+    "charity_cash": 1200,
+    "charity_noncash": 150
+  },
+  "sales": [],
+  "capital_loss_carryover": {
+    "short": 0,
+    "long": 0
+  },
+  "businesses": [],
+  "digital_income": [],
+  "retirement_income": [
+    {
+      "payer": "Example military retired pay",
+      "owner": "spouse",
+      "kind": "pension",
+      "code": "7",
+      "box1": 14400,
+      "federal_withheld": 900,
+      "rolled_over": 0,
+      "box2a": 14400,
+      "alabama_kind": "military"
+    }
+  ],
+  "ssa_1099": [],
+  "unemployment": [],
+  "tax_exempt_interest": [],
+  "hsa": [],
+  "state_refund": {},
+  "education": [],
+  "care": {},
+  "marketplace": {},
+  "adjustments": {},
+  "eitc": {
+    "qualifying_child_of_another": false,
+    "other_children": []
+  },
+  "retirement_savings": {},
+  "alabama": {
+    "all_deductions_listed": true,
+    "self_employment_tax_paid": 0,
+    "railroad_tier_1_tax": 0,
+    "long_term_care_premiums": 0,
+    "job_expenses": [
+      {
+        "what": "Classroom supplies the school didn't pay back",
+        "amount": 260
+      }
+    ],
+    "tax_and_investment_costs": [
+      {
+        "what": "Tax preparation fee",
+        "amount": 85
+      }
+    ],
+    "college_savings": 600,
+    "able_savings": {},
+    "health_premiums_at_small_employer": {},
+    "storm_retrofit_cost": 0,
+    "untaxed_purchases": {
+      "general": 212.4
+    },
+    "exempt_pay_in_box_16": false,
+    "irs_changed_another_year": false,
+    "taxed_by_another_state": false,
+    "spouse_lives_elsewhere": false,
+    "other_dependents": false,
+    "other_itemized_deductions": false,
+    "other_adjustments": false,
+    "other_credits": false,
+    "credit_from_last_year": 0
+  }
+}
