@@ -2,6 +2,12 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.16.1 (2026-12-31)
+
+Fixes one Colorado credit. **If this is you, make the packet again.** No other number changed.
+
+- **Colorado couples under 25 with no children, filing jointly:** if someone could claim one of you as a dependent, you lost the state's earned income credit. It's worth up to $325
+
 ## 0.16.0 (2026-12-31)
 
 Adds `2025-where-numbers-came-from.pdf`, for your own records. It isn't part of what you mail.

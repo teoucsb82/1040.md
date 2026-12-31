@@ -139,9 +139,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 <summary>Recent changes</summary>
 
 <!-- auto:changelog -->
+- **0.16.1 (2026-12-31):** Fixes one Colorado credit. **If this is you, make the packet again.** No other number changed.
 - **0.16.0 (2026-12-31):** Adds `2025-where-numbers-came-from.pdf`, for your own records. It isn't part of what you mail.
 - **0.15.1 (2026-12-31):** Fixes state tax errors that turned up while writing down the official rule behind every line. Federal numbers didn't change, but one federal stop did. **If you're listed here, make the packet again.** If you already mailed the return, the state's own amended form fixes it.
-- **0.15.0 (2026-12-30):** Adds Arizona, Colorado, Connecticut, Georgia, Indiana, Maryland, Massachusetts, Minnesota, Utah and Wisconsin, for people who lived there all of 2025.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->
