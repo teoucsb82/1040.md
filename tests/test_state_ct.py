@@ -240,8 +240,11 @@ class Retirement(unittest.TestCase):
             run(r)
 
     def test_surviving_spouse_stops(self):
-        """Neither the law nor the booklet's table says which limit a surviving spouse uses. At $150,000 it's zero either way."""
-        self.assertIn("surviving spouse", run(one(30000, status="qss", retirement_income=[pension(9000)]))[0]["state_stops"]["CT"])
+        """Neither the law nor the booklet's table says which limit a surviving spouse uses. Under $75,000 it's all of it either way, and at $150,000 it's zero."""
+        for wages in (66000, 130000):
+            self.assertIn("surviving spouse", run(one(wages, status="qss", retirement_income=[pension(9000)]))[0]["state_stops"]["CT"])
+        for wages in (30000, 65999):
+            self.assertEqual(lines(one(wages, status="qss", retirement_income=[pension(9000)]))["48b"], 9000)
         self.assertEqual(lines(one(150000, status="qss", retirement_income=[pension(9000)]))["48b"], 0)
 
     def ssa(self, wages, box5=20000, status="single", railroad=None):

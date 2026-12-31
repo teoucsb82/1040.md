@@ -32,7 +32,7 @@ Read [README.md](README.md) first. The section is `connecticut`:
   - `luxury`: a car over $50,000, a piece of jewelry over $5,000, or clothing, shoes, a bag, a wallet, an umbrella or a watch over $1,000
   - `general`: everything else that's taxed
 - **`college_savings`:** what they put in CHET, Connecticut's own 529 plan. `college_savings_carried_in` is CHET money from the last five years that was over the limit and hasn't been taken off yet.
-- **`able_savings`:** what they put in an ABLE account.
+- **`able_savings`:** what they put in a Connecticut ABLE account. The law only covers the state's own program, though the booklet says all of them.
 - **`connecticut_kind`** on each taxed 1099-R that isn't from an IRA:
   - `teachers`: from the Connecticut Teachers' Retirement Board
   - `military`: military retired pay or survivor benefits. An ex-spouse's share from a divorce is `pension`.
