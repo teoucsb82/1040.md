@@ -470,6 +470,20 @@ class Care(Oregon):
         r = with_care(60000, 40000)
         self.assertEqual((oregon(r)["W"], codes(r, "F")), (None, {}))
 
+    def test_goes_by_the_larger_income(self):
+        """ORS 315.264(2) and (4): "Greater of Federal or Oregon Adjusted Gross Income". Other states' bond interest counts only for Oregon. $70,000 is row R and $71,000 is row S, 33%."""
+        from states.or_ import care_percent
+        r = with_care()
+        r["tax_exempt_interest"] = [{"payer": "Example Muni Fund", "amount": 1000, "private_activity_bonds": 0, "oregon_exempt": 0}]
+        x = oregon(r)
+        self.assertEqual((x["L"]["7"], x["L"]["9"]), (70000, 71000))
+        self.assertEqual((x["W"]["23"], x["W"]["29"]), (care_percent(4, 71000, 3, DATA), 6000 * care_percent(4, 71000, 3, DATA) // 100))
+        self.assertLess(x["W"]["23"], 38)
+        r = with_care(56450, 40000)                                    # right at the limit, then over it for Oregon only
+        self.assertIsNotNone(oregon(r)["W"])
+        r["tax_exempt_interest"] = [{"payer": "Example Muni Fund", "amount": 1000, "private_activity_bonds": 0, "oregon_exempt": 0}]
+        self.assertIsNone(oregon(r)["W"])
+
     def test_what_it_needs(self):
         self.stops(with_care(student=True), "OR-WFHDC-ST")
         self.missing(with_care(paid_by_others={"Zed": 5}), "paid_by_others")

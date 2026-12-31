@@ -127,10 +127,11 @@ def retirement_credit(income, data):
 
 
 def care_credit(magi, form, data):
+    """Form 2441 has no line 9c or 11 when a job's care plan covered all of it."""
     c = data["care_credit"]
     if magi >= c["under"]:
         return 0
-    return form["9c"] if magi < c["whole_under"] else dollars(D(form["11"]) * c["percent"] / 100)
+    return form.get("9c", 0) if magi < c["whole_under"] else dollars(D(form.get("11", 0)) * c["percent"] / 100)
 
 
 def joint_percent(income, data):
