@@ -72,8 +72,9 @@ class EveryState(unittest.TestCase):
                 r["states"][0]["residency"] = "part_year"
                 self.assertIn(code, engine.compute(r)["state_stops"])
                 r = example(code)
-                r["w2s"][0]["state"].append({"state": "HI", "wages": 5000, "tax": 100})
-                self.assertIn("HI", engine.compute(r)["state_stops"][code])
+                other = "ID" if code == "HI" else "HI"
+                r["w2s"][0]["state"].append({"state": other, "wages": 5000, "tax": 100})
+                self.assertIn(other, engine.compute(r)["state_stops"][code])
                 r = example(code)
                 del r[s.KEY]
                 with self.assertRaises(engine.InputError):

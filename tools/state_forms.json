@@ -104,45 +104,6 @@
    "proof": "https://floridarevenue.com/Forms_library/current/brochure/gt800025.pdf",
    "notes": "No personal income tax (brochure GT-800025 says so)."
   },
-  "HI": {
-   "name": "Hawaii",
-   "plan": "numbers only",
-   "why": "locks its fillable forms against changes",
-   "agency": "Hawaii Department of Taxation",
-   "proof": "https://tax.hawaii.gov/forms/a1_b1_1income/",
-   "forms_page": "https://tax.hawaii.gov/forms/a1_b1_1income/",
-   "main_form": {
-    "N-11 (fillable, locked)": "https://files.hawaii.gov/tax/forms/2025/n11_f.pdf",
-    "N-11 (print version, unlocked, no boxes)": "https://files.hawaii.gov/tax/forms/2025/n11_i.pdf"
-   },
-   "schedules": {
-    "Schedule CR (credits)": "https://files.hawaii.gov/tax/forms/2025/schcr_f.pdf",
-    "Schedule X (household credits, child care, renters)": "https://files.hawaii.gov/tax/forms/2025/schx_i.pdf",
-    "N-311 (refundable food/excise credit)": "https://files.hawaii.gov/tax/forms/2025/n311_i.pdf",
-    "Schedule J (annuities)": "https://files.hawaii.gov/tax/forms/2025/schj_i.pdf",
-    "Schedule D-1 (business property)": "https://files.hawaii.gov/tax/forms/2025/schd1_i.pdf",
-    "N-103 (sale of home)": "https://files.hawaii.gov/tax/forms/2025/n103_i.pdf",
-    "N-139 (moving expenses)": "https://files.hawaii.gov/tax/forms/2025/n139_i.pdf",
-    "N-152 (lump-sum distributions)": "https://files.hawaii.gov/tax/forms/2025/n152_i.pdf",
-    "N-158 (investment interest)": "https://files.hawaii.gov/tax/forms/2025/n158_i.pdf",
-    "N-210 (estimated tax underpayment)": "https://files.hawaii.gov/tax/forms/2025/n210_i.pdf",
-    "N-200V payment voucher": "https://files.hawaii.gov/tax/forms/2025/n200v_f.pdf"
-   },
-   "instructions": {
-    "N-11 booklet": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
-    "Schedule CR instructions": "https://files.hawaii.gov/tax/forms/2025/schcrins.pdf",
-    "Schedule D-1 instructions": "https://files.hawaii.gov/tax/forms/2025/schd1ins.pdf",
-    "N-103 instructions": "https://files.hawaii.gov/tax/forms/2025/n103ins.pdf",
-    "N-152 instructions": "https://files.hawaii.gov/tax/forms/2025/n152ins.pdf",
-    "N-210 instructions": "https://files.hawaii.gov/tax/forms/2025/n210ins.pdf"
-   },
-   "paper_rules": "N-11 booklet p.4, \"Scannable Forms\": \"Use only a black or dark blue ink pen. Do not use red ink, pencils, felt tip pens, or erasable pens.\" \"print your numbers inside the boxes\" \"Do NOT print outside the boxes.\" \"Do NOT enter cents.\" \"Do NOT use dollar signs, slashes, dashes, or parentheses in the boxes.\" \"Do NOT photocopy this form.\" \"Please use a color printer and print in color.\" Nothing found on substitute forms.",
-   "notes": "The fillable N-11 is locked (no changes allowed); it prints a taxpayer-specific 2-D barcode per the forms page. The unlocked N-11 has no boxes. Schedule CR, Schedule X, N-311 and the voucher are unlocked and fillable. The /2025/ folder is permanent; /current/ will turn into 2026. The site limits fast downloads (HTTP 429): wait between files. N-11SF (simplified return, unlocked and fillable) is at the same folder as n11sf_f.pdf.",
-   "link_problems": {
-    "N-11 (fillable, locked)": "locked against changes",
-    "N-11 (print version, unlocked, no boxes)": "no boxes to fill"
-   }
-  },
   "IA": {
    "name": "Iowa",
    "plan": "ready",

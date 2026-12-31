@@ -1,0 +1,76 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-20",
+  "extended_due_date": "2026-10-20",
+  "sources": {
+    "instructions": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+    "form_n11": "https://files.hawaii.gov/tax/forms/2025/n11_f.pdf",
+    "form_n11_print": "https://files.hawaii.gov/tax/forms/2025/n11_i.pdf",
+    "schedule_cr": "https://files.hawaii.gov/tax/forms/2025/schcr_f.pdf",
+    "schedule_cr_instructions": "https://files.hawaii.gov/tax/forms/2025/schcrins.pdf",
+    "schedule_j": "https://files.hawaii.gov/tax/forms/2025/schj_i.pdf",
+    "schedule_x": "https://files.hawaii.gov/tax/forms/2025/schx_i.pdf",
+    "form_n311": "https://files.hawaii.gov/tax/forms/2025/n311_i.pdf",
+    "form_n356": "https://files.hawaii.gov/tax/forms/2025/n356_i.pdf",
+    "form_n615": "https://files.hawaii.gov/tax/forms/2025/n615ins.pdf",
+    "form_n210": "https://files.hawaii.gov/tax/forms/2025/n210ins.pdf",
+    "forms": "https://tax.hawaii.gov/forms/a1_b1_1income/",
+    "income_tax_law": "https://files.hawaii.gov/tax/legal/hrs/hrs_235.pdf",
+    "income_tax_rules": "https://files.hawaii.gov/tax/legal/har/har_235.pdf",
+    "pension_release": "https://files.hawaii.gov/tax/legal/tir/1990_09/tir96-5.pdf",
+    "law_changed_in_2025": "https://files.hawaii.gov/tax/news/announce/ann25-04.pdf",
+    "law_changed_in_2026": "https://files.hawaii.gov/tax/news/announce/ann26-06.pdf",
+    "storm_relief": "https://files.hawaii.gov/tax/news/announce/ann26-04.pdf"
+  },
+  "born_before_for_65": "1961-01-02",
+  "exemption": 1144,
+  "disability_exemption": 7000,
+  "standard_deduction": {"single": 4400, "mfj": 8800, "qss": 8800, "hoh": 6424},
+  "last_year_standard_deduction": {"single": 4400, "mfj": 8800, "mfs": 4400, "qss": 8800, "hoh": 6424},
+  "dependent_standard_deduction_minimum": 500,
+  "reserve_pay_limit": 8636,
+  "itemized": {
+    "medical_floor_percent": 7.5, "miscellaneous_floor_percent": 2, "charity_percent_without_limits": 30,
+    "income_tax_federal_agi_under": {"single": 100000, "hoh": 150000, "mfj": 200000, "qss": 200000},
+    "limit_starts": 166800, "limit_percent_of_deductions": 80, "limit_percent_of_income": 3
+  },
+  "student_loan": {"limit": 2500, "phaseout_starts": {"mfj": 100000, "other": 50000}, "phaseout_width": {"mfj": 30000, "other": 15000}},
+  "tax_table_under": 100000,
+  "tax_table_row": 50,
+  "brackets": {
+    "single": [[0, 0, 1.4], [9600, 134, 3.2], [14400, 288, 5.5], [19200, 552, 6.4], [24000, 859, 6.8], [36000, 1675, 7.2], [48000, 2539, 7.6], [125000, 8391, 7.9], [175000, 12341, 8.25], [225000, 16466, 9], [275000, 20966, 10], [325000, 25966, 11]],
+    "mfj": [[0, 0, 1.4], [19200, 269, 3.2], [28800, 576, 5.5], [38400, 1104, 6.4], [48000, 1718, 6.8], [72000, 3350, 7.2], [96000, 5078, 7.6], [250000, 16782, 7.9], [350000, 24682, 8.25], [450000, 32932, 9], [550000, 41932, 10], [650000, 51932, 11]],
+    "qss": [[0, 0, 1.4], [19200, 269, 3.2], [28800, 576, 5.5], [38400, 1104, 6.4], [48000, 1718, 6.8], [72000, 3350, 7.2], [96000, 5078, 7.6], [250000, 16782, 7.9], [350000, 24682, 8.25], [450000, 32932, 9], [550000, 41932, 10], [650000, 51932, 11]],
+    "hoh": [[0, 0, 1.4], [14400, 202, 3.2], [21600, 432, 5.5], [28800, 828, 6.4], [36000, 1289, 6.8], [54000, 2513, 7.2], [72000, 3809, 7.6], [187500, 12587, 7.9], [262500, 18512, 8.25], [337500, 24699, 9], [412500, 31449, 10], [487500, 38949, 11]]
+  },
+  "capital_gains": {"percent": 7.25, "ordinary_income": {"single": 24000, "hoh": 36000, "mfj": 48000, "qss": 48000}},
+  "child_tax_form": {"under_age": 14, "unearned_over": 1000},
+  "food_excise_credit": {
+    "single": [[15000, 220], [20000, 200], [25000, 170], [30000, 140], [40000, 110]],
+    "other": [[15000, 220], [20000, 200], [25000, 170], [30000, 140], [40000, 110], [50000, 90], [60000, 70]]
+  },
+  "renters_credit": {"agi_under": 30000, "rent_over": 1000, "each": 50},
+  "care_credit": {"one": 10000, "two_or_more": 20000, "benefits_limit": 5000, "student_month": {"one": 200, "two_or_more": 400},
+    "rates": [[25000, 0.25], [30000, 0.24], [35000, 0.23], [40000, 0.22], [45000, 0.21], [50000, 0.20]], "rate_above": 0.15},
+  "child_car_seat_credit": 25,
+  "earned_income_credit_percent": 40,
+  "credits_deadline": "2026-12-31",
+  "underpayment_note_from": 500,
+  "mail": {
+    "refund": ["HAWAII DEPARTMENT OF TAXATION", "P.O. BOX 3559", "HONOLULU, HAWAII 96811-3559"],
+    "payment": ["HAWAII DEPARTMENT OF TAXATION", "ATTN: PAYMENT SECTION", "P.O. BOX 1530", "HONOLULU, HAWAII 96806-1530"]
+  },
+  "blank_forms": {
+    "Form N-11": "https://files.hawaii.gov/tax/forms/2025/n11_f.pdf",
+    "Schedule CR": "https://files.hawaii.gov/tax/forms/2025/n11_f.pdf",
+    "Schedule J": "https://files.hawaii.gov/tax/forms/2025/schj_i.pdf",
+    "Schedule J (second plan)": "https://files.hawaii.gov/tax/forms/2025/schj_i.pdf",
+    "Schedule X Part I": "https://files.hawaii.gov/tax/forms/2025/n11_f.pdf",
+    "Schedule X Part II": "https://files.hawaii.gov/tax/forms/2025/n11_f.pdf",
+    "Form N-311": "https://files.hawaii.gov/tax/forms/2025/n311_i.pdf",
+    "Form N-356": "https://files.hawaii.gov/tax/forms/2025/n356_i.pdf"
+  },
+  "forms": {
+    "instructions": {"url": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf", "sha256": "7160595e466b376ba9c14da1540d21532be9e05d48d01d877f5d953c85e4e4d4", "searchable": "2025 Hawaii Form N-11 instructions"}
+  }
+}

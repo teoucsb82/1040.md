@@ -1,0 +1,250 @@
+{
+  "tax_year": 2025,
+  "filing_status": "mfj",
+  "taxpayer": {
+    "first": "Maria",
+    "middle_initial": "T",
+    "last": "Sample",
+    "birth_date": "1985-04-12",
+    "occupation": "School clerk",
+    "blind": false,
+    "can_be_claimed_as_dependent": false,
+    "phone": "555-555-0100",
+    "email": "maria@example.com"
+  },
+  "spouse": {
+    "first": "James",
+    "last": "Sample",
+    "birth_date": "1983-09-30",
+    "occupation": "Server, Army Reserve",
+    "blind": false,
+    "can_be_claimed_as_dependent": false
+  },
+  "address": {
+    "street": "100 Example Street",
+    "apt": "4B",
+    "city": "Honolulu",
+    "state": "HI",
+    "zip": "96813"
+  },
+  "states": [
+    {
+      "state": "HI",
+      "residency": "full_year"
+    }
+  ],
+  "main_home_in_us_over_half_year": true,
+  "digital_assets": false,
+  "dependents": [
+    {
+      "first": "Ana",
+      "last": "Sample",
+      "relationship": "Daughter",
+      "birth_date": "2015-02-01",
+      "qualifying_child": true,
+      "lived_with_you_over_half_year": true,
+      "in_us": true,
+      "full_time_student": false,
+      "disabled": false,
+      "months_lived_with_you": 12
+    },
+    {
+      "first": "Leo",
+      "last": "Sample",
+      "relationship": "Son",
+      "birth_date": "2020-06-15",
+      "qualifying_child": true,
+      "lived_with_you_over_half_year": true,
+      "in_us": true,
+      "full_time_student": false,
+      "disabled": false,
+      "months_lived_with_you": 12
+    }
+  ],
+  "w2s": [
+    {
+      "owner": "taxpayer",
+      "employer": "Example School District",
+      "box1": 18800,
+      "box2": 376,
+      "box3": 20000,
+      "box4": 1240.0,
+      "box5": 20000,
+      "box6": 290.0,
+      "state": [
+        {
+          "state": "HI",
+          "wages": 20000,
+          "tax": 500
+        }
+      ]
+    },
+    {
+      "owner": "spouse",
+      "employer": "Sample Diner",
+      "box1": 9000,
+      "box2": 180,
+      "box3": 9000,
+      "box4": 558.0,
+      "box5": 9000,
+      "box6": 130.5,
+      "state": [
+        {
+          "state": "HI",
+          "wages": 9000,
+          "tax": 250
+        }
+      ]
+    },
+    {
+      "owner": "spouse",
+      "employer": "Example Army Reserve pay office",
+      "box1": 2400,
+      "box2": 48,
+      "box3": 2400,
+      "box4": 148.8,
+      "box5": 2400,
+      "box6": 34.8,
+      "state": [
+        {
+          "state": "HI",
+          "wages": 2400,
+          "tax": 0
+        }
+      ]
+    }
+  ],
+  "interest": [
+    {
+      "payer": "Example Credit Union",
+      "owner": "joint",
+      "amount": 62.33
+    },
+    {
+      "payer": "US Treasury bills",
+      "owner": "joint",
+      "amount": 40.1,
+      "us_treasury": 40.1
+    }
+  ],
+  "dividends": [],
+  "estimated_payments": {
+    "federal": 0,
+    "hawaii": 0
+  },
+  "extra_deductions": {},
+  "screening": {
+    "sold_home_or_special_property": false,
+    "rental_or_k1_income": false,
+    "other_income": false,
+    "foreign_accounts_or_income": false,
+    "other_adjustments": false,
+    "retirement_account_penalty": false,
+    "energy_or_vehicle_credits": false,
+    "household_employee": false,
+    "unreported_tips": false,
+    "itin_or_no_work_ssn": false,
+    "nonresident_or_dual_status": false,
+    "registered_domestic_partner": false,
+    "identity_protection_pin_or_notice": false
+  },
+  "itemized_deductions": {},
+  "sales": [],
+  "capital_loss_carryover": {
+    "short": 0,
+    "long": 0
+  },
+  "businesses": [],
+  "digital_income": [],
+  "retirement_income": [
+    {
+      "payer": "Example Union Pension Fund",
+      "owner": "spouse",
+      "kind": "pension",
+      "code": "4",
+      "box1": 3000,
+      "federal_withheld": 0,
+      "hawaii_withheld": 0,
+      "rolled_over": 0,
+      "box2a": 3000,
+      "hawaii_kind": "employer_funded"
+    }
+  ],
+  "ssa_1099": [],
+  "unemployment": [],
+  "tax_exempt_interest": [],
+  "hsa": [],
+  "state_refund": {},
+  "education": [],
+  "care": {
+    "providers": [
+      {
+        "name": "Example Preschool",
+        "address": "200 Example Street, Honolulu, HI 96813",
+        "paid": 4700,
+        "household_employee": false,
+        "relative_who_cannot_count": false
+      },
+      {
+        "name": "Sample Day Camp",
+        "address": "300 Example Street, Honolulu, HI 96813",
+        "paid": 300,
+        "household_employee": false,
+        "relative_who_cannot_count": false
+      }
+    ],
+    "people": [
+      {
+        "who": "dependent 1",
+        "expenses": 1000,
+        "cannot_care_for_self": false,
+        "hawaii_camp_costs": 300
+      },
+      {
+        "who": "dependent 2",
+        "expenses": 4000,
+        "cannot_care_for_self": false,
+        "hawaii_camp_costs": 0
+      }
+    ],
+    "paid_for_last_year": 0
+  },
+  "marketplace": {},
+  "adjustments": {},
+  "eitc": {
+    "qualifying_child_of_another": false,
+    "other_children": []
+  },
+  "retirement_savings": {},
+  "hawaii": {
+    "untaxed_cola": 0,
+    "reserve_pay": {
+      "spouse": 2400
+    },
+    "last_years_refund": {},
+    "certified_disability": [],
+    "itemized_extras": {},
+    "not_in_hawaii_nine_months": [],
+    "supported_by_public_agencies": [],
+    "rentals": [
+      {
+        "address": "100 Example Street, Apt 4B, Honolulu",
+        "from_month": "January",
+        "to_month": "December",
+        "paid": 18000,
+        "exclusions": 1200,
+        "owner": "Sample Rentals",
+        "owner_address": "400 Example Street, Honolulu, HI 96813"
+      }
+    ],
+    "bought_child_car_seat": true,
+    "pays_over_half_of_home": true,
+    "earned_income_credit_refused": false,
+    "earned_income_credit_left_from_2022": 0,
+    "mails_by_december_31_2026": true,
+    "credit_from_last_year": 0,
+    "other_income_or_tax": false,
+    "other_subtractions": false,
+    "other_credits": false
+  }
+}
