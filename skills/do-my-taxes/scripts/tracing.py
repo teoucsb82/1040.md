@@ -101,7 +101,7 @@ def key(row):
     return "box" if row.form == "Form 8949" else str(row.line)
 
 
-PAGES = ("Form 8863", "Schedule C", "Schedule CS")       # these have a page for each person or business, written as "Form 8863, Ana"
+PAGES = ("Form 8863", "Schedule C", "Schedule CS", "I-319", "I-360", "I-361")       # these have a page for each person or business, written as "Form 8863, Ana"
 
 
 def form_and_copy(row):

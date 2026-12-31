@@ -64,6 +64,7 @@ class State:
     FULL_NAMES = False      # the PDFs' box names have periods, so MAPS needs each box's whole name
     PRINTS = True           # False when a program can't fill the state's blank forms: the packet then lists what goes on each line (see "Numbers only" in CONTRIBUTING.md)
     WHY_NO_FORMS = "the state locks its blank forms so that programs can't fill them"      # with PRINTS = False
+    SHEETS_TO_MAIL = ()     # with PRINTS = False: names in sheets that people write on their own paper and mail, not worksheets to keep
     BY_HAND = False         # True when those forms have no boxes to type in, so people print them and write on paper
     WRITE = staticmethod(pdfkit.amount)     # 1,234 and (500). Use str for a state that wants 1234 and -500
     PART_YEAR = "Part-year residents and nonresidents file a different form there, which this skill doesn't prepare yet."

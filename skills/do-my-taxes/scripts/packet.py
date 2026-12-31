@@ -603,7 +603,7 @@ def numbers(ret, fd, st, state, private):
         t = Table([[para(f"<b>{h}</b>", ROW) for h in ("Line", "What it is", f"{verb} this")]] + rows, colWidths=[54, 336, 114], repeatRows=1)
         t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE), ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 1.5),
                                ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5), ("LEFTPADDING", (0, 0), (-1, -1), 2), ("RIGHTPADDING", (0, 0), (-1, -1), 2)]))
-        where = f'Blank form: <link href="{escape(links[form])}">{escape(links[form])}</link>' if form in links else "A worksheet. Keep it with your records."
+        where = f'Blank form: <link href="{escape(links[form])}">{escape(links[form])}</link>' if form in links else "Copy this onto a sheet of paper and mail it with the return." if form in state.SHEETS_TO_MAIL else "A worksheet. Keep it with your records."
         story += [CondPageBreak(100), para(escape(form), H2), para(where, SMALL), Spacer(1, 3), t]       # room for the heading and two rows
     return make_pdf(story, "Numbers to copy. Do not mail this page.")
 

@@ -560,51 +560,6 @@
    "paper_rules": "nothing found in the RI-1040 instructions on ink, commas, handwriting or substitute forms",
    "notes": "The forms page and other tax.ri.gov web pages answer curl with a browser check (403); the PDFs open fine. So this list could not be compared with the state's own list. Files ending _w are final; names with _d, _bd or VENDOR are drafts. Schedules I, II (tax paid to another state), EIC, W and E are inside the RI-1040 file (5 pages). Schedule 174A is named in the instructions but was not found. No free filing link could be checked."
   },
-  "SC": {
-   "name": "South Carolina",
-   "plan": "no boxes",
-   "why": "unlocked, but text has to be placed by position",
-   "agency": "South Carolina Department of Revenue",
-   "proof": "https://dor.sc.gov/sites/dor/files/forms/IITPacket_2025.pdf",
-   "forms_page": "https://dor.sc.gov/iit/iit-file-pay-options/iit-forms",
-   "main_form": {
-    "SC1040": "https://dor.sc.gov/sites/dor/files/forms/SC1040_2025.pdf"
-   },
-   "schedules": {
-    "SC1040TC (tax credits)": "https://dor.sc.gov/sites/dor/files/forms/SC1040TC_2025.pdf",
-    "I-319 (tuition tax credit)": "https://dor.sc.gov/sites/dor/files/forms/I319_2025.pdf",
-    "I-330 (contributions for check-offs)": "https://dor.sc.gov/sites/dor/files/forms/I330_2025.pdf",
-    "I-335 (active trade or business income)": "https://dor.sc.gov/sites/dor/files/forms/I335_2025.pdf",
-    "I-360 (classroom teacher expenses credit)": "https://dor.sc.gov/sites/dor/files/forms/I360_2025.pdf",
-    "I-361 (parental refundable credit)": "https://dor.sc.gov/sites/dor/files/forms/I361_2025.pdf",
-    "SC1040V (payment voucher)": "https://dor.sc.gov/sites/dor/files/forms/SC1040V_2025.pdf",
-    "SC2210 (underpayment)": "https://dor.sc.gov/sites/dor/files/forms/SC2210_2025.pdf",
-    "SC4972 (lump-sum distributions)": "https://dor.sc.gov/sites/dor/files/forms/SC4972_2025.pdf"
-   },
-   "instructions": {
-    "SC1040 instructions": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
-    "IIT booklet (forms and instructions)": "https://dor.sc.gov/sites/dor/files/forms/IITPacket_2025.pdf",
-    "General instructions": "https://dor.sc.gov/sites/dor/files/forms/Geninfo_2025.pdf"
-   },
-   "tax_tables": {
-    "SC1040TT": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf"
-   },
-   "paper_rules": "SC1040 instructions p.5: 'Round all amounts to the nearest whole dollar.' SC1040V: 'If you file by paper, use only black ink on the SC1040-V form and on your check.' Nothing found on commas, handwriting or substitute forms.",
-   "free_efile": "https://dor.sc.gov/iit/iit-file-pay-options/iit-free-online-filing-options",
-   "notes": "NOT FILLABLE: the SC PDFs are unlocked but have no form boxes, so text must be placed by position. Revision dates differ by form. Use the _2025 file names; undated names are not year-specific.",
-   "link_problems": {
-    "SC1040": "no boxes to fill",
-    "SC1040TC (tax credits)": "no boxes to fill",
-    "I-319 (tuition tax credit)": "no boxes to fill",
-    "I-330 (contributions for check-offs)": "no boxes to fill",
-    "I-335 (active trade or business income)": "no boxes to fill",
-    "I-360 (classroom teacher expenses credit)": "no boxes to fill",
-    "I-361 (parental refundable credit)": "no boxes to fill",
-    "SC1040V (payment voucher)": "no boxes to fill",
-    "SC2210 (underpayment)": "no boxes to fill",
-    "SC4972 (lump-sum distributions)": "no boxes to fill"
-   }
-  },
   "SD": {
    "name": "South Dakota",
    "plan": "no wage tax",

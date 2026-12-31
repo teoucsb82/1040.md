@@ -22,8 +22,9 @@ from states.ny import NewYork
 from states.oh import Ohio
 from states.or_ import Oregon
 from states.pa import Pennsylvania
+from states.sc import SouthCarolina
 from states.ut import Utah
 from states.va import Virginia
 from states.wi import Wisconsin
 
-STATES = {s.CODE: s() for s in (Arizona, California, Colorado, Connecticut, DistrictOfColumbia, Georgia, Illinois, Indiana, Kansas, Maryland, Massachusetts, Michigan, Minnesota, NewJersey, NewYork, NorthCarolina, Ohio, Oregon, Pennsylvania, Utah, Virginia, Wisconsin)}
+STATES = {s.CODE: s() for s in (Arizona, California, Colorado, Connecticut, DistrictOfColumbia, Georgia, Illinois, Indiana, Kansas, Maryland, Massachusetts, Michigan, Minnesota, NewJersey, NewYork, NorthCarolina, Ohio, Oregon, Pennsylvania, SouthCarolina, Utah, Virginia, Wisconsin)}

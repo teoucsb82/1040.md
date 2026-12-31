@@ -1,0 +1,143 @@
+{
+  "SC1040": {
+    "1": {"how": "[federal Form 1040:15]", "rule": {"source": "instructions", "page": 5, "quote": "Enter your taxable income from your federal form"}},
+    "a": {"say": "The least of three: itemized deductions above the standard deduction, state income or sales tax on Schedule A, and the old federal limit less property taxes. Only when they itemize", "lines": ["[Schedule A:17]", "[Schedule A:5a]", "[Schedule A:5b]", "[Schedule A:5c]", "[Schedule A:5e]"], "from": ["filing_status", "taxpayer.birth_date", "spouse.birth_date", "taxpayer.blind", "spouse.blind"], "rule": {"source": "instructions", "page": 5, "quote": "The state tax addback required for South Carolina is the lesser of your"}},
+    "d": {"say": "Interest the federal return doesn't tax, less the part from South Carolina and US territories", "from": ["tax_exempt_interest[].amount", "tax_exempt_interest[].south_carolina_exempt"], "rule": {"source": "instructions", "page": 6, "quote": "obligations of states and political subdivisions other than South Carolina"}},
+    "e": {"how": "[Explanation of line e:5]", "rule": {"source": "instructions", "page": 7, "quote": "Add back any federal deductions resulting from IRC sections that South Carolina does not adopt"}},
+    "2": {"how": "a + d + e", "rule": {"source": "instructions", "page": 7, "quote": "Add line a through line e"}},
+    "3": {"how": "1 + 2", "rule": {"source": "sc1040", "page": 2, "quote": "Add line 1 and line 2 and enter the total here"}},
+    "f": {"how": "[Schedule 1:1]", "rule": {"source": "instructions", "page": 8, "quote": "If you included your state tax refund on your federal 1040, enter that amount"}},
+    "g": {"say": "Taxed disability pension, for someone with a total and permanent disability", "from": ["retirement_income[].kind", "retirement_income[].south_carolina_kind", "retirement_income[].code", "retirement_income[].owner", "retirement_income[].box1", "retirement_income[].box2a", "retirement_income[].rolled_over", "retirement_income[].charity_direct"], "rule": {"source": "instructions", "page": 8, "quote": "If disability retirement income was taxed on your federal Income Tax return"}},
+    "i": {"say": "The state's share of the net long-term gain, after any net short-term loss", "lines": ["[Schedule D:15]", "[Schedule D:16]", "[federal Form 1040:7a]"], "rule": {"source": "instructions", "page": 8, "quote": "Multiply the net capital gain by 44% and enter the result"}},
+    "j": {"say": "One fixed deduction for each spouse who volunteers and has the certificate", "from": ["south_carolina.volunteer"], "rule": {"source": "instructions", "page": 9, "quote": "An individual is limited to one deduction of $6,000"}},
+    "k": {"say": "All they put in the state's 529 plan and prepaid tuition program", "from": ["south_carolina.college_savings"], "rule": {"source": "instructions", "page": 9, "quote": "You may deduct 100% of any contributions to the SC College Investment Program"}},
+    "l": {"how": "[I-335:5]", "rule": {"source": "instructions", "page": 9, "quote": "Enter the amount from the I-335, line 5 here"}},
+    "m": {"say": "Interest from US government debt, held directly or through a fund", "from": ["interest[].us_treasury", "south_carolina.us_government_dividends"], "rule": {"source": "instructions", "page": 9, "quote": "Enter the interest income from US obligations that you reported as income"}},
+    "n": {"say": "Guard and Reserve pay for drills and yearly training", "from": ["south_carolina.guard_reserve_pay"], "rule": {"source": "instructions", "page": 10, "quote": "may deduct all inactive duty pay from the United States or any state"}},
+    "o": {"say": "Taxed Social Security, and pensions from the Railroad Retirement Board", "lines": ["[federal Form 1040:6b]"], "from": ["retirement_income[].kind", "retirement_income[].south_carolina_kind", "retirement_income[].code", "retirement_income[].owner", "retirement_income[].box1", "retirement_income[].box2a", "retirement_income[].rolled_over", "retirement_income[].charity_direct"], "rule": {"source": "instructions", "page": 10, "quote": "Enter the amount of Social Security from Title 2 of the Social Security Act"}},
+    "p-1": {"say": "The taxpayer's own taxed pensions and IRAs, up to the limit for their age, less military retirement on line p-4", "lines": ["[:p-4]"], "from": ["retirement_income[].kind", "retirement_income[].south_carolina_kind", "retirement_income[].code", "retirement_income[].owner", "retirement_income[].box1", "retirement_income[].box2a", "retirement_income[].rolled_over", "retirement_income[].charity_direct", "taxpayer.birth_date"], "rule": {"source": "instructions", "page": 10, "quote": "Include only qualified withdrawals from the taxpayer’s own qualified retirement plan"}},
+    "p-2": {"say": "The spouse's own taxed pensions and IRAs, up to the limit for their age, less military retirement on line p-5", "lines": ["[:p-5]"], "from": ["retirement_income[].kind", "retirement_income[].south_carolina_kind", "retirement_income[].code", "retirement_income[].owner", "retirement_income[].box1", "retirement_income[].box2a", "retirement_income[].rolled_over", "retirement_income[].charity_direct", "spouse.birth_date"], "rule": {"source": "instructions", "page": 11, "quote": "Reduce the taxpayer and spouse retirement deductions by any military retirement deductions taken"}},
+    "p-3": {"say": "A late spouse's pensions and IRAs, up to the limit for the age the late spouse would be. Each late spouse has a separate limit", "from": ["retirement_income[].kind", "retirement_income[].south_carolina_kind", "retirement_income[].code", "retirement_income[].owner", "retirement_income[].box1", "retirement_income[].box2a", "retirement_income[].rolled_over", "retirement_income[].charity_direct", "retirement_income[].late_spouse_birth_date"], "rule": {"source": "instructions", "page": 10, "quote": "based on the age of the deceased spouse if they were alive"}},
+    "p-4": {"say": "The taxpayer's taxed military retirement, less the Guard and Reserve part on line v", "from": ["retirement_income[].kind", "retirement_income[].south_carolina_kind", "retirement_income[].code", "retirement_income[].owner", "retirement_income[].box1", "retirement_income[].box2a", "retirement_income[].rolled_over", "retirement_income[].charity_direct", "retirement_income[].guard_reserve_months", "retirement_income[].total_service_months"], "rule": {"source": "instructions", "page": 12, "quote": "Include military retirement income related to the taxpayer’s military service"}},
+    "p-5": {"say": "The spouse's taxed military retirement, less the Guard and Reserve part on line v", "from": ["retirement_income[].kind", "retirement_income[].south_carolina_kind", "retirement_income[].code", "retirement_income[].owner", "retirement_income[].box1", "retirement_income[].box2a", "retirement_income[].rolled_over", "retirement_income[].charity_direct", "retirement_income[].guard_reserve_months", "retirement_income[].total_service_months"], "rule": {"source": "instructions", "page": 12, "quote": "Include military retirement income related to the spouse’s military service"}},
+    "p-6": {"say": "Taxed military survivor benefits for a late spouse's service", "from": ["retirement_income[].kind", "retirement_income[].south_carolina_kind", "retirement_income[].code", "retirement_income[].owner", "retirement_income[].box1", "retirement_income[].box2a", "retirement_income[].rolled_over", "retirement_income[].charity_direct"], "rule": {"source": "instructions", "page": 12, "quote": "Include military retirement income received on behalf of a deceased spouse"}},
+    "q-1": {"say": "For a taxpayer 65 or older: the fixed deduction, less lines p-1 and p-4", "lines": ["[:p-1]", "[:p-4]"], "from": ["taxpayer.birth_date"], "rule": {"source": "instructions", "page": 12, "quote": "they are entitled to a deduction of $15,000 against any South Carolina income"}},
+    "q-2": {"say": "For a spouse 65 or older: the fixed deduction, less lines p-2 and p-5", "lines": ["[:p-2]", "[:p-5]"], "from": ["spouse.birth_date"], "rule": {"source": "instructions", "page": 12, "quote": "Line q-2 applies to the spouse whose name appears second on the return"}},
+    "r": {"say": "How far the federal deductions go past the federal income", "lines": ["[federal Form 1040:11b]", "[federal Form 1040:14]"], "rule": {"source": "instructions", "page": 13, "quote": "enter the negative amount from the taxable income line of the federal return"}},
+    "s": {"say": "A fixed amount for each regular workday of a police officer, firefighter or emergency medical worker", "from": ["south_carolina.subsistence"], "rule": {"source": "instructions", "page": 13, "quote": "entitled to a subsistence allowance of $16 per regular workday"}},
+    "t": {"say": "A fixed amount for each dependent who was under 6 at the end of the year", "from": ["dependents[].first", "dependents[].birth_date"], "rule": {"source": "instructions", "page": 13, "quote": "who had not reached the age of 6 by December 31 of the tax year"}},
+    "u": {"say": "What they paid for identity theft protection, up to a limit", "from": ["south_carolina.identity_protection", "filing_status", "dependents[].first", "dependents[].birth_date"], "rule": {"source": "instructions", "page": 14, "quote": "costs of a monthly or annual contract or subscription for identity theft protection"}},
+    "v": {"how": "[Explanation of line v:4]", "rule": {"source": "instructions", "page": 14, "quote": "Attach an explanation of your entry on this line"}},
+    "w": {"say": "A fixed amount for each dependent on the federal return", "from": ["dependents[].first", "dependents[].birth_date"], "rule": {"source": "instructions", "page": 16, "quote": "South Carolina dependent exemption is allowed for each eligible dependent"}},
+    "4": {"how": "f + g + i + j + k + l + m + n + o + [:p-1] + [:p-2] + [:p-3] + [:p-4] + [:p-5] + [:p-6] + [:q-1] + [:q-2] + r + s + t + u + v + w", "rule": {"source": "instructions", "page": 16, "quote": "Add line f through line w and enter the total"}},
+    "5": {"how": "max(0, 3 - 4)", "rule": {"source": "sc1040", "page": 2, "quote": "subtract line 4 from line 3 and enter the difference"}},
+    "6": {"say": "From the state's tax table, or its formula for higher income", "lines": ["5"], "rule": {"source": "instructions", "page": 16, "quote": "use the SC1040TT, South Carolina Individual Income Tax Tables, to determine your South Carolina tax"}},
+    "8": {"how": "[I-335:9]", "rule": {"source": "instructions", "page": 16, "quote": "Enter the amount from the I-335, line 9"}},
+    "10": {"how": "6 + 8", "rule": {"source": "sc1040", "page": 2, "quote": "Add line 6 through line 9 and enter the total here"}},
+    "11": {"say": "A share of the child care costs on federal Form 2441, up to a limit for one child or for two or more", "lines": ["[Form 2441:6]"], "from": ["care.people"], "rule": {"source": "instructions", "page": 17, "quote": "the credit is calculated at 7% of the federal child and dependent care expense"}},
+    "12": {"say": "A small share of the pay and business income of the spouse who earned less, after Guard pay, half of self-employment tax and an IRA deduction", "from": ["w2s[].box1", "w2s[].owner", "filing_status", "south_carolina.guard_reserve_pay", "businesses[].owner", "businesses[].gross_receipts", "businesses[].returns", "businesses[].other_income", "businesses[].expenses", "businesses[].other_expenses", "businesses[].meals", "businesses[].inventory", "businesses[].vehicle", "businesses[].home_office", "adjustments.ira"], "rule": {"source": "instructions", "page": 17, "quote": "the spouse with the lower South Carolina qualified earned income for the taxable year"}},
+    "13": {"how": "[SC1040TC:18]", "rule": {"source": "sc1040tc", "page": 1, "quote": "For an individual, enter this amount on SC1040, line 13"}},
+    "14": {"how": "11 + 12 + 13", "rule": {"source": "sc1040", "page": 3, "quote": "Total nonrefundable credits (add line 11 through line 13)"}},
+    "15": {"how": "max(0, 10 - 14)", "rule": {"source": "sc1040", "page": 3, "quote": "Subtract line 14 from line 10 and enter the difference"}},
+    "16": {"say": "South Carolina tax withheld on W-2s", "from": ["w2s[].state[].tax", "w2s[].state[].state"], "rule": {"source": "instructions", "page": 19, "quote": "from your wages and reported on your W-2 forms as state Income Tax"}},
+    "17": {"say": "Estimated payments, and last year's refund left with South Carolina", "from": ["estimated_payments.south_carolina", "south_carolina.credit_from_last_year"], "rule": {"source": "instructions", "page": 19, "quote": "including any amount transferred from your 2024 tax return"}},
+    "18": {"say": "What they paid with a request for more time to file", "from": ["south_carolina.extension_payment"], "rule": {"source": "instructions", "page": 19, "quote": "Enter the amount you paid with your extension request"}},
+    "20": {"say": "South Carolina tax withheld on 1099s", "from": ["interest[].south_carolina_withheld", "dividends[].south_carolina_withheld", "retirement_income[].south_carolina_withheld", "unemployment[].south_carolina_withheld"], "rule": {"source": "instructions", "page": 19, "quote": "Enter the total South Carolina tax withheld from federal 1099 forms"}},
+    "21": {"how": "[I-319:9]", "rule": {"source": "i_319", "page": 2, "quote": "This is your Tuition Tax Credit. Enter on SC1040, line 21"}},
+    "22c": {"how": "[I-360:5]", "rule": {"source": "instructions", "page": 20, "quote": "Enter the amount from the I-360, Classroom Teacher Expenses Credit, on line 22c"}},
+    "22d": {"how": "[I-361:7]", "rule": {"source": "instructions", "page": 20, "quote": "Enter the amount from the I-361, Parental Refundable Credit, on line 22d"}},
+    "22": {"how": "22c + 22d", "rule": {"source": "instructions", "page": 20, "quote": "Enter the total other refundable credits on line 22"}},
+    "23": {"how": "16 + 17 + 18 + 20 + 21 + 22", "rule": {"source": "instructions", "page": 20, "quote": "Add line 16 through line 22 and enter the total"}},
+    "24": {"how": "max(0, 23 - 15)", "rule": {"source": "instructions", "page": 20, "quote": "subtract line 15 from line 23 and enter the overpayment"}},
+    "25": {"how": "max(0, 15 - 23)", "rule": {"source": "instructions", "page": 20, "quote": "subtract line 23 from line 15 and enter the amount due"}},
+    "26": {"say": "Sales tax they owe on things they bought without it", "from": ["south_carolina.use_tax"], "rule": {"source": "instructions", "page": 21, "quote": "when state Sales and Use Tax has not been collected by the seller"}},
+    "29": {"how": "26", "rule": {"source": "sc1040", "page": 3, "quote": "Add line 26 through line 28 and enter the total here"}},
+    "30": {"how": "max(0, 24 - 29)", "rule": {"source": "instructions", "page": 22, "quote": "subtract line 29 from line 24 and enter the amount to be refunded to you"}},
+    "31": {"how": "max(0, 25 + 29 - 24)", "rule": {"source": "instructions", "page": 22, "quote": "Add line 25 and line 29"}},
+    "34": {"how": "31", "rule": {"source": "sc1040", "page": 3, "quote": "Add line 31 through line 33 and enter your balance due"}}
+  },
+  "Explanation of line e": {
+    "1": {"say": "How much the federal standard deduction is above the one in South Carolina's law. Nothing for people who itemize", "lines": ["[federal Form 1040:12e]", "[federal Schedule A:17]"], "from": ["filing_status", "taxpayer.can_be_claimed_as_dependent", "spouse.can_be_claimed_as_dependent"], "rule": {"source": "federal_law_differences", "page": 1, "quote": "The standard deduction amounts for filing statuses have been increased by"}},
+    "2": {"say": "State and local taxes on Schedule A above the limit in South Carolina's law. Only when they itemize", "lines": ["[Schedule A:5e]", "[Schedule A:17]"], "rule": {"source": "federal_law_differences", "page": 2, "quote": "may deduct up to $40,000 in state and local taxes, increased from $10,000"}},
+    "3": {"how": "[federal Form 1040:13b]", "rule": {"source": "federal_law_differences", "page": 1, "quote": "taxpayers will need to adjust their return if the following 2025 federal provisions are claimed"}},
+    "4": {"how": "[federal Form 1040:13a]", "rule": {"source": "instructions", "page": 7, "quote": "Add back the qualified business income deduction under IRC Section 199A"}},
+    "5": {"how": "1 + 2 + 3 + 4", "rule": {"source": "instructions", "page": 7, "quote": "Add back any federal deductions resulting from IRC sections that South Carolina does not adopt"}}
+  },
+  "Explanation of line v": {
+    "1": {"say": "The part of military retirement that comes from inactive time in the Guard or Reserves", "from": ["retirement_income[].kind", "retirement_income[].south_carolina_kind", "retirement_income[].code", "retirement_income[].owner", "retirement_income[].box1", "retirement_income[].box2a", "retirement_income[].rolled_over", "retirement_income[].charity_direct", "retirement_income[].guard_reserve_months", "retirement_income[].total_service_months"], "rule": {"source": "instructions", "page": 15, "quote": "Retirement income paid by the US government for service in the Reserves or National Guard"}},
+    "2": {"say": "What they put in a Palmetto ABLE account", "from": ["south_carolina.able_savings"], "rule": {"source": "instructions", "page": 14, "quote": "contributions made to a Palmetto ABLE Account Expense Fund, subject to program limitations"}},
+    "3": {"say": "A fixed amount for each adopted child with special needs", "from": ["south_carolina.special_needs_adopted_children"], "rule": {"source": "instructions", "page": 15, "quote": "If you have adopted a special needs child, you may subtract $2,000 per year"}},
+    "4": {"how": "1 + 2 + 3", "rule": {"source": "instructions", "page": 14, "quote": "Attach an explanation of your entry on this line"}}
+  },
+  "SC1040TC": {
+    "3": {"how": "[TC-44:10]", "rule": {"source": "tc_44", "page": 1, "quote": "lines 8 and 9 here and on the applicable line of SC1040TC"}},
+    "6": {"how": "[TC-60:3]", "rule": {"source": "tc_60", "page": 1, "quote": "Enter this amount on the SC1040TC"}},
+    "7": {"say": "A share of what they paid for certified nursing care, up to a limit", "from": ["south_carolina.nursing_home"], "rule": {"source": "sc1040tc", "page": 6, "quote": "20% of the expenses paid, up to a maximum credit allowed of"}},
+    "8": {"how": "[TC-32:Credit]", "rule": {"source": "tc_32", "page": 1, "quote": "on the SC1040TC"}},
+    "16": {"how": "3 + 6 + 7 + 8", "rule": {"source": "sc1040tc", "page": 1, "quote": "Total nonrefundable tax credits (add line 1 through line 15)"}},
+    "17": {"how": "[SC1040:10]", "rule": {"source": "sc1040tc", "page": 1, "quote": "South Carolina Tax (from SC1040, line 10"}},
+    "18": {"how": "min(16, 17)", "rule": {"source": "sc1040tc", "page": 1, "quote": "Enter the lesser of line 16 or line 17"}}
+  },
+  "TC-32": {
+    "Credit": {"say": "A fixed amount for each person who took the course and got the license in 2025", "from": ["south_carolina.premarital_course", "filing_status"], "rule": {"source": "tc_32", "page": 1, "quote": "enter $25 ($50 if you are married filing jointly) here"}}
+  },
+  "TC-44": {
+    "1": {"say": "What they paid to insure their home", "from": ["south_carolina.home_insurance"], "rule": {"source": "tc_44", "page": 1, "quote": "Premium paid during the tax year for property and casualty insurance for your legal residence"}},
+    "2": {"how": "[federal Form 1040:11a]", "rule": {"source": "tc_44", "page": 1, "quote": "Your federal Adjusted Gross Income (AGI)"}},
+    "3": {"say": "A share of line 2", "lines": ["2"], "rule": {"source": "tc_44", "page": 1, "quote": "Multiply line 2 by 5%"}},
+    "4": {"how": "max(0, 1 - 3)", "rule": {"source": "tc_44", "page": 1, "quote": "Subtract line 3 from line 1"}},
+    "5": {"say": "A fixed limit, printed on the form", "from": ["south_carolina.home_insurance"], "rule": {"source": "tc_44", "page": 1, "quote": "Maximum allowable credit for any one tax year"}},
+    "6": {"how": "min(4, 5)", "rule": {"source": "tc_44", "page": 1, "quote": "Lesser of line 4 and line 5"}},
+    "7": {"say": "Left over on last year's Schedule TC-44", "from": ["south_carolina.home_insurance_carried_in"], "rule": {"source": "tc_44", "page": 1, "quote": "Enter the amount carried forward from previous tax years"}},
+    "8": {"how": "6 + 7", "rule": {"source": "tc_44", "page": 1, "quote": "Add lines 6 and 7"}},
+    "9": {"how": "max(0, [SC1040:10] - [SC1040:11] - [SC1040:12] - [SC1040TC:6] - [SC1040TC:7] - [SC1040TC:8])", "rule": {"source": "tc_44", "page": 1, "quote": "Current tax year liability after applying all other credits"}},
+    "10": {"how": "min(8, 9)", "rule": {"source": "tc_44", "page": 1, "quote": "Enter the lesser of lines 8 and 9 here"}},
+    "11": {"how": "8 - 10", "rule": {"source": "tc_44", "page": 1, "quote": "Subtract line 10 from line 8"}}
+  },
+  "TC-60": {
+    "1": {"how": "[federal Form 1040:27a]", "rule": {"source": "tc_60", "page": 1, "quote": "Earned Income Tax Credit (EITC) allowed on your federal return"}},
+    "3": {"say": "The federal credit times the state's percentage", "lines": ["1"], "rule": {"source": "tc_60", "page": 1, "quote": "South Carolina Earned Income Tax Credit (multiply line 1 by line 2)"}}
+  },
+  "I-319": {
+    "2 Spring": {"say": "Tuition for the spring term, before scholarships", "from": ["south_carolina.tuition[].paid", "south_carolina.tuition[].eligible", "south_carolina.tuition[].life_or_palmetto"], "rule": {"source": "i_319", "page": 2, "quote": "Qualified tuition paid"}},
+    "2 Summer": {"say": "Tuition for the summer term, before scholarships", "from": ["south_carolina.tuition[].paid", "south_carolina.tuition[].eligible", "south_carolina.tuition[].life_or_palmetto"], "rule": {"source": "i_319", "page": 2, "quote": "Qualified tuition paid"}},
+    "2 Fall": {"say": "Tuition for the fall term, before scholarships", "from": ["south_carolina.tuition[].paid", "south_carolina.tuition[].eligible", "south_carolina.tuition[].life_or_palmetto"], "rule": {"source": "i_319", "page": 2, "quote": "Qualified tuition paid"}},
+    "2 Interim": {"say": "Tuition for the interim term, before scholarships", "from": ["south_carolina.tuition[].paid", "south_carolina.tuition[].eligible", "south_carolina.tuition[].life_or_palmetto"], "rule": {"source": "i_319", "page": 2, "quote": "Qualified tuition paid"}},
+    "2 Total": {"how": "[:2 Spring] + [:2 Summer] + [:2 Fall] + [:2 Interim]", "rule": {"source": "i_319", "page": 2, "quote": "Qualified tuition paid"}},
+    "3": {"say": "The state's yearly limit for independent colleges. For part of a year, a share of it that goes by credit hours", "from": ["south_carolina.tuition[].independent_college", "south_carolina.tuition[].one_semester", "south_carolina.tuition[].college", "south_carolina.tuition[].paid", "south_carolina.tuition[].eligible", "south_carolina.tuition[].life_or_palmetto"], "rule": {"source": "i_319", "page": 3, "quote": "applies to students at independent 4-year colleges and universities"}},
+    "4": {"say": "The total on line 2, or line 3 if that's less and the college is independent", "lines": ["[:2 Total]", "3"], "rule": {"source": "i_319", "page": 2, "quote": "enter amount from line 2 Total if line 3 does not apply"}},
+    "5": {"say": "Scholarships and grants that paid for tuition", "from": ["south_carolina.tuition[].scholarships", "south_carolina.tuition[].eligible", "south_carolina.tuition[].life_or_palmetto"], "rule": {"source": "i_319", "page": 2, "quote": "Amount of scholarships and grants"}},
+    "6": {"how": "max(0, 4 - 5)", "rule": {"source": "i_319", "page": 2, "quote": "Subtract line 5 from line 4"}},
+    "7": {"say": "Half of line 6", "lines": ["6"], "rule": {"source": "i_319", "page": 2, "quote": "Multiply line 6 by 50%"}},
+    "8": {"say": "A fixed limit, printed on the form", "from": ["south_carolina.tuition[].eligible", "south_carolina.tuition[].life_or_palmetto"], "rule": {"source": "i_319", "page": 3, "quote": "the credit is 50% of tuition paid, not to exceed $1,500 per tax year"}},
+    "9": {"say": "Line 7 or line 8, whichever is less. When someone else paid part of the tuition, only their own share", "lines": ["7", "8", "[:2 Total]"], "from": ["south_carolina.tuition[].paid_by_others"], "rule": {"source": "i_319", "page": 2, "quote": "Enter the lesser of line 7 or line 8"}}
+  },
+  "I-335 Worksheet 1": {
+    "1": {"how": "[federal Schedule C:31]", "rule": {"source": "i_335", "page": 5, "quote": "Enter the total of South Carolina net profit (loss) amounts from federal Schedule C"}},
+    "2": {"how": "[Schedule 1:15]", "rule": {"source": "i_335", "page": 5, "quote": "Enter the amount of deductible self-employment tax from the federal 1040"}},
+    "3": {"how": "1 - 2", "rule": {"source": "i_335", "page": 5, "quote": "Subtract line 2 from line 1"}}
+  },
+  "I-335": {
+    "1a": {"how": "[I-335 Worksheet 1:3]", "rule": {"source": "i_335", "page": 6, "quote": "Enter the total from line 3 of Worksheet 1"}},
+    "1c": {"how": "1a", "rule": {"source": "i_335", "page": 6, "quote": "Enter the total of line 1a and line 1b"}},
+    "3": {"how": "1c", "rule": {"source": "i_335", "page": 1, "quote": "Add line 1c and line 2c"}},
+    "4": {"say": "The part of the profit that's pay for their own work: half of what the profitable businesses made after self-employment tax, or their own number", "lines": ["[federal Schedule C:31]", "[Schedule 1:15]"], "from": ["south_carolina.active_business"], "rule": {"source": "i_335", "page": 7, "quote": "On line 4, enter 50% of the income received from pass through businesses"}},
+    "5": {"how": "3 - 4", "rule": {"source": "i_335", "page": 1, "quote": "Subtract line 4 from line 3"}},
+    "7": {"how": "5", "rule": {"source": "i_335", "page": 1, "quote": "Subtract line 6 from line 5"}},
+    "9": {"say": "The state's flat rate times line 7", "lines": ["7"], "rule": {"source": "i_335", "page": 1, "quote": "Tax on active trade or business income (multiply line 7 by line 8)"}}
+  },
+  "I-360": {
+    "3": {"say": "What this teacher spent on supplies from July 1, 2025", "from": ["south_carolina.teacher_supplies", "south_carolina.teacher_claim_in_time"], "rule": {"source": "i_360", "page": 1, "quote": "Amount you spent on teacher supplies and materials beginning July 1, 2025"}},
+    "4": {"say": "A fixed limit, printed on the form", "from": ["south_carolina.teacher_supplies"], "rule": {"source": "i_360", "page": 1, "quote": "Maximum credit amount"}},
+    "5": {"how": "min(3, 4)", "rule": {"source": "i_360", "page": 1, "quote": "Allowable credit (lesser of line 3 or line 4)"}}
+  },
+  "I-361": {
+    "1": {"say": "What they paid for this student's tuition", "from": ["south_carolina.parental_credit[].tuition"], "rule": {"source": "i_361", "page": 1, "quote": "Enter the total amount you paid for tuition from January 1, 2025 through December 31"}},
+    "2": {"say": "A fixed limit, printed on the form", "from": ["south_carolina.parental_credit[].tuition"], "rule": {"source": "i_361", "page": 1, "quote": "Maximum Parental Refundable Credit per qualifying student for the 2025 calendar year"}},
+    "3": {"how": "min(1, 2)", "rule": {"source": "i_361", "page": 1, "quote": "Enter the lesser of line 1 and line 2"}},
+    "4": {"say": "This student's grants from Exceptional SC", "from": ["south_carolina.parental_credit[].grants"], "rule": {"source": "i_361", "page": 1, "quote": "Total Exceptional SC grants awarded to this qualifying student"}},
+    "5": {"how": "max(0, 3 - 4)", "rule": {"source": "i_361", "page": 1, "quote": "Your available 2025 Parental Refundable Credit (Subtract line 4 from line 3)"}},
+    "6": {"say": "The amount on the state's approval notice", "from": ["south_carolina.parental_credit[].approved"], "rule": {"source": "i_361", "page": 1, "quote": "total Parental Refundable Credit amount that was pre-approved by the SCDOR"}},
+    "7": {"how": "min(5, 6)", "rule": {"source": "i_361", "page": 1, "quote": "Enter the lesser of line 5 and line 6"}}
+  }
+}

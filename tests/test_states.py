@@ -262,7 +262,7 @@ class NumbersOnly(unittest.TestCase):
         st = self.st
         for n in range(1, 45):
             sheets = {"Form A": {str(i): ("Line", i) for i in range(1, n + 1)}, "Form B": {"900": ("Its first line", 901)}}
-            pages = [p.extract_text() for p in packet.numbers(example("IL"), {"people": {}}, dict(st, sheets=sheets), mock.Mock(NAME="Illinois", BY_HAND=False, filing=lambda *a: {}), {})]
+            pages = [p.extract_text() for p in packet.numbers(example("IL"), {"people": {}}, dict(st, sheets=sheets), mock.Mock(NAME="Illinois", BY_HAND=False, SHEETS_TO_MAIL=(), filing=lambda *a: {}), {})]
             self.assertTrue(all(("Form B" in t) == ("Its first line" in t) for t in pages), n)
 
     def test_forms_without_boxes(self):
