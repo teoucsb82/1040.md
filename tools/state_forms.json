@@ -56,30 +56,6 @@
    "proof": "https://floridarevenue.com/Forms_library/current/brochure/gt800025.pdf",
    "notes": "No personal income tax (brochure GT-800025 says so)."
   },
-  "ID": {
-   "name": "Idaho",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "Idaho State Tax Commission",
-   "proof": "https://tax.idaho.gov/taxes/income-tax/individual-income/",
-   "forms_page": "https://tax.idaho.gov/taxes/income-tax/individual-income/forms/",
-   "main_form": {
-    "Form 40": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00089/EFO00089_03-02-2026.pdf"
-   },
-   "schedules": {
-    "Form 39R (additions, subtractions, credits, other state tax)": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00088/EFO00088_03-02-2026.pdf",
-    "Form CG (capital gains deduction)": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00093/EFO00093_09-18-2025.pdf",
-    "Idaho Worksheet 1-A (federal Schedule 1-A deductions)": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00341/EFO00341_03-02-2026.pdf",
-    "Itemized Deduction Worksheet": "https://tax.idaho.gov/wp-content/uploads/forms/EIS00407/EIS00407_04-29-2025.pdf",
-    "ID-VP payment voucher": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00316/EFO00316_09-18-2025.pdf"
-   },
-   "instructions": {
-    "Individual income tax booklet": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf"
-   },
-   "paper_rules": "Booklet p.8: round to whole dollars. p.15: \"Don't staple your check to your return.\" p.29 and p.35 (form pages): \"Don't Staple.\" Nothing found on ink, commas or substitute forms.",
-   "free_efile": "https://tax.idaho.gov/online-services/e-filing-your-income-taxes-for-free/",
-   "notes": "Forms were reissued 03-02-2026; the date is in the file name, so older 2025 copies exist. The Form 40 and 39R PDFs also contain instructions. The booklet itself has fillable boxes. Form 51 (extension estimate) is not linked here."
-  },
   "MO": {
    "name": "Missouri",
    "plan": "ready",

@@ -1,0 +1,77 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+    "form_40": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00089/EFO00089_03-02-2026.pdf",
+    "form_39r": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00088/EFO00088_03-02-2026.pdf",
+    "form_cg": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00093/EFO00093_09-18-2025.pdf",
+    "conformity_law": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3004/",
+    "conformity_bill": "https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2026/legislation/H0559.pdf",
+    "conformity_news": "https://tax.idaho.gov/pressrelease/file-now-to-get-your-conformity-deductions/",
+    "rate_law": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3024/",
+    "adjustments_law": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022/",
+    "retirement_law": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022A/",
+    "child_care_law": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022D/",
+    "capital_gains_law": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022H/",
+    "medical_savings_law": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022K/",
+    "homebuyer_law": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022V/",
+    "food_credit_law": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3024A/",
+    "family_home_law": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3025D/",
+    "child_credit_law": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3029L/",
+    "parental_choice_law": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3029N/",
+    "building_fund_law": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3082/",
+    "building_fund_exemptions": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3086/",
+    "income_tax_rules": "https://files.dfm.idaho.gov/dfm-admin-website/rules/current/35/350101.pdf",
+    "form_rules": "https://adminrules.idaho.gov/rules/current/35/350201.pdf"
+  },
+  "tax": {"percent": 5.3, "not_taxed": {"single": 4811, "mfj": 9622, "hoh": 9622, "qss": 9622}},
+  "must_file": {
+    "gross_income": {"single": 15750, "mfj": 31500, "hoh": 23625, "qss": 31500},
+    "more_at_65": {"single": 2000, "mfj": 1600, "hoh": 2000, "qss": 1600},
+    "dependent": {"unearned_over": 1350, "earned_over": 15750, "added_to_earned": 450, "more_at_65_or_blind": {"single": 2000, "mfj": 1600, "hoh": 2000, "qss": 1600}}
+  },
+  "building_fund_tax": 10,
+  "food_credit": {"year": 155, "month": 12.92, "most_with_receipts": 250},
+  "child_credit": 205,
+  "child_care_most": 12000,
+  "energy_device": {"percent": {"2025": 40, "2024": 20, "2023": 20, "2022": 20}, "most": 5000},
+  "retirement": {
+    "most": {"single": 48216, "mfj": 72324, "hoh": 48216, "qss": 48216},
+    "age_65_born_by": "1960-12-31",
+    "age_62_born_by": "1963-12-31"
+  },
+  "adoption_most": 10000,
+  "medical_savings_most": 10000,
+  "college_savings_most": {"single": 6000, "mfj": 12000, "hoh": 6000, "qss": 6000},
+  "homebuyer_savings_most": {"single": 15000, "mfj": 30000, "hoh": 15000, "qss": 15000},
+  "family_home": {"people": 3, "credit": 100, "credit_month": 8.33, "age_65_born_by": "1960-12-31"},
+  "capital_gains_percent": 60,
+  "school_gifts": {"percent": 50, "tax_percent": 50, "most": {"single": 500, "mfj": 1000, "hoh": 500, "qss": 500}},
+  "youth_gifts": {"percent": 50, "tax_percent": 20, "most": {"single": 100, "mfj": 200, "hoh": 100, "qss": 100}},
+  "organ_donation_most": 5000,
+  "use_tax_percent": 6,
+  "mail": {
+    "with_payment": ["Idaho State Tax Commission", "PO Box 83784", "Boise ID 83707-3784"],
+    "no_payment": ["Idaho State Tax Commission", "PO Box 56", "Boise ID 83756-0056"]
+  },
+  "forms": {
+    "Form 40": {
+      "url": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00089/EFO00089_03-02-2026.pdf",
+      "sha256": "3b6c5eebad4bdc1c0eef4df2dcc476cd756e019817bc7d13dc01b096b8895a9e"
+    },
+    "Form 39R": {
+      "url": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00088/EFO00088_03-02-2026.pdf",
+      "sha256": "3ff08c47cd32e65828b394b657dd6e32886008b78161caea41d3d4dcae91ecc1"
+    },
+    "Form CG": {
+      "url": "https://tax.idaho.gov/wp-content/uploads/forms/EFO00093/EFO00093_09-18-2025.pdf",
+      "sha256": "cbfa6e1ac2e27855958204e33cc4a9e0b2e12557761c70cc06566b9758265dc1"
+    },
+    "instructions": {
+      "url": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sha256": "502b15effde4a654d13a4d76b98aaae8510de6f9c8f05fb8c2364c7e29b1ef87",
+      "searchable": "2025 Idaho individual income tax instructions"
+    }
+  }
+}
