@@ -11,6 +11,7 @@ from states.ct import Connecticut
 from states.dc import DistrictOfColumbia
 from states.ga import Georgia
 from states.hi import Hawaii
+from states.ia import Iowa
 from states.il import Illinois
 from states.in_ import Indiana
 from states.ks import Kansas
@@ -34,4 +35,4 @@ from states.va import Virginia
 from states.vt import Vermont
 from states.wi import Wisconsin
 
-STATES = {s.CODE: s() for s in (Alabama, Arizona, California, Colorado, Connecticut, DistrictOfColumbia, Georgia, Hawaii, Illinois, Indiana, Kansas, Maine, Maryland, Massachusetts, Michigan, Minnesota, Montana, Nebraska, NewJersey, NewYork, NorthCarolina, Ohio, Oregon, Pennsylvania, RhodeIsland, SouthCarolina, Utah, Vermont, Virginia, Wisconsin)}
+STATES = {s.CODE: s() for s in (Alabama, Arizona, California, Colorado, Connecticut, DistrictOfColumbia, Georgia, Hawaii, Illinois, Indiana, Iowa, Kansas, Maine, Maryland, Massachusetts, Michigan, Minnesota, Montana, Nebraska, NewJersey, NewYork, NorthCarolina, Ohio, Oregon, Pennsylvania, RhodeIsland, SouthCarolina, Utah, Vermont, Virginia, Wisconsin)}

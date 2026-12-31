@@ -66,41 +66,6 @@
    "proof": "https://floridarevenue.com/Forms_library/current/brochure/gt800025.pdf",
    "notes": "No personal income tax (brochure GT-800025 says so)."
   },
-  "IA": {
-   "name": "Iowa",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "Iowa Department of Revenue",
-   "proof": "https://revenue.iowa.gov/media/4435/download?inline",
-   "forms_page": "https://revenue.iowa.gov/forms/common-forms/individual-income-tax",
-   "main_form": {
-    "IA 1040 (fillable)": "https://revenue.iowa.gov/media/4401/download?inline",
-    "IA 1040 (print version, no boxes)": "https://revenue.iowa.gov/media/4400/download?inline"
-   },
-   "schedules": {
-    "IA 130 other-state credit": "https://revenue.iowa.gov/media/4383/download?inline",
-    "IA 148 credits": "https://revenue.iowa.gov/media/4412/download?inline",
-    "IA 2440 disability exclusion": "https://revenue.iowa.gov/media/4384/download?inline",
-    "IA 4562A/B depreciation": "https://revenue.iowa.gov/media/4407/download?inline",
-    "IA 177 adoption": "https://revenue.iowa.gov/media/4422/download?inline",
-    "IA 2210 underpayment": "https://revenue.iowa.gov/media/4399/download?inline",
-    "Alternate tax worksheet": "https://revenue.iowa.gov/media/4386/download?inline",
-    "Tax reduction worksheet": "https://revenue.iowa.gov/media/4387/download?inline"
-   },
-   "instructions": {
-    "Expanded instructions": "https://revenue.iowa.gov/media/4435/download?inline",
-    "IA 148 instructions": "https://revenue.iowa.gov/media/4420/download?inline"
-   },
-   "tax_tables": {
-    "School district surtax rates": "https://revenue.iowa.gov/media/4382/download?inline"
-   },
-   "paper_rules": "p.97: 'Do not staple the IA 1040 or any supporting documentation.' Ink, substitute forms, commas: nothing found.",
-   "free_efile": "https://revenue.iowa.gov/taxes/file-my-taxes/individual-taxes/file-free",
-   "notes": "Media numbers carry no year: 4401 = 2025 fillable, 4400 = 2025 print version, 4402 = a one-page menu PDF titled '2025 IA 1040 - Form Options', not the return. 4643 is the 2026 listing. Schedule 1 is inside the IA 1040. Payment voucher IA 1040V: the state's link now redirects to its online payment page, so no voucher PDF found.",
-   "link_problems": {
-    "IA 1040 (print version, no boxes)": "no boxes to fill"
-   }
-  },
   "ID": {
    "name": "Idaho",
    "plan": "ready",
