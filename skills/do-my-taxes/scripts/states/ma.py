@@ -27,7 +27,7 @@ LABELS = {
                "39": "Credit from last year", "40": "Estimated payments", "41": "Extension payment", "43a": "Children for the earned income credit", "43b": "Federal earned income credit", "43": "Earned income credit", "44": "Senior circuit breaker credit",
                "46a": "People for the family credit", "46": "Child and family tax credit", "48": "Refundable credits", "49": "Extra family leave withheld", "51": "Total payments and credits", "52": "Overpayment", "54": "Refund", "55": "Tax due"},
     "Schedule HC": {"2": "Federal adjusted gross income"},
-    "Schedule X": {"2": "Taxable IRA payments", "4": "Fees and other income", "7": "Total other income"},
+    "Schedule X": {"2": "Taxable IRA payments", "4": "Fees and other income", "5": "Paid family and medical leave", "7": "Total other income"},
     "Schedule Y": {"8": "Health savings account", "9a": "Educator expenses", "9c": "Gifts to charity", "10": "Student loan interest", "11": "College tuition", "12": "Undergraduate loan interest", "13": "Pension from another state", "15": "Commuting",
                    "18a": "College savings", "19": "Total other deductions"},
     "Schedule B": {"1": "Interest", "2": "Dividends", "4": "Interest and dividends", "5": "Massachusetts bank interest", "6a": "Exempt interest and dividends", "7": "Subtotal", "9": "Taxable interest and dividends", "10": "Short-term gains",
@@ -197,7 +197,7 @@ MAPS = {
     },
     "schedule-x": {
         "first": "First Name", "mi": "Middle Initial", "last": "Last Name", "ssn": "Social Security Number", "2": "Line 2. Taxable IRA/Keogh and Roth IRA conversion distributions (from worksheet",
-        "4": "Line 4. Fees and other 5.0% income. See instructions. Not less than 0", "7": "Line 7. Total other 5.0% income. Add lines 1 through 6. Not less than 0. Enter here and on Form 1,line 9 or Form 1-NR/PY, line 11",
+        "4": "Line 4. Fees and other 5.0% income. See instructions. Not less than 0", "5": "Line 5. PFML taxable distributions. See instructions", "7": "Line 7. Total other 5.0% income. Add lines 1 through 6. Not less than 0. Enter here and on Form 1,line 9 or Form 1-NR/PY, line 11",
     },
     "schedule-y": {
         "first": "First Name", "mi": "Middle Initial", "last": "Last Name", "ssn": "Social Security Number", "8": "Line 8", "9a": "Line 9a", "9c": "Line 9c", "10": "Line 10", "11": "Line 11", "12": "Line 12", "13": "Line 13",
@@ -325,12 +325,17 @@ class Massachusetts(State):
                 continue
             kind = x.get("massachusetts_kind")
             if kind not in ("exempt", "other_state", "other"):
-                raise InputError(f"{name}: massachusetts_kind is missing. Use exempt for a Massachusetts, federal or military pension the state doesn't tax, other_state for a government pension from another state, or other.")
+                raise InputError(f"{name}: massachusetts_kind is missing. Use exempt for a Massachusetts, federal or military pension the state doesn't tax, or railroad retirement, other_state for a government pension from another state, or other.")
             if kind == "exempt":
                 continue
+            if "railroad retirement" in str(x.get("payer") or "").lower():
+                raise InputError(f"{name}: states can't tax railroad retirement (45 USC 231m), so its massachusetts_kind is exempt.")
+            paid = dollars(money(x["box1"])) - dollars(money(x.get("rolled_over"))) - dollars(money(x.get("charity_direct")))
+            back = dollars(part_of(x, "massachusetts_already_taxed", name, D(10) ** 9, "It's what they paid into this pension that Massachusetts already taxed, including any part the federal return leaves out, less what came back in earlier years. It's 0 for most people."))
+            part = min(part, max(0, paid - back))
             taxed += part
             if kind == "other_state":
-                off += part_of(x, "massachusetts_deduction", name, part, "It's the part that state wouldn't tax if it were a Massachusetts government pension.")
+                off += part_of(x, "massachusetts_deduction", name, max(D(part), min(money(x["box2a"]), part + D("0.5"))), "It's the part that state wouldn't tax if it were a Massachusetts government pension.")
         gifts, paid = {}, 0
         for x in ret["retirement_income"]:
             gift = dollars(money(x.get("charity_direct")))
@@ -343,7 +348,7 @@ class Massachusetts(State):
             before = self.by_person(q, "ira_already_taxed", fd["people"], "It's what they put into traditional IRAs that Massachusetts already taxed, less all IRA payments from earlier years. Massachusetts gives no deduction for IRA contributions, so that part comes back tax-free.")
             for who in owners:
                 ira += max(0, max(0, by_ira.get(who, 0) + gifts.get(who, 0) - before.get(who, 0)) - gifts.get(who, 0))
-        return taxed, dollars(off), ira, paid - taxed - ira
+        return taxed, min(taxed, dollars(off)), ira, paid - taxed - ira
 
     # ------------------------------------------------ deductions
 
@@ -404,7 +409,7 @@ class Massachusetts(State):
     def circuit_breaker(self, ret, fd, q, data, L, B, long_gains, back, untaxed, status, Y, agi):
         """Schedule CB, or {} without a credit. back is what sold investments had cost."""
         rule, people = data["circuit_breaker"], fd["people"]
-        if any(p.get("can_be_claimed_as_dependent") for p in people.values()) or not self.over_65(people, data):
+        if not self.over_65(people, data):
             return {}
         if agi - L["2b"] - L["2c"] - L["2d"] > rule["income"][status]:         # taxed income alone is too much, so there's nothing to ask
             return {}
@@ -412,6 +417,8 @@ class Massachusetts(State):
         if not isinstance(x, dict):
             raise InputError(f"{KEY}.circuit_breaker is missing. Someone 65 or older may get money back for property tax or rent. Ask about their home, or use {{}} if they don't want the credit.")
         if not x:
+            return {}
+        if any(p.get("can_be_claimed_as_dependent") for p in people.values()) and flag(x, "claimed_as_dependent", f"{KEY}.circuit_breaker"):
             return {}
 
         def ask(key, why):
@@ -545,8 +552,10 @@ class Massachusetts(State):
         L["3"] = self.wage_line(fd) + F.get("1e", 0)
         L["4"], L["5"] = pensions, dollars(self.bank_interest(fd))
         L["6a"], L["8a"] = sum(c["31"] for c in fd["sc"]), s1.get("7", 0)
-        X = {"2": ira, "4": s1.get("8v", 0) + s1.get("8f", 0)}
-        X["7"] = L["9"] = X["2"] + X["4"]
+        leave = sum((money(x.get("amount")) - money(x.get("repaid")) for i, x in enumerate(ret["unemployment"], 1) if flag(x, "paid_family_leave", f"unemployment #{i}")), D(0))
+        X = {"2": ira, "4": s1.get("8v", 0) + s1.get("8f", 0), "5": min(L["8a"], dollars(max(D(0), leave)))}
+        L["8a"] -= X["5"]
+        X["7"] = L["9"] = X["2"] + X["4"] + X["5"]
         L["10"] = sum(L[k] for k in ("3", "4", "5", "6a", "8a", "9"))
 
         # interest, dividends and gains
@@ -641,7 +650,7 @@ class Massachusetts(State):
             raise Unsupported("More than 18 payers withheld Massachusetts tax, which is more than Schedule 62-WH holds.")
         L["38a"], L["38b"] = dollars(held), sum(x for _, x in withholders)
         L["38"] = L["38a"] + L["38b"]
-        L["39"], L["40"], L["41"] = self.last_years_credit(q, "It's on line 53 of the 2024 Form 1."), self.estimated(ret), self.extension(q)
+        L["39"], L["40"], L["41"] = self.last_years_credit(q, "It's on line 52 of the 2024 Form 1."), self.estimated(ret), self.extension(q)
         if F["27a"]:
             L["43a"], L["43b"] = len(fd["eic"]["children"]), F["27a"]
             L["43"] = percent(F["27a"], data["eitc_percent"])
@@ -657,14 +666,20 @@ class Massachusetts(State):
         L["55"] = owed
 
         H = self.health(fd, q, data, F["11a"])
-        businesses = [self.business(c) for c in fd["sc"]]
+        businesses, own = [self.business(c) for c in fd["sc"]], {}
+        for c in businesses:                            # two businesses can have the same name
+            name, n = f"Schedule C, {c['title']}" if len(businesses) > 1 else "Schedule C", 1
+            while name in own:
+                n += 1
+                name = f"Schedule C, {c['title']} ({n})"
+            own[name] = c
         B = B if B["2"] or B["1"] > B["5"] or B["6a"] or short or long or excess else {}
         if not short:
             B = {k: x for k, x in B.items() if k not in ("10", "13a", "13c", "15", "16", "18", "19a", "19c", "20", "21", "22", "23", "24", "25", "26", "28", "40")}
         self.advice(ret, fd, q, data, notes, L, B, S if long else {}, people, owed, nts, CB)
-        sheets = line_sheets({**LABELS, **{f"Schedule C ({c['title']})" if len(businesses) > 1 else "Schedule C": C_LABELS for c in businesses}},
+        sheets = line_sheets({**LABELS, **dict.fromkeys(own, C_LABELS)},
                              {"Form 1": L, "Schedule HC": H, "Schedule X": X, "Schedule Y": Y, "Schedule B": B, "Schedule D": S if long else {}, "Schedule CB": {k: x for k, x in CB.items() if k in LABELS["Schedule CB"]},
-                              **{f"Schedule C ({c['title']})" if len(businesses) > 1 else "Schedule C": c for c in businesses}})
+                              **own})
         cover = [("Massachusetts income", L["10"] + (B.get("9", 0) if B else 0)), ("Tax after credits", L["32"]), ("Withheld and paid", L["38"] + L["39"] + L["40"] + L["41"]), ("Refundable credits", L["48"] + L["49"])]
         return {"refund": refund, "owed": owed, "cover": cover, "sheets": sheets, "L": L, "X": X if X["7"] else {}, "Y": Y if Y["19"] else {}, "B": B, "D": S if long else {}, "C": businesses, "CB": CB, "HC": H,
                 "agi": agi, "nts": nts, "excess": excess, "status": status, "old": old, "blind": blind, "withholders": withholders}

@@ -68,9 +68,11 @@ mass.gov blocks automatic downloads, so `setup_state.py MA` may fail. Then:
 
 - **Each interest entry:** `massachusetts_bank` is true for a bank or credit union in Massachusetts. Treasury interest doesn't need it.
 - **Each 1099-R that isn't an IRA:** `massachusetts_kind` is one of these.
-  - `exempt`: a pension the employee paid into, from the US government, Massachusetts or its cities and towns. Also military retired pay and survivor benefits. A 401(k), a 403(b), a 457 plan and the Thrift Savings Plan are not exempt.
+  - `exempt`: a pension the employee paid into, from the US government, Massachusetts or its cities and towns. Also military retired pay, survivor benefits, and railroad retirement from a green Form RRB-1099-R. A 401(k), a 403(b), a 457 plan and the Thrift Savings Plan are not exempt.
   - `other_state`: a government pension from another state that the employee paid into. `massachusetts_deduction` is the part that state wouldn't tax if it were a Massachusetts pension. From a state with no income tax, that's all of it.
   - `other`: everything else.
+  - `massachusetts_already_taxed`, for `other_state` and `other`: what they paid in that Massachusetts already taxed, less what came back in earlier years. Include after-tax contributions the federal return leaves out. It's 0 for most people. Ask about it when pay went into the plan after tax.
+- **Each unemployment entry:** `paid_family_leave` is true if the 1099-G is from the Department of Family and Medical Leave, and false for unemployment. They go on different lines.
 - **Each tax-exempt interest entry:** `massachusetts_exempt` is the part from Massachusetts and its cities and towns, or a US territory. Massachusetts taxes the rest.
 
 ## Sometimes needed
@@ -78,6 +80,7 @@ mass.gov blocks automatic downloads, so `setup_state.py MA` may fail. Then:
 The script asks for these when they matter.
 
 - `circuit_breaker`: when someone is 65 or older and income isn't too high. It pays back up to $2,820 even with no tax. Use `{}` if they don't want it.
+  - `claimed_as_dependent`: only if someone else can claim one of them. True if anyone really does on a 2025 return, which means no credit.
   - Everyone: `home` (`own` or `rent`), `moved` (true stops), and `other_income`: gifts, cash aid, food stamps, workers' compensation, untaxed profit from selling a home, and disability or sick pay that isn't on the return. Leave out inheritances and life insurance. The script adds what sold investments had cost, because the state counts it.
   - Renters: `subsidized_or_tax_exempt_landlord` (true means no credit) and `landlord`, the name and address.
   - Owners: `assessed_value` on January 1, 2025, `property_tax` paid in 2025, `abatements_interest_betterments`, `water_and_sewer`, `multi_unit` and `over_one_acre`. With more than one unit or more than one acre, give only their own part, and up to one acre.

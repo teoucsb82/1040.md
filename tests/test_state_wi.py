@@ -418,6 +418,9 @@ class IncomeChanges(unittest.TestCase):
         self.assertEqual(lines(pair(138960, children=1, tuition=two), "8", form="SB"), [0])
         self.assertEqual(lines(single(83370, tuition=[{"who": "taxpayer", "paid": 9000}]), "8", form="SB"), [0])
 
+    def test_college_sheets_are_named_like_federal_ones(self):
+        self.assertIn("Schedule CS, ", " ".join(wisconsin(family())["sheets"]))
+
     def test_tuition_only_counts_for_their_own_children(self):
         r = pair(60000, children=1, tuition=[{"who": "dependent 1", "paid": 5000}])
         for word, counts in (("Daughter", True), ("Foster child", True), ("Step-son", True), ("Brother", False), ("Grandchild", False)):
