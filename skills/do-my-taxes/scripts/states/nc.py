@@ -1,5 +1,7 @@
 """North Carolina, full-year residents: Form D-400 with Schedules S and A. The state locks its forms, so the packet lists what to type on each line."""
-from common import InputError, by_status, dollars
+from decimal import Decimal as D
+
+from common import InputError, by_status, dollars, money
 from states.base import FEDERAL_COPY, State, line_sheets, percent, up_to
 
 KEY = "north_carolina"
@@ -44,8 +46,12 @@ class NorthCarolina(State):
         if ret["retirement_income"]:
             S["20"] = self.amount(q, "bailey_retirement", "It's the taxable part of a North Carolina or federal government pension, if the retiree had five years of service by August 12, 1989.")
             S["21"] = self.amount(q, "uniformed_services_retirement", "It's retired pay after at least 20 years in the military or another uniformed service, or after a medical retirement, and survivor benefits from it. Don't count anything already in bailey_retirement.")
-            if S["20"] + S["21"] > F["4b"] + F["5b"]:
-                raise InputError(f"{KEY}: bailey_retirement and uniformed_services_retirement are more than all the taxable retirement income.")
+            railroad = self.amount(q, "railroad_pension", "It's the taxable part of railroad retirement on a green Form RRB-1099-R. North Carolina doesn't tax it. Don't count it in the other two.")
+            if railroad > F["5b"]:
+                raise InputError(f"{KEY}.railroad_pension is more than all the taxable pensions.")
+            S["19"] += railroad
+            if S["20"] + S["21"] + railroad > F["4b"] + F["5b"]:
+                raise InputError(f"{KEY}: bailey_retirement, uniformed_services_retirement and railroad_pension are more than all the taxable retirement income.")
         S["41"] = sum(S.get(k, 0) for k in ("17", "18", "19", "20", "21"))
         return S
 
@@ -53,9 +59,11 @@ class NorthCarolina(State):
         x = q.get("use_tax")
         if not isinstance(x, dict):
             return self.use_tax(q, taxable, data["use_tax"])
-        bought, paid = (self.amount(x, f"use_tax.{k}", why) for k, why in (("purchases", "It's what they paid, delivery included, for things bought without North Carolina sales tax."), ("sales_tax_paid", "It's sales tax they paid to another state on those things.")))
+        for k, why in (("purchases", "It's what they paid, delivery included, for things bought without North Carolina sales tax."), ("sales_tax_paid", "It's sales tax they paid to another state on those things.")):
+            self.amount(x, f"use_tax.{k}", why)
+        bought, paid = money(x["purchases"]), money(x["sales_tax_paid"])
         rate = next((r["percent"] for r in data["use_tax_rates"] if q["county"] in r["counties"]), data["use_tax_other_counties_percent"])
-        return max(0, percent(bought, rate) - paid)
+        return dollars(max(D(0), bought * D(str(rate)) / 100 - paid))         # the worksheet rounds only at the end
 
     def compute(self, ret, fd, q, data, notes):
         F, people, status, year = fd["f1040"], fd["people"], fd["status"], ret["tax_year"]

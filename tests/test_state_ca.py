@@ -77,7 +77,7 @@ class Returns(unittest.TestCase):
 class Income(Case):
     def state(self, **x):
         r = example("reseller", businesses=[], sales=[], digital_income=[], digital_assets=False, **x)
-        r["california"].update(military_retirement_pay=False, hsa_investments_sold=False, hsa_interest=0, hsa_dividends=0)
+        r["california"].update(military_retirement_pay=False, railroad_pension=0, hsa_investments_sold=False, hsa_interest=0, hsa_dividends=0)
         return r
 
     def test_not_taxed_there(self):
@@ -85,6 +85,19 @@ class Income(Case):
                        unemployment=[{"owner": "taxpayer", "amount": 3000}])
         L = e.compute(r)["states"]["CA"]["f540"]
         self.assertEqual((L["13"], L["14"], L["17"]), (78000, 20000, 58000))
+
+    def test_a_railroad_pension_is_not_taxed(self):
+        """2025 Form 540 booklet, PDF page 60: Schedule CA line 5b, column B, takes out Form RRB-1099-R."""
+        r = self.state(retirement_income=[{"payer": "Railroad Retirement Board", "owner": "taxpayer", "kind": "pension", "code": "7", "box1": 10000, "box2a": 10000}])
+        r["california"]["railroad_pension"] = 10000
+        st = e.compute(r)["states"]["CA"]
+        self.assertEqual((st["f540"]["14"], st["f540"]["17"], st["sca"]["5b_B"], st["sca"]["10_B"]), (10000, 58000, 10000, 10000))
+        r["california"]["railroad_pension"] = 10001
+        with self.assertRaisesRegex(e.InputError, "railroad_pension"):
+            e.compute(r)
+        del r["california"]["railroad_pension"]
+        with self.assertRaisesRegex(e.InputError, "railroad_pension"):
+            e.compute(r)
 
     def test_hsa_is_not_recognized(self):
         r = self.state(hsa=[account(contributions=2000)])

@@ -153,7 +153,7 @@ class Returns(unittest.TestCase):
 
     def test_pensions(self):
         """Both questions are needed when there's a 1099-R, and together can't be more than what was taxed."""
-        for key in ("bailey_retirement", "uniformed_services_retirement"):
+        for key in ("bailey_retirement", "uniformed_services_retirement", "railroad_pension"):
             r = copy.deepcopy(EXAMPLE)
             del r["north_carolina"][key]
             with self.assertRaisesRegex(engine.InputError, key):
@@ -162,6 +162,21 @@ class Returns(unittest.TestCase):
         r["north_carolina"]["bailey_retirement"] = 1
         with self.assertRaisesRegex(engine.InputError, "more than"):
             run(r)
+
+    def test_a_railroad_pension_is_not_taxed(self):
+        """D-401 booklet, PDF page 18: Schedule S line 19 takes out Tier 1 and Tier 2 railroad retirement."""
+        r = one(retirement_income=[{"payer": "Railroad Retirement Board", "owner": "taxpayer", "kind": "pension", "code": "7", "box1": 10000, "box2a": 10000}])
+        r["north_carolina"].update(bailey_retirement=0, uniformed_services_retirement=0, railroad_pension=0)
+        taxed = run(r)[1]
+        r["north_carolina"]["railroad_pension"] = 10000
+        st = run(r)[1]
+        self.assertEqual((st["S"]["19"], taxed["L"]["14"] - st["L"]["14"]), (10000, 10000))
+
+    def test_use_tax_rounds_at_the_end(self):
+        """The worksheet on PDF page 26: $100 in Wake County is $7.25. Less $2.60 is $4.65."""
+        r = one()
+        r["north_carolina"].update(county="Wake", use_tax={"purchases": 100, "sales_tax_paid": 2.6})
+        self.assertEqual(run(r)[1]["L"]["18"], 5)
 
     def test_stops(self):
         for key in ("other_adjustments", "other_credits"):

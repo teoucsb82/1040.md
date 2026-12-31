@@ -478,6 +478,7 @@ class Pennsylvania(State):
             if x > gross[who]:
                 raise InputError(f"{KEY}.military_pay is more than the {who}'s pay.")
             gross[who] -= x
+        left = dict(gross)
         settled = False
         for i, x in enumerate(ret["retirement_income"], 1):
             code = str(x["code"]).upper()
@@ -501,6 +502,9 @@ class Pennsylvania(State):
                 gross[e["owner"]] -= e["J"]
             else:
                 spent[e["owner"]] += e["J"]
+        for who in people:
+            if spent[who] > left[who]:
+                raise Unsupported(f"The {who}'s job expenses are more than the pay Pennsylvania taxes, after military_pay comes out. The extra can't lower other pay or the other spouse's, and costs of a job whose pay isn't taxed don't count. Take those out of job_expenses.")
 
         A, B = interest_and_dividends(ret, fd, people)
         C, S = businesses(ret, fd, q), sales(ret, people, data)

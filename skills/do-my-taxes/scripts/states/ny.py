@@ -346,6 +346,8 @@ class NewYork(State):
         L["25"], L["27"], L["28"] = L["4"], L["15"], self.government_interest(fd, q)
         L["26"] = L["29"] = 0
         if L["9"] + L["10"]:
+            if self.amount(q, "railroad_pension", "It's the taxable part of railroad retirement on a green Form RRB-1099-R."):
+                raise Unsupported("Federal law doesn't let states tax railroad retirement (45 USC 231m), and New York's booklet doesn't say which line takes a railroad pension out. Ask the Tax Department.")
             plans = q.get("pensions")
             if not isinstance(plans, dict) or not plans or set(plans) - set(people):
                 raise InputError(f"{KEY}.pensions is missing. For each person, split the taxable retirement money: {{\"taxpayer\": {{\"government\": 0, \"other\": 12000}}}}. "

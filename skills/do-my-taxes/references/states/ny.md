@@ -42,6 +42,7 @@ Read [README.md](README.md) first. This covers New York City and Yonkers tax too
 
 ## Sometimes needed
 
+- `railroad_pension`: with an IRA withdrawal or pension. It's the taxable part of railroad retirement on a green Form RRB-1099-R. States can't tax it, but New York's booklet doesn't say where it goes, so the return stops if there is any. Enter 0 if none.
 - `pensions`: with an IRA withdrawal or pension. For each person, `{"taxpayer": {"government": 0, "other": 12000}}`. `government` is a New York or US government pension, and isn't taxed at all. `other` is the taxable part of other pensions, 401(k)s and IRAs that came after age 59 and a half. New York leaves out up to $20,000 of it a person. Don't count an annuity they bought themselves.
 - `other_states_bond_interest`: with tax-exempt interest. The part from states other than New York.
 - `months_lived_with_you` on each child, for the earned income credit.

@@ -225,7 +225,7 @@ class Packet(unittest.TestCase):
         r = example("reseller", retirement_income=[r1099(code="1", early_exception=False)], state_refund=Refund.base,
                     unemployment=[{"owner": "taxpayer", "amount": 900, "repaid": 100}], hsa=[account(contributions=1000, distributions=900, medical_expenses=100)],
                     adjustments={"student_loan_interest": 600, "educator_expenses": {"taxpayer": 200}})
-        r["california"].update(military_retirement_pay=False, hsa_investments_sold=False, hsa_interest=4, hsa_dividends=3)
+        r["california"].update(military_retirement_pay=False, railroad_pension=0, hsa_investments_sold=False, hsa_interest=4, hsa_dividends=3)
         text = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(self.pages(r))).pages)
         self.assertTrue(re.search("Student loan interest, deducted", text))
 
