@@ -75,7 +75,7 @@ def earned_income(ret, fd, data, notes):
         x, fed = data["eitc_expanded"], fd["data"]
         limit = by_status(x["earned_limit"], status)
         oldest = max(p["_born"] for p in people.values()) if len(people) == 1 else min(p["_born"] for p in people.values())
-        if (fd["earned"] <= 0 or fd["earned"] >= limit or F["11a"] >= limit or fd["claimed"] or ret.get("married_but_lived_apart") or not ret["main_home_in_us_over_half_year"]
+        if (fd["earned"] <= 0 or fd["earned"] >= limit or F["11a"] >= limit or fd["claimed"] and status != "mfj" or ret.get("married_but_lived_apart") or not ret["main_home_in_us_over_half_year"]
                 or fd["investment"] + F["2a"] > fed["eitc"]["investment_income_limit"] or oldest > date.fromisoformat(x["youngest_born_by"])):
             return K
         if status != "mfj" and ret["eitc"]["qualifying_child_of_another"] or engine.eic_children(ret, fd["deps"], people, data["year"]):
@@ -163,7 +163,7 @@ SCHEDULE_M = {"name": "Your name as shown on Form IL1040", "ssn_a": "Your SSN-3"
               "13": "Enter the lesser amount from Page 1, Line 13a or $10,000 ($20,000 if married filing a joint return", "21": " Attach military W-2",
               "22": " agency interest from federal Form 1040 or 1040-SR",
               "25": "Recovery of items previously deducted on federal Form 1040 or 1040-SR, Schedule A (including refunds of", "32": "Add Lines 13 through 31 and enter the amount here",
-              "33": "Enter the amount from Page 2, Line 32", "43": "Add Lines 33 through 41"}
+              "33": "Enter the amount from Page 2, Line 32", "42": "Add Lines 33 through 41"}
 for _i in range(1, 11):
     SCHEDULE_M.update({f"a{_i}": f"Column B  Contribution Amount{_i}", f"g{_i}": f"gift_{_i}/Yes"})
 VOUCHER = {"ssn_a": "PrimarySSN1", "ssn_b": "PrimarySSN2", "ssn_c": "PrimarySSN3", "sp_ssn_a": "SpouseSSN1", "sp_ssn_b": "SpouseSSN2", "sp_ssn_c": "SpouseSSN3", "first": "FirstName", "sp_first": "SpouseFirstName", "last": "LastName",
@@ -244,11 +244,11 @@ class Illinois(State):
         M["rows"] = [(dollars(money(x.get("amount"), f"{KEY}.college_savings")), flag(x, "gift", f"{KEY}.college_savings")) for x in saved]
         M["13a"] = sum(x for x, _ in M["rows"])
         M["13"] = min(M["13a"], by_status(data["college_savings_limit"], status))
-        M["32"] = M["33"] = M["43"] = M["13"] + M["21"] + M["22"] + M["25"]
+        M["32"] = M["33"] = M["42"] = M["13"] + M["21"] + M["22"] + M["25"]
 
         L = {"1": agi, "2": F["2a"], "3": 0}
         L["4"] = L["1"] + L["2"]
-        L["5"], L["6"], L["7"] = retirement + F["6b"], own_refund, M["43"]
+        L["5"], L["6"], L["7"] = retirement + F["6b"], own_refund, M["42"]
         L["8"] = L["5"] + L["6"] + L["7"]
         L["9"] = max(0, L["4"] - L["8"])
 
@@ -293,8 +293,8 @@ class Illinois(State):
         cover += [(n, L[k]) for n, k in (("Property tax and school credits (line 16)", "16"), ("Use tax (line 21)", "21"), ("Total tax (line 24)", "24"), ("Tax withheld (line 25)", "25"), ("Estimated payments (line 26)", "26"),
                                          ("Illinois earned income credit (line 29)", "29"), ("Illinois child tax credit (line 30)", "30")) if L[k] or k == "24"]
         sheets = {"Form IL-1040": {k: (LABELS[k], v) for k, v in L.items() if v}}
-        if M["43"]:
-            sheets["Schedule M"] = {k: (n, M[k]) for k, n in (("13", "College savings"), ("21", "Military pay"), ("22", "US government interest"), ("25", "Other states' refunds"), ("43", "Total subtractions")) if M[k]}
+        if M["42"]:
+            sheets["Schedule M"] = {k: (n, M[k]) for k, n in (("13", "College savings"), ("21", "Military pay"), ("22", "US government interest"), ("25", "Other states' refunds"), ("42", "Total subtractions")) if M[k]}
         return {"refund": L["38"], "owed": L["41"], "cover": cover, "sheets": sheets, "L": L, "M": M, "rows": rows, "icr": icr, "kids": kids, "older": older, "by_check": by_check}
 
     def forms(self, ret, fd, st, private, folder):
@@ -322,7 +322,7 @@ class Illinois(State):
                     if w2:
                         w[f"{i}_id"] = self.employer_id(fd, private, w2)
             out.append(("Schedule IL-WIT", self.fill(folder, st, "schedule-il-wit", w)))
-        if M["43"]:
+        if M["42"]:
             m = {**lines({k: x for k, x in M.items() if k != "rows"}), **head}
             for i, (x, gift) in enumerate(M["rows"], 1):
                 m.update({f"a{i}": x, f"g{i}": gift})

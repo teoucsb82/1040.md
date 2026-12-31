@@ -71,6 +71,22 @@ class Illinois(unittest.TestCase):
         r["illinois"]["retirement_plans_qualify"] = False
         self.assertIn("Publication 120", engine.compute(r)["state_stops"]["IL"])
 
+    def test_young_couple_when_one_could_be_a_dependent(self):
+        """Schedule IL-E/EITC instructions, Step 4, question 4: a joint return skips the question about being claimed."""
+        r = family(college_savings=[], property_tax={}, school_costs=[], use_tax=0)
+        r.update(dependents=[], dividends=[], extra_deductions={}, interest=[{"payer": "Bank", "owner": "joint", "amount": 400}], eitc={"qualifying_child_of_another": False, "other_children": []})
+        r["w2s"] = [dict(r["w2s"][0], box1=11000, box2=0, box3=11000, box4=682, box5=11000, box6=159.5, box12={}, state=[{"state": "IL", "wages": 11000, "tax": 400}])]
+        for who in ("taxpayer", "spouse"):
+            r[who]["birth_date"] = "2005-04-12"
+        self.assertEqual(il(r)["L"]["29"], 130)
+        r["spouse"]["can_be_claimed_as_dependent"] = True
+        self.assertEqual(il(r)["L"]["29"], 130)
+
+    def test_schedule_m_total_is_line_42(self):
+        lines = il(family())["sheets"]["Schedule M"]
+        self.assertIn("42", lines)
+        self.assertNotIn("43", lines)
+
     def test_earned_income_credit(self):
         r = family(college_savings=[], property_tax={}, school_costs=[], use_tax=0)
         for w, pay in zip(r["w2s"], (14000, 9000)):
