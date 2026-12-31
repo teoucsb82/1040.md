@@ -584,51 +584,6 @@
    "proof": "https://comptroller.texas.gov/economy/fiscal-notes/industry/2025/small-biz-info/",
    "notes": "Page says 'Texas has no state income tax'."
   },
-  "VT": {
-   "name": "Vermont",
-   "plan": "read the paper rules first",
-   "why": "the forms can be filled, but the state limits computer-made forms or copies. Work out if that covers its own PDF, filled in",
-   "agency": "Vermont Department of Taxes",
-   "proof": "https://tax.vermont.gov/sites/tax/files/documents/Income-Booklet-2025.pdf",
-   "forms_page": "https://tax.vermont.gov/personal-income-tax",
-   "main_form": {
-    "IN-111": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-2025.pdf"
-   },
-   "schedules": {
-    "IN-112 (adjustments and credits)": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-2025.pdf",
-    "IN-113 (income adjustment calculations)": "https://tax.vermont.gov/sites/tax/files/documents/IN-113-2025.pdf",
-    "IN-116 (payment voucher)": "https://tax.vermont.gov/sites/tax/files/documents/IN-116-2025.pdf",
-    "IN-117 (tax paid to other state)": "https://tax.vermont.gov/sites/tax/files/documents/IN-117-2025.pdf",
-    "IN-119 (adjustments and nonrefundable credits)": "https://tax.vermont.gov/sites/tax/files/documents/IN-119-2025.pdf",
-    "IN-153 (capital gains exclusion)": "https://tax.vermont.gov/sites/tax/files/documents/IN-153-2025.pdf",
-    "HS-122 and HI-144 (homestead, property tax credit, household income)": "https://tax.vermont.gov/sites/tax/files/documents/HS-122-2025.pdf",
-    "RCC-146 (renter credit)": "https://tax.vermont.gov/sites/tax/files/documents/RCC-146-2025.pdf",
-    "IN-152 (underpayment)": "https://tax.vermont.gov/sites/tax/files/documents/IN-152-2025.pdf"
-   },
-   "instructions": {
-    "Income tax return booklet (forms and instructions)": "https://tax.vermont.gov/sites/tax/files/documents/Income-Booklet-2025.pdf",
-    "IN-111 instructions": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
-    "IN-112 instructions": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
-    "IN-113 instructions": "https://tax.vermont.gov/sites/tax/files/documents/IN-113-Instr-2025.pdf",
-    "IN-117 instructions": "https://tax.vermont.gov/sites/tax/files/documents/IN-117-Instr-2025.pdf",
-    "IN-119 instructions": "https://tax.vermont.gov/sites/tax/files/documents/IN-119-Instr-2025.pdf",
-    "IN-153 instructions": "https://tax.vermont.gov/sites/tax/files/documents/IN-153-Instr-2025.pdf",
-    "HS-122 instructions": "https://tax.vermont.gov/sites/tax/files/documents/HS-122-Instr-2025.pdf",
-    "RCC-146 instructions": "https://tax.vermont.gov/sites/tax/files/documents/RCC-146-Instr-2025.pdf"
-   },
-   "tax_tables": {
-    "Tax rate schedules": "https://tax.vermont.gov/sites/tax/files/documents/TaxRateSched-2025.pdf"
-   },
-   "paper_rules": "IN-111 instructions p.3: 'use only blue or black ink', 'nearest whole dollar', cents preprinted as zeros. The same page lists forms that cannot be processed, including 'forms not pre-approved by the Department, photocopies of forms, reduced or enlarged forms ... forms generated from different sources'.",
-   "free_efile": "https://tax.vermont.gov/free-file",
-   "notes": "HS-122 trips the year check but is right: the 2025 file is titled '2026 Form HS-122' because the homestead declaration is for 2026, and it is filed with the 2025 return. IN-111 and HS-122 instructions also mention 2026 dates often; they are the 2025 editions. IN-152 has no fill-in boxes. The booklet PDF has no boxes, so fill the separate forms. IN-114 on the same page is for 2026.",
-   "link_problems": {
-    "HS-122 and HI-144 (homestead, property tax credit, household income)": "looks like the 2026 version",
-    "IN-152 (underpayment)": "no boxes to fill",
-    "IN-111 instructions": "looks like the 2026 version",
-    "HS-122 instructions": "looks like the 2026 version"
-   }
-  },
   "WA": {
    "name": "Washington",
    "plan": "no wage tax",
