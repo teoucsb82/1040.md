@@ -3,6 +3,7 @@
   "due_date": "2026-04-15",
   "sources": {
     "instructions": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+    "form_it_1040": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/1040-bundle-original-fi.pdf",
     "tax": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
     "exemptions": "https://codes.ohio.gov/ohio-revised-code/section-5747.025",
     "adjustments": "https://codes.ohio.gov/ohio-revised-code/section-5747.01",

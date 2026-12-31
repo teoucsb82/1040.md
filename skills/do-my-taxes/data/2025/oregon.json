@@ -3,6 +3,9 @@
   "due_date": "2026-04-15",
   "sources": {
     "instructions": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+    "form_or_40": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40_101-040_2025.pdf",
+    "schedule_or_a": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-a_101-007_2025.pdf",
+    "schedule_or_wfhdc": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-wfhdc_101-195_2025.pdf",
     "guide": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
     "codes": "https://www.oregon.gov/dor/forms/FormsPubs/Publication_OR-CODES_101-432_2025.pdf",
     "adjustments": "https://www.oregon.gov/dor/forms/FormsPubs/sch_or-asc_or-asc-np-inst_101-063-1_2025.pdf",
