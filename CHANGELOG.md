@@ -2,6 +2,50 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.15.1 (2026-12-31)
+
+Fixes state tax errors that turned up while writing down the official rule behind every line. Federal numbers didn't change. **If you're listed here, make the packet again.** If you already mailed the return, the state's own amended form fixes it.
+
+**These people may have paid too much, or missed a warning**
+
+- **New York City, lower income, with a dependent:** a new 2025 credit (Form IT-270) pays back the city income tax, and the skill never worked it out. In one example it's $609
+- **New York, tuition credit:** people someone *could* claim, but didn't, got nothing
+- **California, itemizing with a health savings account:** medical bills the account paid weren't counted
+- **California, low income, filing jointly:** if someone could claim one spouse, there was no warning about the state's earned income credit
+- **California and North Carolina, railroad pensions:** they were taxed, and shouldn't be
+- **Illinois, New Jersey and Minnesota, filing jointly:** if someone could claim one spouse, the couple lost a state earned income credit
+- **New Jersey, funds with gains from US bonds:** those gains were taxed
+- **Michigan widows and widowers:** some got the smaller of two deductions
+- **Arizona, filing jointly:** if someone else claimed one spouse, both lost the exemption for being 65 and the excise tax credit
+- **Wisconsin, homestead credit:** people someone *could* claim, but didn't, got nothing. In one example the credit is $876
+- **Wisconsin, homestead credit with a pension:** taking less of the $5,000 retirement subtraction can make the credit bigger, and the skill never tried it
+- **Wisconsin, veterans property tax credit:** it was used even when the homestead and school property tax credits were worth more
+- **Massachusetts, 65 or older:** the circuit breaker credit was refused if someone *could* claim them. It's up to $2,820
+- **Massachusetts pensions:** nobody asked about contributions the state already taxed, or said railroad pensions are exempt
+- **Railroad unemployment or sickness pay:** states can't tax it, but 12 of them did here. The state return now stops
+
+**These people may have paid too little**
+
+- **Oregon, child care credit with interest from other states' bonds:** the credit could be too big
+- **New Jersey, Colorado and Minnesota, earned income credits with tax-exempt interest:** the interest wasn't counted toward the investment limit
+- **Maryland, dependents with Social Security:** some were told they owed nothing when they did
+- **New York, child credit:** it was given for children who lived somewhere else most of the year
+- **Arizona, tips or overtime in tribal or military pay:** they could come off twice
+- **Wisconsin, veterans property tax credit:** it counted the tax on all their land, not just the home and one acre
+- **Wisconsin, tuition:** it counted for dependents who aren't their own children, such as a brother
+- **Pennsylvania, job expenses above the pay it taxes:** they lowered the other spouse's pay. The return now stops
+
+**Also fixed**
+
+- Connecticut no longer stops a surviving spouse with a pension and income under $75,000
+- Illinois's total subtractions are labeled line 42, as on the form
+- Ohio no longer crashes when a job's care plan paid for all the child care
+- Cents no longer stop some returns in Arizona, Massachusetts, Minnesota, New Jersey and New York
+- A railroad pension stops a New York return, because the booklet doesn't say where it goes. So does city tax held from a pension
+- Massachusetts paid family leave goes on Schedule X, not with unemployment. The tax is the same
+- Colorado puts negative taxable income on line 1, as the booklet says
+- New questions: `railroad_pension` (California, New York, North Carolina), `exempt_capital_gains` and `listed_as_dependent` (New Jersey), `listed_as_dependent` (New York), `tips_and_overtime_already_out` (Arizona). Arizona's `claimed_by_someone` now says who. Wisconsin asks `veterans_credit_land`, and `claimed_as_dependent` for the homestead credit. Massachusetts asks `massachusetts_already_taxed`, `paid_family_leave`, and `claimed_as_dependent` for the circuit breaker
+
 ## 0.15.0 (2026-12-30)
 
 Adds Arizona, Colorado, Connecticut, Georgia, Indiana, Maryland, Massachusetts, Minnesota, Utah and Wisconsin, for people who lived there all of 2025.
