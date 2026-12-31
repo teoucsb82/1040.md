@@ -157,6 +157,40 @@ class Main(unittest.TestCase):
         r["arizona"]["claimed_by_someone"] = False
         self.assertEqual(lines(r, "56"), [25])
 
+    def test_only_one_spouse_is_claimed(self):
+        """Box 8 counts each spouse who is 65 and isn't claimed. The excise credit is $25 for each person who gets an exemption."""
+        r = couple(9000, 0, property_tax_credit=False, **POOR)
+        for who in ("taxpayer", "spouse"):
+            r[who]["birth_date"] = "1950-01-01"
+        r["spouse"]["can_be_claimed_as_dependent"] = True
+        for answer in (None, True):
+            r["arizona"]["claimed_by_someone"] = answer
+            with self.assertRaisesRegex(engine.InputError, "claimed_by_someone"):
+                engine.compute(r)
+        for answer, expected in ((["spouse"], [2100, 25]), ([], [4200, 50]), (False, [4200, 50]), (["taxpayer", "spouse"], [0, 0])):
+            r["arizona"]["claimed_by_someone"] = answer
+            self.assertEqual(lines(r, "38", "56"), expected)
+
+    def test_tips_and_overtime_in_pay_that_already_came_off(self):
+        """Booklet page 12: nothing comes off for income that Arizona already leaves out."""
+        r = couple(40000, 60000, tribal_wages={"taxpayer": 40000})
+        r["extra_deductions"] = {"qualified_tips": [{"employer": "Example Books", "amount": 10000}], "qualified_overtime": 3000, "car_loans": []}
+        with self.assertRaisesRegex(engine.InputError, "tips_and_overtime_already_out"):
+            engine.compute(r)
+        for already, left in ((0, 13000), (10000, 3000), (13000, 0)):
+            r["arizona"]["tips_and_overtime_already_out"] = already
+            self.assertEqual(lines(r, "V"), [left])
+        r["arizona"]["tips_and_overtime_already_out"] = 13001
+        with self.assertRaisesRegex(engine.InputError, "tips_and_overtime_already_out"):
+            engine.compute(r)
+
+    def test_cents_dont_stop_it(self):
+        r = couple(20001, 30000, tribal_wages={"taxpayer": 10000.50}, military_pay={"taxpayer": 10000.50})
+        self.assertEqual(sum(lines(r, "31", "32")), 20001)
+        r = couple(60000, 0, credit_gifts={**PLAIN["credit_gifts"], "charities": [gift(100.25), gift(100.25)]}, credited_gifts_deducted={"charity": 200.50, "state_tax": 0})
+        r["itemized_deductions"] = {"charity_cash": 200.50}
+        self.assertEqual(arizona(r)["A"]["6"], 200)
+
     def test_parent(self):
         """$10,000 instead of the $25 credit. 60,000 - 10,000 - 15,750 = 34,250 at 2.5% is 856.25."""
         r = single(60000, children=1, qualifying_parents=["Ana"])

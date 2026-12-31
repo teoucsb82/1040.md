@@ -138,7 +138,7 @@ class Arizona(State):
     MAPS = MAPS
     FULL_NAMES = True
     WANTS_EMPLOYER_IDS = False
-    OPTIONAL = ("extension_payment", "extension_filed", "credited_gifts_deducted", "excise_credit", "dependents_outside_arizona", "property_tax_credit", "claimed_by_someone", "long_loss_after_2011")
+    OPTIONAL = ("extension_payment", "extension_filed", "credited_gifts_deducted", "excise_credit", "dependents_outside_arizona", "property_tax_credit", "claimed_by_someone", "tips_and_overtime_already_out", "long_loss_after_2011")
 
     # ------------------------------------------------ income
 
@@ -196,7 +196,12 @@ class Arizona(State):
         tribal = self.by_person(q, "tribal_wages", people, "It's wages an enrolled member of a tribe earned while living and working on that tribe's reservation.")
         military = self.by_person(q, "military_pay", people, "It's pay in W-2 box 1 for active service in the armed forces, the reserves or the National Guard, including weekend drills.")
         for who in people:
-            if tribal.get(who, 0) + military.get(who, 0) > dollars(self.wages(fd, who)):
+            wages = self.wages(fd, who)
+            if tribal.get(who, 0) + military.get(who, 0) <= dollars(wages):
+                continue
+            if sum(money(q[k].get(who)) for k in ("tribal_wages", "military_pay")) <= wages:
+                military[who] = dollars(wages) - tribal[who]            # each was rounded up
+            else:
                 raise InputError(f"{KEY}: tribal_wages and military_pay are more than the {who}'s wages.")
         return sum(tribal.values()), sum(military.values())
 
@@ -223,9 +228,13 @@ class Arizona(State):
     def household(self, fd, q, data):
         """The numbers in boxes 8 to 11a, and who is in which."""
         people, deps, year = fd["people"], fd["deps"], fd["data"]["year"]
-        claimed = False
+        claimed = []
         if fd["claimed"]:
-            claimed = flag(q, "claimed_by_someone", KEY)
+            claimed = q.get("claimed_by_someone")
+            if isinstance(claimed, bool) and not (claimed and len(people) > 1):
+                claimed = ["taxpayer"] if claimed else []
+            if not isinstance(claimed, list) or set(claimed) - set(people):
+                raise InputError(f"{KEY}.claimed_by_someone is who another person's return really lists as a dependent: {' or '.join(people)}, or [].")
         parents = q.get("qualifying_parents")
         if not isinstance(parents, list) or set(parents) - {d["first"] for d in deps}:
             raise InputError(f"{KEY}.qualifying_parents is missing, or has a name that isn't a dependent's. List the first names of parents and grandparents of 65 or older who lived with them all year, got over half their support from them, and needed help with daily living. Use [] if none.")
@@ -242,7 +251,7 @@ class Arizona(State):
                 P["parents"].append(d)
             else:
                 P["under" if year - d["_born"].year < data["dependent_credit"]["age"] else "over"].append(d)
-        P["old"] = 0 if claimed else sum(p["_born"].isoformat() <= data["born_by_for_65"] for p in people.values())
+        P["old"] = sum(p["_born"].isoformat() <= data["born_by_for_65"] for who, p in people.items() if who not in claimed)
         P["blind"] = sum(p["blind"] for p in people.values())
         return P
 
@@ -256,7 +265,7 @@ class Arizona(State):
     def excise(self, fd, q, P, data):
         """It's paid out even when there's no tax."""
         r, status, people, names = data["excise_credit"], fd["status"], fd["people"], [d["first"] for d in fd["deps"]]
-        if fd["f1040"]["11a"] > by_status(r["income"], status) or P["claimed"]:
+        if fd["f1040"]["11a"] > by_status(r["income"], status) or set(P["claimed"]) == set(people):
             return 0
         x = q.get("excise_credit")
         if not isinstance(x, dict):
@@ -269,7 +278,7 @@ class Arizona(State):
             raise Unsupported("The taxpayer was sentenced to 60 days or more in jail or prison, but the spouse wasn't. Arizona's instructions for the increased excise tax credit don't cover that. Ask the state, or list the spouse first.")
         if "taxpayer" in jailed:
             return 0
-        count = len(names) - self.outside(q, names) + len(people) - len(jailed)
+        count = len(names) - self.outside(q, names) + len(people) - len(set(jailed) | set(P["claimed"]))
         return max(0, min(count * r["each"], r["most"] - others))
 
     # ------------------------------------------------ gifts and credits
@@ -362,6 +371,10 @@ class Arizona(State):
             if not isinstance(x, dict):
                 raise InputError(f"{KEY}.credited_gifts_deducted is missing. Some gifts earn an Arizona credit, so they can't be deducted too. How much of them is in itemized_deductions.charity_cash, and in other_state_income_tax? {{\"charity\": 0, \"state_tax\": 0}}.")
             part = {k: self.amount(x, f"credited_gifts_deducted.{k}", "It's the part of the gifts with an Arizona credit that's in the itemized deductions.") for k in part}
+            over = sum(part.values()) - earned
+            slack = D(sum(len(rows) for rows in q["credit_gifts"].values())) / 2               # each gift was rounded on its own
+            if over > 0 and part["charity"] >= over and sum(money(x[k]) for k in part) <= earned + slack:
+                part["charity"] -= over
             if sum(part.values()) > earned or part["charity"] > sa["11"] or part["state_tax"] > sa["5a"]:
                 raise InputError(f"{KEY}.credited_gifts_deducted is more than the {year} gifts that earned a credit (${earned:,}), or more than what was deducted.")
         A = {"1": sa["1"], "2": sa.get("4", 0), "6": part["charity"], "11": sa["17"]}
@@ -401,10 +414,16 @@ class Arizona(State):
         L["35"] = L["19"] - sum(L[k] for k in SUBTRACT_35)
 
         C = self.credit_forms(q, status, year, data)
-        care = self.amount(q, "long_term_care_premiums", "It's what they paid for long-term care insurance, apart from anything already deducted.")
+        care = self.amount(q, "long_term_care_premiums", "It's all they paid for long-term care insurance, even if it's in medical_expenses too.")
         A, W, itemize = self.deductions(fd, q, C, year, care, data)
         L.update({"E": min(data["fireplace"], self.amount(q, "fireplace_conversion", "It's what it cost to turn a fireplace at their Arizona property into a clean-burning wood stove, wood fireplace or gas fireplace.")), "M": 0 if itemize else care, "S": self.airdrops(ret),
                   "V": sum(s1a.get(k, 0) for k in ("13", "21", "30", "37"))})
+        extra = s1a.get("13", 0) + s1a.get("21", 0)
+        if extra and tribal + military:
+            already = self.amount(q, "tips_and_overtime_already_out", "It's how much of the federal deductions for tips and overtime came from the pay in tribal_wages or military_pay. It can't come off twice.")
+            if already > min(extra, tribal + military):
+                raise InputError(f"{KEY}.tips_and_overtime_already_out is more than the deductions for tips and overtime, or more than the pay that came off.")
+            L["V"] -= already
         L["36"] = L["W"] = L["E"] + L["M"] + L["S"] + L["V"]
         L["37"] = L["35"] - L["36"]
         L["8"], L["9"], L["10a"], L["10b"], L["11a"] = P["old"], P["blind"], len(P["under"]), len(P["over"]), len(P["parents"])
