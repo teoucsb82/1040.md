@@ -41,7 +41,7 @@ Amounts by person use `taxpayer` and `spouse`, like `{"spouse": 9000}`, and `{}`
 - **`military_pay`:** pay in W-2 box 1 for active service in the armed forces, the reserves or the National Guard, including drills. Civilian pay as a military technician doesn't count, and neither does pay from the Public Health Service or NOAA.
 - **`tribal_wages`:** wages an enrolled member of a federally recognized tribe earned while living and working on that tribe's reservation.
 - **`college_savings` and `able_savings`:** what they put into any state's 529 plans or ABLE accounts, for each person it's for. Up to $2,000 each comes off ($4,000 on a joint return). Leave out money moved from another plan.
-- **`long_term_care_premiums`:** the cost of long-term care insurance, apart from anything already deducted. It only counts with the standard deduction. The script works that out.
+- **`long_term_care_premiums`:** the cost of long-term care insurance, even if it's in `medical_expenses` too. It only counts with the standard deduction. The script works that out.
 - **`fireplace_conversion`:** the cost of turning a fireplace at their Arizona property into a qualified wood stove, wood fireplace or gas fireplace, without tax and finance charges. Up to $500 comes off.
 - **`credit_gifts`:** Arizona gives these back dollar for dollar, up to a limit, so ask about each one. Gifts from January 1 to April 15, 2026 can count for 2025. They need a receipt.
 
@@ -102,7 +102,8 @@ The script asks for these when they matter.
   - Someone on the return was 65 or older, or got Supplemental Security Income (SSI)
   - They paid property tax on their Arizona home, or rent for the whole year on a home that's taxed
   - Everyone in the home together had under $3,751 of income if they lived alone, or under $5,501 with others. Leave out Social Security, railroad retirement, Arizona unemployment, workers' compensation, veterans' disability pensions, welfare and gifts.
-- `claimed_by_someone`: if someone else can claim one of them as a dependent, whether someone really does.
+- `claimed_by_someone`: if someone else can claim one of them as a dependent, who really is claimed: `["spouse"]`, or `[]` for nobody.
+- `tips_and_overtime_already_out`: with `tribal_wages` or `military_pay`, and a federal deduction for tips or overtime. How much of that deduction came from the same pay? It can't come off twice.
 - `long_loss_after_2011`: how much of last year's leftover long-term loss came from things bought after 2011.
 - `extension_payment`, and `extension_filed: true` if they got more time to file.
 
