@@ -4,9 +4,10 @@ Versions follow [semantic versioning](https://semver.org). A new tax year or sta
 
 ## 0.16.1 (2026-12-31)
 
-Fixes one Colorado credit. **If this is you, make the packet again.** No other number changed.
+Fixes a Colorado credit, and a stop that came too early. **If this is you, make the packet again.** No other number changed.
 
 - **Colorado couples under 25 with no children, filing jointly:** if someone could claim one of you as a dependent, you lost the state's earned income credit. It's worth up to $325
+- **IRA contributions with a plan at work, and income where the deduction shrinks:** the limit was rounded down to the last $10, not up to the next one. Some returns stopped for being a few dollars over when they weren't
 
 ## 0.16.0 (2026-12-31)
 

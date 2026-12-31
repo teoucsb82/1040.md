@@ -346,9 +346,8 @@ def ira_deduction(x, people, status, before, earned, fed):
             if room <= 0:
                 most = 0
             elif room < width:
-                # The worksheet's 70%, 80%, 35% and 40% are the limit divided by the width of the phaseout.
-                most = max(r["minimum_deduction"], -(-D(room) * limit[who] / width // 10) * 10)
-                most = min(limit[who], int(most))
+                # The worksheet's 70%, 80%, 35% and 40% are the limit divided by the width of the phaseout, up to the next 10.
+                most = min(limit[who], max(r["minimum_deduction"], -(-room * limit[who] // (width * 10)) * 10))
         if p["traditional"] > most:
             raise Unsupported(f"Only ${most:,} of the {who}'s ${p['traditional']:,} IRA contribution is deductible. The rest has to be reported on Form 8606. "
                               "Before the due date, they can also ask the bank to treat it as a Roth contribution, if their income allows one.")

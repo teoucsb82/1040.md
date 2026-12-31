@@ -194,6 +194,9 @@ class Adjustments(Case):
         self.assertEqual(fed(self.ira(150000, covered_by_work_plan=False))["s1"]["20"], 7000)
         self.stops(self.ira(84000), "Only $3,500")
         self.assertEqual(fed(self.ira(84000, traditional=3500))["s1"]["20"], 3500)
+        # 7,000 x 1,234 / 10,000 = 863.80, and the worksheet goes up to the next 10
+        self.assertEqual(fed(self.ira(87766, traditional=870))["s1"]["20"], 870)
+        self.stops(self.ira(87766, traditional=871), "Only $870")
         self.stops(self.ira(88900), "Only $200")
         self.stops(self.ira(90000), "Only $0")
         self.stops(self.ira(60000, traditional=7001), "more than $7,000")
