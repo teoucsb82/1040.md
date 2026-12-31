@@ -108,12 +108,12 @@ def check(section, lists, returns, compute=engine.compute, labels=None, sources=
         for line in lines:
             if str(line) not in lst.get(form, {}):
                 wrong.setdefault(f"{form} line {line}: missing", "")
-    behind = {}
+    behind, done = {}, {}
 
     def back(form, line):
         if (form, line) not in behind:
             try:
-                behind[form, line] = tracing.back_to(lists, section, form, line)
+                behind[form, line] = tracing.back_to(lists, section, form, line, done=done)
             except ValueError as e:
                 wrong.setdefault(f"{form} line {line}: {e}", "")
                 behind[form, line] = None
@@ -147,7 +147,7 @@ def check(section, lists, returns, compute=engine.compute, labels=None, sources=
             if section == "federal" and not r.label and not item.get("label"):
                 wrong.setdefault(f"{form} line {line}: needs a label", name)
             try:
-                got = tracing.redo(tab, r, item)
+                got = tracing.redo(tab, r, item, lists)
             except ValueError:
                 continue                                    # broken() has it already
             real = tab[section, form][copy_of][line]
@@ -163,18 +163,18 @@ def check(section, lists, returns, compute=engine.compute, labels=None, sources=
         numbers = [p for p, x in tracing.inputs(ret).items() if tracing.is_number(x) and p != "tax_year"]
         for place in numbers:
             x, small = tracing.inputs(ret)[place], tracing.NOT_DOLLARS.search(tracing.pattern(place))
-            for new in ((x + 1, x - 1) if small else (x + 100, x + 5000, 0)):
+            seen = {k: {v} for k, v in before.items()}
+            for new in ((x + 1, x - 1) if small else (x + 100, x + 5000, max(0, x - 100), 0)):
                 if new == x or new < 0:
                     continue
-                after = run(put(ret, place, new), f"{name}, {place} = {new}")
-                if after is None:
-                    continue
-                for form, line, c in before.keys() | after.keys():
-                    if before.get((form, line, c), 0) != after.get((form, line, c), 0):
-                        n["moved"] += 1
-                        known = back(form, line) if line in lst.get(form, {}) else None
-                        if known is not None and not any(tracing.inside(tracing.pattern(place), p) for p in known):
-                            wrong.setdefault(f"{form} line {line}: {tracing.pattern(place)} changes it, and isn't behind it", f"{name}, {new}")
+                for k, v in (run(put(ret, place, new), f"{name}, {place} = {new}") or {}).items():
+                    seen.setdefault(k, set()).add(v)
+            for (form, line, c), values in seen.items():        # a line that only goes blank isn't a new amount. Its amounts have to differ
+                if len(values) > 1:
+                    n["moved"] += 1
+                    known = back(form, line) if line in lst.get(form, {}) else None
+                    if known is not None and not any(tracing.fits(tracing.pattern(place), p) for p in known):
+                        wrong.setdefault(f"{form} line {line}: {tracing.pattern(place)} changes it, and isn't behind it", f"{name}, {place}")
         rnd = random.Random("1" + name)
         for i in range(40):
             changed = ret
@@ -251,6 +251,17 @@ class TheChecksWork(unittest.TestCase):
         wrong = self.wrong(**{"4": {"say": "A tenth of pay", "lines": ["1"], "rule": self.RULE}})
         self.assertEqual(len(wrong), 1)
         self.assertIn("F line 4: tips changes it, and isn't behind it", wrong[0])
+
+    def test_a_line_that_comes_and_goes(self):
+        def compute(ret, moves):
+            result = self.compute(ret)
+            result["rows"] = [r for r in result["rows"] if r.line != "2"] + [Row("XX", "F", 0, "2", "Tips", 7 + moves * ret["pay"])] * (ret["pay"] > 1000)
+            result["rows"] = [r for r in result["rows"] if r.line in "12"]
+            return result
+        lst = {"F": {k: x for k, x in self.lst()["F"].items() if k in "12"}}
+        for moves, count in ((0, 0), (1, 1)):
+            wrong, _ = check("XX", {"XX": lst}, self.RETURNS, lambda ret: compute(ret, moves), sources={"book": ""})
+            self.assertEqual(len(wrong), count, wrong)
 
     def test_a_bad_entry(self):
         for x, why in (({"how": "1", "rule": {"source": "blog", "page": 1, "quote": "three little words"}}, "blog"), ({"how": "1", "rule": dict(self.RULE, quote="short")}, "quote"),

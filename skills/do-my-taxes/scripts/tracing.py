@@ -7,7 +7,7 @@ import re
 
 from common import SKILL, InputError
 
-NOT_YET = {"federal", "AZ", "CA", "CO", "CT", "GA", "IL", "IN", "MA", "MD", "MI", "MN", "NC", "NJ", "NY", "OH", "OR", "PA", "UT", "VA", "WI"}      # no list written yet
+NOT_YET = {"AZ", "CA", "CO", "CT", "GA", "IL", "IN", "MA", "MD", "MI", "MN", "NC", "NJ", "NY", "OH", "OR", "PA", "UT", "VA", "WI"}      # no list written yet
 
 
 # ------------------------------------------------ the answers, and their documents
@@ -58,6 +58,13 @@ def named(ret):
 
 def inside(place, whole):
     return place == whole or place.startswith((whole + ".", whole + "["))
+
+
+def fits(place, pat):
+    """Does a pattern in a list cover this place? {state} is any state's name, but not federal."""
+    if "{state}" in pat:
+        return "federal" not in place and re.fullmatch(re.escape(pat).replace(r"\{state\}", "[a-z_]+"), place) is not None
+    return inside(place, pat)
 
 
 def document(ret, place):
@@ -167,17 +174,21 @@ def table(rows):
 
 
 def where(known, section, form):
-    """The (section, form) that a name in a formula means: the state's own form first, then the federal one."""
+    """known is {section: forms}. The (section, form) that a name in a formula means: the state's own form first, then the federal one."""
     if form.startswith("federal "):
         return "federal", form[8:]
-    return (section, form) if (section, form) in known else ("federal", form)
+    return (section, form) if form in (known.get(section) or ()) else ("federal", form)
 
 
-def redo(tab, row, item):
+def redo(tab, row, item, forms=None):
     """The amount a formula gives, from the other printed lines. None for a sentence."""
     if "how" not in item:
         return None
     mine, copy = form_and_copy(row)
+    if forms is None:
+        forms = {}
+        for s, f in tab:
+            forms.setdefault(s, set()).add(f)
 
     def value(tree):
         kind, *parts = tree
@@ -185,7 +196,7 @@ def redo(tab, row, item):
             return 0
         if kind == "line":
             form, line = parts
-            copies = tab.get(where(tab, row.section, form) if form else (row.section, mine), {})
+            copies = tab.get(where(forms, row.section, form) if form else (row.section, mine), {})
             if not form and line in copies.get(copy, {}):
                 return copies[copy][line]
             if not form and copy:
@@ -209,18 +220,21 @@ def used(item):
     return [x for name in item.get("lines", ()) for x in lines_in(parse(name))]
 
 
-def back_to(lists, section, form, line, seen=()):
-    """Every place in the return file behind a line, through all the lines it's made of."""
-    spot = (section, form, line)
+def back_to(lists, section, form, line, seen=(), done=None):
+    """Every place in the return file behind a line, through all the lines it's made of. done remembers lines already followed, so pass the same dict to follow many."""
+    spot, done = (section, form, line), {} if done is None else done
+    if spot in done:
+        return done[spot]
     if spot in seen:
         raise ValueError("a circle: " + " > ".join(" ".join(s) for s in (*seen, spot)))
     item = (lists.get(section) or {}).get(form, {}).get(line)
     if item is None:
         raise ValueError(f"{section} {form} line {line} isn't written up" + (f". {seen[-1][1]} line {seen[-1][2]} uses it" if seen else ""))
-    known = {(s, f) for s, lst in lists.items() for f in lst or ()}
     out = set(item.get("from", ()))
     for other, name in used(item):
-        out |= back_to(lists, *(where(known, section, other) if other else (section, form)), name, (*seen, spot))
+        there = where(lists, section, other) if other else (section, form)
+        out |= back_to(lists, *there, name, (*seen, spot), done)
+    done[spot] = out
     return out
 
 
@@ -272,7 +286,39 @@ def paper(ret, place):
 
 def answers(places, patterns):
     """The answers in the file that these patterns mean, without the empty ones."""
-    return [p for p, x in places.items() if x not in (None, "", 0) or x is False if any(inside(pattern(p), pat) for pat in patterns)]
+    return [p for p, x in places.items() if x not in (None, "", 0) or x is False if any(fits(pattern(p), pat) for pat in patterns)]
+
+
+def line_name(line):
+    """Schedule D's 1a_d is line 1a, column (d). So is Form 8962's "11 column b"."""
+    m = re.fullmatch(r"(\w+?)(?:_| column )([a-h])", str(line))
+    return f"{m[1]}, column ({m[2]})" if m else str(line)
+
+
+def own(ret, row, some):
+    """Of these answers, the ones for this row, when a form has a row for each payer or a copy for each business or person."""
+    form, copy = form_and_copy(row)
+    if form == "Schedule C" and copy:
+        return [p for p in some if p.startswith(f"businesses[{copy}]")]
+    if form in ("Schedule SE", "Form 8889") and copy:
+        who = ret["hsa"][copy - 1]["owner"] if form == "Form 8889" else ("taxpayer", "spouse")[copy - 1]
+        return [p for p in some if entry_of(ret, p).get("owner", who) == who]
+    if form in ("Schedule B", "Form 8949") or key(row) == "Part V":
+        mine = [p for p in some if any(x and str(x) in row.label for x in (entry_of(ret, p).get(k) for k in ("payer", "description", "broker")))]
+        return mine or some
+    return some
+
+
+def entry_of(ret, place):
+    """The innermost entry of a list that an answer is in, or {}."""
+    x, found = ret, {}
+    for word, n in re.findall(r"(\w+)|\[(\d+)\]", place):
+        if n:
+            x = x[int(n) - 1]
+            found = x if isinstance(x, dict) and ("owner" in x or "payer" in x or "description" in x) else found
+        else:
+            x = x.get(word) if isinstance(x, dict) else None
+    return found
 
 
 def in_words(tree):
@@ -280,7 +326,7 @@ def in_words(tree):
     if kind == "zero":
         return "0"
     if kind == "line":
-        return f"{parts[0]} line {parts[1]}".strip()
+        return f"{parts[0]} line {line_name(parts[1])}".strip()
     say = [in_words(p) if p[0] in ("line", "zero") else f"({in_words(p)})" for p in parts]
     if kind in ("max", "min"):
         most = {"max": ("larger", "largest"), "min": ("smaller", "smallest")}[kind][len(say) > 2]
@@ -309,7 +355,7 @@ def build(ret, result):
     year, rows, places = ret["tax_year"], export.rows(result), inputs(ret)
     lists = {s: load_list(year, s) for s in ("federal", *result["states"])}
     sources = {"federal": result["federal"]["data"]["sources"], **{code: st["data"]["sources"] for code, st in result["states"].items()}}
-    tab, behind = table(rows), set()
+    tab, behind, done = table(rows), set(), {}
 
     def with_paper(place):
         x = places[place]
@@ -325,18 +371,18 @@ def build(ret, result):
             return [("", "Not written up yet. Please report it, with the form and line.")]
         out, form = [], form_and_copy(row)[0]
         if "how" in item:
-            how, value = in_words(parse(item["how"])), redo(tab, row, item)
+            how, value = in_words(parse(item["how"])), redo(tab, row, item, lists)
             if value != row.value:
                 how += f". These lines give {money(value)}, not {money(row.value)}. Check this one, and please report it."
         else:
             how = item["say"]
         out.append(("How", escape(how)))
-        direct = answers(places, item.get("from", ()))
+        direct = own(ret, row, answers(places, item.get("from", ())))
         try:
-            found = back_to(lists, row.section, form, key(row))
+            found = back_to(lists, row.section, form, key(row), done=done)
         except ValueError:
             found = set(item.get("from", ()))
-        rest = [p for p in answers(places, found) if p not in direct]
+        rest = [p for p in own(ret, row, answers(places, found)) if p not in direct]
         behind.update(direct, rest)
         room = max(0, MOST - len(direct))
         listed = [escape(with_paper(p)) for p in direct + rest[:room]]
@@ -353,7 +399,7 @@ def build(ret, result):
     def block(row):
         item = entry(lists[row.section], row) or {}
         label = row.label or item.get("label", "")
-        cells = [[para(f"<b>Line {escape(str(row.line))}{': ' * bool(label)}{escape(label)}</b>", ROW), para(f'<para align="right"><b>{money(row.value)}</b></para>', ROW)]]
+        cells = [[para(f"<b>Line {escape(line_name(row.line))}{': ' * bool(label)}{escape(label)}</b>", ROW), para(f'<para align="right"><b>{money(row.value)}</b></para>', ROW)]]
         cells += [[para(f"{f'<b>{head}:</b> ' if head else ''}{text}", FINE), ""] for head, text in explain(row)]
         t = Table(cells, colWidths=[404, 100])
         t.setStyle(TableStyle([("SPAN", (0, i), (1, i)) for i in range(1, len(cells))] + [("LINEABOVE", (0, 0), (-1, 0), 0.5, LINE), ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 1.5),

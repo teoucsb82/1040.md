@@ -95,6 +95,12 @@ class Documents(unittest.TestCase):
         self.assertFalse([p for p in places if "document" in p or "._" in p])
         self.assertEqual(tracing.pattern("w2s[12].state[1].tax"), "w2s[].state[].tax")
 
+    def test_tax_withheld_for_any_state(self):
+        self.assertTrue(tracing.fits("interest[].new_york_withheld", "interest[].{state}_withheld"))
+        self.assertFalse(tracing.fits("interest[].federal_withheld", "interest[].{state}_withheld"))
+        self.assertTrue(tracing.fits("adjustments.ira.spouse.roth", "adjustments.ira"))
+        self.assertFalse(tracing.fits("adjustments.iraq", "adjustments.ira"))
+
     def test_private_numbers_in_a_file_name(self):
         ret = self.ret()
         ret["w2s"][0]["document"] = "w2 000-12-3456.pdf"
@@ -247,6 +253,31 @@ class Pdf(unittest.TestCase):
         text = self.text(self.ret())
         self.assertRegex(text, r"Lines that came to \$0 Form 1040: [^:]*3a, 3b")
         self.assertNotIn("Line 3a", text)
+
+    def test_a_row_for_one_payer_shows_only_that_payer(self):
+        ret = self.ret()
+        ret["interest"][0]["amount"] = 2000
+        text = self.text(ret, federal=dict(FEDERAL, **{"Schedule B": {"1": {"say": "From this payer", "from": ["interest[].amount"], "rule": RULE}}}))
+        part = text[text.index("Schedule B"):text.index("Form 1040 Line")]
+        rows = part.split("Line 1: ")[1:]
+        self.assertEqual(len(rows), 2)
+        self.assertIn("$2,000", rows[0])
+        self.assertNotIn("Treasury", rows[0])
+        self.assertNotIn("Credit Union", rows[1])
+
+    def test_each_business_shows_only_its_own(self):
+        ret = example("reseller")
+        ret["businesses"].append(dict(ret["businesses"][0], what="Repairs", code="811490"))
+        text = self.text(ret, federal={"Schedule C": {"1": {"say": "Sales", "from": ["businesses[].gross_receipts"], "rule": RULE}}})
+        first, second = text[text.index("Schedule C #1"):].split("Schedule C #2")[:2]
+        self.assertIn("Business #1", first)
+        self.assertNotIn("Business #2", first)
+        self.assertIn("Business #2 Repairs", second)
+        self.assertNotIn("Business #1", second.split("Schedule SE")[0])
+
+    def test_columns_read_like_the_form(self):
+        self.assertEqual(tracing.in_words(tracing.parse("1a_d - 1a_e")), "line 1a, column (d) - line 1a, column (e)")
+        self.assertEqual(tracing.in_words(tracing.parse("[:11 column b]")), "line 11, column (b)")
 
     def test_strange_names(self):
         ret = self.ret()
