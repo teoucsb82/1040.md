@@ -399,6 +399,15 @@ class Retirement(Michigan):
         r["michigan"]["late_spouse"]["death_date"] = "2005-05-05"
         self.lines(r, "S", _25=20000, _28=0)
 
+    def test_widow_compares_the_whole_schedule(self):
+        """Booklet page 17: a retirement deduction on line 27 uses up line 28's limit, and the standard deduction on line 26 doesn't."""
+        r = single(0, born="1957-05-05", late_spouse=late("1942-05-05", claimed=False))
+        r["interest"] = [{"payer": "Bank", "amount": 12000, "us_treasury": 0}]
+        r["retirement_income"] = [pension(16000)]
+        self.lines(r, "S", _26=14200, _27=0, _28=12000)         # 26,200, not 16,000
+        r["interest"] = []
+        self.lines(r, "S", _26=0, _27=16000, _28=0)
+
     def test_the_form_lists_each_payer(self):
         r = single(0, born="1960-05-05")
         r["retirement_income"] = [pension(1000 + i, payer=f"Plan {i}") for i in range(10)] + [pension(5, payer="Plan 0")]

@@ -438,6 +438,7 @@ ZEROS = {"pa-40": ("9", "11", "12", "25"), "schedule-c": ("38", "39"), "schedule
 
 class Pennsylvania(State):
     CODE, NAME, KEY, AGENCY = "PA", "Pennsylvania", KEY, "Pennsylvania Department of Revenue"
+    TAXES_UNEMPLOYMENT = False
     FULL_NAMES = True
     OPTIONAL = ("extension_payment",)
     MAPS = {"pa-40": PA40, "schedule-a": SCHEDULE_A, "schedule-b": SCHEDULE_B, "schedule-c": SCHEDULE_C, "schedule-d": SCHEDULE_D, "schedule-dc": SCHEDULE_DC, "schedule-o": SCHEDULE_O, "schedule-sp": SCHEDULE_SP,

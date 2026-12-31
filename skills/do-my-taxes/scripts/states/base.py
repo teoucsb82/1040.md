@@ -67,6 +67,7 @@ class State:
     BY_HAND = False         # True when those forms have no boxes to type in, so people print them and write on paper
     WRITE = staticmethod(pdfkit.amount)     # 1,234 and (500). Use str for a state that wants 1234 and -500
     PART_YEAR = "Part-year residents and nonresidents file a different form there, which this skill doesn't prepare yet."
+    TAXES_UNEMPLOYMENT = True
 
     # ------------------------------------------------ what each state writes
 
@@ -99,6 +100,8 @@ class State:
         q = ret.get(self.KEY)
         if not isinstance(q, dict):
             raise InputError(f"They want {'an' if self.NAME[0] in 'AEIOU' else 'a'} {self.NAME} return, but the {self.KEY} section is missing. See references/states/{self.CODE.lower()}.md.")
+        if self.TAXES_UNEMPLOYMENT and any(x.get("railroad") or "railroad" in str(x.get("payer") or "").lower() for x in ret["unemployment"]):
+            raise Unsupported("Federal law doesn't let states tax unemployment or sickness pay from the Railroad Retirement Board (45 USC 352(e)), and this skill can't take it out yet.")
         data = load(year, self.KEY)
         st = self.compute(ret, fd, q, data, notes)
         return dict(st, data=data, name=self.NAME)

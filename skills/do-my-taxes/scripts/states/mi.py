@@ -14,8 +14,8 @@ CONDITIONS = ("deaf", "blind", "hemiplegic", "paraplegic", "quadriplegic", "disa
 RENTALS = ("regular", "mobile_home_lot", "subsidized", "service_fee")
 OTHER_INCOME = {"child_support": "22", "gifts": "24", "ssi_and_child_benefits": "21", "public_assistance": "27", "disability_compensation": "26", "other": "25"}
 LABELS = {
-    "MI-1040": {"9a#": "Number of exemptions", "9a": "Exemptions", "9b#": "Number of special exemptions", "9b": "Special exemptions", "9c#": "Number of disabled veterans", "9c": "Disabled veteran exemptions",
-                "9d#": "Number of stillbirth certificates", "9d": "Stillbirth exemptions", "9e": "Claimed as a dependent", "9f": "Total exemptions", "10": "Federal adjusted gross income", "11": "Additions, from Schedule 1",
+    "MI-1040": {"9a count": "Number of exemptions", "9a": "Exemptions", "9b count": "Number of special exemptions", "9b": "Special exemptions", "9c count": "Number of disabled veterans", "9c": "Disabled veteran exemptions",
+                "9d count": "Number of stillbirth certificates", "9d": "Stillbirth exemptions", "9e": "Claimed as a dependent", "9f": "Total exemptions", "10": "Federal adjusted gross income", "11": "Additions, from Schedule 1",
                 "12": "Lines 10 and 11", "13": "Subtractions, from Schedule 1", "14": "Income subject to tax", "15": "Exemption allowance", "16": "Taxable income", "17": "Tax", "20a": "Organ donation costs", "20b": "Organ donation credit",
                 "21": "Income tax", "24": "Use tax", "25": "Total tax", "26": "Property tax credit", "28a": "Federal earned income credit", "28b": "Michigan earned income credit", "31": "Michigan tax withheld, from Schedule W",
                 "32": "Estimated tax, extension payment and credit from last year", "34": "Total credits and payments", "36": "You owe", "37": "Overpayment", "39": "Refund"},
@@ -179,17 +179,24 @@ class Michigan(State):
             sections = ("B" if checked & retired else "C" if checked else "") + "D" * phase_in
         choices.update({s: section(s, public, private, military, len(checked), status, r) for s in sections})
 
-        choice = max(choices, key=choices.get, default="")          # the standard deduction comes first, so it wins a tie
+        # A widow or widower can also get line 28, and only a retirement deduction (line 27) uses up its limit
+        widow_of_senior = bool(late and by(late["born"], r["tier_1_born_by"]) and reached(late["born"], data["investment_income_age"], late["died"]))
+        F, limit_28 = fd["f1040"], 0
+        earned = max(0, F["2b"] + F["3b"] + max(0, F["7a"]) - S.get("10", 0))       # US interest is already off on line 10
+        if by(older, r["tier_1_born_by"]) or widow_of_senior:
+            limit_28 = by_status(data["investment_income"], status) - military
+
+        def line_28(pick):
+            return min(max(0, limit_28 - (choices.get(pick, 0) if pick in SECTION_LINE else 0)), earned)
+
+        choice = max(choices, key=lambda x: choices[x] + line_28(x), default="")          # the standard deduction comes first, so it wins a tie
         amount = choices.get(choice, 0)
         if not amount:
             choice = ""
         S["27" if choice in SECTION_LINE else choice or "27"] = amount
 
-        widow_of_senior = bool(late and by(late["born"], r["tier_1_born_by"]) and reached(late["born"], data["investment_income_age"], late["died"]))
-        if by(older, r["tier_1_born_by"]) or widow_of_senior:
-            F = fd["f1040"]
-            earned = F["2b"] + F["3b"] + max(0, F["7a"]) - S.get("10", 0)       # US interest is already off on line 10
-            S["28"] = min(max(0, by_status(data["investment_income"], status) - military - S.get("27", 0)), max(0, earned))
+        if limit_28:
+            S["28"] = line_28(choice)
         P = {}
         if choice in SECTION_LINE:
             P = {"4": people["taxpayer"]["_born"].year, "5": people["spouse"]["_born"].year if "spouse" in people else 0, SECTION_LINE[choice]: amount}
@@ -411,9 +418,9 @@ class Michigan(State):
         if not isinstance(births, int) or isinstance(births, bool) or births < 0:
             raise InputError(f"{KEY}.stillbirth_certificates must be how many certificates they have.")
 
-        L = {"9a#": 0 if claimed else len(people) + len(deps), "9b#": len(special), "9c#": len(set(veterans)), "9d#": births, "9e": x["claimed"] if claimed else 0, "10": F["11a"]}
+        L = {"9a count": 0 if claimed else len(people) + len(deps), "9b count": len(special), "9c count": len(set(veterans)), "9d count": births, "9e": x["claimed"] if claimed else 0, "10": F["11a"]}
         for line, each in (("9a", x["each"]), ("9b", x["special"]), ("9c", x["veteran"]), ("9d", x["stillbirth"])):
-            L[line] = L[line + "#"] * each
+            L[line] = L[line + " count"] * each
         L["9f"] = L["15"] = sum(L[k] for k in ("9a", "9b", "9c", "9d", "9e"))
         st = self.schedule_1(ret, fd, q, late, L["9a"] + L["9d"], data)
         S = st["S"]
@@ -477,7 +484,7 @@ class Michigan(State):
     def sheets(self, st, L, S, H, W, one, two, cr):
         def table(form, values):
             return {k: (name, values[k]) for k, name in LABELS[form].items() if values.get(k) or (k in values and k in ALWAYS.get(form, ()))}
-        out = {"MI-1040": {k.replace("#", " count"): v for k, v in table("MI-1040", L).items()}}
+        out = {"MI-1040": table("MI-1040", L)}
         if S["9"] or S["31"]:
             out["Schedule 1"] = table("Schedule 1", S)
         if cr:

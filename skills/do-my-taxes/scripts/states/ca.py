@@ -184,6 +184,7 @@ F3805P = {_k: f"3805P Form {_n}" for _k, _n in (("first", 1001), ("mi", 1002), (
 
 class California(State):
     CODE, NAME, KEY, AGENCY = "CA", "California", KEY, "Franchise Tax Board"
+    TAXES_UNEMPLOYMENT = False
     PART_YEAR = "Part-year residents and nonresidents file Form 540NR, which this skill doesn't prepare yet."
     MAPS = {"540": F540, "540-ca": F540CA, "3506": F3506, "3805p": F3805P}
     WANTS_EMPLOYER_IDS = False
