@@ -3,6 +3,7 @@
   "due_date": "2026-04-15",
   "sources": {
     "instructions": "https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf",
+    "form_tc_40": "https://files.tax.utah.gov/tax/forms/2025/tc-40.pdf",
     "forms": "https://tax.utah.gov/forms-pubs/",
     "online_instructions": "https://incometax.utah.gov/",
     "government_interest": "https://files.tax.utah.gov/tax/forms/pubs/pub-33.pdf",

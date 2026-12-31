@@ -64,6 +64,7 @@
   "w2s": [
     {
       "owner": "taxpayer",
+      "document": "w2-hospital.pdf",
       "employer": "Example Hospital",
       "box1": 36000,
       "box2": 1140,
@@ -83,6 +84,7 @@
     },
     {
       "owner": "spouse",
+      "document": "none",
       "employer": "Sample Diner",
       "box1": 24000,
       "box2": 825,
@@ -103,6 +105,7 @@
   ],
   "interest": [
     {
+      "document": "1099-int-credit-union.pdf",
       "payer": "Example Credit Union",
       "owner": "joint",
       "amount": 62.33

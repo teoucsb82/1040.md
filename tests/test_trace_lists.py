@@ -82,8 +82,8 @@ def broken(lst, sources):
                 bad("a formula names its own lines")
             elif "say" in x and not ("from" in x or "lines" in x):
                 bad("say what it comes from, in from or lines")
-            if set(x) - {"how", "say", "from", "lines", "rule", "label"}:
-                bad(f"doesn't use {sorted(set(x) - {'how', 'say', 'from', 'lines', 'rule', 'label'})}")
+            if set(x) - {"how", "say", "from", "lines", "rule", "label", "count"}:
+                bad(f"doesn't use {sorted(set(x) - {'how', 'say', 'from', 'lines', 'rule', 'label', 'count'})}")
             try:
                 tracing.used(x)
             except ValueError as e:

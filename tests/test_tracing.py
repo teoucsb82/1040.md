@@ -48,9 +48,17 @@ class PrintedLines(unittest.TestCase):
         self.assertEqual({r.copy for r in rows if r.form == "Form 1040"}, {0})
 
 
+def bare():
+    """The Utah example, before anybody wrote down a document."""
+    ret = example("states/ut")
+    for x in ret["w2s"] + ret["interest"]:
+        x.pop("document", None)
+    return ret
+
+
 class Documents(unittest.TestCase):
     def ret(self, **changes):
-        return dict(example("states/ut"), **changes)
+        return dict(bare(), **changes)
 
     def test_a_document_covers_everything_in_its_entry(self):
         ret = self.ret()
@@ -200,7 +208,7 @@ class Pdf(unittest.TestCase):
         return re.sub(r"\s+", " ", " ".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages))
 
     def ret(self):
-        ret = example("states/ut")
+        ret = bare()
         ret["w2s"][0]["document"] = "w2-hospital.pdf"
         ret["w2s"][1]["document"] = "none"
         return ret
@@ -226,13 +234,31 @@ class Pdf(unittest.TestCase):
         self.assertIn("taxpayer, blind: no", text)
         self.assertNotIn("blind: no (", text)
 
+    def test_a_total_shows_amounts_and_not_facts(self):
+        federal = {"Form 1040": dict(FEDERAL["Form 1040"], **{"1a": {"say": "Pay", "from": ["w2s[].box1", "w2s[].owner", "tax_year"], "rule": RULE}, "9": {"how": "1a + 2b + 3a", "rule": RULE},
+                                                              "3a": {"say": "Not on this return", "from": ["w2s[].box3"], "rule": RULE}})}
+        text = self.text(self.ret(), federal=federal)
+        self.assertIn("tax year: 2025", text)
+        self.assertNotIn("2025 (NOT", text)
+        self.assertEqual(text.count("owner: spouse"), 1)                             # on line 1a, and not again on line 9
+        self.assertGreater(text.count("Sample Diner, box 1"), 2)
+        self.assertEqual(tracing.back_to({"federal": federal}, "federal", "Form 1040", "9", only={("federal", "Form 1040", "1a")}), {"w2s[].box1", "w2s[].owner", "tax_year"})
+
+    def test_counts_and_names(self):
+        kids = {"say": "Children", "from": ["dependents[].first", "dependents[].months_lived_with_you"], "count": True, "rule": dict(RULE, source="form_tc_40")}
+        text = self.text(self.ret(), UT={"Form TC-40": {"2a": kids}})
+        self.assertRegex(text, r"Dependents 16 or younger 2 How")
+        self.assertIn("From: Dependent #1 Ana Dependent #1 Ana, months lived with you: 12 Dependent #2 Leo", text)
+        self.assertIn("Form TC 40, PDF page", text)
+        self.assertEqual(tracing.source_name("schedule_d_form"), "Schedule D form")
+
     def test_the_list_of_numbers_without_a_document(self):
         first = self.text(self.ret()).split("Form 1040 ")[0]
         self.assertIn("Sample Diner, box 1", first)
         self.assertIn("Example Credit Union", first)
         self.assertNotIn("Example Hospital", first)
         self.assertNotIn("box 2", first)            # it isn't behind any line that's written up here
-        ret = example("states/ut")
+        ret = bare()
         self.assertIn("Nobody wrote down where any of these numbers came from", self.text(ret))
         ret["documents"] = {k: "all.pdf" for k in ("w2s", "interest")}
         self.assertIn("Every number behind these lines has a document", self.text(ret))

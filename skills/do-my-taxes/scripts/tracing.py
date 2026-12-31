@@ -7,7 +7,7 @@ import re
 
 from common import SKILL, InputError
 
-NOT_YET = {"AZ", "CA", "CO", "CT", "GA", "IL", "IN", "MA", "MD", "MI", "MN", "NC", "NJ", "NY", "OH", "OR", "PA", "UT", "VA", "WI"}      # no list written yet
+NOT_YET = {"AZ", "CA", "CO", "CT", "GA", "IL", "IN", "MA", "MD", "MI", "MN", "NC", "NJ", "NY", "OH", "OR", "PA", "VA", "WI"}      # no list written yet
 
 
 # ------------------------------------------------ the answers, and their documents
@@ -220,8 +220,9 @@ def used(item):
     return [x for name in item.get("lines", ()) for x in lines_in(parse(name))]
 
 
-def back_to(lists, section, form, line, seen=(), done=None):
-    """Every place in the return file behind a line, through all the lines it's made of. done remembers lines already followed, so pass the same dict to follow many."""
+def back_to(lists, section, form, line, seen=(), done=None, only=None):
+    """Every place in the return file behind a line, through all the lines it's made of. done remembers lines already followed, so pass the same dict to follow many.
+    only is the lines on this return, {(section, form, line)}: the others are blank, and lead nowhere."""
     spot, done = (section, form, line), {} if done is None else done
     if spot in done:
         return done[spot]
@@ -233,7 +234,8 @@ def back_to(lists, section, form, line, seen=(), done=None):
     out = set(item.get("from", ()))
     for other, name in used(item):
         there = where(lists, section, other) if other else (section, form)
-        out |= back_to(lists, *there, name, (*seen, spot), done)
+        if only is None or (*there, name) in only:
+            out |= back_to(lists, *there, name, (*seen, spot), done, only)
     done[spot] = out
     return out
 
@@ -275,13 +277,18 @@ def shown(place, x):
     if not is_number(x):
         return str(x)
     if NOT_DOLLARS.search(pattern(place)):
-        return f"{x:,}"
+        return str(x) if place == "tax_year" else f"{x:,}"
     return f"${x:,.2f}".replace(".00", "")
 
 
 def paper(ret, place):
     name = document(ret, place)
     return "NOT RECORDED" if name is None else "NO DOCUMENT" if name.strip().lower() == "none" else name
+
+
+def is_amount(place, x):
+    """Dollars, not a date, a name or a count."""
+    return is_number(x) and not NOT_DOLLARS.search(pattern(place))
 
 
 def answers(places, patterns):
@@ -336,6 +343,12 @@ def in_words(tree):
     return f"{say[0]} {kind} {say[1]}"
 
 
+def source_name(key):
+    """form_tc_40 is "Form TC 40"."""
+    first, *rest = key.split("_")
+    return " ".join([first.capitalize(), *(w.upper() if len(w) < 3 or any(c.isdigit() for c in w) else w for w in rest)])
+
+
 def money(n):
     return f"{'-' if n < 0 else ''}${abs(n):,}"
 
@@ -356,11 +369,16 @@ def build(ret, result):
     lists = {s: load_list(year, s) for s in ("federal", *result["states"])}
     sources = {"federal": result["federal"]["data"]["sources"], **{code: st["data"]["sources"] for code, st in result["states"].items()}}
     tab, behind, done = table(rows), set(), {}
+    printed = {(s, f, line) for (s, f), copies in tab.items() for lines in copies.values() for line in lines}
 
     def with_paper(place):
         x = places[place]
-        text = f"{describe(ret, place)}: {shown(place, x)}"
-        if is_number(x) or document(ret, place) is not None:
+        text = describe(ret, place)
+        if text.endswith(f", {place.rsplit('.')[-1]}") and str(x) in text:
+            text = text.rsplit(", ", 1)[0]                  # "Dependent #1 Ana", not "Dependent #1 Ana, first: Ana"
+        else:
+            text += f": {shown(place, x)}"
+        if is_amount(place, x) or document(ret, place) is not None:
             text += f" ({paper(ret, place)})"
         return text
 
@@ -379,27 +397,28 @@ def build(ret, result):
         out.append(("How", escape(how)))
         direct = own(ret, row, answers(places, item.get("from", ())))
         try:
-            found = back_to(lists, row.section, form, key(row), done=done)
+            found = back_to(lists, row.section, form, key(row), done=done, only=printed)
         except ValueError:
             found = set(item.get("from", ()))
-        rest = [p for p in own(ret, row, answers(places, found)) if p not in direct]
+        rest = [p for p in own(ret, row, answers(places, found)) if p not in direct and is_amount(p, places[p])]        # facts are shown only on the lines that use them directly
         behind.update(direct, rest)
         room = max(0, MOST - len(direct))
         listed = [escape(with_paper(p)) for p in direct + rest[:room]]
         if rest[room:]:
             listed.append(f"and {len(rest) - room} more, shown on the lines it uses")
-        out.append(("From", "<br/>".join(listed) or "Nothing entered"))
+        if listed or not used(item):
+            out.append(("From", "<br/>".join(listed) or "Nothing entered"))
         rule = item["rule"]
         url = sources[row.section].get(rule["source"], "")
         at = f"PDF page {rule['page']}" if rule.get("page") else f"section {rule['section']}" if rule.get("section") else ""
         link = url + (f"#page={rule['page']}" if rule.get("page") else "")
-        out.append(("Rule", f'<link href="{escape(link)}" color="#1f5fa8">{escape(words(rule["source"]))}{", " * bool(at)}{escape(str(at))}</link>: "{escape(rule["quote"])}"'))
+        out.append(("Rule", f'<link href="{escape(link)}" color="#1f5fa8">{escape(source_name(rule["source"]))}{", " * bool(at)}{escape(str(at))}</link>: "{escape(rule["quote"])}"'))
         return out
 
     def block(row):
         item = entry(lists[row.section], row) or {}
         label = row.label or item.get("label", "")
-        cells = [[para(f"<b>Line {escape(line_name(row.line))}{': ' * bool(label)}{escape(label)}</b>", ROW), para(f'<para align="right"><b>{money(row.value)}</b></para>', ROW)]]
+        cells = [[para(f"<b>Line {escape(line_name(row.line))}{': ' * bool(label)}{escape(label)}</b>", ROW), para(f'<para align="right"><b>{f"{row.value:,}" if item.get("count") else money(row.value)}</b></para>', ROW)]]
         cells += [[para(f"{f'<b>{head}:</b> ' if head else ''}{text}", FINE), ""] for head, text in explain(row)]
         t = Table(cells, colWidths=[404, 100])
         t.setStyle(TableStyle([("SPAN", (0, i), (1, i)) for i in range(1, len(cells))] + [("LINEABOVE", (0, 0), (-1, 0), 0.5, LINE), ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 1.5),
@@ -410,7 +429,7 @@ def build(ret, result):
     for section in ("federal", *result["states"]):
         mine = [r for r in rows if r.section == section]
         name = "Federal" if section == "federal" else STATES[section].NAME
-        body += [CondPageBreak(120), para(escape(name), H1)]
+        body += [CondPageBreak(160), Spacer(1, 8), para(escape(name), H1)]
         if lists[section] is None:
             body.append(para("Not traced yet.", FINE))
             continue
@@ -421,16 +440,14 @@ def build(ret, result):
             if not r.value:
                 zeros.setdefault(title, []).append(str(r.line))
                 continue
-            if title != last:
-                body += [CondPageBreak(110), para(escape(title), H2)]
-                last = title
-            body += [block(r), Spacer(1, 5)]
+            body += [KeepTogether(([para(escape(title), H2)] if title != last else []) + [block(r)]), Spacer(1, 5)]
+            last = title
         if zeros:
             body += [para("Lines that came to $0", H2)] + [para(f"{escape(title)}: {escape(', '.join(dict.fromkeys(some)))}", FINE) for title, some in zeros.items()]
     for code, why in result["state_stops"].items():
         body.append(KeepTogether([para(escape(code), H1), para(f"No return was made. {escape(why)}", FINE)]))
 
-    need = [p for p in places if p in behind and is_number(places[p]) and not NOT_DOLLARS.search(pattern(p))]
+    need = [p for p in places if p in behind and is_amount(p, places[p])]
     top = [para("Where every number came from", H1), para(f"Tax year {year}. Keep this with your records. Don't mail it.", SMALL), Spacer(1, 6),
            para("Each line shows how it was worked out, the answers behind it with the document each one came from, and the official rule. Amounts here still need checking against your documents.", FINE),
            para("Numbers without a document", H2)]
