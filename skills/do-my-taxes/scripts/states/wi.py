@@ -289,7 +289,7 @@ class Wisconsin(State):
         for x in self.rows(q, "tuition", "Tuition and required fees they paid to a college or technical college in Wisconsin, for themselves or a dependent child, less scholarships and other tax-free money."):
             who = self.member(x.get("who"), fd, "tuition")
             words = str(who.get("relationship") or "").lower().replace("step ", "step").replace("-", "").split()
-            if who in fd["deps"] and not (words and words[0] in CHILDREN):
+            if who in fd["deps"] and (not set(words) & set(CHILDREN) or set(words) & {"of", "law", "god"}):
                 raise InputError(f"wisconsin.tuition: {who['first']} is a {who.get('relationship')}. Wisconsin only counts tuition for them, a spouse or their own child who's a dependent. Take it out.")
             paid[x["who"]] = paid.get(x["who"], D(0)) + money(x.get("paid"), "wisconsin.tuition paid")
         total, limit = sum(min(r["each"], dollars(x)) for x in paid.values()), r["joint" if joint else "other"]
@@ -380,22 +380,32 @@ class Wisconsin(State):
         old = [who for who, p in fd["people"].items() if p["_born"] <= date.fromisoformat(data["born_by"]["67"])]
         most = min(limits["each"] * 2, sum(pool.values())) if len(old) == 2 else sum(min(limits["each"], pool[who]) for who in old)
 
+        q = dict(q, _certified=bool(q.get("veterans_credit")))
+
         def way(subtraction, veteran=True, small=None):
             return self.figure(ret, fd, q if veteran else dict(q, veterans_credit=False), data, answers, kinds, pool, subtraction, small)
 
         def worth(x):
             return x["refund"] - x["owed"]
-        st = way(0)
-        if st["L"].get("34"):
-            other = way(0, veteran=False)               # that credit rules out the homestead and school property tax credits
-            if worth(other) > worth(st):
-                st = other
-                st["notes"].append("The veterans property tax credit isn't used, because Wisconsin doesn't allow it with the homestead and school property tax credits, and those are worth more here.")
-        if st["H"] and st["SB"].get("17") and st["unused"]:
-            other = way(0, veteran=bool(st["L"].get("34")), small=max(0, st["SB"]["17"] - st["unused"]))
-            if worth(other) > worth(st):
-                st = other
-                st["notes"].append("Only part of the $5,000 retirement subtraction (Schedule SB line 17) is used. Wisconsin lets people take less of it, so more of their insurance or tuition counts and the homestead credit is bigger.")
+
+        def attempt(**how):
+            """Another way to do the return, or None if this skill can't do that one."""
+            try:
+                return way(0, **how)
+            except Unsupported as e:
+                skipped.append(str(e))
+        skipped, st = [], way(0)
+        veteran, ways = st, [(st, [])]
+        if st["L"].get("34"):                           # that credit rules out the homestead and school property tax credits
+            ways.append((attempt(veteran=False), ["The veterans property tax credit isn't used this year, because Wisconsin doesn't allow it with the homestead and school property tax credits, and those are worth more here."]))
+        for x, why in list(ways):
+            if x and x["SB"].get("17") and x["unused"]:
+                ways.append((attempt(veteran=x is veteran, small=max(0, x["SB"]["17"] - x["unused"])),
+                             why + ["Only part of the $5,000 retirement subtraction (Schedule SB line 17) is used. Wisconsin lets people take less of it, so more of their insurance or tuition counts and the homestead credit is bigger."]))
+        st, why = max(((x, why) for x, why in ways if x), key=lambda pair: worth(pair[0]))
+        st["notes"] += why
+        if skipped:
+            st["notes"].append(f"They may do better with Wisconsin's homestead credit, but this skill couldn't work it out: {skipped[0]}")
         if most:
             other = way(most)
             saved = worth(other) - worth(st)
@@ -676,6 +686,8 @@ class Wisconsin(State):
             return
         if young and (not isinstance(claimed, list) or set(claimed) - set(people)):
             raise InputError('wisconsin.homestead.claimed_as_dependent is missing. List who someone else\'s 2025 federal return really claims, like ["taxpayer"], or [].')
+        if q.get("_certified") and flag(a, "veterans_credit_on_2025_bill", "wisconsin.homestead"):
+            return                                      # Schedule H, step 2e
         if flag(a, "special_case", "wisconsin.homestead"):
             raise Unsupported("Their homestead credit needs a part of Schedule H that this skill doesn't do, such as a move, a marriage or divorce, separate homes, more than an acre, or Wisconsin Works payments.")
         disabled = a.get("disabled")

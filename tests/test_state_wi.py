@@ -247,9 +247,26 @@ class Form1(unittest.TestCase):
         r["wisconsin"]["veterans_credit_land"]["acres"] = 0.5
         self.assertEqual(lines(r, "34"), [5000])
 
+    def test_homestead_or_the_veterans_credit_on_the_same_bill(self):
+        """Schedule H step 2e: no homestead credit if they'll claim the veterans credit on the 2025 bill, this year or next."""
+        r = single(9000, property_tax_paid=500, veterans_credit=True, veterans_credit_land={}, homestead=homestead(property_tax_bill=3000))
+        with self.assertRaisesRegex(engine.InputError, "veterans_credit_on_2025_bill"):
+            engine.compute(r)
+        r["wisconsin"]["homestead"]["veterans_credit_on_2025_bill"] = True
+        self.assertEqual(lines(r, "33", "34"), [0, 500])
+        r["wisconsin"]["homestead"]["veterans_credit_on_2025_bill"] = False
+        self.assertEqual(lines(r, "33", "34"), [1100, 0])
+
+    def test_a_homestead_we_cannot_do_keeps_the_veterans_credit(self):
+        land = {"land_value": 100000, "acres": 5, "home_value": 150000, "total_value": 250000}
+        r = single(9000, property_tax_paid=3000, veterans_credit=True, veterans_credit_land=land, homestead=homestead(property_tax_bill=3000, special_case=True, veterans_credit_on_2025_bill=False))
+        x = everything(r)
+        self.assertEqual(x["states"]["WI"]["L"]["34"], 2040)
+        self.assertIn("couldn't work it out", " ".join(x["notes"]))
+
     def test_veterans_credit_only_when_its_worth_more(self):
         """Booklet page 28: nobody gets it along with the homestead credit."""
-        r = single(9000, property_tax_paid=300, veterans_credit=True, veterans_credit_land={}, homestead=homestead(property_tax_bill=1400))
+        r = single(9000, property_tax_paid=300, veterans_credit=True, veterans_credit_land={}, homestead=homestead(property_tax_bill=1400, veterans_credit_on_2025_bill=False))
         x = wisconsin(r)
         r["wisconsin"]["veterans_credit"] = False
         self.assertEqual((x["L"].get("34", 0), x["refund"]), (0, wisconsin(r)["refund"]))
@@ -423,7 +440,7 @@ class IncomeChanges(unittest.TestCase):
 
     def test_tuition_only_counts_for_their_own_children(self):
         r = pair(60000, children=1, tuition=[{"who": "dependent 1", "paid": 5000}])
-        for word, counts in (("Daughter", True), ("Foster child", True), ("Step-son", True), ("Brother", False), ("Grandchild", False)):
+        for word, counts in (("Daughter", True), ("Foster child", True), ("Step-son", True), ("Biological son", True), ("Child of brother", False), ("Brother", False), ("Grandchild", False)):
             r["dependents"][0]["relationship"] = word
             if counts:
                 self.assertEqual(lines(r, "8", form="SB"), [5000])
@@ -600,6 +617,21 @@ class Homestead(unittest.TestCase):
         r["retirement_income"] = [{"payer": "Fund", "owner": "taxpayer", "kind": "pension", "code": "7", "box1": 2000, "box2a": 2000, "wisconsin_kind": "other"}]
         x = wisconsin(r)
         self.assertEqual((x["SB"]["17"], x["SB"]["6"], x["H"]["9d"], x["H"]["12c"], x["H"]["19"]), (765, 1735, 765, 10765, 980))
+
+    def test_taking_less_can_bring_the_credit_back(self):
+        """With all of line 17 the credit is 0, or income is over the limit."""
+        def way(benefits, bill, **more):
+            r = born(single(homestead=homestead(property_tax_bill=bill, veterans_credit_on_2025_bill=False), medical_insurance=10000, **more), "1957-05-05")
+            r["ssa_1099"] = [{"owner": "taxpayer", "box5": benefits, "includes_earlier_years": False}]
+            r["retirement_income"] = [pension(10000)]
+            return r
+        self.assertEqual(lines(way(12000, 700), "33"), [284])
+        r = way(20000, 1460)
+        self.assertEqual(lines(r, "33"), [332])
+        del r["wisconsin"]["homestead"]
+        with self.assertRaisesRegex(engine.InputError, "homestead is missing"):
+            engine.compute(r)
+        self.assertEqual(lines(way(12000, 1460, veterans_credit=True, veterans_credit_land={}, property_tax_paid=600), "33", "34"), [892, 0])
 
     def test_it_asks_when_income_is_low(self):
         r = single(24000)

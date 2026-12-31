@@ -14,7 +14,7 @@ Adds `2025-where-numbers-came-from.pdf`, for your own records. It isn't part of 
 
 ## 0.15.1 (2026-12-31)
 
-Fixes state tax errors that turned up while writing down the official rule behind every line. Federal numbers didn't change. **If you're listed here, make the packet again.** If you already mailed the return, the state's own amended form fixes it.
+Fixes state tax errors that turned up while writing down the official rule behind every line. Federal numbers didn't change, but one federal stop did. **If you're listed here, make the packet again.** If you already mailed the return, the state's own amended form fixes it.
 
 **These people may have paid too much, or missed a warning**
 
@@ -30,6 +30,7 @@ Fixes state tax errors that turned up while writing down the official rule behin
 - **Wisconsin, homestead credit:** people someone *could* claim, but didn't, got nothing. In one example the credit is $876
 - **Wisconsin, homestead credit with a pension:** taking less of the $5,000 retirement subtraction can make the credit bigger, and the skill never tried it
 - **Wisconsin, veterans property tax credit:** it was used even when the homestead and school property tax credits were worth more
+- **24 or older, and someone could claim them:** the whole return stopped for the kiddie tax when they had over $2,700 of income that isn't from work. That tax is only for people under 24, and never for a joint return
 - **Massachusetts, 65 or older:** the circuit breaker credit was refused if someone *could* claim them. It's up to $2,820
 - **Massachusetts pensions:** nobody asked about contributions the state already taxed, or said railroad pensions are exempt
 - **Railroad unemployment or sickness pay:** states can't tax it, but 12 of them did here. The state return now stops
@@ -54,7 +55,7 @@ Fixes state tax errors that turned up while writing down the official rule behin
 - A railroad pension stops a New York return, because the booklet doesn't say where it goes. So does city tax held from a pension
 - Massachusetts paid family leave goes on Schedule X, not with unemployment. The tax is the same
 - Colorado puts negative taxable income on line 1, as the booklet says
-- New questions: `railroad_pension` (California, New York, North Carolina), `exempt_capital_gains` and `listed_as_dependent` (New Jersey), `listed_as_dependent` (New York), `tips_and_overtime_already_out` (Arizona). Arizona's `claimed_by_someone` now says who. Wisconsin asks `veterans_credit_land`, and `claimed_as_dependent` for the homestead credit. Massachusetts asks `massachusetts_already_taxed`, `paid_family_leave`, and `claimed_as_dependent` for the circuit breaker
+- New questions: `railroad_pension` (California, New York, North Carolina), `exempt_capital_gains` and `listed_as_dependent` (New Jersey), `listed_as_dependent` (New York), `tips_and_overtime_already_out` (Arizona). Arizona's `claimed_by_someone` now says who. Wisconsin asks `veterans_credit_land`, and `claimed_as_dependent` and `veterans_credit_on_2025_bill` for the homestead credit. Massachusetts asks `massachusetts_already_taxed`, `paid_family_leave`, and `claimed_as_dependent` for the circuit breaker
 
 ## 0.15.0 (2026-12-30)
 

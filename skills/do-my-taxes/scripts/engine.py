@@ -695,7 +695,8 @@ def federal(ret, notes):
     investment = F["2b"] + F["3b"] + max(0, F["7a"])
     if agi > fed["max_agi_supported"]:
         raise Unsupported(f"Income over ${fed['max_agi_supported']:,} brings in extra limits this skill doesn't handle.")
-    if claimed and investment + F["4b"] + F["5b"] + F["6b"] + s1["1"] + s1["7"] + s1["8f"] > fed["kiddie_tax_unearned_limit"]:
+    young = status != "mfj" and any(p["_born"] > date(ret["tax_year"] + 1 - fed["kiddie_tax_under_age"], 1, 1) for p in people.values())       # Form 8615 isn't for joint returns
+    if claimed and young and investment + F["4b"] + F["5b"] + F["6b"] + s1["1"] + s1["7"] + s1["8f"] > fed["kiddie_tax_unearned_limit"]:
         raise Unsupported("A dependent with this much income that isn't from work may need Form 8615 (kiddie tax).")
     eic = earned_income_credit(ret, agi, earned, investment + F["2a"], status, people, deps, fed, notes)
 
