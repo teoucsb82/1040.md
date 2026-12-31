@@ -450,6 +450,8 @@ class RightSource(unittest.TestCase):
 
     def test_a_number_of_people_is_not_dollars(self):
         self.assertEqual(tracing.shown("rhode_island.property_tax_relief.people", 3), "3")
+        for place in ("louisiana.vehicles[0].model_year", "louisiana.child_care_stars.dependent 1", "louisiana.credits.child_care_staff.taxpayer"):
+            self.assertNotIn("$", tracing.shown(place, 4))
         self.assertEqual(tracing.shown("delaware.itemized_split", 40), "40%")
         self.assertEqual(tracing.shown("retirement_income[0].exempt_percent", 33.33), "33.33%")
         self.assertEqual(tracing.shown("rhode_island.property_tax_relief.rent", 900), "$900")

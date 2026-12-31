@@ -80,34 +80,6 @@
    "free_efile": "https://tax.idaho.gov/online-services/e-filing-your-income-taxes-for-free/",
    "notes": "Forms were reissued 03-02-2026; the date is in the file name, so older 2025 copies exist. The Form 40 and 39R PDFs also contain instructions. The booklet itself has fillable boxes. Form 51 (extension estimate) is not linked here."
   },
-  "LA": {
-   "name": "Louisiana",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "Louisiana Department of Revenue",
-   "proof": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
-   "forms_page": "https://revenue.louisiana.gov/tax-forms/individuals/",
-   "main_form": {
-    "IT-540": "https://dam.ldr.la.gov/taxforms/IT540WEB-BC-2025-F.pdf"
-   },
-   "schedules": {
-    "R-10606 other-state tax worksheet": "https://dam.ldr.la.gov/taxforms/10606-1-26-F.pdf",
-    "R-90158 bonus depreciation": "https://dam.ldr.la.gov/taxforms/90158-1-26-F.pdf",
-    "R-210R underpayment": "https://dam.ldr.la.gov/taxforms/210R-1-26-F.pdf",
-    "R-540V e-file payment voucher": "https://dam.ldr.la.gov/taxforms/540V-SL-1-26-F.pdf",
-    "R-2868V extension voucher": "https://dam.ldr.la.gov/taxforms/2868V-SL-1-26-F.pdf"
-   },
-   "instructions": {
-    "IT-540 instructions (revised 7-26)": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
-    "R-210R instructions": "https://dam.ldr.la.gov/taxforms/210Ri-1-26.pdf"
-   },
-   "paper_rules": "p.2-3: 'Use only a pen with black ink.' 'Because this form is read by a machine, enter your numbers inside the boxes.' Don't write over the pre-printed cents zeros. p.5: 'DO NOT SUBMIT A PHOTOCOPY OF THE RETURN.' Substitute forms, commas: nothing found.",
-   "free_efile": "https://revenue.louisiana.gov/individuals/e-services/file-pay-online/",
-   "notes": "IT-540 is one 17-page PDF. Use the instructions revised 7-26: earlier 2025 versions are still online. R-10606 has no printed tax year (rev 1/26); the state lists it as January 2025 to present. R-540V is labelled for e-filed returns.",
-   "link_problems": {
-    "R-10606 other-state tax worksheet": "2025 isn't on the first pages"
-   }
-  },
   "MO": {
    "name": "Missouri",
    "plan": "ready",
