@@ -32,12 +32,16 @@ def table_tax(income, status, ca):
     return dollars(D(base) + ((amount - start) * D(rate) / 100).quantize(D("0.01"), ROUND_HALF_UP))
 
 
-def itemize(sa, agi, status, std, ca):
-    """Schedule CA (540), Part II. California takes back the state income tax and lifts the federal cap."""
+def itemize(sa, agi, status, std, ca, hsa_medical=0):
+    """Schedule CA (540), Part II. California takes back the state income tax and lifts the federal cap. Bills a health savings account paid count too."""
     names = ("1", "2", "3", "4", "5a", "5b", "5c", "5d", "5e", "7", "8a", "8c", "8e", "10", "11", "12", "14", "17")
     L = {k: sa[k] for k in names if k in sa}
     L["5a_B"] = L["5e_B"] = L["7_B"] = L["17_B"] = sa["5a"]
     L["5e_C"] = L["7_C"] = L["17_C"] = sa["5d"] - sa["5e"]
+    if hsa_medical:
+        floor = dollars(D(max(0, agi)) * D(ca["medical_floor_percent"]) / 100)
+        L["4_C"] = max(0, sa["1"] + hsa_medical - floor) - sa.get("4", 0)
+        L["17_C"] += L["4_C"]
     L["18"] = L["26"] = L["28"] = L["17"] - L["17_B"] + L["17_C"]
     limit, cut = ca["itemized_limit"], 0
     if agi > limit[status]:
@@ -53,7 +57,7 @@ def check_amt(L, part2, sa, agi, status, ca):
     """Schedule P (540), only to see whether it would add tax."""
     a = ca["amt"]
     if part2:
-        add = min(sa.get("4", 0), dollars(D(max(0, agi)) * D(a["medical_percent"]) / 100)) + sa["5b"] + sa["5c"]
+        add = min(sa.get("4", 0) + part2.get("4_C", 0), dollars(D(max(0, agi)) * D(a["medical_percent"]) / 100)) + sa["5b"] + sa["5c"]
         add -= part2["28"] - part2["29"]
     else:
         add = L["18"]
@@ -152,7 +156,7 @@ F540CA.update({_k: _s(_n) for _k, _n in (
 # Schedule CA Part II, itemized deductions. B is the subtraction column and C is the addition column.
 F540CA["itemized_only_here"] = _s("5000 CB") + "/Yes"
 F540CA.update({f"p2_{_k}": _s(_n) for _k, _n in (
-    ("1", 5001), ("2", 5002), ("3", 5003), ("4", 5004), ("5a", 5006), ("5a_B", 5007), ("5b", 5008), ("5c", 5009), ("5d", 5010),
+    ("1", 5001), ("2", 5002), ("3", 5003), ("4", 5004), ("4_C", 5005), ("5a", 5006), ("5a_B", 5007), ("5b", 5008), ("5c", 5009), ("5d", 5010),
     ("5e", 5011), ("5e_B", 5012), ("5e_C", 5013), ("7", 5018), ("7_B", 5019), ("7_C", 5020), ("8a", 5021), ("8c", 5025), ("8e", 5027),
     ("10", 5033), ("11", 6001), ("12", 6004), ("14", 6010), ("17", 6019), ("17_B", 6020), ("17_C", 6021), ("18", 6022),
     ("26", 6031), ("28", 6034), ("29", 6035), ("30", 6036))})
@@ -212,8 +216,8 @@ class California(State):
             withheld += tax
         withheld += sum(money(x.get("california_withheld")) for x in fd["withholders"])
         limit = ca["caleitc_income_limit"]
-        adult = any(ca["year"] - p["_born"].year >= 18 for p in people.values())
-        if fd["earned"] <= limit and agi <= limit and not fd["claimed"] and (deps or (adult and fd["earned"] > 0)):
+        adult = any(p["_born"] <= date.fromisoformat(ca["caleitc_born_by"]) for p in people.values())
+        if fd["earned"] <= limit and agi <= limit and (status == "mfj" or not fd["claimed"]) and fd["investment"] + F["2a"] <= ca["caleitc_investment_limit"] and (deps or (adult and fd["earned"] > 0)):
             raise Unsupported(f"Income is ${limit:,} or less, so this return may qualify for the California earned income "
                               "credit (form FTB 3514), which this skill doesn't calculate yet. CalFile does, for free: ftb.ca.gov/calfile.")
 
@@ -260,7 +264,7 @@ class California(State):
         L["18"] = std
         if any((ret["capital_loss_carryover"] or {}).values()) and not flag(q, "same_capital_loss_carryover", KEY):
             raise Unsupported("The California capital loss carryover is different from the federal one, which needs Schedule D (540).")
-        part2 = itemize(fd["sa"], agi, status, std, ca)
+        part2 = itemize(fd["sa"], agi, status, std, ca, sum(x.get("15", 0) for x in fd["hsa"].values()))
         itemized = part2["29"] > std
         if itemized:
             L["18"] = part2["29"]
@@ -280,6 +284,10 @@ class California(State):
         L["35"] = L["33"]
         cap, amount = ca["renters_credit"][status]
         L["46"] = amount if flag(q, "qualifies_for_renters_credit", KEY) and L["17"] <= cap else 0
+        if q.get("renters_credit_half"):
+            if status != "mfj":
+                raise InputError(f"{KEY}.renters_credit_half is only for a joint return, when one spouse claimed the homeowner's exemption and they lived apart all year.")
+            L["46"] = L["46"] // 2
         if q["qualifies_for_renters_credit"] and not L["46"]:
             notes.append(f"Income is over ${cap:,}, so there's no California renter's credit.")
         child_care = care_credit(ret, fd, ca, agi) if fd["care"] else None

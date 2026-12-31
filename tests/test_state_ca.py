@@ -65,6 +65,46 @@ class Returns(unittest.TestCase):
         self.assertIn("3514", x["state_stops"]["CA"])
         self.assertIsNotNone(x["federal"])
 
+    def test_who_might_get_the_california_earned_income_credit(self):
+        """FTB 3514 booklet: a joint return skips the question about being claimed (PDF page 6), investment income can't be over $4,814 (page 5), and 18 means born by January 1, 2008."""
+        def low(**x):
+            r = example()
+            job = lambda who, pay: {**r["w2s"][0], "owner": who, "box1": pay, "box2": 0, "box3": pay, "box4": round(pay * .062, 2), "box5": pay, "box6": round(pay * .0145, 2), "box7": 0, "box12": {},     # noqa: E731
+                                    "state": [{"state": "CA", "wages": pay, "tax": 20}]}
+            r.update(dependents=[], w2s=[job("taxpayer", 5000), job("spouse", 1500)], interest=[], dividends=[], sales=[], extra_deductions={}, itemized_deductions={},
+                     eitc={"qualifying_child_of_another": False, "other_children": []})
+            r.update(x)
+            return r
+        r = low()
+        r["spouse"]["can_be_claimed_as_dependent"] = True
+        self.assertIn("3514", e.compute(r)["state_stops"].get("CA", ""))
+        for amount, stops in ((4814, True), (4815, False)):
+            self.assertEqual("CA" in e.compute(low(interest=[{"payer": "Example Bank", "amount": amount}]))["state_stops"], stops)
+        for day, stops in (("2008-01-01", True), ("2008-01-02", False)):
+            r = low()
+            for who in ("taxpayer", "spouse"):
+                r[who]["birth_date"] = day
+            self.assertEqual("CA" in e.compute(r)["state_stops"], stops)
+
+    def test_half_the_renters_credit(self):
+        r = example("single")
+        r["address"]["state"] = "CA"
+        r["california"] = dict(example()["california"], qualifies_for_renters_credit=True, renters_credit_half=True)
+        r["states"] = [{"state": "CA", "residency": "full_year"}]
+        r["w2s"][0].update(box1=50000, box3=50000, box4=3100, box5=50000, box6=725, state=[{"state": "CA", "wages": 50000, "tax": 1500}])
+        with self.assertRaisesRegex(e.InputError, "renters_credit_half"):        # only for a couple
+            e.compute(r)
+        r = example()
+        for w in r["w2s"]:
+            w.update(box1=20000, box3=20000, box4=1240, box5=20000, box6=290, box7=0, box12={}, state=[{"state": "CA", "wages": 20000, "tax": 500}])
+        r.update(extra_deductions={}, eitc={"qualifying_child_of_another": False, "other_children": []})
+        for d in r["dependents"]:
+            d["months_lived_with_you"] = 12
+        r["california"]["qualifies_for_renters_credit"] = True
+        self.assertEqual(e.compute(r)["states"]["CA"]["f540"]["46"], 120)
+        r["california"]["renters_credit_half"] = True
+        self.assertEqual(e.compute(r)["states"]["CA"]["f540"]["46"], 60)
+
     def test_use_tax_from_the_table(self):
         r = example()
         r["california"]["use_tax"] = "table"
@@ -98,6 +138,20 @@ class Income(Case):
         del r["california"]["railroad_pension"]
         with self.assertRaisesRegex(e.InputError, "railroad_pension"):
             e.compute(r)
+
+    def test_medical_bills_paid_from_an_hsa(self):
+        """2025 Schedule CA instructions, line 4: bills an HSA paid count above 7.5% of federal AGI, in column C."""
+        r = self.state(hsa=[account(distributions=20000, medical_expenses=20000)])
+        r["itemized_deductions"] = {"real_estate_tax": 9000, "mortgage_interest": 14000, "mortgage_within_limits": True}
+        x = e.compute(r)["states"]["CA"]
+        self.assertEqual((x["sca"]["p2_4_C"], x["f540"]["18"]), (20000 - 4350, 23000 + 20000 - 4350))       # 7.5% of 58,000
+        self.assertEqual(x["sca"]["p2_17_C"], x["sca"]["p2_4_C"])
+        r["itemized_deductions"]["medical_expenses"] = 1000                                                # uses up part of the 7.5%
+        x = e.compute(r)["states"]["CA"]
+        self.assertEqual((x["sca"]["p2_4_C"], x["f540"]["18"]), (16650, 39650))
+        r["itemized_deductions"]["medical_expenses"] = 5350
+        x = e.compute(r)["states"]["CA"]
+        self.assertEqual((x["sca"]["p2_4_C"], x["f540"]["18"]), (20000, 44000))
 
     def test_hsa_is_not_recognized(self):
         r = self.state(hsa=[account(contributions=2000)])

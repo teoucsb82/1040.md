@@ -384,6 +384,8 @@ class Subtractions(Minnesota):
         x = minnesota(r)
         self.assertEqual([x["M"][k] for k in ("20", "21", "23", "25")], [30000, 4000, 10000, 5000])
         self.missing(pair(60000, 9000, active_duty_pay={"spouse": 9000}, guard_pay={"spouse": 1}), "guard_pay")
+        r = pair(60000, 1001, active_duty_pay={"spouse": 500.50}, guard_pay={"spouse": 500.50})
+        self.assertEqual(sum(minnesota(r)["M"].get(k, 0) for k in ("20", "21")), 1001)      # cents don't make it 1,002
 
     def test_past_military_service(self):
         """750 less 10% of 3,000, instead of taking the pension off when that's worth more: 5.35% of 4,000."""
@@ -456,6 +458,16 @@ class FamilyCredits(Minnesota):
         for amount, there in ((11950, True), (11951, False)):
             r["tax_exempt_interest"] = [{"payer": "Example City Bond", "amount": amount, "minnesota_exempt": amount, "minnesota_fund": False}]
             self.assertEqual("CWFC" in minnesota(r), there)
+
+    def test_a_couple_when_someone_could_claim_one_of_them(self):
+        """Minnesota Statutes 290.0671 goes by section 32, and the federal steps skip that question for a joint return."""
+        r = pair(9000, 3000)
+        for who in ("taxpayer", "spouse"):
+            born(r, "1985-01-01", who)
+        r["eitc"] = {"qualifying_child_of_another": False, "other_children": []}
+        self.assertEqual(minnesota(r)["CWFC"]["15"], 379)
+        r["spouse"]["can_be_claimed_as_dependent"] = True
+        self.assertEqual(minnesota(r)["CWFC"]["15"], 379)
 
     def test_children_who_arent_dependents(self):
         r = single(30000)
