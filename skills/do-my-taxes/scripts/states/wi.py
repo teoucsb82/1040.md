@@ -521,8 +521,8 @@ class Wisconsin(State):
             del L[k]
         values = {"Form 1": L, "Form 1, Schedule 1": L if L.get("13") else {}, "Form 1, Schedule 2": L if L.get("18") else {}, "Schedule AD": AD if AD["33"] else {}, "Schedule SB": SB if SB["50"] else {}, "Schedule WD": WD or {}, "Schedule WI-2441": st["CARE"] or {}, "Schedule H": st["H"] or {}}
         st["sheets"] = line_sheets(LABELS, values, ZEROS)
-        for i, x in enumerate(CS, 1):
-            st["sheets"][f"Schedule CS #{i}" if len(CS) > 1 else "Schedule CS"] = {"6": (f"Put in for {x['first']} for the year", x["6"]), "9": ("Used from earlier years", x["9"]), "10": ("Subtraction", x["10"]), "45": ("Left for next year", x["45"])}
+        for x in CS:
+            st["sheets"][f"Schedule CS, {x['first']} {x['last']}"] = {"6": (f"Put in for {x['first']} for the year", x["6"]), "9": ("Used from earlier years", x["9"]), "10": ("Subtraction", x["10"]), "45": ("Left for next year", x["45"])}
         if PS:
             st["sheets"]["Schedule PS"] = {"3": ("Private school tuition that counts", PS["3"])}
         st.update(refund=max(0, balance), owed=max(0, -balance))

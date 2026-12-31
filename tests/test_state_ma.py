@@ -72,7 +72,11 @@ def born(r, day, who="taxpayer"):
 
 
 def pension(box1, kind="other", owner="taxpayer", **more):
-    return {"owner": owner, "payer": "Example Pension Fund", "kind": "pension", "code": "7", "box1": box1, "box2a": box1, "massachusetts_kind": kind, **more}
+    return {"massachusetts_already_taxed": 0, "owner": owner, "payer": "Example Pension Fund", "kind": "pension", "code": "7", "box1": box1, "box2a": box1, "massachusetts_kind": kind, **more}
+
+
+def renter(**more):
+    return {"home": "rent", "moved": False, "subsidized_or_tax_exempt_landlord": False, "landlord": "Example Homes, Boston", "other_income": 0, **more}
 
 
 def ira(box1, owner="taxpayer", **more):
@@ -276,9 +280,69 @@ class Income(Massachusetts):
         del r["massachusetts"]["ira_already_taxed"]
         self.missing(r, "ira_already_taxed")
 
+    def test_paid_family_leave_goes_on_schedule_x(self):
+        """Form 1 instructions, page 21: Schedule X line 5, not Form 1 line 8a."""
+        r = single(40000)
+        r["unemployment"] = [{"owner": "taxpayer", "amount": 6000}]
+        with self.assertRaisesRegex(engine.InputError, "paid_family_leave"):
+            engine.compute(r)
+        r["unemployment"] = [{"owner": "taxpayer", "amount": 6000, "paid_family_leave": True}, {"owner": "taxpayer", "amount": 1000, "paid_family_leave": False}]
+        self.assertEqual(lines(r, "8a", "9", "10"), [1000, 6000, 47000])
+        self.assertEqual(lines(r, "5", "7", form="X"), [6000, 6000])
+
+    def test_contributions_already_taxed_come_back_first(self):
+        """Page 10: take them off what was paid until they're used up. It never adds to the federal taxable amount."""
+        r = single(0)
+        r["retirement_income"] = [pension(30000, massachusetts_already_taxed=12000)]
+        self.assertEqual(lines(r, "4"), [18000])
+        r["retirement_income"] = [pension(30000, massachusetts_already_taxed=40000)]
+        self.assertEqual(lines(r, "4"), [0])
+        r["retirement_income"] = [pension(30000, massachusetts_already_taxed=1000, box2a=28000)]
+        self.assertEqual(lines(r, "4"), [28000])
+        del r["retirement_income"][0]["massachusetts_already_taxed"]
+        with self.assertRaisesRegex(engine.InputError, "massachusetts_already_taxed"):
+            engine.compute(r)
+
+    def test_railroad_retirement_is_exempt(self):
+        """45 USC 231m."""
+        r = single(0)
+        r["retirement_income"] = [pension(30000, payer="U.S. Railroad Retirement Board")]
+        with self.assertRaisesRegex(engine.InputError, "ailroad"):
+            engine.compute(r)
+        r["retirement_income"][0]["massachusetts_kind"] = "exempt"
+        self.assertEqual(lines(r, "4"), [0])
+
+    def test_cents_in_another_states_pension(self):
+        for cents in (.40, .60):
+            r = single(0)
+            r["retirement_income"] = [pension(30000 + cents, "other_state", massachusetts_deduction=30000 + cents)] * 2
+            whole = 2 * round(30000 + cents)
+            self.assertEqual((lines(r, "4"), lines(r, "13", form="Y")), ([whole], [min(whole, round(60000 + 2 * cents))]))
+        r["retirement_income"] = [pension(30000, "other_state", massachusetts_deduction=30001)]
+        with self.assertRaisesRegex(engine.InputError, "whole amount"):
+            engine.compute(r)
+
+    def test_circuit_breaker_asks_who_was_claimed(self):
+        """Page 32: "must not be the dependent of another taxpayer". Being able to be claimed isn't the same."""
+        r = born(single(0, rent_paid=18000, circuit_breaker=renter()), "1950-05-05")
+        r["retirement_income"], r["ssa_1099"] = [pension(2000)], [{"owner": "taxpayer", "box5": 24000, "includes_earlier_years": False}]
+        self.assertEqual(lines(r, "44"), [1970])
+        r["taxpayer"]["can_be_claimed_as_dependent"] = True
+        with self.assertRaisesRegex(engine.InputError, "claimed_as_dependent"):
+            engine.compute(r)
+        r["massachusetts"]["circuit_breaker"]["claimed_as_dependent"] = False
+        self.assertEqual(lines(r, "44"), [1970])
+        r["massachusetts"]["circuit_breaker"]["claimed_as_dependent"] = True
+        self.assertEqual(lines(r, "44"), [0])
+
+    def test_every_business_has_its_own_sheet(self):
+        r = single(60000)
+        r["businesses"] = [business(9000), business(5000), dict(business(3000), what="Tutoring")]
+        self.assertEqual([k for k in massachusetts(r)["sheets"] if k.startswith("Schedule C,")], ["Schedule C, Repairs", "Schedule C, Repairs (2)", "Schedule C, Tutoring"])
+
     def test_unemployment_and_state_refund(self):
         r = single(40000)
-        r["unemployment"] = [{"owner": "taxpayer", "amount": 3000}]
+        r["unemployment"] = [{"owner": "taxpayer", "amount": 3000, "paid_family_leave": False}]
         r["state_refund"] = {"amount": 700, "itemized_last_year": True, "deducted_income_tax_last_year": True, "unusual": False, "line_5a": 3000, "line_5d": 5000, "line_5e": 5000, "line_17": 30000,
                              "filing_status_last_year": "single", "age_or_blind_boxes_last_year": 0}
         self.assertEqual(lines(r, "8a", "10"), [3000, 43000])
@@ -465,9 +529,6 @@ class Credits(Massachusetts):
         r["businesses"] = [business(5000, inventory={"start": 0, "purchases": 1000, "end": 0})]
         self.stops(r, "return of capital")
         self.assertEqual(lines(self.renter(subsidized_or_tax_exempt_landlord=True), "44"), [0])
-        r = born(single(5000, rent_paid=18000), "1950-05-05")        # someone else's dependent isn't asked, and doesn't get it
-        r["taxpayer"]["can_be_claimed_as_dependent"] = True
-        self.assertEqual(lines(r, "44"), [0])
 
 
 class Health(Massachusetts):
