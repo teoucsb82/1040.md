@@ -47,6 +47,8 @@ Read [README.md](README.md) first. This covers New York City and Yonkers tax too
 - `other_states_bond_interest`: with tax-exempt interest. The part from states other than New York.
 - `months_lived_with_you` on each child, for the earned income credit.
 - **Child care:** the same `care` section as the federal return. Write each provider's address like an employer's.
+- `listed_as_dependent`: only when the script asks. True if someone else's New York return lists them as a dependent, not just if someone could.
+- **City tax held from a pension:** if a 1099-R shows New York City or Yonkers tax in box 17, add `nyc_withheld` or `yonkers_withheld` to it. The return stops, because this skill can't fill that part in yet.
 
 ## This skill stops for
 
@@ -56,5 +58,6 @@ Read [README.md](README.md) first. This covers New York City and Yonkers tax too
 
 ## Good to know
 
+- Lower-income families in New York City with a dependent get their city income tax back (Form IT-270, new for 2025). The script works it out.
 - With income of $18,000 or less, Form IT-214 may pay a little for property tax or rent. This skill doesn't fill it in.
 - New York says people whose software can e-file must. This skill can't, so mailing is allowed.

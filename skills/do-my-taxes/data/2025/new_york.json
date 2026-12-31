@@ -71,6 +71,12 @@
   },
   "use_tax_table": {"rows": [[15000, 3], [30000, 6], [50000, 10], [75000, 15], [100000, 18], [150000, 26], [200000, 34]], "percent_above": 0.0175, "most": 125},
   "mctmt": {"over": 50000, "counties": ["Bronx", "Kings", "New York", "Queens", "Richmond", "Dutchess", "Nassau", "Orange", "Putnam", "Rockland", "Suffolk", "Westchester"]},
+  "nyc_elimination_credit": {
+    "phase_out": 5000,
+    "investment_limit": 10000,
+    "joint": [36789, 46350, 54545, 61071, 68403, 75204, 91902],
+    "other": [31503, 36824, 46512, 53711, 59928, 65712, 74565, 88361]
+  },
   "mail": {
     "no_payment": ["State Processing Center", "PO Box 61000", "Albany NY 12261-0001"],
     "with_payment": ["State Processing Center", "PO Box 15555", "Albany NY 12212-5555"]
@@ -83,6 +89,7 @@
     "it-213": {"url": "https://www.tax.ny.gov/pdf/2025/inc/it213_2025_fill_in.pdf", "sha256": "bec59b0410b4098075161320b945a4d91b34337f79f2090b5ec0f42e32415895"},
     "it-215": {"url": "https://www.tax.ny.gov/pdf/2025/inc/it215_2025_fill_in.pdf", "sha256": "a78af9f80c94aa6da2e27f3cbb366582cf65f538d67b070d7d5e0cfe34e787ee"},
     "it-216": {"url": "https://www.tax.ny.gov/pdf/2025/inc/it216_2025_fill_in.pdf", "sha256": "79ab420915b225cb9c3007c43c3bb825e853ac04d7d31d964cf28e65578b2631"},
+    "it-270": {"url": "https://www.tax.ny.gov/pdf/2025/inc/it270_2025_fill_in.pdf", "sha256": "7a97ec1670f6ecb6965ab9d15261974c51096c90c75d76ba1b4ca38d4b1fe860"},
     "it-272": {"url": "https://www.tax.ny.gov/pdf/2025/inc/it272_2025_fill_in.pdf", "sha256": "df8241fbe6de37fb73250cdafb4c75892a0584a4c4134fb2a7b0429e0066b1b7"},
     "it-201-v": {"url": "https://www.tax.ny.gov/pdf/2025/inc/it201v_1225_fill_in.pdf", "sha256": "5755f1ea75c2db195640d28cf187a27c599e52d4936e340e57772982b800848e"},
     "instructions": {"url": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf", "sha256": "29489d6eed7529bc1388e57a5bf0814e6e6d94d02288c5c83a377d21e3773f72", "searchable": "New York Form IT-201 instructions"}
