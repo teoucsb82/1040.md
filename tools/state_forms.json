@@ -139,59 +139,6 @@
    "proof": "https://dor.wa.gov/taxes-rates/income-tax",
    "notes": "No wage tax for 2025. There IS a capital gains tax: https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax . That return must be filed electronically (My DOR or tax software) unless a waiver is granted before filing, so there is no paper return to fill in. A 9.9% income tax above $1 million starts Jan. 1, 2028."
   },
-  "WV": {
-   "name": "West Virginia",
-   "plan": "numbers only",
-   "why": "locks its fillable forms against changes",
-   "agency": "West Virginia Tax Division",
-   "proof": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-   "forms_page": "https://tax.wv.gov/Individuals/Pages/Individuals.aspx",
-   "main_form": {
-    "IT-140 (inside the forms and instructions booklet)": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf"
-   },
-   "schedules": {
-    "Schedule M (modifications)": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-M.2025.pdf",
-    "IT-140 RECAP (tax credit recap)": "https://tax.wv.gov/Documents/PIT/2025/it140.RECAP.2025.pdf",
-    "Schedule E (tax paid to another state)": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-E.2025.pdf",
-    "Schedule HEPTC-1 (homestead excess property tax)": "https://tax.wv.gov/Documents/PIT/2025/it140.HEPTC-1.2025.pdf",
-    "Schedule FTC-1 (family tax credit)": "https://tax.wv.gov/Documents/PIT/2025/it140.FTC-1.2025.pdf",
-    "Schedule H (disability)": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-H.2025.pdf",
-    "Schedule UT (use tax)": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-UT.2025.pdf",
-    "Schedule VFTC-1 (volunteer firefighter credit)": "https://tax.wv.gov/Documents/PIT/2025/it140.VFTC-1.2025.pdf",
-    "Schedule F (deceased taxpayer refund)": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-F.2025.pdf",
-    "IT-210 (underpayment)": "https://tax.wv.gov/Documents/PIT/2025/it210.Worksheet.2025.pdf",
-    "DV-1 (disabled veteran property tax credit)": "https://tax.wv.gov/Documents/PropertyTax/2025/dv1.2025.pdf",
-    "IT-140V (payment voucher)": "https://tax.wv.gov/Documents/TaxForms/2021/it140v.pdf"
-   },
-   "instructions": {
-    "IT-140 booklet": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-    "DV-1 instructions": "https://tax.wv.gov/Documents/PropertyTax/2025/dv1.instructions.2025.pdf",
-    "Schedule VFTC-1 instructions": "https://tax.wv.gov/Documents/PIT/2025/it140.VFTC-1.2025.instructions.pdf"
-   },
-   "tax_tables": {
-    "Tax table": "https://tax.wv.gov/Documents/PIT/2025/it140.TaxTable.2025.pdf",
-    "Tax rate schedules": "https://tax.wv.gov/Documents/PIT/2025/it140.TaxRateSchedules.2025.pdf"
-   },
-   "paper_rules": "IT-140 booklet p.18: 'Use BLACK INK. Do not use pencils, colored ink, or markers.' 'Do not submit photocopies.' 'NEVER USE COMMAS when filling in dollar amounts.' 'WHOLE DOLLARS - NO CENTS'. No staples, block capitals, leave unused lines blank. Nothing found on substitute returns.",
-   "free_efile": "https://tax.wv.gov/Individuals/ElectronicFiling/Pages/FreeFileOptions.aspx",
-   "notes": "LOCKED: all the WV PDFs are encrypted and refuse changes, so numbers only, like NC and MI. The state says there will not be a fillable 2025 IT-140 (https://tax.wv.gov/Individuals/TaxFilingSeason/Pages/TaxFilingSeason.aspx). No separate IT-140 file found: it is PDF pages 3-4 of the booklet. VFTC-1 and its instructions are Rev. 07/2024 and cover periods from January 1, 2023. IT-140V is an undated 2021 file still linked by the state.",
-   "link_problems": {
-    "Schedule M (modifications)": "locked against changes",
-    "IT-140 RECAP (tax credit recap)": "locked against changes",
-    "Schedule E (tax paid to another state)": "locked against changes",
-    "Schedule HEPTC-1 (homestead excess property tax)": "locked against changes",
-    "Schedule FTC-1 (family tax credit)": "locked against changes",
-    "Schedule H (disability)": "locked against changes",
-    "Schedule UT (use tax)": "locked against changes",
-    "Schedule VFTC-1 (volunteer firefighter credit)": "2025 isn't on the first pages; locked against changes",
-    "Schedule F (deceased taxpayer refund)": "locked against changes",
-    "IT-210 (underpayment)": "locked against changes",
-    "DV-1 (disabled veteran property tax credit)": "locked against changes",
-    "IT-140V (payment voucher)": "2025 isn't on the first pages; locked against changes",
-    "DV-1 instructions": "2025 isn't on the first pages",
-    "Schedule VFTC-1 instructions": "2025 isn't on the first pages"
-   }
-  },
   "WY": {
    "name": "Wyoming",
    "plan": "no wage tax",

@@ -1,0 +1,134 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "booklet": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+    "schedule_m": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-M.2025.pdf",
+    "recap": "https://tax.wv.gov/Documents/PIT/2025/it140.RECAP.2025.pdf",
+    "family_credit": "https://tax.wv.gov/Documents/PIT/2025/it140.FTC-1.2025.pdf",
+    "homestead_credit": "https://tax.wv.gov/Documents/PIT/2025/it140.HEPTC-1.2025.pdf",
+    "use_tax": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-UT.2025.pdf",
+    "tax_table": "https://tax.wv.gov/Documents/PIT/2025/it140.TaxTable.2025.pdf",
+    "rate_schedules": "https://tax.wv.gov/Documents/PIT/2025/it140.TaxRateSchedules.2025.pdf",
+    "firefighter_form": "https://tax.wv.gov/Documents/PIT/2025/it140.VFTC-1.2025.pdf",
+    "firefighter_instructions": "https://tax.wv.gov/Documents/PIT/2025/it140.VFTC-1.2025.instructions.pdf",
+    "veteran_form": "https://tax.wv.gov/Documents/PropertyTax/2025/dv1.2025.pdf",
+    "veteran_instructions": "https://tax.wv.gov/Documents/PropertyTax/2025/dv1.instructions.2025.pdf",
+    "small_business_form": "https://tax.wv.gov/Documents/PropertyTax/2025/SB-1.2025.pdf",
+    "small_business_instructions": "https://tax.wv.gov/Documents/PIT/sb1.instructions.pdf",
+    "permit_form": "https://tax.wv.gov/Documents/TaxForms/ccgp1.pdf",
+    "adoption_form": "https://tax.wv.gov/Documents/PIT/2024/nfa1.2024.pdf",
+    "senior_credit": "https://tax.wv.gov/Documents/TSD/tsd411.pdf",
+    "vehicle_credit": "https://tax.wv.gov/Documents/TSD/tsd454.pdf",
+    "veteran_credit": "https://tax.wv.gov/Documents/TSD/tsd455.pdf",
+    "small_business_credit": "https://tax.wv.gov/Documents/TSD/tsd456.pdf",
+    "city_use_tax": "https://tax.wv.gov/Documents/SUT/MunicipalitiesImposingSalesAndUseTaxes.pdf",
+    "no_fillable_form": "https://tax.wv.gov/Individuals/TaxFilingSeason/Pages/TaxFilingSeason.aspx",
+    "free_filing": "https://tax.wv.gov/Individuals/ElectronicFiling/Pages/FreeFileOptions.aspx",
+    "rates_law": "https://code.wvlegislature.gov/11-21-4i/",
+    "later_rates_law": "https://code.wvlegislature.gov/11-21-4j/",
+    "conformity_law": "https://code.wvlegislature.gov/11-21-9/",
+    "exclusion_law": "https://code.wvlegislature.gov/11-21-10/",
+    "adjustments_law": "https://code.wvlegislature.gov/11-21-12/",
+    "exemption_law": "https://code.wvlegislature.gov/11-21-16/",
+    "family_credit_law": "https://code.wvlegislature.gov/11-21-22a/",
+    "child_care_law": "https://code.wvlegislature.gov/11-21-26/",
+    "property_tax_credits_law": "https://code.wvlegislature.gov/11-13MM-3/",
+    "firefighter_law": "https://code.wvlegislature.gov/11-13JJ-4/",
+    "permit_law": "https://code.wvlegislature.gov/61-7-4/"
+  },
+  "tax": {
+    "brackets": [
+      [0, "0", "2.22"],
+      [10000, "222", "2.96"],
+      [25000, "666", "3.33"],
+      [40000, "1165.50", "4.44"],
+      [60000, "2053.50", "4.82"]
+    ],
+    "table": {
+      "below": 100000,
+      "rows": [
+        [0, 25, 25],
+        [25, 25, 100],
+        [100, 100, 25000],
+        [25000, 60, 40000],
+        [40000, 50, 100000]
+      ]
+    }
+  },
+  "exemption": 2000,
+  "no_exemptions": 500,
+  "surviving_spouse_years": 2,
+  "born_by_for_65": "1960-12-31",
+  "low_income_exclusion": 10000,
+  "family_credit": {
+    "full_up_to": [15650, 21150, 26650, 32150, 37650, 43150, 48650, 54150],
+    "step": 300,
+    "step_percent": 10
+  },
+  "retirement_limit": 2000,
+  "social_security": {
+    "all_up_to": {
+      "mfj": 100000,
+      "other": 50000
+    },
+    "percent_over": "65"
+  },
+  "jumpstart_limit": 25000,
+  "senior_deduction": 8000,
+  "child_care_percent": "50",
+  "firefighter_credit": 1000,
+  "permit_credit": 50,
+  "adoption_credit": 5000,
+  "senior_credit_income": {
+    "first": 23475,
+    "each_more": 8250
+  },
+  "homestead_credit": {
+    "income": {
+      "first": 46950,
+      "each_more": 16500
+    },
+    "income_percent": "4",
+    "most": 1000
+  },
+  "smallest_property_credit": 10,
+  "small_business": {
+    "assessed_share": "0.6",
+    "most_value": 1000000,
+    "percent": "50"
+  },
+  "use_tax": {
+    "percent": "6",
+    "city_percent": "1",
+    "city_rows": 4
+  },
+  "underpayment": {
+    "from": 600,
+    "paid_percent": 90
+  },
+  "smallest_refund": 2,
+  "mail": {
+    "refund": ["WV Tax Division", "P.O. Box 1071", "Charleston, WV 25324-1071"],
+    "balance_due": ["WV Tax Division", "P.O. Box 3694", "Charleston, WV 25336-3694"]
+  },
+  "blank_forms": {
+    "Form IT-140": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+    "Schedule M": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-M.2025.pdf",
+    "Tax Credit Recap Schedule": "https://tax.wv.gov/Documents/PIT/2025/it140.RECAP.2025.pdf",
+    "Schedule HEPTC-1": "https://tax.wv.gov/Documents/PIT/2025/it140.HEPTC-1.2025.pdf",
+    "Schedule FTC-1": "https://tax.wv.gov/Documents/PIT/2025/it140.FTC-1.2025.pdf",
+    "Schedule UT": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-UT.2025.pdf",
+    "Form DV-1": "https://tax.wv.gov/Documents/PropertyTax/2025/dv1.2025.pdf",
+    "Form SB-1": "https://tax.wv.gov/Documents/PropertyTax/2025/SB-1.2025.pdf",
+    "Form SB-1 for the other tax year": "https://tax.wv.gov/Documents/PropertyTax/2025/SB-1.2025.pdf",
+    "Form CCGP-1": "https://tax.wv.gov/Documents/TaxForms/ccgp1.pdf"
+  },
+  "forms": {
+    "instructions": {
+      "url": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sha256": "6383bf9748fde18c0469b0eb1b836f4ff6999a2c541bf4e909502a8b3132e0b0",
+      "searchable": "2025 West Virginia personal income tax booklet"
+    }
+  }
+}
