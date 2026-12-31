@@ -350,6 +350,17 @@ class Returns(unittest.TestCase):
         r["w2s"][0].update(box1=500, box2=0, box3=500, box4=31, box5=500, box6=7.25)
         self.assertEqual(e.compute(r)["federal"]["f1040"]["12e"], 1350)
 
+    def test_kiddie_tax_stops_at_24(self):
+        """Form 1040 instructions, line 16: Form 8615 is for people under 24. Born on January 1, 2002 counts as 24."""
+        r = example("single", interest=[{"payer": "Bank", "amount": 5000}])
+        r["taxpayer"]["can_be_claimed_as_dependent"] = True
+        for day in ("1950-05-05", "2002-01-01"):
+            r["taxpayer"]["birth_date"] = day
+            self.assertEqual(e.compute(r)["federal"]["f1040"]["2b"], 5000)
+        r["taxpayer"]["birth_date"] = "2002-01-02"
+        with self.assertRaisesRegex(e.Unsupported, "8615"):
+            e.compute(r)
+
     def test_phaseouts_round_the_right_way(self):
         fd = e.compute(example())["federal"]
         x = {"extra_deductions": {"qualified_tips": [{"employer": "Sample Diner", "amount": 5000}],

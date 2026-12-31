@@ -69,7 +69,7 @@ mass.gov blocks automatic downloads, so `setup_state.py MA` may fail. Then:
 - **Each interest entry:** `massachusetts_bank` is true for a bank or credit union in Massachusetts. Treasury interest doesn't need it.
 - **Each 1099-R that isn't an IRA:** `massachusetts_kind` is one of these.
   - `exempt`: a pension the employee paid into, from the US government, Massachusetts or its cities and towns. Also military retired pay, survivor benefits, and railroad retirement from a green Form RRB-1099-R. A 401(k), a 403(b), a 457 plan and the Thrift Savings Plan are not exempt.
-  - `other_state`: a government pension from another state that the employee paid into. `massachusetts_deduction` is the part that state wouldn't tax if it were a Massachusetts pension. From a state with no income tax, that's all of it.
+  - `other_state`: a government pension from another state that the employee paid into. `massachusetts_deduction` is the part that state wouldn't tax if it were a Massachusetts pension. From a state with no income tax, that's all that's left after `massachusetts_already_taxed`.
   - `other`: everything else.
   - `massachusetts_already_taxed`, for `other_state` and `other`: what they paid in that Massachusetts already taxed, less what came back in earlier years. Include after-tax contributions the federal return leaves out. It's 0 for most people. Ask about it when pay went into the plan after tax.
 - **Each unemployment entry:** `paid_family_leave` is true if the 1099-G is from the Department of Family and Medical Leave, and false for unemployment. They go on different lines.

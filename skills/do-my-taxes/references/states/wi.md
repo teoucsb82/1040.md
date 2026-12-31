@@ -104,6 +104,7 @@ Up to $1,168 for renters and homeowners with household income under $24,680. The
   - The home is on more than one acre, is part of a farm, or is partly rented out or used for business
   - They got Wisconsin Works or county relief for part of the year, or live in a nursing home
 - **`claimed_as_dependent`:** only if someone else can claim a person under 62. List who really is claimed on someone else's 2025 federal return: `["taxpayer"]`, or `[]`.
+- **`veterans_credit_on_2025_bill`:** only with `veterans_credit`. True if they'll claim the veterans credit for any of the property tax bill they got in December 2025, on this return or next year's. Then they can't get the homestead credit. The veterans credit often pays more over the two years, so compare before saying false.
 - **`disabled`:** who can't work because of a disability that lasts a year or longer. Someone under 62 needs this or income from work.
 - **`property_tax_bill`:** the net tax on the bill that came in December 2025. That isn't the tax they paid in 2025.
 - **`rent_certificates`:** the rent on line 8a of each [rent certificate](https://www.revenue.wi.gov/TaxForms2025/2025-RentCertificatef.pdf). The landlord fills it in and signs it. They mail it with the return.
