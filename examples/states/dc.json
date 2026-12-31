@@ -1,0 +1,183 @@
+{
+  "tax_year": 2025,
+  "filing_status": "mfj",
+  "taxpayer": {
+    "first": "Maria",
+    "middle_initial": "T",
+    "last": "Sample",
+    "birth_date": "1985-04-12",
+    "occupation": "Nurse",
+    "blind": false,
+    "can_be_claimed_as_dependent": false,
+    "phone": "555-555-0100",
+    "email": "maria@example.com"
+  },
+  "spouse": {
+    "first": "James",
+    "last": "Sample",
+    "birth_date": "1983-09-30",
+    "occupation": "Server",
+    "blind": false,
+    "can_be_claimed_as_dependent": false
+  },
+  "address": {
+    "street": "100 Example Street NW",
+    "apt": "4B",
+    "city": "Washington",
+    "state": "DC",
+    "zip": "20001"
+  },
+  "states": [
+    {
+      "state": "DC",
+      "residency": "full_year"
+    }
+  ],
+  "main_home_in_us_over_half_year": true,
+  "digital_assets": false,
+  "dependents": [
+    {
+      "first": "Ana",
+      "last": "Sample",
+      "relationship": "Daughter",
+      "birth_date": "2015-02-01",
+      "qualifying_child": true,
+      "lived_with_you_over_half_year": true,
+      "in_us": true,
+      "full_time_student": false,
+      "disabled": false,
+      "months_lived_with_you": 12
+    },
+    {
+      "first": "Leo",
+      "last": "Sample",
+      "relationship": "Son",
+      "birth_date": "2007-06-15",
+      "qualifying_child": true,
+      "lived_with_you_over_half_year": true,
+      "in_us": true,
+      "full_time_student": true,
+      "disabled": false,
+      "months_lived_with_you": 12
+    }
+  ],
+  "w2s": [
+    {
+      "owner": "taxpayer",
+      "employer": "Example Hospital",
+      "box1": 38000,
+      "box2": 1140,
+      "box3": 38000,
+      "box4": 2356.0,
+      "box5": 38000,
+      "box6": 551.0,
+      "state": [
+        {
+          "state": "DC",
+          "wages": 38000,
+          "tax": 1000
+        }
+      ]
+    },
+    {
+      "owner": "spouse",
+      "employer": "Sample Diner",
+      "box1": 27500,
+      "box2": 825,
+      "box3": 27500,
+      "box4": 1705.0,
+      "box5": 27500,
+      "box6": 398.75,
+      "state": [
+        {
+          "state": "DC",
+          "wages": 27500,
+          "tax": 599.6
+        }
+      ]
+    }
+  ],
+  "interest": [
+    {
+      "payer": "Example Credit Union",
+      "owner": "joint",
+      "amount": 62.33
+    },
+    {
+      "payer": "US Treasury bills",
+      "owner": "joint",
+      "amount": 40.1,
+      "us_treasury": 40.1
+    }
+  ],
+  "dividends": [],
+  "estimated_payments": {
+    "federal": 0,
+    "district_of_columbia": 0
+  },
+  "extra_deductions": {},
+  "screening": {
+    "sold_home_or_special_property": false,
+    "rental_or_k1_income": false,
+    "other_income": false,
+    "foreign_accounts_or_income": false,
+    "other_adjustments": false,
+    "retirement_account_penalty": false,
+    "energy_or_vehicle_credits": false,
+    "household_employee": false,
+    "unreported_tips": false,
+    "itin_or_no_work_ssn": false,
+    "nonresident_or_dual_status": false,
+    "registered_domestic_partner": false,
+    "identity_protection_pin_or_notice": false
+  },
+  "itemized_deductions": {},
+  "sales": [],
+  "capital_loss_carryover": {
+    "short": 0,
+    "long": 0
+  },
+  "businesses": [],
+  "digital_income": [],
+  "retirement_income": [],
+  "ssa_1099": [],
+  "unemployment": [],
+  "tax_exempt_interest": [],
+  "hsa": [],
+  "state_refund": {},
+  "education": [],
+  "care": {},
+  "marketplace": {},
+  "adjustments": {},
+  "eitc": {
+    "qualifying_child_of_another": false,
+    "other_children": []
+  },
+  "retirement_savings": {},
+  "district_of_columbia": {
+    "full_year_health_coverage": true,
+    "other_adjustments": false,
+    "other_credits": false,
+    "college_savings": {
+      "taxpayer": 1200
+    },
+    "teacher_supplies": {},
+    "teacher_tuition": {},
+    "disabled_income": {},
+    "home": {
+      "kind": "rent",
+      "type": "apartment",
+      "rent_paid": 21000,
+      "rent_supplement": 0,
+      "landlord": {
+        "name": "Example Homes LLC",
+        "street": "200 Sample Avenue NW",
+        "city": "Washington",
+        "state": "DC",
+        "zip": "20001",
+        "phone": "555-555-0101"
+      }
+    },
+    "credit_from_last_year": 0
+  }
+}

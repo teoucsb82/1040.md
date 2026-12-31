@@ -87,7 +87,7 @@ class EveryState(unittest.TestCase):
                     r = example(code)
                     r["unemployment"] = [{"owner": "taxpayer", "amount": 3000, **extra}]
                     self.assertEqual("45 USC 352(e)" in engine.compute(r)["state_stops"].get(code, ""), s.TAXES_UNEMPLOYMENT)
-        self.assertEqual({code for code, s in STATES.items() if not s.TAXES_UNEMPLOYMENT}, {"CA", "NJ", "PA", "VA"})
+        self.assertEqual({code for code, s in STATES.items() if not s.TAXES_UNEMPLOYMENT}, {"CA", "DC", "NJ", "PA", "VA"})
 
     def test_every_answer_is_required(self):
         """Leaving out any answer in the example has to stop with a message, unless it says it's optional."""

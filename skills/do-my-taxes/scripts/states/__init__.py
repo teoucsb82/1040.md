@@ -7,6 +7,7 @@ from states.az import Arizona
 from states.ca import California
 from states.co import Colorado
 from states.ct import Connecticut
+from states.dc import DistrictOfColumbia
 from states.ga import Georgia
 from states.il import Illinois
 from states.in_ import Indiana
@@ -25,4 +26,4 @@ from states.ut import Utah
 from states.va import Virginia
 from states.wi import Wisconsin
 
-STATES = {s.CODE: s() for s in (Arizona, California, Colorado, Connecticut, Georgia, Illinois, Indiana, Kansas, Maryland, Massachusetts, Michigan, Minnesota, NewJersey, NewYork, NorthCarolina, Ohio, Oregon, Pennsylvania, Utah, Virginia, Wisconsin)}
+STATES = {s.CODE: s() for s in (Arizona, California, Colorado, Connecticut, DistrictOfColumbia, Georgia, Illinois, Indiana, Kansas, Maryland, Massachusetts, Michigan, Minnesota, NewJersey, NewYork, NorthCarolina, Ohio, Oregon, Pennsylvania, Utah, Virginia, Wisconsin)}

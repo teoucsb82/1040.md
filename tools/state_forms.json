@@ -86,41 +86,6 @@
     "AR1000ADJ instructions": "2025 isn't on the first pages"
    }
   },
-  "DC": {
-   "name": "District of Columbia",
-   "plan": "read the paper rules first",
-   "why": "the forms can be filled, but the state limits computer-made forms or copies. Work out if that covers its own PDF, filled in",
-   "agency": "DC Office of Tax and Revenue",
-   "proof": "https://otr.cfo.dc.gov/page/individual-income-tax-forms",
-   "forms_page": "https://otr.cfo.dc.gov/page/individual-income-tax-forms",
-   "main_form": {
-    "D-40 (fill-in)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Form_0002_030526.pdf"
-   },
-   "schedules": {
-    "Schedule S (dependents, supplemental)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_S_0002_030526.pdf",
-    "Schedule H (property tax and renter credit)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_H_0002_021226.pdf",
-    "Schedule U (credits and contributions)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_U_0002_021226.pdf",
-    "Schedule I (additions and subtractions)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_I_0002_021226.pdf",
-    "Schedule N (non-custodial parent earned income credit)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_N_0002_021226.pdf",
-    "Schedule ELC (child care credit)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_ELC_0002_021226.pdf",
-    "Schedule HSR (health coverage)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_HSR_0002_021226.pdf",
-    "Schedule L (lower income homeowner credit)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule%20L_0002_012626.pdf",
-    "D-2440 (disability income exclusion)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D-2440_0002_012626.pdf",
-    "D-2210 (estimated tax underpayment)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D-2210_0002_021226.pdf",
-    "FR-127 (extension)": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_FR-127_0002_021226.pdf",
-    "D-40P payment voucher": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D-40P_0002_021226.pdf"
-   },
-   "instructions": {
-    "D-40 booklet": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf"
-   },
-   "paper_rules": "Booklet p.8: \"You may file your DC tax return using a computer-prepared or computer-generated substitute form, provided the form is approved in advance by the Office of Tax and Revenue (OTR).\" p.11: \"Use black ink. Print in CAPITAL letters.\" \"Do not enter cents.\" \"Do not print outside the boxes.\" p.15: staple W-2 and 1099 forms to the front; do not damage the bar code.",
-   "free_efile": "https://mytax.dc.gov/",
-   "notes": "Use the _0002_ files, those are the fill-in versions. Tax tables are in the booklet, p.93-102. D-2441 is only for part-year residents. The booklet was reissued in 08/2026. Some fill-in PDFs use fonts that text tools read as garbage, so the checker finds no year on Schedule HSR and FR-127; both come from the page's 2025 list.",
-   "link_problems": {
-    "Schedule HSR (health coverage)": "2025 isn't on the first pages",
-    "FR-127 (extension)": "2025 isn't on the first pages"
-   }
-  },
   "DE": {
    "name": "Delaware",
    "plan": "blocked",
