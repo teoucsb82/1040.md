@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "skills/do-my-taxes/scripts"))
 import engine  # noqa: E402
 import export  # noqa: E402
+import prepare  # noqa: E402
+import tracing  # noqa: E402
+from export import Row  # noqa: E402
 
 
 def example(name="family"):
@@ -36,6 +39,134 @@ class PrintedLines(unittest.TestCase):
         rows = export.rows(engine.compute(ret))
         self.assertEqual({r.copy for r in rows if r.form == "Schedule C"}, {1, 2})
         self.assertEqual({r.copy for r in rows if r.form == "Form 1040"}, {0})
+
+
+class Documents(unittest.TestCase):
+    def ret(self, **changes):
+        return dict(example("states/ut"), **changes)
+
+    def test_a_document_covers_everything_in_its_entry(self):
+        ret = self.ret()
+        ret["w2s"][0]["document"] = "w2.pdf"
+        self.assertEqual(tracing.document(ret, "w2s[1].box1"), "w2.pdf")
+        self.assertEqual(tracing.document(ret, "w2s[1].state[1].tax"), "w2.pdf")
+        self.assertIsNone(tracing.document(ret, "w2s[2].box1"))
+
+    def test_the_closest_place_wins(self):
+        ret = self.ret(documents={"utah": "a.pdf", "utah.use_tax": "none"})
+        self.assertEqual(tracing.document(ret, "utah.use_tax"), "none")
+        self.assertEqual(tracing.document(ret, "utah.my529_credit"), "a.pdf")
+        self.assertIsNone(tracing.document(ret, "filing_status"))
+
+    def test_a_mistyped_place_stops(self):
+        for place in ("utah.usetax", "w2s[9]", "utah.use"):
+            with self.subTest(place), self.assertRaises(engine.InputError) as stop:
+                engine.compute(self.ret(documents={place: "b.pdf"}))
+            self.assertIn(place, str(stop.exception))
+
+    def test_a_document_has_to_be_a_name(self):
+        for bad in ("", 5, None, ["a.pdf"]):
+            with self.subTest(bad), self.assertRaises(engine.InputError):
+                engine.compute(self.ret(documents={"utah": bad}))
+        ret = self.ret()
+        ret["w2s"][0]["document"] = 5
+        with self.assertRaises(engine.InputError):
+            engine.compute(ret)
+
+    def test_the_numbers_stay_the_same(self):
+        ret = self.ret(documents={"utah": "a.pdf"})
+        ret["w2s"][0]["document"] = "none"
+        self.assertEqual(export.line_sheet(engine.compute(ret)), export.line_sheet(engine.compute(self.ret())))
+
+    def test_inputs(self):
+        ret = self.ret(documents={"utah": "a.pdf"})
+        ret["w2s"][0]["document"] = "w2.pdf"
+        engine.compute(ret)
+        places = tracing.inputs(ret)
+        self.assertEqual(places["w2s[1].box1"], 36000)
+        self.assertEqual(places["w2s[2].state[1].tax"], 400.4)
+        self.assertFalse([p for p in places if "document" in p or "._" in p])
+        self.assertEqual(tracing.pattern("w2s[12].state[1].tax"), "w2s[].state[].tax")
+
+    def test_private_numbers_in_a_file_name(self):
+        ret = self.ret()
+        ret["w2s"][0]["document"] = "w2 000-12-3456.pdf"
+        for bad in (ret, self.ret(documents={"utah": "scan 000-12-3456.pdf"})):
+            with self.assertRaises(engine.InputError) as stop:
+                prepare.stop_if_private(bad)
+            self.assertNotIn("3456", str(stop.exception))
+
+
+def row(line, value, form="F", copy=0, section="XX", label=""):
+    return Row(section, form, copy, line, label, value)
+
+
+class Formulas(unittest.TestCase):
+    def redo(self, how, *rows, **where):
+        return tracing.redo(tracing.table(rows), row("9", 0, **where), {"how": how})
+
+    def test_arithmetic(self):
+        self.assertEqual(self.redo("6 - 7 - 8", row("6", 100), row("7", 30), row("8", 20)), 50)
+        self.assertEqual(self.redo("6 - (7 - 8)", row("6", 100), row("7", 30), row("8", 20)), 90)
+        self.assertEqual(self.redo("max(0, 6 - 7)", row("6", 10), row("7", 30)), 0)
+        self.assertEqual(self.redo("min(6, 7, 8a) + 6", row("6", 10), row("7", 30), row("8a", 4)), 14)
+
+    def test_a_line_that_is_not_printed_is_zero(self):
+        self.assertEqual(self.redo("6 - 7", row("6", 10)), 10)
+
+    def test_other_forms(self):
+        self.assertEqual(self.redo("[G:31]", row("31", 500, "G", 1), row("31", -200, "G", 2)), 300)
+        self.assertEqual(self.redo("[Form 1040:11a]", row("11a", 7, "Form 1040", section="federal")), 7)
+
+    def test_a_federal_form_with_the_same_name(self):
+        both = row("1", 5, "Schedule A"), row("1", 9, "Schedule A", section="federal")
+        self.assertEqual(self.redo("[Schedule A:1]", *both), 5)
+        self.assertEqual(self.redo("[federal Schedule A:1]", *both), 9)
+
+    def test_each_copy_reads_its_own_lines(self):
+        both = row("6", 100, copy=1), row("6", 40, copy=2), row("7", 1, copy=1)
+        self.assertEqual(self.redo("6 - 7", *both, copy=2), 40)
+
+    def test_the_first_page_adds_up_the_pages_for_each_student(self):
+        rows = row("30", 100, "Form 8863, Ana", section="federal"), row("30", 50, "Form 8863, Leo", section="federal"), row("7", 3, "Form 8863", section="federal")
+        self.assertEqual(self.redo("30", *rows, form="Form 8863", section="federal"), 150)
+        self.assertEqual(self.redo("30 + 7", *rows, form="Form 8863, Leo", section="federal"), 53)
+
+    def test_payers_on_one_line_add_up(self):
+        self.assertEqual(self.redo("1", row("1", 5, label="A"), row("1", 6, label="B")), 11)
+
+    def test_names_with_spaces(self):
+        self.assertEqual(self.redo("[:6a (number of children)]", row("6a (number of children)", 2)), 2)
+
+    def test_a_sentence_is_not_redone(self):
+        self.assertIsNone(tracing.redo({}, row("9", 0), {"say": "From the tax table"}))
+
+    def test_nothing_else_is_a_formula(self):
+        for bad in ('__import__("os")', "6 * 7", "6 -", "", "6 7", "max(6)", "(6", "6)", "-6", "max 6", "6; 7"):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                tracing.parse(bad)
+
+
+class Following(unittest.TestCase):
+    LISTS = {"federal": {"Form 1040": {"1a": {"say": "All pay", "from": ["w2s[].box1"]}, "11a": {"how": "1a - 10"}, "10": {"say": "IRA", "from": ["adjustments.ira"]}}},
+             "XX": {"F": {"1": {"how": "[Form 1040:11a]"}, "2": {"say": "Table", "lines": ["1"], "from": ["filing_status"]}, "3": {"how": "4"}, "4": {"how": "3"}, "5": {"how": "77"}}}}
+
+    def test_from_a_state_back_to_the_w2(self):
+        self.assertEqual(tracing.back_to(self.LISTS, "XX", "F", "2"), {"w2s[].box1", "adjustments.ira", "filing_status"})
+
+    def test_a_circle(self):
+        with self.assertRaisesRegex(ValueError, "circle"):
+            tracing.back_to(self.LISTS, "XX", "F", "3")
+
+    def test_a_line_nobody_wrote_up(self):
+        with self.assertRaisesRegex(ValueError, "77"):
+            tracing.back_to(self.LISTS, "XX", "F", "5")
+
+    def test_every_return_is_listed_or_not_yet(self):
+        from states import STATES
+        for section in ("federal", *STATES):
+            with self.subTest(section):
+                self.assertNotEqual(section in tracing.NOT_YET, tracing.load_list(2025, section) is not None)
 
 
 if __name__ == "__main__":

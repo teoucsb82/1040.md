@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import business  # noqa: E402
 import credits  # noqa: E402
 import income  # noqa: E402
+import tracing  # noqa: E402
 from common import SKILL, InputError, Unsupported, by_status, day, dollars, flag, load, money  # noqa: E402,F401
 
 STATUSES = ("single", "mfj", "hoh", "qss")
@@ -831,6 +832,7 @@ def check_states(ret, fed, notes):
 def compute(ret):
     """Returns {federal, states, state_stops, notes}. A state problem never blocks the federal return."""
     from states import STATES
+    tracing.check_documents(ret)
     notes = []
     fd = federal(ret, notes)
     result = {"federal": fd, "states": {}, "state_stops": {}, "notes": notes}

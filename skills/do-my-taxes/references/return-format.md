@@ -75,6 +75,10 @@ Notes:
 - `tax_year`: 2025, or 2026 for a draft. The extra answers 2026 needs are in [year-2026.md](year-2026.md).
 - `states`: required. One entry for each state return they want, or `[]` for none. `residency` is `full_year`, `part_year` or `nonresident`. A split year is two `part_year` entries. Arizona, California, Colorado, Connecticut, Georgia, Illinois, Indiana, Maryland, Massachusetts, Michigan, Minnesota, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, Utah, Virginia and Wisconsin are prepared for the full year, and the rest are listed as not prepared. Each has its own section, such as `california`, described in [states/](states/README.md).
 - `w2s`: boxes 1 to 6 are required. Enter 0 for an empty box. Also enter boxes 8, 10 and 11 if they have amounts. Leave out empty `interest`, `dividends` and `car_loans` entries.
+- `document`: the file a number came from. Add it to any entry in a list, such as `"document": "w2-hospital.pdf"` in a W-2, and it covers everything in that entry.
+  - For answers that aren't in a list, use `documents` at the top level: `"documents": {"utah.use_tax": "receipts.pdf", "adjustments": "1098-e.pdf"}`. Name the place the way this file does, and count lists from 1, like `w2s[1]`. The closest name wins.
+  - Write `"none"` when they only said it, with no paper behind it. Leave it out only if you don't know.
+  - It never changes the tax. It shows up in the file that says where every number came from. Never put a private number in it.
 - `screening`: every key from [interview.md](interview.md), each answered.
 - Each dependent: `first`, `last`, `relationship`, `birth_date`, `qualifying_child`, `lived_with_you_over_half_year`, `in_us`, `full_time_student`, `disabled`.
 - `months_lived_with_you`: on each child who counts for the earned income credit. A whole number from 7 to 12. More than half the year but under 7 months is 7. A child born or who died in 2025 is 12 if they lived with the taxpayer more than half the time they were alive.
