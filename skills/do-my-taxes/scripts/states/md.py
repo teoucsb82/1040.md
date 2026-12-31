@@ -284,6 +284,7 @@ class Maryland(State):
             gains += max(D(0), money(s["proceeds"]) - money(cost))
         gross = F["1z"] + F["2b"] + F["3b"] + F["4b"] + F["5b"] + s1.get("1", 0) + s1.get("7", 0) + s1.get("9", 0) + sum(c["7"] for c in fd["sc"]) + gains + additions
         if fd["claimed"]:
+            subtracted -= F["6b"]               # Social Security never went into gross, so it can't come off again
             older = levels["one_65"]["single"]
             if old and levels["dependent"] <= gross - subtracted < older:
                 raise Unsupported(f"A dependent of 65 or older with income of ${levels['dependent']:,} to ${older:,} may not have to file. Maryland's booklet gives both amounts as the level (${levels['dependent']:,} on page 4 and ${older:,} on page 1). Ask the Comptroller at 800-638-2937.")

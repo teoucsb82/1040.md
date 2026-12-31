@@ -147,6 +147,17 @@ class Returns(unittest.TestCase):
         self.assertEqual([L[k] for k in ("20", "21", "22", "27", "28", "29", "33", "34")], [9450, 398, 236, 162, 302, 76, 226, 388])
         self.assertEqual(L.get("23", 0), 0)
 
+    def test_dependent_with_social_security(self):
+        """Tax-General 10-805(b): a dependent files when federal gross income, after Maryland's additions and subtractions, passes the level. Social Security starts inside it and comes off once: 16,500 is over 15,750."""
+        r = family("single", [(16500, 500)], born="1990-03-01")
+        r["taxpayer"]["can_be_claimed_as_dependent"] = True
+        plain = run(r)[0]
+        r["ssa_1099"] = [{"owner": "taxpayer", "box5": 22000, "includes_earlier_years": False}]
+        st = run(r)[0]
+        self.assertGreater(st["L"]["11"], 0)
+        self.assertEqual((st["L"]["21"], st["owed"], st["refund"]), (plain["L"]["21"], plain["owed"], plain["refund"]))
+        self.assertGreater(st["owed"], 0)
+
     def test_under_25_counts_here(self):
         """The same person at 22: nothing federal, but Maryland drops the minimum age."""
         st, _, x = run(family("single", [(16000, 500)], born="2003-03-01", place="1400"))
