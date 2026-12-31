@@ -3,6 +3,7 @@ import copy
 import json
 import sys
 import unittest
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,6 +29,11 @@ def single(box1=58000, **new_york):
                        employer_address="1 Example Plaza, Albany, NY 12207", state=[{"state": "NY", "wages": box1, "tax": 0}])
     r["new_york"] = dict(f["new_york"], college_savings=0, union_dues=0, use_tax=0, **{"city": "neither", "nyc_living_quarters": False, **new_york})
     return r
+
+
+def parent():
+    return {"first": "Pat", "last": "Sample", "relationship": "parent", "birth_date": "1950-01-01", "qualifying_child": False, "lived_with_you_over_half_year": True, "in_us": True,
+            "full_time_student": False, "disabled": False}
 
 
 def ny(r):
@@ -128,6 +134,79 @@ class NewYork(unittest.TestCase):
         r["itemized_deductions"] = {"mortgage_interest": 25000, "mortgage_within_limits": True, "real_estate_tax": 9000}
         L = ny(r)["L"]                                          # the deduction beats a $400 credit once they itemize
         self.assertEqual((L["34"], L["68"]), (44900, 0))
+
+    def test_city_tax_elimination_credit(self):
+        """Form IT-270, new for 2025: no city tax for lower-income families with a dependent."""
+        def home(pay, **new_york):
+            r = single(pay, **{"city": "new_york_city", **new_york})
+            r.update(filing_status="hoh", dependents=[parent()])
+            return r
+        L = ny(home(31000))["L"]
+        self.assertEqual((L["54"], L["70a"]), (609, 609))       # under the $31,503 threshold
+        x = ny(home(33003))                                     # 1,500 over, so 70% of the city tax
+        self.assertEqual((x["elimination"]["3"], x["elimination"]["5"]), (1500, "0.7000"))
+        self.assertEqual(x["L"]["70a"], module.dollars(x["L"]["54"] * module.D("0.7")))
+        self.assertEqual(x["L"]["76"], x["L"]["69"] + x["L"]["69a"] + x["L"]["70a"])
+        self.assertEqual(ny(home(36503))["L"]["70a"], 0)        # exactly 5,000 over leaves 0%
+        self.assertIsNone(ny(home(36504))["elimination"])
+        self.assertIsNone(ny(home(31000, city="neither"))["elimination"])
+        alone = single(31000, city="new_york_city")
+        self.assertIsNone(ny(alone)["elimination"])             # no dependents
+        rich = home(20000)
+        rich["interest"] = [{"payer": "Example Bank", "amount": 10000}]
+        self.assertGreater(ny(rich)["L"]["70a"], 0)
+        rich["interest"] = [{"payer": "Example Bank", "amount": 10001}]
+        self.assertIsNone(ny(rich)["elimination"])
+
+    def test_elimination_credit_comes_after_the_city_earned_income_credit(self):
+        r = family(college_savings=0, union_dues=0, use_tax=0)
+        for w, pay in zip(r["w2s"], (30000, 16000)):
+            w.update(box1=pay, box2=0, box3=pay, box4=round(pay * .062, 2), box5=pay, box6=round(pay * .0145, 2), box7=0, box12={}, state=[{"state": "NY", "wages": pay, "tax": 0}])
+        r.update(interest=[], dividends=[], sales=[], extra_deductions={}, itemized_deductions={}, eitc={"qualifying_child_of_another": False, "other_children": []})
+        for d in r["dependents"]:
+            d["months_lived_with_you"] = 12
+        L = ny(r)["L"]
+        self.assertEqual((L["54"], L["70"], L["70a"]), (905, 388, 517))
+
+    def test_child_who_lived_elsewhere(self):
+        """Form IT-213 wants the child there more than half the year, even when the federal credit doesn't."""
+        r = family()
+        self.assertGreater(ny(r)["L"]["63"], 0)
+        for d in r["dependents"]:
+            d["lived_with_you_over_half_year"] = False
+        r["eitc"] = {"qualifying_child_of_another": False, "other_children": []}
+        self.assertEqual(ny(r)["L"]["63"], 0)
+
+    def test_child_credit_with_a_loss(self):
+        kid = [{"qualifying_child": True, "lived_with_you_over_half_year": True, "_born": date(2020, 1, 1)}]
+        self.assertEqual(module.child_credit({"11a": -2500}, "single", kid, DATA)["6"], 0)
+
+    def test_tuition_when_someone_could_claim_them(self):
+        """Form IT-272 line 1 asks if they were claimed, not if they could be."""
+        r = single(30000, college_tuition=[{"who": "taxpayer", "college": "Example College", "tuition": 9000}])
+        r["taxpayer"].update(birth_date="2003-05-05", can_be_claimed_as_dependent=True)
+        with self.assertRaises(engine.InputError):
+            engine.compute(copy.deepcopy(r))
+        r["new_york"]["listed_as_dependent"] = False
+        self.assertEqual(ny(r)["L"]["68"], 360)
+        r["new_york"]["listed_as_dependent"] = True
+        self.assertEqual(ny(r)["L"]["68"], 0)
+
+    def test_pension_cents(self):
+        r = single(30000, railroad_pension=0, pensions={"taxpayer": {"government": 0, "other": 17000.80}})
+        r["taxpayer"]["birth_date"] = "1955-05-05"
+        r["retirement_income"] = [{"payer": f"Fund {x}", "owner": "taxpayer", "kind": "pension", "code": "7", "box1": x, "box2a": x} for x in (9000.40, 8000.40)]
+        L = ny(r)["L"]
+        self.assertEqual(L["29"], L["10"])
+        r["new_york"]["pensions"]["taxpayer"]["other"] = 17100
+        with self.assertRaises(engine.InputError):
+            engine.compute(r)
+
+    def test_city_tax_held_from_a_pension(self):
+        r = single(30000, railroad_pension=0, pensions={"taxpayer": {"government": 0, "other": 9000}})
+        r["taxpayer"]["birth_date"] = "1955-05-05"
+        r["retirement_income"] = [{"payer": "Fund", "owner": "taxpayer", "kind": "pension", "code": "7", "box1": 9000, "box2a": 9000, "nyc_withheld": 100}]
+        self.assertIn("box 17", engine.compute(r)["state_stops"]["NY"])
 
     def test_yonkers(self):
         r = single(80000, city="yonkers")

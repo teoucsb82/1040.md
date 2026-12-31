@@ -1,4 +1,4 @@
-"""New York, full-year residents: Form IT-201 with New York City and Yonkers tax, and Forms IT-2, IT-1099-R, IT-196, IT-213, IT-215, IT-216 and IT-272."""
+"""New York, full-year residents: Form IT-201 with New York City and Yonkers tax, and Forms IT-2, IT-1099-R, IT-196, IT-213, IT-215, IT-216, IT-270 and IT-272."""
 import re
 from decimal import Decimal as D
 
@@ -22,7 +22,7 @@ LABELS = {"1": "Wages", "2": "Taxable interest", "3": "Ordinary dividends", "4":
           "44": "State tax after credits", "46": "Total state tax", "47": "City taxable income", "47a": "New York City tax", "48": "City household credit",
           "49": "City tax after its household credit", "52": "City tax", "54": "City tax after credits", "55": "Yonkers tax", "58": "City and Yonkers tax", "59": "Sales or use tax",
           "61": "Total tax", "62": "Total tax", "63": "Empire State child credit", "64": "Child care credit", "65": "State earned income credit", "68": "College tuition credit",
-          "69": "City school tax credit", "69a": "City school tax credit, rate reduction", "70": "City earned income credit", "72": "State tax withheld", "73": "City tax withheld",
+          "69": "City school tax credit", "69a": "City school tax credit, rate reduction", "70": "City earned income credit", "70a": "City income tax elimination credit", "72": "State tax withheld", "73": "City tax withheld",
           "74": "Yonkers tax withheld", "75": "Estimated payments", "76": "Total payments", "77": "Overpaid", "78": "Refund", "78b": "Refund", "80": "Amount you owe"}
 
 
@@ -75,9 +75,9 @@ def household_credit(agi, status, count, table):
 def child_credit(F, status, deps, data):
     """Form IT-213"""
     c, year = data["child_credit"], data["year"]
-    kids = [d for d in deps if d["qualifying_child"] and year - d["_born"].year < 17]
+    kids = [d for d in deps if d["qualifying_child"] and d["lived_with_you_over_half_year"] and year - d["_born"].year < 17]
     young = sum(year - d["_born"].year < 4 for d in kids)
-    I = {"1": young, "2": young * c["under_4"], "3": len(kids) - young, "4": (len(kids) - young) * c["under_17"], "6": F["11a"] // 1000 * 1000, "kids": kids}
+    I = {"1": young, "2": young * c["under_4"], "3": len(kids) - young, "4": (len(kids) - young) * c["under_17"], "6": max(0, F["11a"]) // 1000 * 1000, "kids": kids}
     I["5"] = I["2"] + I["4"]
     I["7"] = max(0, I["6"] - by_status(c["starts"], status))
     I["8"] = dollars(I["7"] * D(c["percent"]) / 100)
@@ -118,6 +118,23 @@ def care_credit(fd, agi, city, data):
     return I if I["25"] else None
 
 
+def elimination_credit(F, investment, status, count, city_tax, care, eic, c):
+    """Form IT-270. It pays back what's left of New York City's income tax when income is low and there's a dependent."""
+    if not count or city_tax <= 0 or investment > c["investment_limit"]:
+        return None
+    table = c["joint" if status in ("mfj", "qss") else "other"]
+    I = {"1": F["11a"], "2": table[min(count, len(table)) - 1]}
+    I["3"] = max(0, I["1"] - I["2"])
+    if I["3"] > c["phase_out"]:
+        return None
+    I["4"] = c["phase_out"] - I["3"]
+    share = ratio(I["4"], c["phase_out"])
+    I["5"], I["6"], I["7"], I["8"], I["9"] = f"{share:.4f}", city_tax, care, eic, care + eic
+    I["10"] = I["6"] - I["9"]
+    I["11"] = dollars(max(0, I["10"]) * share)
+    return I if I["11"] else None
+
+
 def tuition(q, ret, fd, data):
     """Form IT-272, up to line 3."""
     rows, most = q.get("college_tuition"), data["tuition"]["most"]
@@ -126,7 +143,7 @@ def tuition(q, ret, fd, data):
                          "[{\"who\": \"dependent 1\", \"college\": \"Example College\", \"tuition\": 9000}]. Take off scholarships first.")
     if len(rows) > 3:
         raise Unsupported("More than three college students needs an extra page with Form IT-272.")
-    if not rows or fd["claimed"]:
+    if not rows or fd["claimed"] and flag(q, "listed_as_dependent", KEY):
         return None
     out = []
     for i, x in enumerate(rows, 1):
@@ -243,6 +260,7 @@ for _i in range(1, 4):
     IT216.update({f"q{_i}_{k}": f"3 {n} {_i}16" for k, n in (("first", "first name"), ("mi", "MI"), ("last", "last name"), ("suffix", "Suf"), ("cost", "qualified expenses"))})
     IT216.update({f"q{_i}_disabled": f"disability {_i}16/Yes", f"q{_i}_ssn": ("3 social security number16", "3 social security 216", "3 social security number316")[_i - 1],
                   f"q{_i}_dob": ("3 Year of Birth16", "3 Year of Birth 216", "3 Year of Birth316")[_i - 1]})
+IT270 = {"name": "NameReturn", "ssn": "SSN", "a_yes": "LineA/Yes", **{f"{_x.lower()}_no": f"Line{_x}/No" for _x in "BCDE"}, **{str(_n): f"Line{_n}" for _n in range(1, 12)}}
 IT272 = {"name": "name as shown on return", "ssn": "your ssn", "sp_name": "spouses as shown on return", "sp_ssn": "spouses ssn", "1_no": "Line 1/No", "2_yes": "Line 2/Yes", "3": "line 3 dollars27",
          "5": "line 5 dollars", "6": "line 6 dollars", "7": "line 7 dollars27", "8": "line 8/Yes"}
 for _i in range(1, 4):
@@ -270,7 +288,7 @@ def number_of(who, private):
 class NewYork(State):
     WRITE = staticmethod(str)       # no commas, and a minus sign for a loss
     CODE, NAME, KEY, AGENCY = "NY", "New York", KEY, "New York State Department of Taxation and Finance"
-    MAPS = {"it-201": IT201, "it-2": IT2, "it-1099-r": IT1099R, "it-196": IT196, "it-213": IT213, "it-215": IT215, "it-216": IT216, "it-272": IT272, "it-201-v": VOUCHER}
+    MAPS = {"it-201": IT201, "it-2": IT2, "it-1099-r": IT1099R, "it-196": IT196, "it-213": IT213, "it-215": IT215, "it-216": IT216, "it-270": IT270, "it-272": IT272, "it-201-v": VOUCHER}
     OPTIONAL = ("union_dues", "home_equity_interest", "pensions")
 
     def compute(self, ret, fd, q, data, notes):
@@ -328,6 +346,8 @@ class NewYork(State):
             forms.append((w, dollars(wages), dollars(tax), local))
         payers = self.payers(ret, people)
         held += sum(dollars(x[4]) for x in payers)
+        if any(money(x.get(k)) for x in ret.get("retirement_income") or [] for k in ("nyc_withheld", "yonkers_withheld")):
+            raise Unsupported("New York City or Yonkers tax held from a pension (Form 1099-R, box 17) goes on Form IT-1099-R, and this skill doesn't do that yet.")
 
         # Income
         L = {"1": F["1z"], "2": F["2b"], "3": F["3b"], "4": s1.get("1", 0), "6": s1.get("3", 0), "7": F["7a"], "9": F["4b"], "10": F["5b"], "14": s1.get("7", 0), "15": F["6b"], "18": F["10"], "19": F["11a"]}
@@ -358,7 +378,11 @@ class NewYork(State):
                 if other and (data["year"] - people[who]["_born"].year, -people[who]["_born"].month) < (59, -6) :
                     raise InputError(f"{KEY}.pensions.{who}.other must be 0, because they weren't 59 and a half yet.")
                 L["29"] += min(other, data["pension_exclusion"])
-            if L["26"] + L["29"] > L["9"] + L["10"]:
+            over = L["26"] + L["29"] - L["9"] - L["10"]
+            if 0 < over <= len(ret["retirement_income"]):           # each part was rounded on its own
+                less = min(over, L["29"])
+                L["29"], L["26"] = L["29"] - less, L["26"] - (over - less)
+            elif over > 0:
                 raise InputError(f"{KEY}.pensions adds up to more than the taxable retirement money on the federal return.")
         L["30"] = min(self.amount(q, "college_savings", "It's what they put in New York's 529 plan."), by_status(data["college_savings_limit"], status))
         L["32"] = sum(L[k] for k in ("25", "26", "27", "28", "29", "30"))
@@ -397,7 +421,8 @@ class NewYork(State):
                 E["15"] = min(E["13"], E["14"])
                 E["16"] = max(0, E["12"] - E["15"])
             X["63"], X["64"], X["65"], X["68"] = kids["9"] if kids else 0, care["25"] if care else 0, E["16"] if E else 0, tuition_credit
-            X["69"] = X["69a"] = X["70"] = 0
+            X["69"] = X["69a"] = X["70"] = X["70a"] = 0
+            Z = None
             if nyc:
                 X["47"] = X["38"]
                 X["47a"] = table_tax(X["47"], dict(n, rates=n["rates"][status]))
@@ -410,6 +435,8 @@ class NewYork(State):
                     top, base = r[status]
                     X["69a"] = dollars(X["47"] * D(r["percent"][0]) / 100) if X["47"] <= top else base + dollars((X["47"] - top) * D(r["percent"][1]) / 100)
                 X["70"] = eic["27"] if eic else 0
+                Z = elimination_credit(F, fd["investment"] + F["2a"], status, len(deps), X["54"], care["24"] if care else 0, X["70"], data["nyc_elimination_credit"])
+                X["70a"] = Z["11"] if Z else 0
             if yonkers:
                 less = X["63"] + (care["14"] if care else 0) + X["65"] + X["68"]
                 X["55"] = dollars(max(0, X["46"] - less) * D(data["yonkers_percent"]) / 100)
@@ -417,10 +444,10 @@ class NewYork(State):
             X["59"] = use_tax
             X["61"] = X["62"] = X["46"] + X["58"] + X["59"]
             X["72"], X["73"], X["74"], X["75"] = held, city_held, yonkers_held, paid
-            X["76"] = sum(X[k] for k in ("63", "64", "65", "68", "69", "69a", "70", "72", "73", "74", "75"))
+            X["76"] = sum(X[k] for k in ("63", "64", "65", "68", "69", "69a", "70", "70a", "72", "73", "74", "75"))
             X["77"] = X["78"] = X["78b"] = max(0, X["76"] - X["62"])
             X["80"] = max(0, X["62"] - X["76"])
-            return X, E
+            return X, E, Z
 
         # Standard or itemized, and a tuition credit or deduction, whichever leaves them the most
         credit, t = 0, data["tuition"]
@@ -433,7 +460,7 @@ class NewYork(State):
         if T:
             extra = tuition_deduction(T, items, agi, status, data["itemized"])
             choices.append(("itemized", extra, *finish(items["47"] + extra, 0)))
-        choice, extra, L, E = max(choices, key=lambda c: (c[2]["76"] - c[2]["62"], c[2]["34"]))
+        choice, extra, L, E, Z = max(choices, key=lambda c: (c[2]["76"] - c[2]["62"], c[2]["34"]))
         if choice == "itemized":
             items["48"], items["49"] = extra, items["47"] + extra
         if extra:
@@ -448,7 +475,7 @@ class NewYork(State):
         cover = [("New York adjusted gross income (line 33)", L["33"]), (f"{choice.capitalize()} deduction (line 34)", L["34"]), ("Taxable income (line 37)", L["37"])]
         cover += [(name, L[k]) for name, k in (("State tax (line 46)", "46"), ("New York City tax (line 54)", "54"), ("Yonkers tax (line 55)", "55"), ("Sales or use tax (line 59)", "59"),
                   ("Total tax (line 62)", "62"), ("Child credit (line 63)", "63"), ("Child care credit (line 64)", "64"), ("Earned income credit (line 65)", "65"), ("Tuition credit (line 68)", "68"),
-                  ("City earned income credit (line 70)", "70")) if L.get(k) or k in ("46", "62")]
+                  ("City earned income credit (line 70)", "70"), ("City income tax elimination credit (line 70a)", "70a")) if L.get(k) or k in ("46", "62")]
         if L["69"] + L["69a"]:
             cover.append(("City school tax credit (lines 69 and 69a)", L["69"] + L["69a"]))
         cover.append(("Tax withheld and paid (lines 72 to 75)", held + city_held + yonkers_held + paid))
@@ -457,7 +484,7 @@ class NewYork(State):
             names = {"4": "Medical", "9": "Taxes", "15": "Mortgage interest", "19": "Charity", "40": "Total before adjustments", "41": "Income or sales tax taken out", "44": "Union dues put back",
                      "46": "Cut for high income", "48": "College tuition", "49": "Itemized deduction"}
             sheets["Form IT-196"] = {k: (name, items[k]) for k, name in names.items() if items.get(k)}
-        return {"refund": L["78"], "owed": L["80"], "cover": cover, "sheets": sheets, "L": L, "items": items if choice == "itemized" else None, "kids": kids, "care": care, "eic": E,
+        return {"refund": L["78"], "owed": L["80"], "cover": cover, "sheets": sheets, "L": L, "items": items if choice == "itemized" else None, "kids": kids, "care": care, "eic": E, "elimination": Z,
                 "tuition": T, "w2": forms, "payers": payers, "home": home, "days": days, "second_home": second_home, "county": county, "school": school}
 
     # ------------------------------------------------ paper
@@ -536,6 +563,8 @@ class NewYork(State):
                 whole = credits.person(p["who"], people, fd["deps"], "care")
                 v.update(person_row(f"q{i}", whole, number_of(p["who"], private)), **{f"q{i}_cost": p["expenses"], f"q{i}_disabled": p["cannot_care_for_self"]})
             add("Form IT-216", "it-216", v)
+        if st["elimination"]:
+            add("Form IT-270", "it-270", {**lines(st["elimination"], ("3", "4", "7", "8", "9")), **head, "a_yes": True, "b_no": True, "c_no": True, "d_no": True, "e_no": True})
         if st["tuition"]:
             T = st["tuition"]
             v = {**lines({k: x for k, x in T.items() if k != "students"}), **head, "name": full_name(people["taxpayer"]), "1_no": True, "2_yes": True}
