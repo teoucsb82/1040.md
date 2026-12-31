@@ -326,6 +326,15 @@ class Colorado(unittest.TestCase):
         r["taxpayer"]["can_be_claimed_as_dependent"] = True
         self.assertEqual(lines(r, "9", form="CR"), [0])
 
+    def test_young_couple_when_one_can_be_claimed(self):
+        """The federal steps only ask a single person if they can be claimed as a dependent, not a couple filing together (Form 1040 instructions, line 27a, Step 4). 9,000 of wages is the 649 maximum again."""
+        r = pair(9000, under_25={"taxpayer": "not_student", "spouse": "not_student"})
+        for who in ("taxpayer", "spouse"):
+            r[who]["birth_date"] = "2003-05-01"
+        self.assertEqual(lines(r, "9", form="CR"), [325])
+        r["spouse"]["can_be_claimed_as_dependent"] = True
+        self.assertEqual(lines(r, "9", form="CR"), [325])
+
     def test_young_worker_with_exempt_interest(self):
         """The federal investment income limit, 11,950, includes tax-exempt interest (Publication 596, Rule 6)."""
         r = single(9000, born="2003-05-01", under_25={"taxpayer": "not_student"})

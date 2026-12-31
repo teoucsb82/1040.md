@@ -358,8 +358,8 @@ class Colorado(State):
         F, people, e, r, year = fd["f1040"], fd["people"], fd["data"]["eitc"], data["young_worker"], data["year"]
         ages = {who: age_at_end(p["_born"], year) for who, p in people.items()}
         limit = by_status(e["limits"], fd["status"])[0]
-        if (F["27a"] or not all(p["_born"] > date.fromisoformat(r["born_after"]) for p in people.values()) or max(ages.values()) < r["least_age"] or fd["claimed"] or fd["investment"] + F["2a"] >= e["investment_income_limit"] or fd["earned"] < 1
-                or max(F["11a"], fd["earned"]) >= limit or not ret["main_home_in_us_over_half_year"] or fd["status"] != "mfj" and ret["eitc"]["qualifying_child_of_another"] or engine.eic_children(ret, fd["deps"], people, year) or ret.get("married_but_lived_apart")):
+        if (F["27a"] or not all(p["_born"] > date.fromisoformat(r["born_after"]) for p in people.values()) or max(ages.values()) < r["least_age"] or fd["investment"] + F["2a"] >= e["investment_income_limit"] or fd["earned"] < 1
+                or max(F["11a"], fd["earned"]) >= limit or not ret["main_home_in_us_over_half_year"] or fd["status"] != "mfj" and (fd["claimed"] or ret["eitc"]["qualifying_child_of_another"]) or engine.eic_children(ret, fd["deps"], people, year) or ret.get("married_but_lived_apart")):
             return {}
         why = ("Colorado has an earned income credit for workers under 25 with no children. For each person use not_student, student (at least half time in 5 months of the year), homeless, foster_youth (in foster care at 14 or later) or none, like {\"taxpayer\": \"not_student\"}.")
         answers = self.people_in(q, "under_25", people, why)
