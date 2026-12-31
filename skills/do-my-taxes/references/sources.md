@@ -18,7 +18,7 @@ Leave out `--prior` if last year wasn't imported. The script lists what each fil
 2. If something isn't covered, say so now, before reading the rest.
 3. Read each form with `scripts/redact.py`, one at a time. Never open the file directly.
 4. Pictures and scans of tax forms can't be masked. The taxpayer covers the private numbers, or types the amounts in.
-5. Read the amounts back and get a yes before they go in `return.json`.
+5. Read the amounts back and get a yes before they go in `return.json`. Put the file's name in `document`, so they can see later where each number came from.
 6. Ask what's missing. A form that hasn't arrived isn't a zero.
 
 Receipts are different, and photos of them are fine: see [receipts.md](receipts.md).

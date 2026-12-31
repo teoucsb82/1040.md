@@ -222,3 +222,179 @@ def back_to(lists, section, form, line, seen=()):
     for other, name in used(item):
         out |= back_to(lists, *(where(known, section, other) if other else (section, form)), name, (*seen, spot))
     return out
+
+
+# ------------------------------------------------ in words
+
+KINDS = {"w2s": ("W-2", "employer"), "interest": ("1099-INT", "payer"), "dividends": ("1099-DIV", "payer"), "sales": ("Sale", "description"), "retirement_income": ("1099-R", "payer"),
+         "ssa_1099": ("SSA-1099", "owner"), "unemployment": ("1099-G", "payer"), "tax_exempt_interest": ("Tax-exempt interest", "payer"), "businesses": ("Business", "what"),
+         "hsa": ("Health savings account", "owner"), "education": ("Student", "student"), "digital_income": ("Crypto income", "what"), "dependents": ("Dependent", "first")}
+NOT_DOLLARS = re.compile(r"(?:miles(?:\[\])?|\bmonths|_months|months_lived_with_you|square_feet|grade|days|_years|unborn_dependents|tax_year)$")
+MOST = 8                # inputs shown under a line that's made of other lines
+
+
+def is_number(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def words(text):
+    text = re.sub(r"\[(\d+)\]", r" #\1", text)
+    return re.sub(r"\bbox(\d+)", r"box \1", text).replace("_", " ").replace(".", ", ")
+
+
+def describe(ret, place):
+    """w2s[1].box1 is "W-2 #1 Example Hospital, box 1". The number is there when there are several."""
+    m = re.match(r"(\w+)\[(\d+)\]\.?(.*)", place)
+    if not m or m[1] not in KINDS:
+        return words(place)
+    (kind, name), entries, rest = KINDS[m[1]], ret[m[1]], m[3]
+    x = entries[int(m[2]) - 1]
+    state = re.match(r"state\[(\d+)\]\.(.*)", rest)
+    if state and m[1] == "w2s":
+        rest = f"{x['state'][int(state[1]) - 1].get('state')} {state[2]}"
+    return f"{kind}{f' #{m[2]}' if len(entries) > 1 else ''} {x.get(name) or ''}".rstrip() + (f", {words(rest)}" if rest else "")
+
+
+def shown(place, x):
+    if isinstance(x, bool):
+        return "yes" if x else "no"
+    if not is_number(x):
+        return str(x)
+    if NOT_DOLLARS.search(pattern(place)):
+        return f"{x:,}"
+    return f"${x:,.2f}".replace(".00", "")
+
+
+def paper(ret, place):
+    name = document(ret, place)
+    return "NOT RECORDED" if name is None else "NO DOCUMENT" if name.strip().lower() == "none" else name
+
+
+def answers(places, patterns):
+    """The answers in the file that these patterns mean, without the empty ones."""
+    return [p for p, x in places.items() if x not in (None, "", 0) or x is False if any(inside(pattern(p), pat) for pat in patterns)]
+
+
+def in_words(tree):
+    kind, *parts = tree
+    if kind == "zero":
+        return "0"
+    if kind == "line":
+        return f"{parts[0]} line {parts[1]}".strip()
+    say = [in_words(p) if p[0] in ("line", "zero") else f"({in_words(p)})" for p in parts]
+    if kind in ("max", "min"):
+        most = {"max": ("larger", "largest"), "min": ("smaller", "smallest")}[kind][len(say) > 2]
+        return f"the {most} of {', '.join(say[:-1])} and {say[-1]}"
+    if parts[0][0] in ("+", "-"):
+        say[0] = in_words(parts[0])
+    return f"{say[0]} {kind} {say[1]}"
+
+
+def money(n):
+    return f"{'-' if n < 0 else ''}${abs(n):,}"
+
+
+def build(ret, result):
+    """The PDF, as bytes. A line that can't be explained says so, and never stops the return."""
+    import io
+    from xml.sax.saxutils import escape
+
+    from pypdf import PdfWriter
+    from reportlab.platypus import CondPageBreak, KeepTogether, ListFlowable, ListItem, Spacer, Table, TableStyle
+
+    import export
+    from pdfkit import FINE, H1, H2, LINE, ROW, SMALL, make_pdf, para
+    from states import STATES
+
+    year, rows, places = ret["tax_year"], export.rows(result), inputs(ret)
+    lists = {s: load_list(year, s) for s in ("federal", *result["states"])}
+    sources = {"federal": result["federal"]["data"]["sources"], **{code: st["data"]["sources"] for code, st in result["states"].items()}}
+    tab, behind = table(rows), set()
+
+    def with_paper(place):
+        x = places[place]
+        text = f"{describe(ret, place)}: {shown(place, x)}"
+        if is_number(x) or document(ret, place) is not None:
+            text += f" ({paper(ret, place)})"
+        return text
+
+    def explain(row):
+        """[(heading, HTML)] for one line."""
+        item = entry(lists[row.section], row)
+        if not item:
+            return [("", "Not written up yet. Please report it, with the form and line.")]
+        out, form = [], form_and_copy(row)[0]
+        if "how" in item:
+            how, value = in_words(parse(item["how"])), redo(tab, row, item)
+            if value != row.value:
+                how += f". These lines give {money(value)}, not {money(row.value)}. Check this one, and please report it."
+        else:
+            how = item["say"]
+        out.append(("How", escape(how)))
+        direct = answers(places, item.get("from", ()))
+        try:
+            found = back_to(lists, row.section, form, key(row))
+        except ValueError:
+            found = set(item.get("from", ()))
+        rest = [p for p in answers(places, found) if p not in direct]
+        behind.update(direct, rest)
+        room = max(0, MOST - len(direct))
+        listed = [escape(with_paper(p)) for p in direct + rest[:room]]
+        if rest[room:]:
+            listed.append(f"and {len(rest) - room} more, shown on the lines it uses")
+        out.append(("From", "<br/>".join(listed) or "Nothing entered"))
+        rule = item["rule"]
+        url = sources[row.section].get(rule["source"], "")
+        at = f"PDF page {rule['page']}" if rule.get("page") else f"section {rule['section']}" if rule.get("section") else ""
+        link = url + (f"#page={rule['page']}" if rule.get("page") else "")
+        out.append(("Rule", f'<link href="{escape(link)}" color="#1f5fa8">{escape(words(rule["source"]))}{", " * bool(at)}{escape(str(at))}</link>: "{escape(rule["quote"])}"'))
+        return out
+
+    def block(row):
+        item = entry(lists[row.section], row) or {}
+        label = row.label or item.get("label", "")
+        cells = [[para(f"<b>Line {escape(str(row.line))}{': ' * bool(label)}{escape(label)}</b>", ROW), para(f'<para align="right"><b>{money(row.value)}</b></para>', ROW)]]
+        cells += [[para(f"{f'<b>{head}:</b> ' if head else ''}{text}", FINE), ""] for head, text in explain(row)]
+        t = Table(cells, colWidths=[404, 100])
+        t.setStyle(TableStyle([("SPAN", (0, i), (1, i)) for i in range(1, len(cells))] + [("LINEABOVE", (0, 0), (-1, 0), 0.5, LINE), ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 1.5),
+                              ("BOTTOMPADDING", (0, 0), (-1, -1), 1), ("LEFTPADDING", (0, 0), (-1, -1), 2), ("RIGHTPADDING", (0, 0), (-1, -1), 2)]))
+        return t
+
+    body = []
+    for section in ("federal", *result["states"]):
+        mine = [r for r in rows if r.section == section]
+        name = "Federal" if section == "federal" else STATES[section].NAME
+        body += [CondPageBreak(120), para(escape(name), H1)]
+        if lists[section] is None:
+            body.append(para("Not traced yet.", FINE))
+            continue
+        last = None
+        for r in mine:
+            title = f"{r.form} #{r.copy}" if r.copy else r.form
+            if title != last:
+                body += [CondPageBreak(110), para(escape(title), H2)]
+                last = title
+            body += [block(r), Spacer(1, 5)]
+    for code, why in result["state_stops"].items():
+        body.append(KeepTogether([para(escape(code), H1), para(f"No return was made. {escape(why)}", FINE)]))
+
+    need = [p for p in places if p in behind and is_number(places[p]) and not NOT_DOLLARS.search(pattern(p))]
+    top = [para("Where every number came from", H1), para(f"Tax year {year}. Keep this with your records. Don't mail it.", SMALL), Spacer(1, 6),
+           para("Each line shows how it was worked out, the answers behind it with the document each one came from, and the official rule. Amounts here still need checking against your documents.", FINE),
+           para("Numbers without a document", H2)]
+    if need and not any(document(ret, p) for p in need):
+        top.append(para("Nobody wrote down where any of these numbers came from. The return still works. To fix it, tell your assistant which file each one is in.", FINE))
+    elif not any(paper(ret, p) in ("NO DOCUMENT", "NOT RECORDED") for p in need):
+        top.append(para("Every number behind these lines has a document.", FINE))
+    else:
+        for mark, what in (("NO DOCUMENT", "NO DOCUMENT: you said it, and there's no paper behind it. Find one if you can."), ("NOT RECORDED", "NOT RECORDED: nobody wrote down which file it's in.")):
+            some = [p for p in need if paper(ret, p) == mark]
+            if some:
+                top += [para(what, FINE), ListFlowable([ListItem(para(escape(f"{describe(ret, p)}: {shown(p, places[p])}"), FINE)) for p in some], bulletType="bullet", leftIndent=14), Spacer(1, 4)]
+    out = PdfWriter()
+    for page in make_pdf(top + [Spacer(1, 10)] + body, "Keep this with your records. Don't mail it."):
+        out.add_page(page)
+    out.add_metadata({"/Title": f"{year}: where every number came from"})
+    buf = io.BytesIO()
+    out.write(buf)
+    return buf.getvalue()

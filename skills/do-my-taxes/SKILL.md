@@ -67,6 +67,8 @@ If the taxpayer has a pile of documents, or an app with their finances, read [re
 
 Follow the rest of the interview guide. Write the answers to `return.json` in the working folder, using [references/return-format.md](references/return-format.md). Read each W-2 back box by box and get a yes.
 
+Record where every number came from as you go: the file's name in `document`, or `"none"` when they only said it. The format guide shows how.
+
 Never open a W-2, 1099 or old return directly. Read it through this, which masks private numbers:
 
 ```bash
@@ -107,11 +109,12 @@ Then:
 python3 scripts/prepare.py WORKING_FOLDER/return.json --out WORKING_FOLDER
 ```
 
-For 2026 it writes only `2026-DRAFT-do-not-file.pdf`. Never help anyone file or mail that. For 2025 it writes four files:
+For 2026 it writes only `2026-DRAFT-do-not-file.pdf`. Never help anyone file or mail that. For 2025 it writes five files:
 
 | File | Use |
 |---|---|
 | `2025-tax-packet.pdf` | Cover sheet, mailing steps and completed forms |
+| `2025-where-numbers-came-from.pdf` | How each line was worked out, the document behind each number, and the rule. For their records, never for the envelope |
 | `2025-line-by-line.csv` | Every line's value, for typing into any e-file software |
 | `2025-turbotax.txf` | Import file for TurboTax Desktop. It isn't for TurboTax Online |
 | `2025-opentaxsolver-1040.txt` | Input file for OpenTaxSolver, a free program (federal only) |

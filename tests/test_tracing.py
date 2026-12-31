@@ -2,15 +2,22 @@
 import csv
 import io
 import json
+import re
 import sys
+import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "skills/do-my-taxes/scripts"))
+from pypdf import PdfReader  # noqa: E402
+
 import engine  # noqa: E402
 import export  # noqa: E402
 import prepare  # noqa: E402
+import sort_documents  # noqa: E402
 import tracing  # noqa: E402
 from export import Row  # noqa: E402
 
@@ -167,6 +174,115 @@ class Following(unittest.TestCase):
         for section in ("federal", *STATES):
             with self.subTest(section):
                 self.assertNotEqual(section in tracing.NOT_YET, tracing.load_list(2025, section) is not None)
+
+
+RULE = {"source": "instructions", "page": 7, "quote": "made up words here"}
+FEDERAL = {"Form 1040": {"1a": {"say": "Box 1 of every W-2, added up", "from": ["w2s[].box1"], "rule": RULE},
+                         "2b": {"say": "All the interest", "from": ["interest[].amount"], "rule": RULE},
+                         "9": {"how": "1a + 2b", "rule": RULE},
+                         "11a": {"how": "max(0, 9 - 10)", "rule": RULE},
+                         "12e": {"say": "By filing status", "from": ["filing_status", "taxpayer.blind", "taxpayer.birth_date"], "rule": dict(RULE, section="3", page=None)}}}
+UTAH = {"Form TC-40": {"4": {"how": "[Form 1040:11a]", "rule": RULE}}}
+
+
+class Pdf(unittest.TestCase):
+    def text(self, ret, **lists):
+        lists = {"federal": FEDERAL, "UT": UTAH, **lists}
+        with mock.patch.object(tracing, "load_list", lambda year, section: lists.get(section)):
+            pdf = tracing.build(ret, engine.compute(ret))
+        self.links = {a.get_object().get("/A", {}).get("/URI") for p in PdfReader(io.BytesIO(pdf)).pages for a in p.get("/Annots") or []}
+        return re.sub(r"\s+", " ", " ".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages))
+
+    def ret(self):
+        ret = example("states/ut")
+        ret["w2s"][0]["document"] = "w2-hospital.pdf"
+        ret["w2s"][1]["document"] = "none"
+        return ret
+
+    def test_a_line_from_top_to_bottom(self):
+        text = self.text(self.ret())
+        self.assertIn("Don't mail it", text)
+        self.assertIn("Box 1 of every W-2, added up", text)
+        self.assertIn("W-2 #1 Example Hospital, box 1: $36,000 (w2-hospital.pdf)", text)
+        self.assertIn("W-2 #2 Sample Diner, box 1: $24,000 (NO DOCUMENT)", text)
+        self.assertIn("1099-INT #1 Example Credit Union, amount: $62.33 (NOT RECORDED)", text)
+        self.assertIn("line 1a + line 2b", text)
+        self.assertIn("the larger of 0 and (line 9 - line 10)", text)
+        self.assertIn("Form 1040 line 11a", text)
+        self.assertIn('"made up words here"', text)
+        self.assertIn("PDF page 7", text)
+        self.assertIn("section 3", text)
+        self.assertIn("https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf#page=7", self.links)
+
+    def test_facts_are_shown_but_need_no_document(self):
+        text = self.text(self.ret())
+        self.assertIn("filing status: mfj", text)
+        self.assertIn("taxpayer, blind: no", text)
+        self.assertNotIn("blind: no (", text)
+
+    def test_the_list_of_numbers_without_a_document(self):
+        first = self.text(self.ret()).split("Form 1040 ")[0]
+        self.assertIn("Sample Diner, box 1", first)
+        self.assertIn("Example Credit Union", first)
+        self.assertNotIn("Example Hospital", first)
+        self.assertNotIn("box 2", first)            # it isn't behind any line that's written up here
+        ret = example("states/ut")
+        self.assertIn("Nobody wrote down where any of these numbers came from", self.text(ret))
+        ret["documents"] = {k: "all.pdf" for k in ("w2s", "interest")}
+        self.assertIn("Every number behind these lines has a document", self.text(ret))
+
+    def test_two_w2s_from_one_employer(self):
+        ret = self.ret()
+        ret["w2s"][1]["employer"] = "Example Hospital"
+        text = self.text(ret)
+        self.assertIn("W-2 #1 Example Hospital, box 1: $36,000", text)
+        self.assertIn("W-2 #2 Example Hospital, box 1: $24,000", text)
+
+    def test_only_one_of_a_kind_has_no_number(self):
+        ret = self.ret()
+        ret["interest"] = ret["interest"][:1]
+        self.assertIn("1099-INT Example Credit Union, amount", self.text(ret))
+
+    def test_strange_names(self):
+        ret = self.ret()
+        ret["w2s"][0].update(document="a & b <1>.pdf", employer="X <b> & Sons")
+        text = self.text(ret)
+        self.assertIn("(a & b <1>.pdf)", text)
+        self.assertIn("X <b> & Sons", text)
+
+    def test_long_lists_are_cut_short(self):
+        ret = self.ret()
+        ret["interest"] = [{"payer": f"Bank {i}", "owner": "joint", "amount": 10} for i in range(1, 14)]
+        self.assertIn("and 7 more, shown on the lines it uses", self.text(ret))      # 2 W-2s and 13 banks behind line 9
+        self.assertIn("Bank 13", self.text(ret))                                     # all of them on their own line
+
+    def test_a_state_that_is_not_written_up_or_stopped(self):
+        self.assertIn("Utah Not traced yet", self.text(self.ret(), UT=None))
+        ret = self.ret()
+        ret["states"][0]["residency"] = "part_year"
+        text = self.text(ret)
+        self.assertIn("UT", text)
+        self.assertIn("Part-year residents", text)
+
+    def test_a_line_without_an_entry_never_blocks_the_return(self):
+        text = self.text(self.ret(), federal={"Form 1040": {"1a": FEDERAL["Form 1040"]["1a"], "9": {"how": "1a + 2b", "rule": RULE}}})
+        self.assertIn("Not written up yet", text)
+
+    def test_a_formula_that_does_not_fit_says_so(self):
+        text = self.text(self.ret(), federal={"Form 1040": dict(FEDERAL["Form 1040"], **{"9": {"how": "1a", "rule": RULE}})})
+        self.assertIn("These lines give $60,000, not $60,102. Check this one", text)
+
+    def test_prepare_writes_it_only_for_a_return_to_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ret = example("single")
+            ret["states"] = []
+            path = Path(tmp) / "return.json"
+            path.write_text(json.dumps(ret), encoding="utf-8")
+            with mock.patch.object(sys, "argv", ["prepare.py", str(path), "--out", tmp]), redirect_stdout(io.StringIO()):
+                self.assertEqual(prepare.main(), 0)
+            made = Path(tmp) / "2025-where-numbers-came-from.pdf"
+            self.assertTrue(made.exists())
+            self.assertTrue(sort_documents.SKIP.search(made.name))
 
 
 if __name__ == "__main__":

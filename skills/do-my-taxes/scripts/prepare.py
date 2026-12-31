@@ -31,6 +31,7 @@ import export  # noqa: E402
 import filed  # noqa: E402
 import redact  # noqa: E402
 import setup_state  # noqa: E402
+import tracing  # noqa: E402
 from states import STATES  # noqa: E402
 
 
@@ -242,6 +243,7 @@ def main():
             return 0
         txf, by_hand = export.turbotax_txf(ret, result, date.today())
         files = {f"{year}-tax-packet.pdf": packet.build(ret, result, private, lambda key: setup_state.folder(year, key)),
+                 f"{year}-where-numbers-came-from.pdf": tracing.build(ret, result),
                  f"{year}-line-by-line.csv": export.line_sheet(result).encode(),
                  f"{year}-opentaxsolver-1040.txt": export.opentaxsolver_1040(ret, result["federal"]).encode(),
                  f"{year}-turbotax.txf": txf.encode("ascii")}

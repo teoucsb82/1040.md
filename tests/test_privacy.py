@@ -132,7 +132,10 @@ class PrivateNumbers(unittest.TestCase):
         secrets = (*self.SSNS, self.BANK["routing"], self.BANK["account"])
         self.assert_clean(shown.replace(str(self.folder), ""), *secrets)
         files = sorted(out.iterdir())
-        self.assertEqual(len(files), 4)
+        self.assertEqual(len(files), 5)
+        for path in files:
+            if path.name.endswith("came-from.pdf"):
+                self.assert_clean(" ".join(p.extract_text() for p in PdfReader(str(path)).pages), *secrets)
         for path in files:
             if os.name == "posix":
                 self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
