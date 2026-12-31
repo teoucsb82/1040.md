@@ -7,7 +7,7 @@ import re
 
 from common import SKILL, InputError
 
-NOT_YET = {"AZ", "CA", "CO", "CT", "GA", "IN", "MA", "MD", "MI", "MN", "NJ", "NY", "VA", "WI"}      # no list written yet
+NOT_YET = {"AZ", "CA", "CO", "CT", "IN", "MA", "MD", "MI", "MN", "NJ", "NY", "WI"}      # no list written yet
 
 
 # ------------------------------------------------ the answers, and their documents

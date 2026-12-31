@@ -2,6 +2,9 @@
   "year": 2025,
   "due_date": "2026-05-01",
   "sources": {
+    "form_760": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/760-2025.pdf",
+    "schedule_adj": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/schedule-adj-2025.pdf",
+    "schedule_a_form": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/schedule-2025.pdf",
     "instructions": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
     "schedule_a": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-sch-a-instructions.pdf",
     "tax_table": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/tax-table-2025.pdf",
