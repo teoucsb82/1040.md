@@ -1,4 +1,5 @@
 """tracing.py: where every number came from. Every person and document here is made up."""
+import copy
 import csv
 import io
 import json
@@ -155,6 +156,12 @@ class Formulas(unittest.TestCase):
 
     def test_payers_on_one_line_add_up(self):
         self.assertEqual(self.redo("1", row("1", 5, label="A"), row("1", 6, label="B")), 11)
+
+    def test_a_line_that_is_text(self):
+        """Some lines are a rate, such as .0202."""
+        rows = [export.Row("IN", "CT-40", "2A", None, "Rate", ".0202"), export.Row("IN", "CT-40", "3", None, "Tax", 5)]
+        self.assertEqual(tracing.table(rows)["IN", "CT-40"][0], {"2A": ".0202", "3": 5})
+        self.assertEqual(tracing.redo(tracing.table(rows), rows[1], {"how": "[CT-40:2A]"}), ".0202")
 
     def test_names_with_spaces(self):
         self.assertEqual(self.redo("[:6a (number of children)]", row("6a (number of children)", 2)), 2)
@@ -325,6 +332,12 @@ class Pdf(unittest.TestCase):
         text = self.text(ret)
         self.assertIn("UT", text)
         self.assertIn("Part-year residents", text)
+
+    def test_every_example_makes_a_pdf(self):
+        for path in sorted((ROOT / "examples/states").glob("*.json")):
+            ret = json.loads(path.read_text(encoding="utf-8"))
+            with self.subTest(path.stem):
+                self.assertTrue(tracing.build(ret, engine.compute(copy.deepcopy(ret))).startswith(b"%PDF"))
 
     def test_a_line_without_an_entry_never_blocks_the_return(self):
         text = self.text(self.ret(), federal={"Form 1040": {"1a": FEDERAL["Form 1040"]["1a"], "9": {"how": "1a + 2b", "rule": RULE}}})

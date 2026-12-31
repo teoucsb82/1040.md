@@ -164,12 +164,12 @@ def parse(how):
 
 
 def table(rows):
-    """{(section, form): {copy: {line: amount}}}. Several payers on one line add up."""
+    """{(section, form): {copy: {line: amount}}}. Several payers on one line add up. A line that's text, such as a rate, stays as it is."""
     out = {}
     for r in rows:
         form, copy = form_and_copy(r)
         lines = out.setdefault((r.section, form), {}).setdefault(copy, {})
-        lines[key(r)] = lines.get(key(r), 0) + r.value
+        lines[key(r)] = lines.get(key(r), 0) + r.value if is_number(r.value) else r.value
     return out
 
 
@@ -201,7 +201,8 @@ def redo(tab, row, item, forms=None):
                 return copies[copy][line]
             if not form and copy:
                 return copies.get(0, {}).get(line, 0)
-            return sum(x.get(line, 0) for x in copies.values())
+            found = [x[line] for x in copies.values() if line in x]
+            return sum(found) if all(map(is_number, found)) else found[-1]
         a = [value(p) for p in parts]
         return a[0] + a[1] if kind == "+" else a[0] - a[1] if kind == "-" else (max if kind == "max" else min)(a)
     return value(parse(item["how"]))
@@ -353,6 +354,11 @@ def money(n):
     return f"{'-' if n < 0 else ''}${abs(n):,}"
 
 
+def worth(row, item):
+    """What a line shows: dollars, a count, or text such as a rate."""
+    return row.value if not is_number(row.value) else f"{row.value:,}" if item.get("count") else money(row.value)
+
+
 def build(ret, result):
     """The PDF, as bytes. A line that can't be explained says so, and never stops the return."""
     import io
@@ -391,7 +397,7 @@ def build(ret, result):
         if "how" in item:
             how, value = in_words(parse(item["how"])), redo(tab, row, item, lists)
             if value != row.value:
-                how += f". These lines give {money(value)}, not {money(row.value)}. Check this one, and please report it."
+                how += f". These lines give {worth(row._replace(value=value), item)}, not {worth(row, item)}. Check this one, and please report it."
         else:
             how = item["say"]
         out.append(("How", escape(how)))
@@ -418,7 +424,7 @@ def build(ret, result):
     def block(row):
         item = entry(lists[row.section], row) or {}
         label = row.label or item.get("label", "")
-        cells = [[para(f"<b>Line {escape(line_name(row.line))}{': ' * bool(label)}{escape(label)}</b>", ROW), para(f'<para align="right"><b>{f"{row.value:,}" if item.get("count") else money(row.value)}</b></para>', ROW)]]
+        cells = [[para(f"<b>Line {escape(line_name(row.line))}{': ' * bool(label)}{escape(label)}</b>", ROW), para(f'<para align="right"><b>{escape(worth(row, item))}</b></para>', ROW)]]
         cells += [[para(f"{f'<b>{head}:</b> ' if head else ''}{text}", FINE), ""] for head, text in explain(row)]
         t = Table(cells, colWidths=[404, 100])
         t.setStyle(TableStyle([("SPAN", (0, i), (1, i)) for i in range(1, len(cells))] + [("LINEABOVE", (0, 0), (-1, 0), 0.5, LINE), ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 1.5),
