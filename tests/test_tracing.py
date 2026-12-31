@@ -159,7 +159,7 @@ class Formulas(unittest.TestCase):
 
     def test_a_line_that_is_text(self):
         """Some lines are a rate, such as .0202."""
-        rows = [export.Row("IN", "CT-40", "2A", None, "Rate", ".0202"), export.Row("IN", "CT-40", "3", None, "Tax", 5)]
+        rows = [export.Row("IN", "CT-40", "2A", 0, "Rate", ".0202"), export.Row("IN", "CT-40", "3", 0, "Tax", 5)]
         self.assertEqual(tracing.table(rows)["IN", "CT-40"][0], {"2A": ".0202", "3": 5})
         self.assertEqual(tracing.redo(tracing.table(rows), rows[1], {"how": "[CT-40:2A]"}), ".0202")
 

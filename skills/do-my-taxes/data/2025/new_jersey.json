@@ -2,6 +2,9 @@
   "year": 2025,
   "due_date": "2026-04-15",
   "sources": {
+    "form_nj_1040": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040.pdf",
+    "schedule_nj_dop": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/schedulenjdop-wcc.pdf",
+    "schedule_nj_bus_1": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/resbus1.pdf",
     "instructions": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
     "retirement": "https://www.nj.gov/treasury/taxation/pdf/pubs/tgi-ee/git1&2.pdf",
     "investments": "https://www.nj.gov/treasury/taxation/pdf/pubs/tgi-ee/git5.pdf",

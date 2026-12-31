@@ -1,0 +1,79 @@
+{
+  "Form IT-40": {
+    "1": {"how": "[federal Form 1040:11a]", "rule": {"source": "form_it_40", "page": 1, "quote": "Enter your federal adjusted gross income from your federal"}},
+    "2": {"how": "[Schedule 1:7]", "rule": {"source": "form_it_40", "page": 1, "quote": "Enter amount from Schedule 1, line 7"}},
+    "3": {"how": "1 + 2", "rule": {"source": "form_it_40", "page": 1, "quote": "Add line 1 and line 2"}},
+    "4": {"how": "[Schedule 2:12]", "rule": {"source": "form_it_40", "page": 1, "quote": "Enter amount from Schedule 2, line 12"}},
+    "5": {"how": "3 - 4", "rule": {"source": "form_it_40", "page": 1, "quote": "Subtract line 4 from line 3"}},
+    "6": {"how": "[Schedule 3:7]", "rule": {"source": "form_it_40", "page": 1, "quote": "Enter amount from Schedule 3, line 7"}},
+    "7": {"how": "5 - 6", "rule": {"source": "form_it_40", "page": 1, "quote": "Subtract line 6 from line 5"}},
+    "8": {"say": "Line 7 times Indiana's tax rate. Blank when line 7 is below zero", "lines": ["7"], "rule": {"source": "form_it_40", "page": 1, "quote": "State adjusted gross income tax: multiply line 7 by 3% (.03)"}},
+    "9": {"how": "[Schedule CT-40:7]", "rule": {"source": "form_it_40", "page": 1, "quote": "Enter county tax due from Schedule CT-40"}},
+    "10": {"how": "[Schedule 4:4]", "rule": {"source": "form_it_40", "page": 1, "quote": "Enter amount from Schedule 4, line 4"}},
+    "11": {"how": "8 + 9 + 10", "rule": {"source": "form_it_40", "page": 1, "quote": "Add lines 8, 9 and 10"}},
+    "12": {"how": "[Schedule 5:13]", "rule": {"source": "form_it_40", "page": 2, "quote": "Enter credits from Schedule 5, line 13"}},
+    "13": {"how": "[Schedule 6:8]", "rule": {"source": "form_it_40", "page": 2, "quote": "Enter offset credits from Schedule 6, line 8"}},
+    "14": {"how": "12 + 13", "rule": {"source": "form_it_40", "page": 2, "quote": "Add lines 12 and 13"}},
+    "15": {"how": "11", "rule": {"source": "form_it_40", "page": 2, "quote": "Enter amount from line 11"}},
+    "16": {"how": "max(0, 14 - 15)", "rule": {"source": "form_it_40", "page": 2, "quote": "equal to or more than line 15, subtract line 15 from line 14"}},
+    "18": {"how": "16", "rule": {"source": "form_it_40", "page": 2, "quote": "Subtract line 17 from line 16"}},
+    "21": {"how": "18", "rule": {"source": "form_it_40", "page": 2, "quote": "Refund: Line 18 minus lines 19d and 20"}},
+    "23": {"how": "max(0, 15 - 14)", "rule": {"source": "form_it_40", "page": 2, "quote": "If line 15 is more than line 14, subtract line 14 from line 15"}},
+    "26": {"how": "23", "rule": {"source": "form_it_40", "page": 2, "quote": "Amount Due: Add lines 23, 24 and 25"}}
+  },
+  "Schedule 1": {
+    "3": {"say": "Interest from other states' bonds bought after 2011. Bonds from Indiana and the US territories stay out", "from": ["tax_exempt_interest[].amount", "tax_exempt_interest[].indiana_exempt"], "rule": {"source": "instructions", "page": 13, "quote": "is taxable by Indiana if the obligation is acquired after Dec. 31, 2011"}},
+    "7": {"how": "3", "rule": {"source": "schedule_1", "page": 1, "quote": "Add lines 1 through 6"}}
+  },
+  "Schedule 2": {
+    "1": {"say": "Rent paid for their main home, up to a limit", "from": ["indiana.rent"], "rule": {"source": "instructions", "page": 16, "quote": "or the amount of rent paid, whichever is less"}},
+    "2": {"say": "Indiana property tax paid on their main home, up to a limit. It can't be used with the Lake County credit, so a Lake County homeowner gets the one that saves more", "lines": ["[Form IT-40:1]", "[Form IT-40:2]", "[Schedule 3:7]", "[Schedule 2:1]", "[Schedule 2:3]", "[Schedule 2:4]", "[Schedule 2:5]", "[Schedule 2:6]", "[Schedule 2:7]", "[Schedule 2:8]", "[Schedule 2:10]", "[Schedule 2:11a]", "[Schedule 2:11b]", "[Schedule 2:11c]"], "from": ["indiana.home_property_tax", "indiana.college_gifts", "indiana.college_savings", "indiana.educator_supplies", "indiana.local_tax_elsewhere", "indiana.county_lived", "filing_status"], "rule": {"source": "instructions", "page": 17, "quote": "or the amount of Indiana property tax paid"}},
+    "3": {"how": "[federal Schedule 1:1]", "rule": {"source": "instructions", "page": 17, "quote": "If you entered a state tax refund amount on federal Schedule 1, line 1"}},
+    "4": {"say": "Interest from US government debt, held directly or through a fund", "from": ["interest[].us_treasury", "indiana.us_government_dividends"], "rule": {"source": "instructions", "page": 17, "quote": "interest income included on line 1 is from a direct obligation"}},
+    "5": {"how": "[federal Form 1040:6b]", "rule": {"source": "instructions", "page": 17, "quote": "line 6b, on Indiana’s Schedule 2, line 5"}},
+    "6": {"say": "The part of the pensions on federal line 5b that the Railroad Retirement Board paid", "lines": ["[federal Form 1040:5b]"], "from": ["indiana.railroad_retirement"], "rule": {"source": "instructions", "page": 17, "quote": "on line 5b of your federal Form 1040/1040-SR, then enter that amount"}},
+    "7": {"say": "Active duty pay from the armed forces in box 1 of a W-2", "from": ["indiana.military_pay"], "rule": {"source": "instructions", "page": 18, "quote": "this deduction is for the full amount of military pay included"}},
+    "8": {"say": "An amount for each dependent child in an Indiana private school or homeschool who cost them something for it", "from": ["indiana.private_school_children"], "rule": {"source": "instructions", "page": 18, "quote": "The number of qualified dependent children for whom you made education expenditures"}},
+    "10": {"say": "Unemployment, less the part Indiana taxes: half of federal income over a base that goes by filing status, and never more than the unemployment", "lines": ["[federal Schedule 1:7]", "[federal Form 1040:11a]"], "from": ["filing_status"], "rule": {"source": "instructions", "page": 19, "quote": "Subtract line 6 from line 1. Carry this amount to Schedule 2, line 10"}},
+    "11a": {"say": "The first of these they have. A federal civil service pension, up to a limit and less that person's Social Security, from the age in the rule or for a surviving spouse. Then National Guard and reserve pay. Then military retirement", "lines": ["[federal Form 1040:5b]"], "from": ["indiana.federal_annuity", "indiana.guard_or_reserve_pay", "indiana.military_retirement", "ssa_1099[].box5", "ssa_1099[].owner", "taxpayer.birth_date", "spouse.birth_date"], "rule": {"source": "instructions", "page": 19, "quote": "amount of taxable civil service annuity income included in federal adjusted gross income"}},
+    "11b": {"say": "The second of the deductions listed at line 11a, when they have more than one", "lines": ["[federal Form 1040:5b]"], "from": ["indiana.federal_annuity", "indiana.guard_or_reserve_pay", "indiana.military_retirement", "ssa_1099[].box5", "ssa_1099[].owner", "taxpayer.birth_date", "spouse.birth_date"], "rule": {"source": "instructions", "page": 22, "quote": "If you are eligible, your deduction is your military income received for service"}},
+    "11c": {"say": "The third of the deductions listed at line 11a, which is military retirement", "lines": ["[federal Form 1040:5b]"], "from": ["indiana.federal_annuity", "indiana.guard_or_reserve_pay", "indiana.military_retirement", "ssa_1099[].box5", "ssa_1099[].owner", "taxpayer.birth_date", "spouse.birth_date"], "rule": {"source": "instructions", "page": 22, "quote": "the deduction is equal to the entire amount of military retirement income"}},
+    "12": {"how": "1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 10 + 11a + 11b + 11c", "rule": {"source": "schedule_2", "page": 1, "quote": "Add lines 1 through 11"}}
+  },
+  "Schedule 3": {
+    "1": {"say": "An amount for each spouse on the return", "from": ["filing_status", "spouse.first"], "rule": {"source": "schedule_3", "page": 1, "quote": "if you are married filing jointly; otherwise, enter $1000"}},
+    "2": {"say": "An amount for each dependent", "from": ["dependents[].first"], "rule": {"source": "schedule_3", "page": 1, "quote": "Enter the number of dependents listed on Schedule IN-DEP, Box 5"}},
+    "3": {"say": "An amount for each dependent who is their own child (or a stepchild, foster child or ward) and young enough, or a student. It counts twice in the first year anyone could claim the child", "from": ["dependents[].birth_date", "dependents[].full_time_student", "dependents[].indiana_child", "dependents[].indiana_first_year"], "rule": {"source": "instructions", "page": 26, "quote": "An additional $1,500 exemption is allowed for certain dependent children"}},
+    "4": {"say": "An amount for each spouse who is 65 or older, and for each who is blind", "from": ["taxpayer.birth_date", "spouse.birth_date", "taxpayer.blind", "spouse.blind"], "rule": {"source": "instructions", "page": 25, "quote": "Enter the total number of boxes marked on this line and multiply by $1,000"}},
+    "5": {"say": "An amount for each spouse who is 65 or older, when federal income is under a limit", "lines": ["[Form IT-40:1]"], "from": ["taxpayer.birth_date", "spouse.birth_date"], "rule": {"source": "instructions", "page": 25, "quote": "An additional $500 exemption is available for you and/or your spouse"}},
+    "6": {"say": "An amount for each adopted child who also counts on line 3", "from": ["dependents[].birth_date", "dependents[].full_time_student", "dependents[].indiana_child", "dependents[].indiana_adopted_by"], "rule": {"source": "instructions", "page": 25, "quote": "enter the number of qualifying children listed on Schedule IN-DEP-A"}},
+    "7": {"how": "1 + 2 + 3 + 4 + 5 + 6", "rule": {"source": "schedule_3", "page": 1, "quote": "Add lines 1, 2, 3, 4, 5 and 6"}}
+  },
+  "Schedule 4": {
+    "1": {"say": "Tax on things bought without sales tax", "from": ["indiana.use_tax"], "rule": {"source": "instructions", "page": 29, "quote": "multiply the total purchase price of all taxable purchases by 7%"}},
+    "4": {"how": "1", "rule": {"source": "schedule_4", "page": 1, "quote": "Add lines 1 through 3. Enter here and on Form IT-40, line 10"}}
+  },
+  "Schedule 5": {
+    "1": {"say": "Indiana state tax on every W-2 and 1099, each rounded and then added up, on Schedule IN-W", "from": ["w2s[].state[].tax", "w2s[].state[].state", "interest[].indiana_withheld", "dividends[].indiana_withheld", "retirement_income[].indiana_withheld", "unemployment[].indiana_withheld"], "rule": {"source": "instructions", "page": 36, "quote": "Add Column E, lines 1 through 25. Enter this total on line 1"}},
+    "2": {"say": "Indiana county tax on every W-2 and 1099, each rounded and then added up, on Schedule IN-W", "from": ["w2s[].state[].local_tax", "w2s[].state[].state", "interest[].indiana_county_withheld", "dividends[].indiana_county_withheld", "retirement_income[].indiana_county_withheld", "unemployment[].indiana_county_withheld"], "rule": {"source": "instructions", "page": 36, "quote": "Add Column G, lines 1 through 25. Enter this total on line 2"}},
+    "4": {"say": "Estimated payments, a payment with an extension, and last year's refund left with Indiana", "from": ["estimated_payments.indiana", "indiana.extension_payment", "indiana.credit_from_last_year"], "rule": {"source": "instructions", "page": 30, "quote": "include any extension payment made with Form IT-9"}},
+    "5": {"say": "From one of two tables, for one person or a couple who are both 65 or older. The amount goes down as federal income goes up", "lines": ["[Form IT-40:1]"], "from": ["taxpayer.birth_date", "spouse.birth_date", "filing_status", "indiana.long_prison_stay"], "rule": {"source": "instructions", "page": 30, "quote": "This credit is available for certain low-income individuals who are age 65 or older"}},
+    "6": {"say": "A percentage of the federal earned income credit, when federal income is under a limit", "lines": ["[federal Form 1040:27a]", "[Form IT-40:1]"], "rule": {"source": "instructions", "page": 31, "quote": "Your 2025 EIC will be your federal EIC multiplied by 10%"}},
+    "7": {"say": "Property tax paid to Lake County on their home, up to a limit that shrinks to nothing as income goes up. It can't be used with the deduction on Schedule 2, line 2, so they get the one that saves more", "lines": ["[Form IT-40:1]", "[Form IT-40:2]", "[Schedule 3:7]", "[Schedule 2:1]", "[Schedule 2:3]", "[Schedule 2:4]", "[Schedule 2:5]", "[Schedule 2:6]", "[Schedule 2:7]", "[Schedule 2:8]", "[Schedule 2:10]", "[Schedule 2:11a]", "[Schedule 2:11b]", "[Schedule 2:11c]"], "from": ["indiana.home_property_tax", "indiana.college_gifts", "indiana.college_savings", "indiana.educator_supplies", "indiana.local_tax_elsewhere", "indiana.county_lived", "filing_status"], "rule": {"source": "instructions", "page": 31, "quote": "You paid property tax to Lake County (Indiana) on your residence"}},
+    "13": {"how": "1 + 2 + 4 + 5 + 6 + 7", "rule": {"source": "schedule_5", "page": 1, "quote": "Add lines 1 through 12"}}
+  },
+  "Schedule 6": {
+    "1": {"say": "The smallest of three: local tax they paid outside Indiana, that income times their county's rate, and their county tax", "lines": ["[Form IT-40:9]", "[Schedule CT-40:2A]"], "from": ["indiana.local_tax_elsewhere"], "rule": {"source": "instructions", "page": 36, "quote": "The amount of the credit is the lesser of the amounts on A, B"}},
+    "4": {"say": "A percentage of gifts to Indiana colleges, up to a limit that goes by filing status, and no more than the state tax", "lines": ["[Form IT-40:8]"], "from": ["indiana.college_gifts", "filing_status"], "rule": {"source": "schedule_cc_40", "page": 1, "quote": "Enter amount from line 4 or line 5, whichever is less"}},
+    "6a": {"say": "A percentage of what they put in Indiana529 accounts, up to a limit and no more than the state tax left after line 4. Without that credit, it's what teachers in public schools spent on supplies, up to a limit for each", "lines": ["[Form IT-40:8]", "4"], "from": ["indiana.college_savings", "indiana.educator_supplies"], "rule": {"source": "schedule_in_529", "page": 1, "quote": "Allowable credit. Enter the lesser of line 14 or line 15"}},
+    "6b": {"say": "What each teacher in a public school spent on supplies, up to a limit for each, and no more than the state tax left after lines 4 and 6a", "lines": ["[Form IT-40:8]", "4", "6a"], "from": ["indiana.college_savings", "indiana.educator_supplies"], "rule": {"source": "instructions", "page": 46, "quote": "The total amount paid for qualified supplies, less any reimbursements"}},
+    "8": {"how": "1 + 4 + 6a + 6b", "rule": {"source": "schedule_6", "page": 1, "quote": "Add lines 1 through 7. Enter total here and on line 13"}}
+  },
+  "Schedule CT-40": {
+    "1A": {"how": "[Form IT-40:7]", "rule": {"source": "schedule_ct_40", "page": 1, "quote": "Enter the amount from IT-40, line 7"}},
+    "2A": {"count": true, "say": "The rate for the county where they lived on January 1, from the chart on the back of the schedule", "from": ["indiana.county_lived"], "rule": {"source": "schedule_ct_40", "page": 1, "quote": "schedule for the county where you lived on Jan. 1, 2025"}},
+    "3A": {"say": "Line 1A times the rate on line 2A. Blank when it's below zero", "lines": ["1A", "2A"], "rule": {"source": "schedule_ct_40", "page": 1, "quote": "Multiply line 1 by the rate on line 2"}},
+    "4": {"how": "3A", "rule": {"source": "schedule_ct_40", "page": 1, "quote": "Add lines 3A and 3B. Enter the total here"}},
+    "7": {"how": "4", "rule": {"source": "schedule_ct_40", "page": 1, "quote": "Enter total of line 4 minus line 6"}}
+  }
+}

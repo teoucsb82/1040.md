@@ -3,6 +3,10 @@
   "due_date": "2026-04-15",
   "sources": {
     "instructions": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+    "form_502": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502.pdf",
+    "form_502r": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502r.pdf",
+    "form_502cr": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf",
+    "form_502cg": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cg.pdf",
     "forms_page": "https://services.marylandcomptroller.gov/csp?id=kb_article_view&sysparm_article=KB0010134",
     "fillable_forms": "https://services.marylandcomptroller.gov/csp?id=kb_article_view&sysparm_article=KB0010016",
     "decoupling": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/legal-publications/alerts/tax-alert-maryland-impacts-of-the-one-big-beautiful-bill-act.pdf",
