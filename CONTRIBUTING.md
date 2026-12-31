@@ -33,7 +33,7 @@ Each state is one file in `scripts/states` that inherits from `State` in `base.p
 
 ### What `base.py` already does
 
-Look here before writing a helper. The first ten states each wrote most of these again.
+Look here before writing a helper. The first ten states each wrote most of these again. Splitting a couple's income between them isn't here yet: Virginia, Delaware, the District of Columbia and West Virginia each have their own.
 
 | You need | Use |
 | --- | --- |
@@ -57,7 +57,7 @@ If two states need the same new thing, put it in `base.py`, with a test in `test
 
 ### Numbers only
 
-North Carolina, Michigan and Georgia encrypt their PDFs and don't allow changes. Connecticut's are open but have no boxes. For a state like that the skill does all the math, and the packet lists what to type on each line of the state's own form. `nc.py` is the example.
+Some states encrypt their PDFs and don't allow changes, like North Carolina and West Virginia. Others are open but have no boxes, like Connecticut and New Mexico. For a state like that the skill does all the math, and the packet lists what to type on each line of the state's own form. `nc.py` is the example.
 
 - Set `PRINTS = False` and leave `MAPS` empty. In the data file, `blank_forms` has a link for each form, by the same name used in `sheets`.
 - If the forms have no boxes to type in, also set `BY_HAND = True` and `WHY_NO_FORMS`, as `ct.py` does. The packet then says to print and write.
@@ -108,4 +108,12 @@ What went wrong so far:
 - A form can ask for "actual size" printing or capital letters at the top of page 1. Put it on the mailing page.
 - `or` can't be a Python module name, so Oregon's file is `or_.py`. Indiana's needs the same.
 - Add amounts with their cents and round the total. Five states rounded each bond first, and came out $1 off.
-- A shared test may use your state as its example of one that isn't supported. Pick another.
+- A shared test may use a new state as its example of one that isn't supported. New Hampshire is safe, because it has no return.
+- "Can be claimed as a dependent" on a joint return trips up almost every credit. Colorado's was wrong until 0.16.1. Test it for each spouse, on every credit.
+- Never round up with `-(-a // b)` on a `Decimal`. Python cuts it off instead of rounding down, so the answer comes out one step low. With whole numbers it works.
+- Change the amounts in the data file one at a time, and see if a test notices. The ones nobody notices need a test.
+- Print each form with only one of its lines used. A person's or a year's column has to stay where it is when the one before it is zero.
+- Look for a decimal point or cents already printed beside a box. North Dakota's "0.20" landed next to a printed point.
+- A link without a year in it can hold next year's form by now. Open it and read the year.
+- Check what the federal side stops on before building a form. Mississippi's page for a fifth dependent could never be used.
+- Don't edit files while the whole test suite is running. The results mix old and new code.

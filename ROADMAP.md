@@ -40,7 +40,7 @@ The order goes by population and by the share of adults with a college degree, c
 
 A state only ships after its printed tax tables or worked examples match. Once the states are in, these come next, in every one of them:
 
-- Part-year residents, and people with income in two states
+- Part-year residents, and people with income in two states. That includes living in Pennsylvania and working in New Jersey, Ohio or another state it has an agreement with
 - Amended state returns
 - City and school district returns, such as Detroit's and Ohio's
 - California's earned income credit (CalEITC)
