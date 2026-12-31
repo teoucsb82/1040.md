@@ -7,7 +7,7 @@ import re
 
 from common import SKILL, InputError
 
-NOT_YET = {"AZ", "MA", "MI", "WI"}      # no list written yet
+NOT_YET = {"AZ", "MA", "WI"}      # no list written yet
 
 
 # ------------------------------------------------ the answers, and their documents
@@ -248,6 +248,7 @@ KINDS = {"w2s": ("W-2", "employer"), "interest": ("1099-INT", "payer"), "dividen
          "hsa": ("Health savings account", "owner"), "education": ("Student", "student"), "digital_income": ("Crypto income", "what"), "dependents": ("Dependent", "first")}
 NOT_DOLLARS = re.compile(r"(?:miles(?:\[\])?|\bmonths|_months|months_lived_with_you|square_feet|grade|days|_years|unborn_dependents|tax_year)$")
 MOST = 8                # inputs shown under a line that's made of other lines
+A_CELL = 12               # answers in one table cell, because a cell can't run onto the next page
 
 
 def is_number(x):
@@ -379,7 +380,7 @@ def build(ret, result):
     def with_paper(place):
         x = places[place]
         text = describe(ret, place)
-        if text.endswith(f", {place.rsplit('.')[-1]}") and str(x) in text:
+        if text.endswith(f", {place.rsplit('.')[-1]}") and text.rsplit(", ", 1)[0].endswith(f" {x}"):
             text = text.rsplit(", ", 1)[0]                  # "Dependent #1 Ana", not "Dependent #1 Ana, first: Ana"
         else:
             text += f": {shown(place, x)}"
@@ -412,7 +413,7 @@ def build(ret, result):
         if rest[room:]:
             listed.append(f"and {len(rest) - room} more, shown on the lines it uses")
         if listed or not used(item):
-            out.append(("From", "<br/>".join(listed) or "Nothing entered"))
+            out += [("" if i else "From", "<br/>".join(listed[i:i + A_CELL]) or "Nothing entered") for i in range(0, max(1, len(listed)), A_CELL)]
         rule = item["rule"]
         url = sources[row.section].get(rule["source"], "")
         at = f"PDF page {rule['page']}" if rule.get("page") else f"section {rule['section']}" if rule.get("section") else ""

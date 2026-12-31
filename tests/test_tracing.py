@@ -333,6 +333,21 @@ class Pdf(unittest.TestCase):
         self.assertIn("UT", text)
         self.assertIn("Part-year residents", text)
 
+    def test_more_answers_than_fit_on_a_page(self):
+        r = example("retiree")
+        one = dict(r["retirement_income"][0], charity_direct=0, box1=1000, box2a=1000)
+        r["retirement_income"] = [dict(one, payer=f"Example Fund With a Fairly Long Name, Number {i}", document=f"a-long-file-name-for-fund-{i}.pdf") for i in range(40)]
+        tracing.build(r, engine.compute(copy.deepcopy(r)))
+
+    def test_an_answer_that_is_also_in_the_label(self):
+        """"rentals #1, months: 1" has to keep its label."""
+        r = json.loads((ROOT / "examples/states/mi.json").read_text())
+        r["michigan"]["property_tax_credit"].update(homes=[dict(r["michigan"]["property_tax_credit"]["homes"][0], days=335)], rentals=[{"kind": "regular", "months": 1, "monthly_rent": 900, "address": "1 Example Street, Lansing, MI 48933", "landlord": "Example Homes"}])
+        result = engine.compute(copy.deepcopy(r))
+        self.assertEqual(result["state_stops"], {})
+        pages = PdfReader(io.BytesIO(tracing.build(r, result))).pages
+        self.assertIn("months: 1", " ".join(p.extract_text() for p in pages))
+
     def test_a_long_sum_is_quick(self):
         """Each step used to work out the one before it twice, so Maryland's 26 terms took a minute."""
         how = " + ".join(str(n) for n in range(1, 61))
