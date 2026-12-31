@@ -7,7 +7,7 @@ import re
 
 from common import SKILL, InputError
 
-NOT_YET = {"MA", "WI"}      # no list written yet
+NOT_YET = set()
 
 
 # ------------------------------------------------ the answers, and their documents
@@ -98,10 +98,12 @@ def key(row):
     return "box" if row.form == "Form 8949" else str(row.line)
 
 
+PAGES = ("Form 8863", "Schedule C", "Schedule CS")       # these have a page for each person or business, written as "Form 8863, Ana"
+
+
 def form_and_copy(row):
-    """Form 8863 has a page for each student, written as "Form 8863, Ana"."""
-    form, _, student = row.form.partition(", ") if row.section == "federal" else (row.form, "", "")
-    return form, student or row.copy
+    form, _, name = row.form.partition(", ")
+    return (form, name) if name and form in PAGES else (row.form, row.copy)
 
 
 def entry(lst, row):

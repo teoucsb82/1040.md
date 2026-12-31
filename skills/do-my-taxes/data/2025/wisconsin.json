@@ -17,7 +17,14 @@
   "retirement_act": "https://docs.legis.wisconsin.gov/2025/related/acts/174",
   "fraud_loss_act": "https://docs.legis.wisconsin.gov/2025/related/acts/192",
   "statutes": "https://docs.legis.wisconsin.gov/statutes/statutes/71",
-  "payments": "https://tap.revenue.wi.gov/pay"
+  "payments": "https://tap.revenue.wi.gov/pay",
+  "form_1": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1f.pdf",
+  "schedule_ad": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleADf.pdf",
+  "schedule_sb": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSBf.pdf",
+  "schedule_wd": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWDf.pdf",
+  "schedule_wi_2441": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWI-2441f.pdf",
+  "schedule_cs": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleCSf.pdf",
+  "schedule_h": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleHf.pdf"
  },
  "brackets": {
   "single": [

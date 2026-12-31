@@ -381,5 +381,12 @@ class Pdf(unittest.TestCase):
             self.assertTrue(sort_documents.SKIP.search(made.name))
 
 
+class FormNames(unittest.TestCase):
+    def test_a_page_for_each_person_or_business(self):
+        for form, want in (("Form 8863, Ana", ("Form 8863", "Ana")), ("Schedule C, Repairs (2)", ("Schedule C", "Repairs (2)")), ("Schedule CS, Ana Sample", ("Schedule CS", "Ana Sample")),
+                           ("Form 1, Schedule 1", ("Form 1, Schedule 1", 0)), ("Form 140, page 3", ("Form 140, page 3", 0)), ("Form 1", ("Form 1", 0))):
+            self.assertEqual(tracing.form_and_copy(export.Row("XX", form, 0, "1", "", 5)), want)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -13,7 +13,15 @@
     "conformity": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section1",
     "conformity_2026": "https://malegislature.gov/Laws/SessionLaws/Acts/2026/Chapter101",
     "circuit_breaker": "https://www.mass.gov/info-details/massachusetts-senior-circuit-breaker-tax-credit",
-    "chapter_62f": "https://www.mass.gov/audit/determination-of-whether-net-state-tax-revenues-exceeded-allowable-state-tax-revenues-fy2025"
+    "chapter_62f": "https://www.mass.gov/audit/determination-of-whether-net-state-tax-revenues-exceeded-allowable-state-tax-revenues-fy2025",
+    "form_1": "https://www.mass.gov/doc/2025-form-1-massachusetts-resident-income-tax-return/download",
+    "schedule_hc": "https://www.mass.gov/doc/2025-schedule-hc-health-care-information/download",
+    "schedule_x": "https://www.mass.gov/doc/2025-schedule-x-other-income/download",
+    "schedule_y": "https://www.mass.gov/doc/2025-schedule-y-other-deductions/download",
+    "schedule_b": "https://www.mass.gov/doc/2025-schedule-b-interest-dividends-and-certain-capital-gains-and-losses/download",
+    "schedule_c": "https://www.mass.gov/doc/2025-schedule-c-massachusetts-profit-or-loss-from-business/download",
+    "schedule_d": "https://www.mass.gov/doc/2025-schedule-d-long-term-capital-gains-and-losses-excluding-collectibles-and-pre-1996-installment-sales/download",
+    "schedule_cb": "https://www.mass.gov/doc/2025-schedule-cb-circuit-breaker-credit/download"
   },
   "exemption": {"single": 4400, "hoh": 6800, "mfj": 8800, "dependent": 1000, "age_65": 700, "blind": 2200},
   "social_security_deduction": 2000,
