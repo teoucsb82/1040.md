@@ -89,7 +89,7 @@ class Connecticut(State):
                 raise InputError(f"{name}: connecticut_kind must be one of {', '.join(KINDS)}. references/states/ct.md says which.")
             got[kind] += taxed
         others = percent(got["ira"], data["ira_percent"]) + got["pension"]
-        if status == "qss" and others + got["teachers"] and agi < data["pension_unclear_below"]:
+        if status == "qss" and others + got["teachers"] and up_to(data["pension_percent"]["mfj"], agi, 0) != up_to(data["pension_percent"]["other"], agi, 0):
             raise Unsupported("Connecticut takes some pension and IRA money off, up to an income limit. Its law and booklet give one limit for single people and one for joint returns, and don't say which a qualifying surviving spouse uses. Ask the state at 860-297-5962.")
         rate = up_to(by_status(data["pension_percent"], status), agi, 0)
         apart = {"45": percent(got["teachers"], data["teachers_percent"]), "48b": percent(others, rate)}

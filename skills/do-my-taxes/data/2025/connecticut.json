@@ -54,7 +54,6 @@
     "other": [[74999, 100], [77499, 85], [79999, 70], [82499, 55], [84999, 40], [87499, 25], [89999, 10], [94999, 5], [99999, 2.5]]
   },
   "pension_worksheet_from": {"mfj": 100000, "other": 75000},
-  "pension_unclear_below": 150000,
   "college_savings_limit": {"mfj": 10000, "qss": 10000, "other": 5000},
   "able_limit": {"mfj": 10000, "qss": 10000, "other": 5000},
   "savings_limit_in_law": 5000,
