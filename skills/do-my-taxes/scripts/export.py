@@ -3,6 +3,7 @@ import csv
 import io
 import json
 import re
+from collections import namedtuple
 from decimal import Decimal as D
 
 from engine import SKILL, money
@@ -34,35 +35,38 @@ LABELS = {
 }
 
 
-def line_sheet(result):
-    """CSV of every number, in form order, for typing into Free File Fillable Forms, CalFile or any tax software."""
-    buf = io.StringIO()
-    w = csv.writer(buf, lineterminator="\n")
-    w.writerow(["form", "line", "description", "amount"])
-    fd = result["federal"]
+Row = namedtuple("Row", "section form copy line label value")      # section is "federal" or a state's code. copy is 0, or 1, 2 and so on when there are several of one form
+
+
+def rows(result):
+    """Every number on the return, in form order."""
+    out, fd = [], result["federal"]
+
+    def add(form, line, label, value, copy=0, section="federal"):
+        out.append(Row(section, form, copy, line, label, value))
     if fd["sb"]:
         for kind, line in (("interest", "1"), ("dividends", "5")):
             for payer, amount in fd["sb"][kind]:
-                w.writerow(["Schedule B", line, payer, amount])
+                add("Schedule B", line, payer, amount)
     for r in fd["sales"]:
-        w.writerow(["Form 8949", f"box {r['box']}", f"{r['a']}; acquired {r['b'] or 'see statement'}; sold {r['c'] or 'see statement'}; "
-                    f"proceeds {r['d']}; cost {r['e']}; code {r['f'] or 'none'}; adjustment {r['g']}", r["h"]])
+        add("Form 8949", f"box {r['box']}", f"{r['a']}; acquired {r['b'] or 'see statement'}; sold {r['c'] or 'see statement'}; "
+            f"proceeds {r['d']}; cost {r['e']}; code {r['f'] or 'none'}; adjustment {r['g']}", r["h"])
     for form, parts in (("Schedule C", fd["sc"]), ("Schedule SE", fd["se"].values()), ("Form 8889", fd["hsa"].values()),
                         ("Form 2441", [fd["care"]["lines"]] if fd["care"] else [])):
         for n, part in enumerate(parts, 1):
-            title = f"{form} #{n}" if len(parts) > 1 else form
+            copy = n if len(parts) > 1 else 0
             for line, value in part.items():
                 if isinstance(value, int) and not isinstance(value, bool) and value:
-                    w.writerow([title, line, "", value])
+                    add(form, line, "", value, copy)
             for what, amount in part.get("other", ()):
-                w.writerow([title, "Part V", what, amount])
+                add(form, "Part V", what, amount, copy)
     for s in (fd["s8863"] or {}).get("students", ()):
         for line in ("27", "28", "29", "30", "31"):
             if s.get(line):
-                w.writerow([f"Form 8863, {s['first']}", line, "", s[line]])
+                add(f"Form 8863, {s['first']}", line, "", s[line])
     for n, row in (fd["s8962"] or {}).get("rows", {}).items():
         for column, value in row.items():
-            w.writerow(["Form 8962", n, f"column {column}", value])
+            add("Form 8962", n, f"column {column}", value)
     for form, (key, labels) in LABELS.items():
         if key == "sa" and not (fd["itemized"] or any(st.get("itemized") for st in result["states"].values())):
             continue
@@ -70,11 +74,21 @@ def line_sheet(result):
         for line, value in (data or {}).items():
             if isinstance(value, bool) or not isinstance(value, int) or (labels is not None and line not in labels):
                 continue
-            w.writerow([form, line.replace("_count", " (number of children)"), (labels or {}).get(line, ""), value])
-    for st in result["states"].values():
-        for form, rows in st["sheets"].items():
-            for line, (label, value) in rows.items():
-                w.writerow([form, line, label, value])
+            add(form, line.replace("_count", " (number of children)"), (labels or {}).get(line, ""), value)
+    for code, st in result["states"].items():
+        for form, lines in st["sheets"].items():
+            for line, (label, value) in lines.items():
+                add(form, line, label, value, section=code)
+    return out
+
+
+def line_sheet(result):
+    """CSV of every number, in form order, for typing into Free File Fillable Forms, CalFile or any tax software."""
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["form", "line", "description", "amount"])
+    for r in rows(result):
+        w.writerow([f"{r.form} #{r.copy}" if r.copy else r.form, r.line, r.label, r.value])
     return buf.getvalue()
 
 
