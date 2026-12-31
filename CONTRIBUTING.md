@@ -65,6 +65,15 @@ North Carolina, Michigan and Georgia encrypt their PDFs and don't allow changes.
 - `filing()` also returns `fill_in`: circles, checkboxes, codes, and a reminder to type the Social Security numbers.
 - Some booklets don't allow copying their text either (`copy:no` in `pdfinfo`). Leave `forms` empty for those, and link to the booklet.
 
+Every state also needs a list of where its lines come from, in `data/2025/trace/xx.json`. Without one the tests fail.
+
+- Each line has either a formula (`how`), or a plain sentence (`say`) with the lines (`uses`) and answers (`from`) it depends on. Copy the shape of `utah.json`.
+- Each line also has its `rule`: a source from the state's data file, a page, and 3 to 15 words quoted from that page.
+- `tests/trace_cases/xx.json` has made-up returns that together reach every line.
+- `python3 tests/test_trace_lists.py XX` changes one number at a time and checks that every line that moves leads back to it. `python3 tools/check_trace.py XX` looks up every quote on its official page.
+- A form with a page for each person or business goes in `PAGES` in `tracing.py`. Never put someone's name in a line's name.
+- Do this slowly. Looking up each rule again found wrong numbers in most of the first 20 states. The usual mistake was treating "can be claimed as a dependent" and "was claimed" as the same thing.
+
 What went wrong so far:
 
 - PDF field names lie. New York's Form IT-1099-R calls box 14 "Box 12a", so the tax landed one box too low.

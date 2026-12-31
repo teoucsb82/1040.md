@@ -2,6 +2,16 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.16.0 (2026-12-31)
+
+Adds `2025-where-numbers-came-from.pdf`, for your own records. It isn't part of what you mail.
+
+- For every line of the federal return and all 20 states, it shows how the number was worked out, the W-2 or 1099 behind it, and the official rule with its page
+- A number you only said out loud is marked "no document". If nobody wrote down where a number came from, it says that instead
+- `document` is a new optional answer on W-2s, 1099s and other entries: the file's name. Old `return.json` files still work
+- Each rule quotes a few words from its official page, and a script found every quote there. The tests change one number at a time and check that every line that moves leads back to it
+- No tax changed. The errors this turned up were fixed in 0.15.1
+
 ## 0.15.1 (2026-12-31)
 
 Fixes state tax errors that turned up while writing down the official rule behind every line. Federal numbers didn't change. **If you're listed here, make the packet again.** If you already mailed the return, the state's own amended form fixes it.

@@ -7,7 +7,6 @@ import re
 
 from common import SKILL, InputError
 
-NOT_YET = set()
 
 
 # ------------------------------------------------ the answers, and their documents
@@ -438,9 +437,6 @@ def build(ret, result):
         mine = [r for r in rows if r.section == section]
         name = "Federal" if section == "federal" else STATES[section].NAME
         body += [CondPageBreak(160), Spacer(1, 8), para(escape(name), H1)]
-        if lists[section] is None:
-            body.append(para("Not traced yet.", FINE))
-            continue
         last = None
         zeros = {}
         for r in mine:

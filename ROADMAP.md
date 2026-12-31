@@ -30,11 +30,11 @@ Personal returns, in waves. After each wave, the shared parts get rebuilt from w
 2. ~~Move California onto the base the other two share~~ Done
 3. ~~Pennsylvania, Ohio, New Jersey, Virginia and Oregon~~ Done, in 0.13.0
 4. ~~North Carolina and Michigan, as numbers to copy, because both lock their forms~~ Done, in 0.14.0. The shared parts were rebuilt from all ten states in 0.14.1
-5. ~~Massachusetts, Colorado, Maryland, Georgia, Minnesota, Arizona, Connecticut, Utah, Wisconsin and Indiana~~ Done, in 0.15.0. Next comes tracing every number (below), then the savings planner (part 4), and only then the next wave
+5. ~~Massachusetts, Colorado, Maryland, Georgia, Minnesota, Arizona, Connecticut, Utah, Wisconsin and Indiana~~ Done, in 0.15.0. Then came tracing every number (below). Next is the savings planner (part 4), and only then the next wave
 6. District of Columbia, New Hampshire, South Carolina, Kansas, Hawaii, Vermont, Rhode Island, Alabama, Maine and Nebraska, then another update
 7. Montana, Iowa, Kentucky, Louisiana, Delaware, Idaho, New Mexico, Arkansas, North Dakota, Mississippi and West Virginia, then Oklahoma and Missouri
 
-**Next: trace every number.** Each line of the return will show the document and box it came from, how it was worked out, and the rule behind it. Anything you only said out loud gets marked "no document". Accountants need this to check a return without redoing it, the savings planner needs it for its risk levels, and adding it later would mean going back over every state. From then on, no state ships without it.
+~~Trace every number~~ Done, in 0.16.0, for the federal return and all 20 states. Each line shows the document and box it came from, how it was worked out, and the rule behind it. Anything you only said out loud is marked "no document". No new state ships without it.
 
 The order goes by population and by the share of adults with a college degree, counted equally ([2025 population](https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/) and [2024 education](https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/1YRData/) from the Census Bureau). Texas, Florida, Washington and the other states without a tax on wages don't need a return for them.
 
@@ -49,7 +49,7 @@ Want yours sooner? [Open an issue](https://github.com/teoucsb82/1040.md/issues/n
 
 ## 4. A savings planner
 
-Hand over everything in one folder, in any format: bank exports, 1099s, receipts, photos, old returns. It comes right after tracing every number (part 3). The skill already sorts tax documents, asks questions and looks for missed savings. This joins those steps and adds a planner, `plan.py`.
+Hand over everything in one folder, in any format: bank exports, 1099s, receipts, photos, old returns. It's next. The skill already sorts tax documents, asks questions and looks for missed savings. This joins those steps and adds a planner, `plan.py`.
 
 1. **Read it all.** List every file and what was found in it. Say which ones couldn't be read, instead of skipping them.
 2. **Interview.** Confirm what it saw, then ask only about what's missing or doesn't match.

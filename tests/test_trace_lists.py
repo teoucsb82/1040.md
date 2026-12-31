@@ -205,9 +205,7 @@ class EveryList(unittest.TestCase):
 
 def one(section):
     def test(self):
-        if section in tracing.NOT_YET:
-            self.assertIsNone(tracing.load_list(2025, section), f"{section} has a list, so take it out of NOT_YET")
-            return
+        self.assertIsNotNone(tracing.load_list(2025, section), f"{section} needs data/2025/trace/ with a list of every line. CONTRIBUTING.md says how")
         wrong, _ = check_section(section)
         self.assertFalse(wrong, f"{len(wrong)} problems:\n" + "\n".join(wrong[:60]))
     return test

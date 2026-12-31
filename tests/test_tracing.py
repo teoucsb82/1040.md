@@ -194,7 +194,7 @@ class Following(unittest.TestCase):
         from states import STATES
         for section in ("federal", *STATES):
             with self.subTest(section):
-                self.assertNotEqual(section in tracing.NOT_YET, tracing.load_list(2025, section) is not None)
+                self.assertIsNotNone(tracing.load_list(2025, section))
 
 
 RULE = {"source": "instructions", "page": 7, "quote": "made up words here"}
@@ -325,8 +325,7 @@ class Pdf(unittest.TestCase):
         self.assertIn("and 7 more, shown on the lines it uses", self.text(ret))      # 2 W-2s and 13 banks behind line 9
         self.assertIn("Bank 13", self.text(ret))                                     # all of them on their own line
 
-    def test_a_state_that_is_not_written_up_or_stopped(self):
-        self.assertIn("Utah Not traced yet", self.text(self.ret(), UT=None))
+    def test_a_state_that_stopped(self):
         ret = self.ret()
         ret["states"][0]["residency"] = "part_year"
         text = self.text(ret)

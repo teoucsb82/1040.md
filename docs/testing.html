@@ -18,7 +18,7 @@
 <main>
 <nav><a href="./">Home</a><a href="install.html">Install</a><a href="guide.html">Guide</a><a href="faq.html">FAQ</a><a href="donate.html">Donate</a><a href="https://github.com/teoucsb82/1040.md">GitHub</a></nav>
 <h1>How it's tested, and what isn't proven</h1>
-<p class="lead">You're trusting software with a legal document. Here's what has been checked, what the checks found, and what's still open. This describes version 0.15.1, from December 31, 2026.</p>
+<p class="lead">You're trusting software with a legal document. Here's what has been checked, what the checks found, and what's still open. This describes version 0.16.0, from December 31, 2026.</p>
 <h2>Not proven yet</h2>
 <ul>
 <li><strong>No tax professional has reviewed it.</strong></li>
@@ -32,7 +32,7 @@
 <p>The tests compare the code with every row of three printed 2025 tables: the federal Tax Table, the federal Earned Income Credit table and California's tax table. A wrong bracket or rounding rule would show up here.</p>
 <p>What about the other states? The release notes say New York, New Jersey, Ohio, Oregon, Pennsylvania and Virginia matched every row of their tables or rates when they were added. For 0.15.0, every row of the printed tax tables was compared for Colorado, Maryland, Massachusetts, Minnesota and Wisconsin. Connecticut's table was compared too. It can be $1 or $2 away from the state's own rate schedule, which the code uses, and the state takes either. The tests keep a sample of numbers for each state, not the whole table.</p>
 <h2>Checking each line against its rule</h2>
-<p>For version 0.15.1, the official rule behind every state line was looked up again and compared with the code. That found wrong numbers in most of the 20 states, usually in uncommon situations, such as a couple where someone else could claim one spouse. The <a href="https://github.com/teoucsb82/1040.md/blob/main/CHANGELOG.md">release notes</a> list who was affected. One AI did both the looking up and the coding, so a rule it misread could still be wrong.</p>
+<p>For versions 0.15.1 and 0.16.0, the official rule behind every state line was looked up again and compared with the code. That found wrong numbers in most of the 20 states, usually in uncommon situations, such as a couple where someone else could claim one spouse. The <a href="https://github.com/teoucsb82/1040.md/blob/main/CHANGELOG.md">release notes</a> list who was affected. One AI did both the looking up and the coding, so a rule it misread could still be wrong.</p>
 
 <h2>A second tax program</h2>
 <p><a href="https://opentaxsolver.sourceforge.net/">OpenTaxSolver</a> is a separate free program. Made-up returns with random numbers went through both:</p>
