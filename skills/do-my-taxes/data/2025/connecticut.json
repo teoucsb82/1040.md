@@ -4,6 +4,11 @@
   "sources": {
     "instructions": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
     "tax_calculation_schedule": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+    "form_ct_1040": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040_1225.pdf",
+    "schedule_ct_1040wh": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-1040wh_1225.pdf",
+    "schedule_ct_it_credit": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-it-credit_1225.pdf",
+    "schedule_ct_eitc": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-eitc_1225.pdf",
+    "schedule_ct_dependent": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-dependent_1225.pdf",
     "tax_tables": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-income-tax-tables.pdf",
     "forms": "https://portal.ct.gov/drs/drs-forms/2025-forms/individual-income-tax-forms",
     "income_tax_law": "https://www.cga.ct.gov/current/pub/chap_229.htm",

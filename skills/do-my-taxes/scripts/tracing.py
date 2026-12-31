@@ -7,7 +7,7 @@ import re
 
 from common import SKILL, InputError
 
-NOT_YET = {"AZ", "CA", "CT", "MA", "MI", "MN", "NY", "WI"}      # no list written yet
+NOT_YET = {"AZ", "CA", "MA", "MI", "MN", "NY", "WI"}      # no list written yet
 
 
 # ------------------------------------------------ the answers, and their documents
@@ -335,12 +335,11 @@ def in_words(tree):
         return "0"
     if kind == "line":
         return f"{parts[0]} line {line_name(parts[1])}".strip()
-    say = [in_words(p) if p[0] in ("line", "zero") else f"({in_words(p)})" for p in parts]
+    plain = ("line", "zero") if kind in ("max", "min") else ("line", "zero", "+", "-")
+    say = [in_words(p) if p[0] in (plain if i == 0 else ("line", "zero")) else f"({in_words(p)})" for i, p in enumerate(parts)]
     if kind in ("max", "min"):
         most = {"max": ("larger", "largest"), "min": ("smaller", "smallest")}[kind][len(say) > 2]
         return f"the {most} of {', '.join(say[:-1])} and {say[-1]}"
-    if parts[0][0] in ("+", "-"):
-        say[0] = in_words(parts[0])
     return f"{say[0]} {kind} {say[1]}"
 
 

@@ -159,8 +159,8 @@ class Formulas(unittest.TestCase):
 
     def test_a_line_that_is_text(self):
         """Some lines are a rate, such as .0202."""
-        rows = [export.Row("IN", "CT-40", "2A", 0, "Rate", ".0202"), export.Row("IN", "CT-40", "3", 0, "Tax", 5)]
-        self.assertEqual(tracing.table(rows)["IN", "CT-40"][0], {"2A": ".0202", "3": 5})
+        rows = [export.Row("IN", "CT-40", 0, "2A", "Rate", ".0202"), export.Row("IN", "CT-40", 0, "3", "Tax", 5)]
+        self.assertEqual(next(iter(tracing.table(rows)["IN", "CT-40"].values())), {"2A": ".0202", "3": 5})
         self.assertEqual(tracing.redo(tracing.table(rows), rows[1], {"how": "[CT-40:2A]"}), ".0202")
 
     def test_names_with_spaces(self):
@@ -332,6 +332,12 @@ class Pdf(unittest.TestCase):
         text = self.text(ret)
         self.assertIn("UT", text)
         self.assertIn("Part-year residents", text)
+
+    def test_a_long_sum_is_quick(self):
+        """Each step used to work out the one before it twice, so Maryland's 26 terms took a minute."""
+        how = " + ".join(str(n) for n in range(1, 61))
+        self.assertEqual(tracing.in_words(tracing.parse(how)), " + ".join(f"line {n}" for n in range(1, 61)))
+        self.assertEqual(tracing.in_words(tracing.parse("1 - (2 - 3)")), "line 1 - (line 2 - line 3)")
 
     def test_every_example_makes_a_pdf(self):
         for path in sorted((ROOT / "examples/states").glob("*.json")):
