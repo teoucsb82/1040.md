@@ -233,6 +233,7 @@ def couples_income(ret, fd, q, taxed):
 
 class Virginia(State):
     CODE, NAME, KEY, AGENCY = "VA", "Virginia", KEY, "Virginia Department of Taxation"
+    TAXES_UNEMPLOYMENT = False
     SAME_TAX = ("DC", "KY", "MD", "PA", "WV")
     MAPS = MAPS
     OPTIONAL = ("extension_payment", "dependents_income", "dependents_took_other_breaks", "charity_miles", "loss_carryover_owner", "student_loan_owner", "us_government_dividends_spouse")

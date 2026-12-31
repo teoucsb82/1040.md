@@ -107,7 +107,7 @@ Ask about each one. The answer goes in its own list, and `[]` or `{}` means they
   - Ask if they put any of it back in a retirement account within 60 days (`rolled_over`), or had it sent straight to a charity (`charity_direct`).
   - **Code 1 means it was taken out early,** which costs an extra 10%. Go through the exceptions in the Form 5329 instructions: `search.py "early distributions exception"`. Leaving a job at 55 or later, disability, medical bills, college costs and a first home are common ones, and some only work for IRAs or only for plans at work. If one fits, set `early_exception` to true. That needs Form 5329, so the script stops.
 - **Social Security or railroad retirement (the blue RRB-1099):** box 5 of each form, in `ssa_1099`. Ask if any of it was for an earlier year.
-- **Unemployment or paid family leave:** 1099-G box 1, in `unemployment`. Some 1099-Gs are only online. Put money they paid back this year in `repaid`.
+- **Unemployment or paid family leave:** 1099-G box 1, in `unemployment`. Some 1099-Gs are only online. Put money they paid back this year in `repaid`. If it came from the Railroad Retirement Board, add `"railroad": true`, because states can't tax it.
 - **State income tax refund:** ask everyone. If they took the standard deduction last year, it isn't taxed. If they itemized, the script needs lines 5a, 5d, 5e and 17 of **last year's Schedule A**. Set `unusual` to true if any exception fits. Read the full list with them: `search.py "itemized deduction recoveries"`. The common ones:
   - They paid the last state estimated payment for last year in January.
   - The refund is more than their state income tax minus the sales tax they could have deducted instead.

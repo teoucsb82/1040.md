@@ -97,7 +97,7 @@ Notes:
   - A pension also needs `box2a`. An IRA needs the two yes-or-no answers, except with code Q.
   - Code 1 needs `early_exception`. `rolled_over` is for money they put back themselves, not a code G direct rollover.
 - `ssa_1099`: required. `[]` means none. `box5` is the net benefits on an SSA-1099 or RRB-1099.
-- `unemployment`: required. `[]` means none. `amount` is 1099-G box 1, and `repaid` is what they paid back this year.
+- `unemployment`: required. `[]` means none. `amount` is 1099-G box 1, and `repaid` is what they paid back this year. Add `"railroad": true` for unemployment or sickness pay from the Railroad Retirement Board.
 - `state_refund`: required. `{}` means none. If they itemized last year, also `deducted_income_tax_last_year`, `unusual`, last year's Schedule A as `line_5a`, `line_5d`, `line_5e` and `line_17`, `filing_status_last_year`, and `age_or_blind_boxes_last_year` (0 to 4).
 - `tax_exempt_interest`: required. `[]` means none. `california_exempt` is only needed for a California return.
 - `hsa`: required. `[]` means none. One entry for each person, with all their accounts added together:

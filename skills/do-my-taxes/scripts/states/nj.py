@@ -422,6 +422,7 @@ def last_first(people):
 
 class NewJersey(State):
     CODE, NAME, KEY, AGENCY = "NJ", "New Jersey", KEY, "New Jersey Division of Taxation"
+    TAXES_UNEMPLOYMENT = False
     SAME_TAX = ("PA",)
     OPTIONAL = ("extension_payment", "federal_extension", "address_changed")
     MAPS = {"nj-1040": NJ1040, "schedule-nj-dop": DOP, "schedule-nj-bus-1": BUS_1, "schedule-nj-bus-2": BUS_2, "schedule-nj-hcc": HCC, "nj-2450": NJ2450, "nj-1040-v": VOUCHER}

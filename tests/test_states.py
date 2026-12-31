@@ -79,6 +79,16 @@ class EveryState(unittest.TestCase):
                 with self.assertRaises(engine.InputError):
                     engine.compute(r)
 
+    def test_railroad_unemployment(self):
+        """45 USC 352(e): no state can tax it. The states that tax other unemployment stop, because there's no line for it here."""
+        for code, s in STATES.items():
+            for extra in ({"railroad": True}, {"payer": "U.S. Railroad Retirement Board"}):
+                with self.subTest(code):
+                    r = example(code)
+                    r["unemployment"] = [{"owner": "taxpayer", "amount": 3000, **extra}]
+                    self.assertEqual("45 USC 352(e)" in engine.compute(r)["state_stops"].get(code, ""), s.TAXES_UNEMPLOYMENT)
+        self.assertEqual({code for code, s in STATES.items() if not s.TAXES_UNEMPLOYMENT}, {"CA", "NJ", "PA", "VA"})
+
     def test_every_answer_is_required(self):
         """Leaving out any answer in the example has to stop with a message, unless it says it's optional."""
         for code, s in STATES.items():
