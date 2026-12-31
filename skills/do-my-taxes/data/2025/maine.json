@@ -1,0 +1,118 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "forms_page": "https://www.maine.gov/revenue/tax-return-forms/individual-income-tax-2025",
+    "worksheets_page": "https://www.maine.gov/revenue/taxes/tax-relief-credits-programs/income-tax-credits/worksheets-2025",
+    "instructions": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+    "form_1040me": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040ME_fillable.pdf",
+    "schedule_1a": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_1a_fillable_0.pdf",
+    "schedule_1s": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_1s_fillable.pdf",
+    "schedule_2": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_2_fillable.pdf",
+    "schedule_a": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040_sch_a_fillable.pdf",
+    "schedule_ptfc": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_ptfc_fillable.pdf",
+    "dependent_credit": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_dependent_exemption_tx_cr_fillable.pdf",
+    "child_care": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_child_care_tx_cr_fillable.pdf",
+    "adult_care": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_adult_dep_care_cred_wksht_fillable.pdf",
+    "earned_income": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_earned_income_cred_fillable.pdf",
+    "student_loan": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_slrtc_fillable.pdf",
+    "tax_tables": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_tax_tables.pdf",
+    "tax_rates": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2025.pdf",
+    "mail": "https://www.maine.gov/revenue/about/contact",
+    "affordability": "https://www.maine.gov/revenue/affordability",
+    "federal_instructions": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+    "law_changes_2026": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/legischange26.pdf",
+    "conformity": "https://legislature.maine.gov/statutes/36/title36sec111.html",
+    "income": "https://legislature.maine.gov/statutes/36/title36sec5122.html",
+    "standard_deduction": "https://legislature.maine.gov/statutes/36/title36sec5124-C.html",
+    "itemized_deductions": "https://legislature.maine.gov/statutes/36/title36sec5125.html",
+    "exemption": "https://legislature.maine.gov/statutes/36/title36sec5126-A.html",
+    "sales_tax_credit_law": "https://legislature.maine.gov/statutes/36/title36sec5213-A.html",
+    "property_tax_credit_law": "https://legislature.maine.gov/statutes/36/title36sec5219-KK.html",
+    "earned_income_law": "https://legislature.maine.gov/statutes/36/title36sec5219-S.html",
+    "dependent_credit_law": "https://legislature.maine.gov/statutes/36/title36sec5219-SS.html",
+    "student_loan_law": "https://legislature.maine.gov/statutes/36/title36sec5217-E.html"
+  },
+  "standard_deduction": {"single": 15000, "hoh": 22500, "mfj": 30000, "qss": 30000},
+  "extra_deduction": {"single": 2000, "hoh": 2000, "mfj": 1600, "qss": 1600},
+  "itemized_most": 36300,
+  "deduction_phaseout": {"start": {"single": 100000, "hoh": 150000, "mfj": 200050, "qss": 200050}, "range": {"single": 75000, "hoh": 112500, "mfj": 150000, "qss": 150000}},
+  "exemption": 5150,
+  "exemption_phaseout": {"start": {"single": 333450, "hoh": 366750, "mfj": 400100, "qss": 400100}, "range": 125000},
+  "tax": {"no_tax_under": 50, "table_below": 100000, "step": 100, "brackets": {"single": [[0, 0, 5.8], [26800, 1554, 6.75], [63450, 4028, 7.15]], "hoh": [[0, 0, 5.8], [40200, 2332, 6.75], [95150, 6041, 7.15]], "mfj": [[0, 0, 5.8], [53600, 3109, 6.75], [126900, 8057, 7.15]], "qss": [[0, 0, 5.8], [53600, 3109, 6.75], [126900, 8057, 7.15]]}, "over_table": {"single": [100000, 6638, 7.15], "hoh": [100000, 6384, 7.15]}},
+  "pension": {"most": 48216, "age": 55, "phaseout": {"start": {"single": 125000, "hoh": 187500, "mfj": 250000, "qss": 250000}, "range": 100000}},
+  "college_savings": {"each": 1000, "income": {"single": 100000, "hoh": 200000, "mfj": 200000, "qss": 200000}},
+  "dependent_credit": {"older": 305, "young": 610, "young_age": 6, "start": {"single": 100000, "hoh": 125000, "mfj": 150000, "qss": 150000}, "step": 500, "less": 20},
+  "child_care": {"percent": 25, "star_5_percent": 50, "refundable": 500},
+  "adult_care": {"one": 3000, "two_or_more": 6000, "least_age": 21, "rows": [[15000, 35], [17000, 34], [19000, 33], [21000, 32], [23000, 31], [25000, 30], [27000, 29], [29000, 28], [31000, 27], [33000, 26], [35000, 25], [37000, 24], [39000, 23], [41000, 22], [43000, 21]], "above": 20, "percent": 25, "refundable": 500},
+  "earned_income": {"percent": 25, "no_children_percent": 50, "least_age": 18, "under_age": 25},
+  "student_loan": {"earned": 13712, "most": 2500, "lifetime": 25000, "degree_after": 2007},
+  "property_tax_credit": {"base_65": 4100, "base": {"single": [2550, 2550, 2550], "hoh": [3300, 3300, 4050], "mfj": [3300, 4050, 4050], "qss": [3300, 4050, 4050]}, "rent_percent": 15, "utilities_percent": 15, "income_percent": 4, "most": 1000, "most_65": 2000, "born_by_65": "1960-12-31"},
+  "sales_tax_credit": {"single": {"full": [155, 155, 155], "through": 25450, "step": 500, "less": 10}, "hoh": {"full": [215, 215, 250, 280], "through": 38200, "step": 750, "less": 15}, "mfj": {"full": [215, 250, 280], "through": 50950, "step": 1000, "less": 20}, "qss": {"full": [215, 250, 280], "through": 50950, "step": 1000, "less": 20}},
+  "use_tax": {"rows": [], "percent_above": 0.04, "big_purchase_percent": 5.5, "big_purchase": 1000, "separate_return_over": 5000},
+  "underpayment_over": 1000,
+  "direct_deposit_most": 20000,
+  "mail": {
+    "no_payment": [
+      "Maine Revenue Services",
+      "P.O. Box 1066",
+      "Augusta, ME 04332-1066"
+    ],
+    "with_payment": [
+      "Maine Revenue Services",
+      "P.O. Box 1067",
+      "Augusta, ME 04332-1067"
+    ]
+  },
+  "forms": {
+    "1040me": {
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040ME_fillable.pdf",
+      "sha256": "6692450e683dc565a1f6605ce76eebb9244cbee7f02151943f603391593be197"
+    },
+    "schedule-1a": {
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_1a_fillable_0.pdf",
+      "sha256": "f9d4b7c23768558f043aaadca26770e257cfcc94bbe4e41510d6b1c48c313235"
+    },
+    "schedule-1s": {
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_1s_fillable.pdf",
+      "sha256": "f158b7ef00c8f1bc27c8c35a65d5478dd410804b30afb20f279e3a81d9e5ca0a"
+    },
+    "schedule-2": {
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_2_fillable.pdf",
+      "sha256": "b2364edb64daba3c4fe1d20e6a15013f288f70e01d763c5aced34c8197acbab7"
+    },
+    "schedule-a": {
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040_sch_a_fillable.pdf",
+      "sha256": "059942db98662d3c90ef97f0e162bc0ca671cd2a05669c20d1eb26ceef93566c"
+    },
+    "schedule-ptfc": {
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_ptfc_fillable.pdf",
+      "sha256": "b537fa6d845ac1b9e5f1290a5c88928843f615646d68ba288e3cb6f11e5f2deb"
+    },
+    "dependent-credit": {
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_dependent_exemption_tx_cr_fillable.pdf",
+      "sha256": "8afefe27ff1d6d42088e7cdadc124f4eefb69bc66f79dbb6aab271640ef8ff10"
+    },
+    "child-care": {
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_child_care_tx_cr_fillable.pdf",
+      "sha256": "8a2127daa80fd00d719cc4b59d32307ccaea20a1686211e61d4f4e3ae48a839b"
+    },
+    "adult-care": {
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_adult_dep_care_cred_wksht_fillable.pdf",
+      "sha256": "a964eda8229dac1ecd0371fe4d5d920502fdc3c3dad745bc6f91905cca5546a2"
+    },
+    "earned-income": {
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_earned_income_cred_fillable.pdf",
+      "sha256": "cde5867ee68835e697b8e9e288e1288b266f28add4591a6e4ca058ee20628234"
+    },
+    "student-loan": {
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_slrtc_fillable.pdf",
+      "sha256": "4ddff357910f0208ec688be1fe0809c4a08d4ff827e3fbd837e055b0958c1629"
+    },
+    "booklet": {
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "sha256": "00f731e053a19cc464595fbf38d61e11daa1e3e5a7bed525708a12d9b426051d",
+      "searchable": "Maine 2025 Form 1040ME general instructions"
+    }
+  }
+}

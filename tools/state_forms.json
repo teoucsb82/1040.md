@@ -184,14 +184,6 @@
     "R-10606 other-state tax worksheet": "2025 isn't on the first pages"
    }
   },
-  "ME": {
-   "name": "Maine",
-   "plan": "blocked",
-   "why": "the site refuses automatic downloads, so the links still have to be found in a browser",
-   "agency": "Maine Revenue Services",
-   "paper_rules": "not checked, booklet not opened",
-   "notes": "GAP. maine.gov returns 403 (CloudFront 'Request blocked') to curl for pages and PDFs, so nothing was opened. Search results show a 2025 forms page and a fillable 1040ME. Missing: 1040ME, Schedules 1A, 1S, 2, A, PTFC/STFC, others, general instructions, voucher. income_tax is from search results, unproven here. A person must download these in a browser."
-  },
   "MO": {
    "name": "Missouri",
    "plan": "ready",
