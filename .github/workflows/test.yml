@@ -20,6 +20,6 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install pypdf 'reportlab<5'
-      - run: python skills/do-my-taxes/scripts/setup_state.py AL AR AZ CA CO CT DC DE GA HI IA ID IL IN KS KY LA MA MD ME MI MN MT NC ND NE NJ NM NY OH OR PA RI SC UT VA VT WI || echo "Some state forms unavailable, those tests will be skipped"
+      - run: python skills/do-my-taxes/scripts/setup_state.py AL AR AZ CA CO CT DC DE GA HI IA ID IL IN KS KY LA MA MD ME MI MN MS MT NC ND NE NJ NM NY OH OR PA RI SC UT VA VT WI || echo "Some state forms unavailable, those tests will be skipped"
       - run: python skills/do-corporate-taxes/scripts/setup_california.py || echo "California forms unavailable, those tests will be skipped"
       - run: python -m unittest discover tests
