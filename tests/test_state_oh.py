@@ -365,6 +365,14 @@ class Credits(Ohio):
         self.assertEqual(x["states"]["OH"]["C"]["6"], 165)
         self.assertEqual(self.credits(self.care(20000)).get("6", 0), 0)
 
+    def test_care_paid_through_work(self):
+        """A job's care plan covered it all, so there's no federal credit for Ohio to add to."""
+        for wages in (9000, 18000):
+            r = self.care(wages)
+            r["w2s"][0]["box10"] = 3000
+            r["care"]["benefits"] = {"carried_in": 0, "forfeited": 0, "expenses_incurred": 3000}
+            self.assertEqual(self.credits(r).get("6", 0), 0)
+
     def test_schools(self):
         """Home school: $250 a student or the cost. Private: up to $1,000 under $50,000 of income, else $1,500."""
         C = self.credits(pair(90000, home_school={"students": 2, "costs": 430}))

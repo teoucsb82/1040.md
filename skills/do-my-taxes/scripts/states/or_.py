@@ -269,9 +269,11 @@ class Oregon(State):
             out.append(one)
         return out
 
-    def care(self, ret, fd, q, E, data):
-        """Schedule OR-WFHDC. None when income is over the limit, or nobody paid for care."""
-        x, r, year, agi, deps = fd["care"], data["care"], fd["data"]["year"], fd["f1040"]["11a"], fd["deps"]
+    def care(self, ret, fd, q, E, oregon_agi, data):
+        """Schedule OR-WFHDC. None when income is over the limit, or nobody paid for care.
+
+        ORS 315.264 goes by the larger of federal and Oregon AGI, and so do Publications OR-17 and OR-WFHDC-TB. The schedule's instructions only mention the federal one for people here all year."""
+        x, r, year, agi, deps = fd["care"], data["care"], fd["data"]["year"], max(fd["f1040"]["11a"], oregon_agi), fd["deps"]
         if not x or not x["people"] or agi > r["rows"][-1] * max(r["step"].values()):
             return None
         a = q.get("care")
@@ -364,6 +366,8 @@ class Oregon(State):
         L["13"] = sum(subtract.values())
         L["14"] = L["10"] + L["11"] + L["12"] + L["13"]
         L["15"] = L["9"] - L["14"]
+        # The OR-40 booklet's Oregon AGI worksheet: line 15, plus the federal tax and the subtractions that don't relate to AGI (tips, overtime and car loan interest come after AGI on the federal return too).
+        oregon_agi = L["15"] + L["10"] + sum(subtract.get(code, 0) for code in data["not_related_to_agi"])
         L["18"] = L["16"] if itemize else L["17"]
         L["19"] = max(0, L["15"] - L["18"])
         L["20"] = L["24"] = tax(L["19"], status, data)
@@ -391,7 +395,7 @@ class Oregon(State):
         L["38"] = kids_credit(children, L["15"] + sum(subtract[k] for k in ("390", "391", "392")) + max(0, losses - x["losses"]), data)
         if any(year - date.fromisoformat(c["birth_date"]).year <= x["oldest"] for c in (ret.get("eitc") or {}).get("other_children") or []):
             notes.append("A child of 5 or younger lives there but is someone else's dependent. If they're the custodial parent, they may still get the Oregon Kids Credit for that child, which this return doesn't claim. Call the Oregon Department of Revenue at 503-378-4988.")
-        W = self.care(ret, fd, q, E, data)
+        W = self.care(ret, fd, q, E, oregon_agi, data)
         refundable = {"895": W["29"] if W else 0}
         for code, key, plan in (("896", "college_savings", "an Oregon college savings (Embark or MFS 529) account"), ("897", "able_savings", "an Oregon ABLE account")):
             refundable[code] = savings_credit(self.amount(q, key, f"It's what they put into {plan} for the year."), agi, status, data)
