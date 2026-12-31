@@ -243,6 +243,11 @@ class Pdf(unittest.TestCase):
         ret["interest"] = ret["interest"][:1]
         self.assertIn("1099-INT Example Credit Union, amount", self.text(ret))
 
+    def test_lines_that_came_to_nothing_share_a_row(self):
+        text = self.text(self.ret())
+        self.assertRegex(text, r"Lines that came to \$0 Form 1040: [^:]*3a, 3b")
+        self.assertNotIn("Line 3a", text)
+
     def test_strange_names(self):
         ret = self.ret()
         ret["w2s"][0].update(document="a & b <1>.pdf", employer="X <b> & Sons")

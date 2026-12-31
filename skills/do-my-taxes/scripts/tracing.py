@@ -369,12 +369,18 @@ def build(ret, result):
             body.append(para("Not traced yet.", FINE))
             continue
         last = None
+        zeros = {}
         for r in mine:
             title = f"{r.form} #{r.copy}" if r.copy else r.form
+            if not r.value:
+                zeros.setdefault(title, []).append(str(r.line))
+                continue
             if title != last:
                 body += [CondPageBreak(110), para(escape(title), H2)]
                 last = title
             body += [block(r), Spacer(1, 5)]
+        if zeros:
+            body += [para("Lines that came to $0", H2)] + [para(f"{escape(title)}: {escape(', '.join(dict.fromkeys(some)))}", FINE) for title, some in zeros.items()]
     for code, why in result["state_stops"].items():
         body.append(KeepTogether([para(escape(code), H1), para(f"No return was made. {escape(why)}", FINE)]))
 
