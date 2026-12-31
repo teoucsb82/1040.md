@@ -257,42 +257,6 @@
     "80-160 other-state tax": "2025 isn't on the first pages"
    }
   },
-  "MT": {
-   "name": "Montana",
-   "plan": "numbers only",
-   "why": "locks its fillable forms against changes",
-   "agency": "Montana Department of Revenue",
-   "proof": "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
-   "forms_page": "https://revenue.mt.gov/publications/montana-individual-income-tax-return-form-2",
-   "main_form": {
-    "Form 2": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2025_Montana_Individual_Income_Tax_Return_Form_2.pdf"
-   },
-   "schedules": {
-    "Schedule I": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/Form_2_2025_Schedule_I.pdf",
-    "Schedule II": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/Form_2_2025_Schedule_II.pdf",
-    "Schedule III": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/Form_2_2025_Schedule_III.pdf",
-    "Schedule IV": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/Form_2_2025_Schedule_IV.pdf",
-    "Schedule V": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/Form_2_2025_Schedule_V.pdf",
-    "Form IIT payment voucher": "https://revenue.mt.gov/files/Forms/Montana_Individual_Income_Tax_Payment_Voucher_Form_IIT.pdf",
-    "Schedule 2EC elderly homeowner/renter": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/Form_2_2025_Schedule_2EC.pdf"
-   },
-   "instructions": {
-    "Form 2 instructions": "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf"
-   },
-   "paper_rules": "p.9: 'Use blue or black ink to complete Montana Form 2.' 'Please Do Not Use Staples.' 'Include only the pages of Form 2 on which you entered information.' Substitute forms, commas: nothing found.",
-   "free_efile": "https://tap.dor.mt.gov/",
-   "notes": "Form 2, every schedule, the voucher and the instructions are all locked (AES-256, change:no, copy:no). No unlocked version found. The checker can't count boxes in encrypted files. The voucher has its own undated file name.",
-   "link_problems": {
-    "Form 2": "locked against changes",
-    "Schedule I": "locked against changes",
-    "Schedule II": "locked against changes",
-    "Schedule III": "locked against changes",
-    "Schedule IV": "locked against changes",
-    "Schedule V": "locked against changes",
-    "Form IIT payment voucher": "2025 isn't on the first pages; locked against changes",
-    "Schedule 2EC elderly homeowner/renter": "locked against changes"
-   }
-  },
   "ND": {
    "name": "North Dakota",
    "plan": "ready",

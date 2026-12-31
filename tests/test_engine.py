@@ -425,11 +425,11 @@ class Stops(unittest.TestCase):
     def test_split_year_and_other_states_keep_federal(self):
         r = example()
         want = e.compute(example())["federal"]["f1040"]["24"]
-        r["states"] = [{"state": "CA", "residency": "part_year"}, {"state": "MT", "residency": "part_year"}]
+        r["states"] = [{"state": "CA", "residency": "part_year"}, {"state": "NH", "residency": "part_year"}]
         x = e.compute(r)
         self.assertNotIn("CA", x["states"])
         self.assertIn("540NR", x["state_stops"]["CA"])
-        self.assertIn("doesn't prepare MT", x["state_stops"]["MT"])
+        self.assertIn("doesn't prepare NH", x["state_stops"]["NH"])
         self.assertEqual(x["federal"]["f1040"]["24"], want)
 
     def test_california_and_a_second_state(self):

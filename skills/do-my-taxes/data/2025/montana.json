@@ -1,0 +1,180 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+    "form_2": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2025_Montana_Individual_Income_Tax_Return_Form_2.pdf",
+    "form_wmre": "https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+    "voucher": "https://revenuefiles.mt.gov/files/Forms/Montana_Individual_Income_Tax_Payment_Voucher_Form_IT.pdf",
+    "rates": "https://revenue.mt.gov/taxes/tax-tables-and-deductions/2025",
+    "changes": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
+    "filing_requirements": "https://revenue.mt.gov/taxes/individual-income-tax/filing-requirements",
+    "filing_options": "https://revenue.mt.gov/taxes/individual-income-tax/filing-options",
+    "forms_page": "https://revenue.mt.gov/publications/montana-individual-income-tax-return-form-2",
+    "earned_income_credit": "https://revenue.mt.gov/taxes/tax-credits/mt-earned-income-tax-credit",
+    "elderly_credit": "https://revenue.mt.gov/property/property-tax-help/montana-elderly-homeowner-renter-credit",
+    "college_savings": "https://revenue.mt.gov/taxes/individual-income-tax/family-education-savings-account",
+    "able": "https://revenue.mt.gov/taxes/individual-income-tax/Montana-ABLE-Account-Deductions",
+    "medical_savings": "https://revenue.mt.gov/taxes/mt-medical-care-savings-account",
+    "homebuyer": "https://revenue.mt.gov/publications/montana-first-time-home-buyer-savings-account-form-ftb",
+    "military": "https://revenue.mt.gov/taxes/military",
+    "military_retirement": "https://revenue.mt.gov/taxes/individual-income-tax/working-military-retirement-exemption",
+    "military_form_page": "https://revenue.mt.gov/publications/wmre",
+    "north_dakota": "https://revenue.mt.gov/taxes/withholding-tax/north-dakota-reciprocity",
+    "estimated_tax": "https://revenue.mt.gov/taxes/estimated-tax-payments",
+    "refunds": "https://revenue.mt.gov/taxes/individual-income-tax/individual-refunds",
+    "mailing": "https://revenue.mt.gov/contact/mailing-address",
+    "definitions_law": "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0010/0150-0300-0210-0010.html",
+    "rate_law": "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0030/0150-0300-0210-0030.html",
+    "adjustments_law": "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",
+    "earned_income_credit_law": "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0230/section_0180/0150-0300-0230-0180.html",
+    "elderly_definitions_law": "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0230/section_0370/0150-0300-0230-0370.html",
+    "elderly_eligibility_law": "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0230/section_0380/0150-0300-0230-0380.html",
+    "elderly_credit_law": "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0230/section_0400/0150-0300-0230-0400.html",
+    "elderly_limits_law": "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0230/section_0410/0150-0300-0230-0410.html",
+    "medical_savings_law": "https://mca.legmt.gov/bills/mca/title_0150/chapter_0610/part_0020/section_0020/0150-0610-0020-0020.html",
+    "act_2025_rates": "https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0227.pdf",
+    "act_2025_cleanup": "https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0545.pdf",
+    "act_2025_military": "https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0586.pdf",
+    "act_2025_college_savings": "https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0734.pdf"
+  },
+  "tax": {
+    "ordinary": {
+      "low_percent": 4.7,
+      "high_percent": 5.9
+    },
+    "gains": {
+      "low_percent": 3,
+      "high_percent": 4.1
+    },
+    "bracket": {
+      "single": 21100,
+      "mfj": 42200,
+      "qss": 42200,
+      "hoh": 31700
+    },
+    "less": {
+      "single": 253,
+      "mfj": 506,
+      "qss": 506,
+      "hoh": 380
+    }
+  },
+  "age_65": {
+    "born_by": "1960-12-31",
+    "amount": 5660
+  },
+  "college_savings_limit": {
+    "mfj": 9000,
+    "other": 4500
+  },
+  "able_savings_limit": {
+    "mfj": 6000,
+    "other": 3000
+  },
+  "medical_savings_limit": 4600,
+  "military_retirement_percent": 50,
+  "earned_income_credit_percent": 10,
+  "elderly_credit": {
+    "born_by": "1963-12-31",
+    "income_below": 45000,
+    "exclusion": 12600,
+    "reduction": [
+      [
+        2000,
+        "0"
+      ],
+      [
+        3000,
+        "0.006"
+      ],
+      [
+        4000,
+        "0.016"
+      ],
+      [
+        5000,
+        "0.024"
+      ],
+      [
+        6000,
+        "0.028"
+      ],
+      [
+        7000,
+        "0.032"
+      ],
+      [
+        8000,
+        "0.035"
+      ],
+      [
+        9000,
+        "0.039"
+      ],
+      [
+        10000,
+        "0.042"
+      ],
+      [
+        11000,
+        "0.045"
+      ],
+      [
+        12000,
+        "0.048"
+      ]
+    ],
+    "reduction_above": "0.05",
+    "rent_percent": 15,
+    "most": 1150,
+    "allowed": [
+      [
+        35000,
+        "1.00"
+      ],
+      [
+        37501,
+        "0.40"
+      ],
+      [
+        40001,
+        "0.30"
+      ],
+      [
+        42501,
+        "0.20"
+      ],
+      [
+        45000,
+        "0.10"
+      ]
+    ]
+  },
+  "underpayment": {
+    "from": 500,
+    "paid_percent": 90
+  },
+  "pay_online_from": 50000,
+  "mail": {
+    "no_payment": [
+      "Montana Department of Revenue",
+      "PO Box 6577",
+      "Helena, MT 59604-6577"
+    ],
+    "with_payment": [
+      "Montana Department of Revenue",
+      "PO Box 6308",
+      "Helena, MT 59604-6308"
+    ]
+  },
+  "blank_forms": {
+    "Form IT voucher": "https://revenuefiles.mt.gov/files/Forms/Montana_Individual_Income_Tax_Payment_Voucher_Form_IT.pdf",
+    "Form 2 page 1": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2025_Montana_Individual_Income_Tax_Return_Form_2.pdf",
+    "Form 2 page 2": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2025_Montana_Individual_Income_Tax_Return_Form_2.pdf",
+    "Schedule I": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2025_Montana_Individual_Income_Tax_Return_Form_2.pdf",
+    "Schedule 2EC": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2025_Montana_Individual_Income_Tax_Return_Form_2.pdf",
+    "Form WMRE": "https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf"
+  },
+  "forms": {}
+}
