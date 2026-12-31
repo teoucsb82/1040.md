@@ -70,9 +70,12 @@ def owner(x, name, people):
     return who
 
 
+SPLIT = "can't be split"         # one amount for accounts of more than one owner
+
+
 def interest_and_dividends(ret, fd, q, people):
     """[(line, whose, name, exact amount)] for lines 16a, 16b, 17 and part of 19."""
-    out = []
+    out, only = [], lambda owners: owners.pop() if len(owners) == 1 else SPLIT
     for i, x in enumerate(fd["interest"], 1):
         who, free = owner(x, f"interest #{i}", people), money(x.get("us_treasury"))
         out += [("16a", who, x["payer"], money(x.get("amount")) - free), ("16b", who, x["payer"], free)]
@@ -84,12 +87,16 @@ def interest_and_dividends(ret, fd, q, people):
     us = money(q.get("us_government_dividends"), f"{KEY}.us_government_dividends")
     if fd["dividends"]:
         us = part_of(q, "us_government_dividends", KEY, sum(money(x.get("ordinary")) for x in fd["dividends"]), "It's the part of fund dividends that came from US government bonds. The fund's yearly tax notice says how much.")
-        out += [("16b", None, "US government bonds held in funds", us), ("17", None, "", -us)]
+        whose = only({owner(x, f"dividends #{i}", people) for i, x in enumerate(fd["dividends"], 1)})
+        out += [("16b", whose, "US government bonds held in funds", us), ("17", whose, "", -us)]
+        gains = sum(money(x.get("capital_gain_distributions")) for x in fd["dividends"])
+        if gains:
+            out.append(("19", whose, "", -part_of(q, "exempt_capital_gains", KEY, gains, "It's the part of funds' capital gain distributions that came from US government bonds, or from the exempt bonds of a New Jersey qualified investment fund. The fund's yearly tax notice says how much.")))
     for i, x in enumerate(fd["dividends"], 1):
         who = owner(x, f"dividends #{i}", people)
         out += [("17", who, x["payer"], money(x.get("ordinary"))), ("19", who, x["payer"], money(x.get("capital_gain_distributions")))]
     if fd["hsa"]:
-        out.append(("16a", None, "Health savings account", part_of(q, "hsa_earnings", KEY, D("Infinity"), "It's the interest or other earnings inside their health savings accounts in the year. New Jersey has no law that exempts it.")))
+        out.append(("16a", only({x["owner"] for x in ret["hsa"]}), "Health savings account", part_of(q, "hsa_earnings", KEY, D("Infinity"), "It's the interest or other earnings inside their health savings accounts in the year. New Jersey has no law that exempts it.")))
     return out
 
 
@@ -125,7 +132,7 @@ def businesses(ret, fd, q):
     if not isinstance(asked, list) or len(asked) != len(fd["sc"]):
         raise InputError(f"{KEY}.businesses needs one entry for each business, in the same order: {{\"income_taxes_deducted\": 0}}.")
     for i, (c, b, x) in enumerate(zip(fd["sc"], ret["businesses"], asked), 1):
-        taxes = dollars(part_of(x, "income_taxes_deducted", f"{KEY}.businesses #{i}", D(c["23"]), "It's any tax on income that's in taxes_and_licenses. New Jersey doesn't allow those."))
+        taxes = dollars(part_of(x, "income_taxes_deducted", f"{KEY}.businesses #{i}", money(b["expenses"].get("taxes_and_licenses")), "It's any tax on income that's in taxes_and_licenses. New Jersey doesn't allow those."))
         out.append({"owner": c["owner"], "name": c["C"] or c["A"], "profit": c["31"] + taxes - (dollars(money(b.get("meals"))) - c.get("24b", 0))})
     if len(out) > 3:
         raise Unsupported("Schedule NJ-BUS-1 has room for three businesses.")
@@ -154,20 +161,20 @@ def retirement(ret, fd, q, data, notes):
     """Lines 20a and 20b by person: {person: [taxable, excludable]}."""
     out, iras = {who: [0, 0] for who in fd["people"]}, {}
     for i, x in enumerate(ret["retirement_income"], 1):
-        name, who, total = f"retirement_income #{i}", x["owner"], dollars(money(x["box1"])) - dollars(money(x.get("rolled_over")))
+        name, who, total = f"retirement_income #{i}", x["owner"], money(x["box1"]) - money(x.get("rolled_over"))
         if str(x["code"]).upper() in ("G", "Q") or not total:
             continue
         if money(x.get("charity_direct")):
             raise Unsupported(f"{name}: New Jersey has no rule on its site for money sent straight from an IRA to a charity, so this skill can't say how much is taxed.")
         if x["kind"] == "ira":
-            iras[who] = iras.get(who, 0) + total
+            iras[who] = iras.get(who, 0) + dollars(total)
             continue
         reason = x.get(f"{KEY}_reason")
         if reason not in REASONS:
             raise InputError(f"{name}: {KEY}_reason must be one of {', '.join(REASONS)}.")
         if reason in ("military", "railroad") or reason == "disability" and data["year"] - fd["people"][who]["_born"].year < data["retirement"]["disability_age"]:
             continue
-        taxed = dollars(part_of(x, f"{KEY}_taxable", name, D(total), "It's the part New Jersey taxes, which isn't box 2a if they paid into the plan. references/states/nj.md says how to work it out."))
+        taxed = part_of(x, f"{KEY}_taxable", name, total, "It's the part New Jersey taxes, which isn't box 2a if they paid into the plan. references/states/nj.md says how to work it out.")
         out[who][0] += taxed
         out[who][1] += total - taxed
     for who, total in iras.items():                                                     # Worksheet C
@@ -239,18 +246,22 @@ def care_and_child_credits(fd, taxable, data):
     return dollars(D((fd["s3"] or {}).get("2") or 0) * percent / 100), young * next((n for top, n in c["rows"] if taxable <= top), 0), young
 
 
-def earned_income_credit(ret, fd, data):
+def earned_income_credit(ret, fd, q, data):
     """Line 58: a share of the federal credit, or a flat amount for people who only miss its age test."""
     import engine
     F, e, status, people = fd["f1040"], fd["data"]["eitc"], fd["status"], fd["people"]
     if F["27a"]:
         return dollars(D(F["27a"]) * data["eitc"]["percent"] / 100)
     limit = by_status(e["limits"], status)[0]
-    if not 0 < fd["earned"] < limit or F["11a"] >= limit or fd["investment"] > e["investment_income_limit"] or not ret["main_home_in_us_over_half_year"] or ret.get("married_but_lived_apart"):
+    if not 0 < fd["earned"] < limit or F["11a"] >= limit or fd["investment"] + F["2a"] > e["investment_income_limit"] or not ret["main_home_in_us_over_half_year"] or ret.get("married_but_lived_apart"):
         return 0
-    if any(p["can_be_claimed_as_dependent"] for p in people.values()) or status != "mfj" and ret["eitc"]["qualifying_child_of_another"] or engine.eic_children(ret, fd["deps"], people, data["year"]):
+    claimable = any(p["can_be_claimed_as_dependent"] for p in people.values())
+    if status != "mfj" and (claimable or ret["eitc"]["qualifying_child_of_another"]) or engine.eic_children(ret, fd["deps"], people, data["year"]):
         return 0
-    return data["eitc"]["flat"] if any(data["year"] - p["_born"].year >= data["eitc"]["age"] for p in people.values()) else 0
+    if not any(data["year"] - p["_born"].year >= data["eitc"]["age"] for p in people.values()):
+        return 0
+    # The federal rules only ask a joint return's people if they could be claimed when it isn't joint. New Jersey asks if anyone listed them.
+    return 0 if claimable and flag(q, "listed_as_dependent", KEY) else data["eitc"]["flat"]
 
 
 def health(q, fd, L, data, notes):
@@ -458,7 +469,7 @@ class NewJersey(State):
         DOP = {"rows": rows, "2": dollars(sum((n for line, _, _, n in money_in if line == "19"), D(0)))}
         DOP["4"] = L["19"] = max(0, sum(s["f"] for s in rows) + DOP["2"])
         pensions = retirement(ret, fd, q, data, notes)
-        L["20a"], L["20b"] = (sum(x[i] for x in pensions.values()) for i in (0, 1))
+        L["20a"], L["20b"] = (dollars(sum(x[i] for x in pensions.values())) for i in (0, 1))
         L["25"] = self.amount(q, "alimony_received", "Ask about court-ordered alimony they got, even if the federal return leaves it out. Not child support.")
         L["26"] = (fd["s1"] or {}).get("8v", 0)
         L["27"] = sum(L[k] for k in ("15", "16a", "17", "18", "19", "20a", "25", "26"))
@@ -470,10 +481,12 @@ class NewJersey(State):
             parts = [(line, whose, n) for line, whose, _, n in money_in if line != "16b"] + [("19", s["who"], D(s["f"])) for s in rows]
             if any(whose is None and n for _, whose, n in parts):
                 raise InputError("One spouse is 62 or older and the other isn't, so New Jersey's retirement exclusion only covers the older one's income. Add owner (taxpayer, spouse or joint) to every interest, dividends and sales entry.")
+            if any(whose == SPLIT and n for _, whose, n in parts):
+                raise Unsupported("One spouse is 62 or older and the other isn't, and both have funds or health savings accounts. This skill can't tell whose share came from US government bonds, or which account earned what, for New Jersey's retirement exclusion.")
             mine = {line: sum((n / (2 if whose == "joint" else 1) for k, whose, n in parts if k == line and whose in (who, "joint")), D(0)) for line in ("16a", "17", "19")}
             mine["15"] = sum(money(r.get("wages")) for w in fd["w2s"] if w["owner"] == who for r in w["state"] if r["state"] == self.CODE)
             mine["18"] = sum(s["profit"] for s in shops if s["owner"] == who)
-            return dollars(sum(max(D(0), n) for n in mine.values())) + pensions[who][0]
+            return dollars(sum(max(D(0), n) for n in mine.values()) + pensions[who][0])
         L["28a"], L["28b"] = exclusions(fd, q, E, L, pensions, own, data)
         L["28c"] = L["28a"] + L["28b"]
         L["29"] = max(0, L["27"] - L["28c"])
@@ -515,10 +528,10 @@ class NewJersey(State):
         HCC = health(q, fd, L, data, notes)
         L["53c"] = HCC["pay"]
         L["54"] = L.get("50", 0) + L["51"] + L["53c"]
-        L["58"] = earned_income_credit(ret, fd, data)
+        L["58"] = earned_income_credit(ret, fd, q, data)
         N2450 = excess_contributions(fd, data, notes)
         for _, line, _, _ in COLUMNS:
-            L[line] = sum(dollars(n[line]) for n in N2450.values())
+            L[line] = dollars(sum(n[line] for n in N2450.values()))
         L["64"], L["65"], young = care_and_child_credits(fd, L.get("42", 0), data)
         held += sum(x[-1] for x in self.payers({k: [dict(x, owner="taxpayer") for x in ret.get(k) or []] for k in ("interest", "dividends", "retirement_income", "unemployment", "ssa_1099")}, people))
         L["55"] = dollars(held)

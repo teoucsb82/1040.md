@@ -34,7 +34,7 @@ Colorado's site turns away download programs, so `setup_state.py CO` may not wor
 ## Ask
 
 - **Will it be mailed by October 15, 2026?** `postmarked_by_extension_date`. Colorado pays its TABOR sales tax refund ($19 to $59 a person) only on returns sent by then. Everything else can still be claimed later.
-- **`prison_180_days`:** anyone in prison for a felony for 180 days or more of 2025. They don't get the sales tax refund.
+- **`prison_180_days`:** anyone in prison for a felony for 180 days or more from July 1, 2024 to June 30, 2025 (section 39-22-2003). The booklet only says "during the year". They don't get the sales tax refund.
 - **`college_savings`:** money put into a CollegeInvest account in 2025. Other states' plans, K-12 tuition and employer money don't count. `owner` is `taxpayer`, `spouse` or someone's full name. Up to $25,400 a beneficiary, or $38,100 on a joint return. With more than one account they have to file electronically.
 - **`able_savings`:** the same for a Colorado ABLE account. One beneficiary has one limit for both.
 - **`care_workers`:** worth $1,200 each. They worked 720 hours or more in 2025 as a child care worker registered in Colorado's PDIS system, or as a direct care worker in long-term care who isn't a certified nurse aide. Use `"direct_care"`, or for child care the six digits of the CCW number the state gave them at CDEC.Colorado.gov/care-worker-tax-credit.

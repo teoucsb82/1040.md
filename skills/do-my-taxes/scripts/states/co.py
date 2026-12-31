@@ -139,13 +139,15 @@ class Colorado(State):
                      other_credits="They have a Colorado credit that this skill doesn't work out, such as the one for an electric vehicle or for tax paid to another state.")
 
         # Additions
-        L = {"1": F["15"], "2": self.state_tax(ret, fd, q) if fd["itemized"] else 0}
+        L = {"1": F["11b"] - F["14"], "2": self.state_tax(ret, fd, q) if fd["itemized"] else 0}
         L["3"] = F["13a"] if agi > by_status(data["business_income_addback_over"], status) else 0
         L["4"] = deduction_addback(agi, F["12e"], L["2"], status, data)
         L["5"] = sum(c.get("24b", 0) for c in fd["sc"])
         L["9"] = dollars(sum((x for *_, x in self.other_bonds(ret, "How much came from Colorado and its cities and counties, or a US territory?")), D(0)))
         L["10"] = sum(L[k] for k in ("1", "2", "3", "4", "5", "9"))
 
+        if L["1"] < 0 < L["10"] - L["1"]:
+            notes.append(f"Line 1 of Colorado's form is -${-L['1']:,}, though line 15 of the federal return is 0. Colorado's booklet says to enter negative taxable income as negative: ${F['11b']:,} of income less ${F['14']:,} of deductions. It lowers the tax on what Colorado adds back.")
         AD = self.subtractions(ret, fd, q, data)
         L["11"] = AD["22"]
         L["12"] = L["10"] - L["11"]
@@ -315,7 +317,7 @@ class Colorado(State):
     def sales_tax_refund(self, fd, q, L, data, notes):
         r = data["sales_tax_refund"]
         if not isinstance(q.get("prison_180_days"), list) or set(q["prison_180_days"]) - set(fd["people"]):
-            raise InputError(f"{KEY}.prison_180_days is missing. List anyone who spent 180 days or more of the year in prison for a felony, like [\"spouse\"]. Use [] if nobody.")
+            raise InputError(f"{KEY}.prison_180_days is missing. List anyone who spent 180 days or more in prison for a felony from July 1, {data['year'] - 1} to June 30, {data['year']}, like [\"spouse\"]. Use [] if nobody.")
         if not flag(q, "postmarked_by_extension_date", KEY):
             notes.append(f"The TABOR sales tax refund is left out. Colorado only pays it on returns mailed by {date.fromisoformat(r['deadline']):%B %d, %Y}.")
             return 0
@@ -356,7 +358,7 @@ class Colorado(State):
         F, people, e, r, year = fd["f1040"], fd["people"], fd["data"]["eitc"], data["young_worker"], data["year"]
         ages = {who: age_at_end(p["_born"], year) for who, p in people.items()}
         limit = by_status(e["limits"], fd["status"])[0]
-        if (F["27a"] or not all(p["_born"] > date.fromisoformat(r["born_after"]) for p in people.values()) or max(ages.values()) < r["least_age"] or fd["claimed"] or fd["investment"] >= e["investment_income_limit"] or fd["earned"] < 1
+        if (F["27a"] or not all(p["_born"] > date.fromisoformat(r["born_after"]) for p in people.values()) or max(ages.values()) < r["least_age"] or fd["claimed"] or fd["investment"] + F["2a"] >= e["investment_income_limit"] or fd["earned"] < 1
                 or max(F["11a"], fd["earned"]) >= limit or not ret["main_home_in_us_over_half_year"] or fd["status"] != "mfj" and ret["eitc"]["qualifying_child_of_another"] or engine.eic_children(ret, fd["deps"], people, year) or ret.get("married_but_lived_apart")):
             return {}
         why = ("Colorado has an earned income credit for workers under 25 with no children. For each person use not_student, student (at least half time in 5 months of the year), homeless, foster_youth (in foster care at 14 or later) or none, like {\"taxpayer\": \"not_student\"}.")
