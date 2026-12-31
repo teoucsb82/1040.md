@@ -530,36 +530,6 @@
    "free_efile": "https://oktap.tax.ok.gov/oktap/Web?link=okiit",
    "notes": "Form 511 has no file of its own in the 2025 folder: it is inside the 511 packet from about PDF page 42, with the fill-in boxes there (318 in the file). 538-S is in the packet and also separate. The forms page lists nothing to curl (it is built by script). /individuals/current/ already holds 2026; use /past-year/2025/. No 511-W for 2025 was found there."
   },
-  "RI": {
-   "name": "Rhode Island",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "Rhode Island Division of Taxation",
-   "proof": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
-   "forms_page": "https://tax.ri.gov/forms/individual-tax-forms/personal-income-tax-forms",
-   "main_form": {
-    "RI-1040 with Schedules W and E": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025_1040WE_w.pdf"
-   },
-   "schedules": {
-    "RI Schedule M (modifications)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Schedule%20M_w.pdf",
-    "RI Schedule CR (other credits)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Schedule%20CR_w.pdf",
-    "RI Schedule U (use tax)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Schedule%20U_w.pdf",
-    "RI-1040H (property tax relief)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%201040H_w.pdf",
-    "RI-1040MU (tax paid to several states)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%201040MU_w.pdf",
-    "RI-6238 (lead abatement credit)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI-6238_w.pdf",
-    "RI Schedule HR1 - Individual": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Schedule%20HR1%20-%20Individual_w.pdf",
-    "RI-2210 (underpayment)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI-2210_w.pdf",
-    "RI-1040V (payment voucher)": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI-1040V_w.pdf"
-   },
-   "instructions": {
-    "RI-1040 resident instructions": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf"
-   },
-   "tax_tables": {
-    "Tax rate and worksheets": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20Tax%20Rate%20and%20Worksheets.pdf"
-   },
-   "paper_rules": "nothing found in the RI-1040 instructions on ink, commas, handwriting or substitute forms",
-   "notes": "The forms page and other tax.ri.gov web pages answer curl with a browser check (403); the PDFs open fine. So this list could not be compared with the state's own list. Files ending _w are final; names with _d, _bd or VENDOR are drafts. Schedules I, II (tax paid to another state), EIC, W and E are inside the RI-1040 file (5 pages). Schedule 174A is named in the instructions but was not found. No free filing link could be checked."
-  },
   "SD": {
    "name": "South Dakota",
    "plan": "no wage tax",

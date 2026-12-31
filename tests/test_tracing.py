@@ -448,6 +448,10 @@ class RightSource(unittest.TestCase):
         self.assertIn("W-2 #2", text)
         self.assertNotIn("W-2 #3", text)
 
+    def test_a_number_of_people_is_not_dollars(self):
+        self.assertEqual(tracing.shown("rhode_island.property_tax_relief.people", 3), "3")
+        self.assertEqual(tracing.shown("rhode_island.property_tax_relief.rent", 900), "$900")
+
     def test_miles_and_square_feet_need_a_record(self):
         ret = example("reseller")
         ret["documents"] = {**{k: "all.pdf" for k, v in ret.items() if isinstance(v, (dict, list)) and v}, "businesses[1].vehicle": "none"}
