@@ -237,32 +237,6 @@
    "free_efile": "https://tax.idaho.gov/online-services/e-filing-your-income-taxes-for-free/",
    "notes": "Forms were reissued 03-02-2026; the date is in the file name, so older 2025 copies exist. The Form 40 and 39R PDFs also contain instructions. The booklet itself has fillable boxes. Form 51 (extension estimate) is not linked here."
   },
-  "KS": {
-   "name": "Kansas",
-   "plan": "read the paper rules first",
-   "why": "the forms can be filled, but the state limits computer-made forms or copies. Work out if that covers its own PDF, filled in",
-   "agency": "Kansas Department of Revenue",
-   "proof": "https://www.ksrevenue.gov/pdf/ip25.pdf",
-   "forms_page": "https://www.ksrevenue.gov/forms-ii.html",
-   "main_form": {
-    "K-40": "https://www.ksrevenue.gov/pdf/k-4025.pdf"
-   },
-   "schedules": {
-    "Schedule S": "https://www.ksrevenue.gov/pdf/schs25.pdf",
-    "Schedule A itemized": "https://www.ksrevenue.gov/pdf/scha25.pdf",
-    "K-40V voucher": "https://www.ksrevenue.gov/pdf/k-40v25.pdf",
-    "K-210 underpayment": "https://www.ksrevenue.gov/pdf/k-21025.pdf",
-    "K-40H homestead (separate claim)": "https://www.ksrevenue.gov/pdf/k-40h25.pdf",
-    "K-40PT senior property tax (separate claim)": "https://www.ksrevenue.gov/pdf/k-40pt25.pdf",
-    "K-40SVR (separate claim)": "https://www.ksrevenue.gov/pdf/k-40svr25.pdf"
-   },
-   "instructions": {
-    "Income tax booklet": "https://www.ksrevenue.gov/pdf/ip25.pdf"
-   },
-   "paper_rules": "p.4: 'only an original preprinted form or an approved computer-generated version of the K-40, Schedule S, Schedule A and K-40V should be filed. Do not send... a copy of your form.' Same page says forms without colored ink can be downloaded from the state site. p.20-21 (form): whole dollars only, DO NOT STAPLE. p.25: black ink only on K-40V. Commas: nothing found.",
-   "free_efile": "https://www.kansas.gov/webfile/",
-   "notes": "Two-digit year in the file name (k-4025 = K-40 for 2025). K-40H, K-40PT and K-40SVR are separate claims, not part of the K-40; their names were guessed and then fetched. See paper_rules on approved computer versions."
-  },
   "KY": {
    "name": "Kentucky",
    "plan": "ready",
@@ -505,7 +479,14 @@
    "free_efile": "https://revenue.nebraska.gov/individuals/nebfile-individuals",
    "notes": "The main individual forms page now shows 2026; use the 2025 page given here."
   },
-  "NH": {"name": "New Hampshire", "plan": "no wage tax", "why": "no return for a person's income", "agency": "New Hampshire Department of Revenue Administration", "proof": "https://www.revenue.nh.gov/taxes-glance/interest-dividends-tax", "notes": "Never taxed wages. The interest and dividends tax is repealed for periods beginning after December 31, 2024 (TIR 2025-001). The site refuses curl, so this was read in a browser on 2026-12-31."},
+  "NH": {
+   "name": "New Hampshire",
+   "plan": "no wage tax",
+   "why": "no return for a person's income",
+   "agency": "New Hampshire Department of Revenue Administration",
+   "proof": "https://www.revenue.nh.gov/taxes-glance/interest-dividends-tax",
+   "notes": "Never taxed wages. The interest and dividends tax is repealed for periods beginning after December 31, 2024 (TIR 2025-001). The site refuses curl, so this was read in a browser on 2026-12-31."
+  },
   "NM": {
    "name": "New Mexico",
    "plan": "no boxes",

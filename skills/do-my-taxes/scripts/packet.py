@@ -566,8 +566,9 @@ def mailing(ret, fd, code, st, pages, names, private, today):
         s = [f"<b>Print packet pages {pages}.</b> {escape(paper)} Don't mail this page."]
     else:
         names = [n for n in st["data"]["blank_forms"] if n in st["sheets"]] + names
+        get = bold(x["forms_step"]) if x.get("forms_step") else f"<b>Print the forms.</b> {escape(paper)}"
         s = [f"<b>Open the state's own forms.</b> There's no {state.NAME} form in this packet, because {state.WHY_NO_FORMS}. The links are on packet {pages}.",
-             f"<b>Print the forms.</b> {escape(paper)} Then write in the numbers from packet {pages}, line by line." if state.BY_HAND else
+             f"{get} Then write in the numbers from packet {pages}, line by line." if state.BY_HAND else
              f"<b>Type in the numbers</b> from packet {pages}, line by line. Then print the forms. {escape(paper)}"]
     s.append("<b>Check every number</b> against your own forms and records.")
     if state.PRINTS:

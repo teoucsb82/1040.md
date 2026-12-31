@@ -1,0 +1,68 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+    "form_k_40": "https://www.ksrevenue.gov/pdf/k-4025.pdf",
+    "schedule_s": "https://www.ksrevenue.gov/pdf/schs25.pdf",
+    "schedule_a": "https://www.ksrevenue.gov/pdf/scha25.pdf",
+    "schedule_k_91": "https://www.ksrevenue.gov/pdf/k-91.pdf",
+    "voucher": "https://www.ksrevenue.gov/pdf/k-40v25.pdf",
+    "underpayment": "https://www.ksrevenue.gov/pdf/k-21025.pdf",
+    "forms": "https://www.ksrevenue.gov/forms-ii.html",
+    "questions": "https://www.ksrevenue.gov/faqs-taxii.html",
+    "school_districts": "https://www.ksrevenue.gov/pdf/SchoolDistricts.pdf",
+    "use_tax_form": "https://www.ksrevenue.gov/pdf/ct10u.pdf",
+    "property_tax_refunds": "https://www.ksrevenue.gov/pdf/k-40hbook25.pdf",
+    "rural_opportunity_zones": "https://www.ksrevenue.gov/prtaxcredits-roz.html",
+    "exemption_notice": "https://www.ksrevenue.gov/taxnotices/notice25-07.pdf",
+    "food_credit_notice": "https://www.ksrevenue.gov/taxnotices/notice25-08.pdf",
+    "child_care_notice": "https://www.ksrevenue.gov/taxnotices/notice24-09.pdf",
+    "income_law": "https://ksrevisor.gov/statutes/chapters/ch79/079_032_0117.html",
+    "rate_law": "https://ksrevisor.gov/statutes/chapters/ch79/079_032_0110.html",
+    "standard_deduction_law": "https://ksrevisor.gov/statutes/chapters/ch79/079_032_0119.html",
+    "itemized_law": "https://ksrevisor.gov/statutes/chapters/ch79/079_032_0120.html",
+    "exemption_law": "https://ksrevisor.gov/statutes/chapters/ch79/079_032_0121.html",
+    "child_care_law": "https://ksrevisor.gov/statutes/chapters/ch79/079_032_0111c.html",
+    "teacher_credit_law": "https://ksrevisor.gov/statutes/chapters/ch79/079_032_0296.html"
+  },
+  "standard_deduction": {"mfj": 8240, "hoh": 6180, "qss": 6180, "single": 3605},
+  "extra_standard_deduction": {"mfj": 700, "hoh": 850, "qss": 850, "single": 850},
+  "exemption": {"mfj": 18320, "other": 9160, "each_more": 2320},
+  "tax": {
+    "table": {
+      "to": 100000, "starts_at": 26, "row": 50,
+      "mfj": {"low_percent": 5.2, "low_to": 46000, "high_percent": 5.58, "less": 174.80},
+      "other": {"low_percent": 5.2, "low_to": 23000, "high_percent": 5.58, "less": 87.40}
+    },
+    "worksheet": {"mfj": {"percent": 5.58, "less": 175}, "other": {"percent": 5.58, "less": 87}}
+  },
+  "medical_floor_percent": 7.5,
+  "savings_limit": {"mfj": 6000, "other": 3000},
+  "earned_income_credit_percent": 17,
+  "child_care_percent": 50,
+  "teacher_supplies_limit": 250,
+  "smallest_payment": 5,
+  "underpayment": {"from": 500, "paid_percent": 90},
+  "property_tax_refunds": {
+    "due": "April 15, 2026", "late_years": 4, "home_value": 350000,
+    "homestead": {"income": 43389, "most": 700, "born_before": "1970-01-01", "child_under": 18},
+    "low_income_senior": {"income": 25380, "percent": 75, "born_before": "1960-01-01"},
+    "senior_or_veteran": {"income": 58041, "born_before": "1959-01-01"}
+  },
+  "mail": ["Kansas Income Tax", "Kansas Department of Revenue", "PO Box 750260", "Topeka, KS 66699-0260"],
+  "blank_forms": {
+    "Form K-40": "https://www.ksrevenue.gov/pdf/k-4025.pdf",
+    "Kansas Schedule S": "https://www.ksrevenue.gov/pdf/schs25.pdf",
+    "Kansas Schedule A": "https://www.ksrevenue.gov/pdf/scha25.pdf",
+    "Schedule K-91": "https://www.ksrevenue.gov/pdf/k-91.pdf",
+    "Form K-40V": "https://www.ksrevenue.gov/pdf/k-40v25.pdf"
+  },
+  "forms": {
+    "instructions": {
+      "url": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "sha256": "8cbc2ea8d4f877a0d57e1e008c203ec06aa087fb3d4ab7319d91c157ee628871",
+      "searchable": "2025 Kansas Individual Income Tax booklet"
+    }
+  }
+}
