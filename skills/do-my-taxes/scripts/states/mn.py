@@ -356,14 +356,15 @@ class Minnesota(State):
         """Schedule M1CWFC, or {} when there's nothing to claim or settle."""
         r, F, people, status = data["family_credit"], fd["f1040"], fd["people"], fd["status"]
         L, agi, earned, start = {}, F["11a"], max(0, fd["earned"]), by_status(r["over"], fd["status"])
+        claimed = fd["claimed"] and status != "mfj"         # section 32 doesn't ask a joint return
         advance = q.get("advance_payments")
         if not isinstance(advance, dict):
             raise InputError(f"{KEY}.advance_payments is missing. Did they get part of their 2025 child tax credit early, in payments during 2025? Use {{}} if not. The state's Summary Letter has the numbers.")
         most = r["older"][-1] + (len(fd["deps"]) + 3) * r["child"] + percent(r["earned_most"], r["earned_percent"])
-        if not isinstance(ret.get("eitc"), dict) and not fd["claimed"] and max(agi, earned) - start < D(most) * 100 / r["percent"]:
+        if not isinstance(ret.get("eitc"), dict) and not claimed and max(agi, earned) - start < D(most) * 100 / r["percent"]:
             raise InputError("eitc is missing. Minnesota's child and working family credits need the same answers as the federal earned income credit: qualifying_child_of_another, and other_children for children who lived with them but aren't dependents here.")
         asked = ret.get("eitc") or {}
-        may = not fd["claimed"] and fd["investment"] + F["2a"] <= r["investment_most"] and isinstance(ret.get("eitc"), dict) and (status == "mfj" or not flag(asked, "qualifying_child_of_another", "eitc"))
+        may = not claimed and fd["investment"] + F["2a"] <= r["investment_most"] and isinstance(ret.get("eitc"), dict) and (status == "mfj" or not flag(asked, "qualifying_child_of_another", "eitc"))
         if may and not kids:
             first, last = date.fromisoformat(r["childless_born_after"]), date.fromisoformat(r["childless_born_before"])
             may = ret["main_home_in_us_over_half_year"] and any(first < p["_born"] < last for p in people.values())
@@ -622,7 +623,11 @@ class Minnesota(State):
         guard = self.by_person(q, "guard_pay", people, "Pay in W-2 box 1 from the Minnesota National Guard or the Reserves, for training or state active service.")
         disability = self.by_person(q, "disability_pay", people, "Taxed disability pay on a W-2 or 1099-R, for someone permanently and totally disabled.")
         for who in people:
-            if active.get(who, 0) + guard.get(who, 0) > dollars(pay[who]):
+            if active.get(who, 0) + guard.get(who, 0) <= dollars(pay[who]):
+                continue
+            if sum(money(q[k].get(who)) for k in ("active_duty_pay", "guard_pay")) <= pay[who]:
+                guard[who] = dollars(pay[who]) - active[who]            # each was rounded up
+            else:
                 raise InputError(f"{KEY}: active_duty_pay and guard_pay add up to more than the {who}'s wages. The same pay only counts once.")
         ss_limit = by_status(data["social_security"]["full_below"], "mfj" if status == "qss" else status)
         qualified = [who for who, p in people.items() if p["_born"] < date.fromisoformat(data["born_before_for_65"]) or disability.get(who)]

@@ -27,6 +27,7 @@ Read [README.md](README.md) first. The section is `california`:
 - `railroad_pension`: with any 1099-R. It's the taxable part of railroad retirement on a green Form RRB-1099-R. California doesn't tax it. Enter 0 if none.
 - `hsa_interest`, `hsa_dividends` and `hsa_investments_sold`: with a health savings account, which California taxes like any other account. The amounts are on its statements.
 - `california_exempt`, on each `tax_exempt_interest` entry: the part that's exempt in California too. The fund's website has the share.
+- `renters_credit_half`: true if they file jointly, lived apart all year, and one of them claimed the homeowner's property tax exemption. The renter's credit is half then.
 - With child care costs:
   - `all_care_in_california`: was all of it given in California?
   - `other_household_money`: a list of `source` and `amount`, for other support for the home, such as child support or public assistance. `[]` if none.
@@ -34,6 +35,7 @@ Read [README.md](README.md) first. The section is `california`:
 
 ## Different here
 
+- Medical bills a health savings account paid count when itemizing in California. The script adds them.
 - 1099 entries with California tax withheld don't need an `owner`.
 - `us_government_dividends` isn't used. Money market and bond funds may hold Treasuries, and this version doesn't subtract that part, so say the state tax may be slightly high.
 - California doesn't allow the federal deductions for tips, overtime, car loans and seniors. The script handles that.
