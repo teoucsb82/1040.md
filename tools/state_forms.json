@@ -335,38 +335,6 @@
    "free_efile": "https://www.tax.nd.gov/e-file-individuals",
    "notes": "Paper filers use the ND-1PRV voucher; ND-1V is for e-filed returns. The 2025-iit folder also holds 2026 forms (ND-1ES). Form ND-EZ is the short return."
   },
-  "NE": {
-   "name": "Nebraska",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "Nebraska Department of Revenue",
-   "proof": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
-   "forms_page": "https://revenue.nebraska.gov/about/2025-income-tax-forms",
-   "main_form": {
-    "Form 1040N": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_1040N.pdf"
-   },
-   "schedules": {
-    "Schedules I, II, III": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_1040N_Schs.pdf",
-    "2441N child care": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_2441N.pdf",
-    "PTC property tax credit": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_PTC.pdf",
-    "4797N": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_4797N.pdf",
-    "CDN community dev.": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_CDN.pdf",
-    "NOL": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_NOL_and_SchI.pdf",
-    "2210N underpayment": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_2210N.pdf",
-    "1040N-EB": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_1040N-EB.pdf",
-    "1040N-V voucher": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_1040N-V.pdf"
-   },
-   "instructions": {
-    "Booklet": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf"
-   },
-   "tax_tables": {
-    "Tax table": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/2025_Tax_Tables.pdf",
-    "School district codes": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/2025_Public_High_School_District_Codes.pdf"
-   },
-   "paper_rules": "p.6: 'Enter All Amounts as Whole Dollars... Do not change the pre-printed zeros in the cents column.' Leave unused lines blank except line 5. Ink, substitute forms, commas: nothing found.",
-   "free_efile": "https://revenue.nebraska.gov/individuals/nebfile-individuals",
-   "notes": "The main individual forms page now shows 2026; use the 2025 page given here."
-  },
   "NH": {
    "name": "New Hampshire",
    "plan": "no wage tax",
