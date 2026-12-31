@@ -207,6 +207,7 @@ class Investments(NewJersey):
     def test_funds(self):
         """The taxed part of an exempt-interest dividend is a dividend. Dividends from US bonds move to line 16b, and capital gain distributions to line 19."""
         r = single(58000, us_government_dividends=100)
+        r["new_jersey"]["exempt_capital_gains"] = 0
         r["dividends"] = [{"payer": "Example Fund", "ordinary": 640, "qualified": 0, "capital_gain_distributions": 120}]
         r["tax_exempt_interest"] = [{"payer": "Example Muni Fund", "amount": 720, "new_jersey_exempt": 520, "from_fund": True}]
         L = lines(r)
@@ -266,10 +267,20 @@ class Sales(NewJersey):
 
     def test_distributions_offset_a_loss(self):
         """New Jersey nets them on Schedule NJ-DOP: 500 less 300 is 200."""
-        r = single(58000, sold_exempt_bonds=False, us_government_dividends=0)
+        r = single(58000, sold_exempt_bonds=False, us_government_dividends=0, exempt_capital_gains=0)
         r["sales"] = [sale(700, 1000)]
         r["dividends"] = [{"payer": "Example Fund", "ordinary": 0, "qualified": 0, "capital_gain_distributions": 500}]
         self.assertEqual(lines(r)["19"], 200)
+
+    def test_distributions_from_government_bonds(self):
+        """Booklet page 12: leave out gains from mutual funds to the extent attributable to federal obligations."""
+        r = single(58000, us_government_dividends=0)
+        r["dividends"] = [{"payer": "Example Bond Fund", "ordinary": 0, "qualified": 0, "capital_gain_distributions": 4000}]
+        self.missing(r, "exempt_capital_gains")
+        r["new_jersey"]["exempt_capital_gains"] = 3500
+        self.assertEqual(lines(r)["19"], 500)
+        r["new_jersey"]["exempt_capital_gains"] = 4001
+        self.missing(r, "exempt_capital_gains")
 
     def test_wash_sale_and_corrected_cost(self):
         """The wash sale part of a loss isn't allowed: 5,000 - 5,600 + 400 is a loss of 200."""
@@ -315,6 +326,11 @@ class Business(NewJersey):
         self.missing(r, "more than")
         del r["new_jersey"]["businesses"]
         self.missing(r, "businesses")
+
+    def test_cents_of_income_tax(self):
+        r = single(58000, businesses=[{"income_taxes_deducted": 150.4}], business_loss_carryforward=0)
+        r["businesses"] = [shop(10000, expenses={"taxes_and_licenses": 150.4})]
+        self.assertEqual(lines(r)["18"], 10000)
 
     def test_a_loss_and_the_alternative_calculation(self):
         """Losses don't lower wages. BUS-2: 9,000 last year's loss against a profit of 5,000 is a loss of 4,000, so line 11 is half of 5,000 and 4,000 carries over."""
@@ -390,6 +406,25 @@ class Retirement(NewJersey):
         self.assertEqual([lines(r).get(k, 0) for k in ("20a", "20b", "27")], [0, 0, 58000])
         r["retirement_income"] = [ira(5000, rolled_over=5000)]
         self.assertEqual(lines(r).get("20a", 0), 0)
+
+    def test_cents(self):
+        """Round the total, not the amounts in it: 10,000.60 and 8,000.60 are 18,001. And a part with cents isn't more than its whole."""
+        r = single(0)
+        r["retirement_income"] = [pension(10000.60), pension(8000.60)]
+        self.assertEqual(lines(r)["20a"], 18001)
+        r["retirement_income"] = [pension(10000.40)]
+        self.assertEqual(lines(r)["20a"], 10000)
+
+    def test_one_older_spouse_and_government_bonds(self):
+        """The part from US bonds belongs to whoever owns the dividends. With two owners nobody can tell."""
+        r = born(born(pair(0, 0, us_government_dividends=500, exempt_capital_gains=0, no_social_security=False), "1955-04-12"), "1968-04-12", "spouse")
+        r["retirement_income"] = [pension(30000)]
+        r["interest"] = [{"payer": "Example Bank", "amount": 5000, "owner": "taxpayer"}]
+        r["dividends"] = [{"payer": "Example Fund", "ordinary": 2000, "qualified": 0, "capital_gain_distributions": 0, "owner": "taxpayer"}]
+        L = lines(r)
+        self.assertEqual((L["27"], L["28c"]), (36500, 36500))
+        r["dividends"].append({"payer": "Other Fund", "ordinary": 2000, "qualified": 0, "capital_gain_distributions": 0, "owner": "spouse"})
+        self.stops(r, "US government bonds")
 
     def test_gift_from_an_ira_stops(self):
         r = self.old(single(58000, iras={"taxpayer": {"value": 9000, "contributions_already_taxed": 0}}), 75)
@@ -618,6 +653,21 @@ class Credits(NewJersey):
         r = born(single(15000), "2003-06-01")
         r["eitc"] = {"qualifying_child_of_another": True, "other_children": []}
         self.assertEqual(lines(r).get("58", 0), 0)
+
+    def test_flat_credit_counts_exempt_interest(self):
+        """The federal investment income limit includes Form 1040 line 2a."""
+        r = born(single(12000), "2003-06-01")
+        r["tax_exempt_interest"] = [{"payer": "Example Muni Fund", "amount": 12500, "new_jersey_exempt": 0, "from_fund": False}]
+        self.assertEqual(lines(r).get("58", 0), 0)
+
+    def test_flat_credit_for_a_couple_someone_could_claim(self):
+        """The federal credit doesn't ask a joint return if someone could claim them. New Jersey asks if anyone did."""
+        r = born(born(pair(12000), "2003-06-01"), "2003-06-01", "spouse")
+        r["spouse"]["can_be_claimed_as_dependent"] = True
+        self.missing(r, "listed_as_dependent")
+        for listed, credit in ((False, 260), (True, 0)):
+            r["new_jersey"]["listed_as_dependent"] = listed
+            self.assertEqual(lines(r).get("58", 0), credit)
 
     def test_child_care(self):
         """A federal credit of 600 with taxable income of 56,500 is 40%."""

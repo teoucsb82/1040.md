@@ -363,7 +363,7 @@ class Minnesota(State):
         if not isinstance(ret.get("eitc"), dict) and not fd["claimed"] and max(agi, earned) - start < D(most) * 100 / r["percent"]:
             raise InputError("eitc is missing. Minnesota's child and working family credits need the same answers as the federal earned income credit: qualifying_child_of_another, and other_children for children who lived with them but aren't dependents here.")
         asked = ret.get("eitc") or {}
-        may = not fd["claimed"] and fd["investment"] <= r["investment_most"] and isinstance(ret.get("eitc"), dict) and (status == "mfj" or not flag(asked, "qualifying_child_of_another", "eitc"))
+        may = not fd["claimed"] and fd["investment"] + F["2a"] <= r["investment_most"] and isinstance(ret.get("eitc"), dict) and (status == "mfj" or not flag(asked, "qualifying_child_of_another", "eitc"))
         if may and not kids:
             first, last = date.fromisoformat(r["childless_born_after"]), date.fromisoformat(r["childless_born_before"])
             may = ret["main_home_in_us_over_half_year"] and any(first < p["_born"] < last for p in people.values())

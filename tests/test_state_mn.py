@@ -450,6 +450,13 @@ class FamilyCredits(Minnesota):
         for day in ("1961-01-02", "2007-01-01"):
             self.assertIn("CWFC", minnesota(born(single(20000), day)))
 
+    def test_exempt_interest_counts_as_investment_income(self):
+        """Schedule M1CWFC sends people to step 2 of the federal instructions for line 27, which adds line 2a."""
+        r = born(single(20000), "1985-01-01")
+        for amount, there in ((11950, True), (11951, False)):
+            r["tax_exempt_interest"] = [{"payer": "Example City Bond", "amount": amount, "minnesota_exempt": amount, "minnesota_fund": False}]
+            self.assertEqual("CWFC" in minnesota(r), there)
+
     def test_children_who_arent_dependents(self):
         r = single(30000)
         r["eitc"]["other_children"] = [{"first": "Eva", "last": "Sample", "relationship": "Daughter", "birth_date": "2016-02-02", "lived_with_you_over_half_year": True, "in_us": True, "full_time_student": False, "disabled": False, "months_lived_with_you": 12}]

@@ -65,6 +65,8 @@ Read [README.md](README.md) first. New Jersey doesn't start from the federal ret
 - `no_social_security`: from age 62. True only if neither spouse can ever get Social Security or railroad retirement. Most people are false.
 - `sold_exempt_bonds`: with sales. True if any were US or New Jersey government bonds. Then each sale needs `new_jersey_exempt`.
 - `businesses`: one entry for each business, in the same order: `{"income_taxes_deducted": 0}`. And `business_loss_carryforward`, line 12 of last year's Schedule NJ-BUS-2.
+- `exempt_capital_gains`: with capital gain distributions from a fund. The part from US government bonds, or from the exempt bonds of a New Jersey qualified investment fund. The fund's tax notice says. Enter 0 if none.
+- `listed_as_dependent`: only when the script asks. True if someone else's return lists either spouse as a dependent.
 - `hsa_earnings`: with an HSA. What the account earned in the year.
 - `owner` on each interest, dividends and sales entry, when only one spouse is 62 or older.
 - `spouse_death_year`, for a surviving spouse.

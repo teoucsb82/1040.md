@@ -326,6 +326,20 @@ class Colorado(unittest.TestCase):
         r["taxpayer"]["can_be_claimed_as_dependent"] = True
         self.assertEqual(lines(r, "9", form="CR"), [0])
 
+    def test_young_worker_with_exempt_interest(self):
+        """The federal investment income limit, 11,950, includes tax-exempt interest (Publication 596, Rule 6)."""
+        r = single(9000, born="2003-05-01", under_25={"taxpayer": "not_student"})
+        for amount, credit in ((11949, 325), (11950, 0)):
+            r["tax_exempt_interest"] = [{"payer": "Example Bond Fund", "amount": amount, "colorado_exempt": amount}]
+            self.assertEqual(lines(r, "9", form="CR"), [credit])
+
+    def test_negative_income(self):
+        """The booklet, line 1: "If your federal taxable income is a negative amount, enter the amount as negative". 5,000 less 15,750 is -10,750, and 20,000 of other states' interest makes 9,250."""
+        r = single(5000)
+        r["tax_exempt_interest"] = [{"payer": "Example Bond Fund", "amount": 20000, "colorado_exempt": 0}]
+        self.assertEqual(lines(r, "1", "9", "10", "12"), [-10750, 20000, 9250, 9250])
+        self.assertIn("-$10,750", " ".join(everything(r)["states"]["CO"]["notes"]) if "notes" in everything(r)["states"]["CO"] else str(everything(r)["notes"]))
+
     def test_young_worker_lines(self):
         """10,000 of repairs: 1,413 of self-employment tax, 707 of it deducted, so 9,293 earned. That's AGI too, so there's no second lookup."""
         r = single(born="2003-05-01", under_25={"taxpayer": "not_student"}, business_property_tax={})
@@ -446,10 +460,10 @@ class Colorado(unittest.TestCase):
         self.stops(r, "300,000")
 
     def test_loss(self):
-        """A business loss bigger than the wages: AGI is -4,000. The federal form shows 0 taxable income, and the sales tax refund still comes."""
+        """A business loss bigger than the wages: AGI is -4,000. The federal form shows 0 taxable income, but Colorado's booklet wants it as negative: -4,000 - 15,750. The sales tax refund still comes."""
         r = single(1000, business_property_tax={}, disability_benefits=[])
         r["businesses"] = [business(1000, expenses={"supplies": 6000})]
-        self.assertEqual(lines(r, "1", "12", "13", "34", "37", "38", "42"), [0, 0, 0, -4000, -4000, 19, 19])
+        self.assertEqual(lines(r, "1", "12", "13", "34", "37", "38", "42"), [-19750, -19750, 0, -4000, -4000, 19, 19])
 
 
 @unittest.skipIf(setup_state.ready(2025, "CO") if "CO" in setup_state.KEYS else True, "Colorado forms not downloaded")
