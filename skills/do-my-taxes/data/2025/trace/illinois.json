@@ -1,0 +1,43 @@
+{
+  "Form IL-1040": {
+    "1": {"how": "[federal Form 1040:11a]", "rule": {"source": "form_il_1040", "page": 1, "quote": "Federal adjusted gross income from your federal Form 1040 or 1040-SR, Line 11a"}},
+    "2": {"how": "[federal Form 1040:2a]", "rule": {"source": "form_il_1040", "page": 1, "quote": "Federally tax-exempt interest and dividend income from your federal Form 1040 or 1040-SR"}},
+    "4": {"how": "1 + 2", "rule": {"source": "form_il_1040", "page": 1, "quote": "Total income. Add Lines 1 through 3"}},
+    "5": {"how": "[federal Form 1040:4b] + [federal Form 1040:5b] + [federal Form 1040:6b]", "rule": {"source": "form_il_1040", "page": 1, "quote": "Social Security benefits and certain retirement plan income if included in Line 1"}},
+    "6": {"say": "The Illinois part of the state tax refund that the federal return taxes", "lines": ["[federal Schedule 1:1]"], "from": ["illinois.illinois_refund_in_income"], "rule": {"source": "form_il_1040", "page": 1, "quote": "Illinois Income Tax overpayment included in federal Form 1040"}},
+    "7": {"how": "[Schedule M:42]", "rule": {"source": "form_il_1040", "page": 1, "quote": "Other subtractions. Attach Sch. M"}},
+    "8": {"how": "5 + 6 + 7", "rule": {"source": "form_il_1040", "page": 1, "quote": "Add Lines 5, 6, and 7. This is the total of your subtractions"}},
+    "9": {"how": "max(0, 4 - 8)", "rule": {"source": "form_il_1040", "page": 1, "quote": "Illinois base income. Subtract Line 8 from Line 4"}},
+    "10a": {"say": "An amount for each spouse. Someone another person can claim gets it only when base income is small, and nobody gets it over an income limit", "lines": ["1", "9"], "from": ["filing_status", "taxpayer.can_be_claimed_as_dependent", "spouse.can_be_claimed_as_dependent"], "rule": {"source": "instructions", "page": 8, "quote": "See chart to figure your exemption amount for this line"}},
+    "10b": {"say": "An amount for each spouse who is 65 or older, unless income is over a limit", "lines": ["1"], "from": ["filing_status", "taxpayer.birth_date", "spouse.birth_date"], "rule": {"source": "instructions", "page": 8, "quote": "If you (or your spouse if married filing jointly) were 65 or older"}},
+    "10c": {"say": "An amount for each spouse who is legally blind, unless income is over a limit", "lines": ["1"], "from": ["filing_status", "taxpayer.blind", "spouse.blind"], "rule": {"source": "instructions", "page": 8, "quote": "If you (or your spouse if married filing jointly) were legally blind"}},
+    "10d": {"say": "The number of dependents times the exemption for each, unless income is over a limit", "lines": ["1"], "from": ["filing_status", "dependents[].first"], "rule": {"source": "schedule_il_e_eitc", "page": 1, "quote": "Multiply the total number of dependents you are claiming by $2,850"}},
+    "10": {"how": "10a + 10b + 10c + 10d", "rule": {"source": "form_il_1040", "page": 1, "quote": "Exemption allowance. Add Lines 10a through 10d"}},
+    "11": {"how": "max(0, 9 - 10)", "rule": {"source": "form_il_1040", "page": 1, "quote": "Net income: Subtract Line 10 from Line 9"}},
+    "12": {"say": "Line 11 times the Illinois tax rate", "lines": ["11"], "rule": {"source": "form_il_1040", "page": 1, "quote": "Multiply Line 11 by 4.95% (.0495). Cannot be less than zero"}},
+    "14": {"how": "12", "rule": {"source": "form_il_1040", "page": 1, "quote": "Income tax. Add Lines 12 and 13"}},
+    "16": {"say": "A percentage of property tax on the main home, then a percentage of school costs over a set amount, up to a limit. Together they can't be more than the tax, and there's none over an income limit", "lines": ["1", "14"], "from": ["filing_status", "illinois.property_tax.paid", "illinois.property_tax.business_part", "illinois.school_costs[].amount"], "rule": {"source": "schedule_icr", "page": 2, "quote": "Add Lines 5, 8, and 11. This is your nonrefundable credit amount"}},
+    "18": {"how": "16", "rule": {"source": "form_il_1040", "page": 1, "quote": "Add Lines 15, 16, and 17. This is the total of your credits"}},
+    "19": {"how": "14 - 18", "rule": {"source": "form_il_1040", "page": 1, "quote": "Tax after nonrefundable credits. Subtract Line 18 from Line 14"}},
+    "21": {"say": "Tax on things bought without sales tax: their own number, or the state's table by income", "lines": ["1"], "from": ["illinois.use_tax"], "rule": {"source": "form_il_1040", "page": 1, "quote": "Use tax on internet, mail order, or other out-of-state purchases"}},
+    "23": {"how": "19 + 21", "rule": {"source": "form_il_1040", "page": 1, "quote": "Total Tax. Add Lines 19, 20, 21, and 22"}},
+    "24": {"how": "23", "rule": {"source": "form_il_1040", "page": 2, "quote": "Total tax from Page 1, Line 23"}},
+    "25": {"say": "Illinois tax on every W-2 and 1099, each rounded and then added up, on Schedule IL-WIT", "from": ["w2s[].state[].tax", "w2s[].state[].state", "interest[].illinois_withheld", "dividends[].illinois_withheld", "retirement_income[].illinois_withheld", "unemployment[].illinois_withheld"], "rule": {"source": "schedule_il_wit", "page": 1, "quote": "This is the total amount of your Illinois income tax withheld"}},
+    "26": {"say": "Estimated payments, a payment with an extension, and last year's refund left with Illinois", "from": ["estimated_payments.illinois"], "rule": {"source": "form_il_1040", "page": 2, "quote": "including any overpayment applied from a prior year return"}},
+    "29": {"say": "A percentage of the federal earned income credit. People the federal credit leaves out for their age use the same federal table on Illinois's worksheet", "lines": ["[federal Form 1040:27a]", "[federal Form 1040:11a]", "[federal Form 1040:1z]", "[federal Schedule 1:3]", "[federal Schedule 1:15]", "[federal Form 1040:2a]", "[federal Form 1040:2b]", "[federal Form 1040:3b]", "[federal Form 1040:7a]"], "from": ["filing_status", "taxpayer.birth_date", "spouse.birth_date", "taxpayer.can_be_claimed_as_dependent", "spouse.can_be_claimed_as_dependent", "dependents[].first", "dependents[].birth_date", "dependents[].qualifying_child"], "rule": {"source": "schedule_il_e_eitc", "page": 2, "quote": "Multiply the amount on Line 6 by 20% (0.2)"}},
+    "30": {"say": "A percentage of line 29, when a dependent child is under 12 at the end of the year", "lines": ["29"], "from": ["dependents[].first", "dependents[].birth_date", "dependents[].qualifying_child"], "rule": {"source": "schedule_il_e_eitc", "page": 3, "quote": "Multiply the amount on Line 11 by 40% (0.4)"}},
+    "31": {"how": "25 + 26 + 29 + 30", "rule": {"source": "form_il_1040", "page": 2, "quote": "Total payments and refundable credit. Add Lines 25 through 30"}},
+    "32": {"how": "max(0, 31 - 24)", "rule": {"source": "form_il_1040", "page": 2, "quote": "If Line 31 is greater than Line 24, subtract Line 24 from Line 31"}},
+    "33": {"how": "max(0, 24 - 31)", "rule": {"source": "form_il_1040", "page": 2, "quote": "If Line 24 is greater than Line 31, subtract Line 31 from Line 24"}},
+    "37": {"how": "32", "rule": {"source": "form_il_1040", "page": 2, "quote": "subtract Line 36 from Line 32. This is your overpayment"}},
+    "38": {"how": "37", "rule": {"source": "form_il_1040", "page": 2, "quote": "Amount from Line 37 you want refunded to you"}},
+    "41": {"how": "33", "rule": {"source": "form_il_1040", "page": 2, "quote": "If you have an amount on Line 33, add Lines 33 and 36"}}
+  },
+  "Schedule M": {
+    "13": {"say": "Everything put into Bright Start, Bright Directions and College Illinois, up to a limit for the filing status", "from": ["illinois.college_savings[].amount", "filing_status"], "rule": {"source": "schedule_m", "page": 2, "quote": "Enter the lesser amount from Page 1, Line 13a or $10,000"}},
+    "21": {"say": "Military pay that's in box 1 of a W-2", "from": ["illinois.military_pay"], "rule": {"source": "subtractions", "page": 3, "quote": "Enter the amount of military pay that you received from the U.S. Armed Forces"}},
+    "22": {"say": "Interest from US government debt, held directly or through a fund", "from": ["interest[].us_treasury", "illinois.us_government_dividends"], "rule": {"source": "subtractions", "page": 3, "quote": "received from U.S. Treasury bonds, bills, notes, savings bonds"}},
+    "25": {"say": "The part of the taxed state refund that came from other states", "lines": ["[federal Schedule 1:1]"], "from": ["illinois.illinois_refund_in_income"], "rule": {"source": "schedule_m", "page": 2, "quote": "any state and local income taxes, other than Illinois"}},
+    "42": {"how": "13 + 21 + 22 + 25", "rule": {"source": "schedule_m", "page": 3, "quote": "Total Subtractions. Add Lines 33 through 41"}}
+  }
+}
