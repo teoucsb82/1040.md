@@ -233,9 +233,27 @@ class Form1(unittest.TestCase):
 
     def test_veterans_property_tax_credit(self):
         """It pays back the whole tax, and takes the place of the school property tax credit."""
-        self.assertEqual(lines(single(40000, property_tax_paid=3210, veterans_credit=True), "16b", "34", "37"), [0, 3210, 3210])
+        self.assertEqual(lines(single(40000, property_tax_paid=3210, veterans_credit=True, veterans_credit_land={}), "16b", "34", "37"), [0, 3210, 3210])
         with self.assertRaisesRegex(engine.InputError, "veterans_credit"):
             engine.compute(single(40000, property_tax_paid=3210))
+
+    def test_veterans_credit_is_for_one_acre(self):
+        """Worksheet 1: 100,000 / 5 + 150,000 is 68% of 250,000."""
+        r = single(40000, property_tax_paid=5000, veterans_credit=True)
+        with self.assertRaisesRegex(engine.InputError, "veterans_credit_land"):
+            engine.compute(r)
+        r["wisconsin"]["veterans_credit_land"] = {"land_value": 100000, "acres": 5, "home_value": 150000, "total_value": 250000}
+        self.assertEqual(lines(r, "34"), [3400])
+        r["wisconsin"]["veterans_credit_land"]["acres"] = 0.5
+        self.assertEqual(lines(r, "34"), [5000])
+
+    def test_veterans_credit_only_when_its_worth_more(self):
+        """Booklet page 28: nobody gets it along with the homestead credit."""
+        r = single(9000, property_tax_paid=300, veterans_credit=True, veterans_credit_land={}, homestead=homestead(property_tax_bill=1400))
+        x = wisconsin(r)
+        r["wisconsin"]["veterans_credit"] = False
+        self.assertEqual((x["L"].get("34", 0), x["refund"]), (0, wisconsin(r)["refund"]))
+        self.assertGreater(x["L"]["33"], 300)
 
     def test_child_care(self):
         """8,000 x 20% above $43,000 of income. Employer benefits of 5,000 come off first. One child counts up to 10,000 and two up to 20,000."""
@@ -400,6 +418,16 @@ class IncomeChanges(unittest.TestCase):
         self.assertEqual(lines(pair(138960, children=1, tuition=two), "8", form="SB"), [0])
         self.assertEqual(lines(single(83370, tuition=[{"who": "taxpayer", "paid": 9000}]), "8", form="SB"), [0])
 
+    def test_tuition_only_counts_for_their_own_children(self):
+        r = pair(60000, children=1, tuition=[{"who": "dependent 1", "paid": 5000}])
+        for word, counts in (("Daughter", True), ("Foster child", True), ("Step-son", True), ("Brother", False), ("Grandchild", False)):
+            r["dependents"][0]["relationship"] = word
+            if counts:
+                self.assertEqual(lines(r, "8", form="SB"), [5000])
+            else:
+                with self.assertRaisesRegex(engine.InputError, "tuition"):
+                    engine.compute(r)
+
     def test_private_school(self):
         """4,000 for grade school and 10,000 for high school, and 10,000 for a child who was in both."""
         school = {"name": "Example Academy", "address": "2 Example Rd", "city": "Madison, WI 53703", "employer_id": "00-1112223"}
@@ -457,7 +485,7 @@ class Retirement(unittest.TestCase):
 
     def test_kept_out_when_credits_are_worth_more(self):
         """The veterans credit of 3,000 beats a tax cut of about 800."""
-        r = born(single(property_tax_paid=3000, veterans_credit=True), "1950-05-05")
+        r = born(single(property_tax_paid=3000, veterans_credit=True, veterans_credit_land={}), "1950-05-05")
         r["retirement_income"] = [pension(30000)]
         self.assertEqual(lines(r, "16", form="SB"), [0])
         self.assertEqual(lines(r, "34"), [3000])
@@ -550,11 +578,25 @@ class Homestead(unittest.TestCase):
         r["interest"] = [{"payer": "Bank", "amount": 5000}]
         self.assertEqual(wisconsin(r)["claimant"], "spouse")
         r = single(9000, homestead=homestead(rent_certificates=rent))
-        r["taxpayer"]["can_be_claimed_as_dependent"] = True
+        r["taxpayer"]["can_be_claimed_as_dependent"] = True                  # Step 2a asks if they were claimed, not if they could be
+        with self.assertRaisesRegex(engine.InputError, "claimed_as_dependent"):
+            engine.compute(r)
+        r["wisconsin"]["homestead"]["claimed_as_dependent"] = ["taxpayer"]
         self.assertIsNone(wisconsin(r)["H"])
+        r["wisconsin"]["homestead"]["claimed_as_dependent"] = []
+        self.assertEqual(wisconsin(r)["H"]["19"], 1100)
         self.assertIsNone(wisconsin(single(9000, homestead=homestead(rent_certificates=rent, disqualified=True)))["H"])
         self.assertIsNone(wisconsin(single(24680, homestead=homestead(rent_certificates=rent)))["H"])
         self.assertIn("Schedule H", engine.compute(single(9000, homestead=homestead(rent_certificates=rent, special_case=True)))["state_stops"]["WI"])
+
+    def test_taking_less_of_the_retirement_subtraction(self):
+        """Schedule H instructions, example 1: 765 of the 2,000 pension comes off, so all 1,735 of insurance does too. Income is 10,765."""
+        r = born(single(homestead=homestead(rent_certificates=[{"rent": 9000, "heat_included": False}]), medical_insurance=1735), "1955-05-05")
+        r["interest"] = [{"payer": "Bank", "amount": 500}]
+        r["ssa_1099"] = [{"owner": "taxpayer", "box5": 10000, "includes_earlier_years": False}]
+        r["retirement_income"] = [{"payer": "Fund", "owner": "taxpayer", "kind": "pension", "code": "7", "box1": 2000, "box2a": 2000, "wisconsin_kind": "other"}]
+        x = wisconsin(r)
+        self.assertEqual((x["SB"]["17"], x["SB"]["6"], x["H"]["9d"], x["H"]["12c"], x["H"]["19"]), (765, 1735, 765, 10765, 980))
 
     def test_it_asks_when_income_is_low(self):
         r = single(24000)

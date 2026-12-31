@@ -7,6 +7,7 @@ from names import anyone_ssn, couple, full_name, provider_id, ssn, surname
 from states.base import FEDERAL_COPY, SCHEDULE_A_COPY, State, line_sheets, percent
 
 KEY = "wisconsin"
+CHILDREN = ("child", "son", "daughter", "stepchild", "stepson", "stepdaughter", "adopted", "foster")
 SALES = {"1a": "1a", "1b": "1b", "2": "2", "3": "3", "8a": "9a", "8b": "9b", "9": "10", "10": "11"}      # Schedule D line: Schedule WD line
 PENSIONS = {"military": "12", "old_state_or_local": "13", "old_federal": "14", "railroad": "15"}         # kinds Wisconsin doesn't tax, and their lines on Schedule SB
 KINDS = (*PENSIONS, "other", "not_qualified")
@@ -241,7 +242,7 @@ class Wisconsin(State):
     WANTS_EMPLOYER_IDS = False
     MAPS = MAPS
     WRITE = staticmethod(str)
-    OPTIONAL = ("donations", "extension_payment", "homestead", "veterans_credit", "married_but_lived_apart", "blind_transport", "interest_not_allowed", "medical_insurance_itemized", "long_term_care_itemized", "care_provider_kinds", "us_government_dividends")
+    OPTIONAL = ("donations", "extension_payment", "homestead", "veterans_credit", "veterans_credit_land", "married_but_lived_apart", "blind_transport", "interest_not_allowed", "medical_insurance_itemized", "long_term_care_itemized", "care_provider_kinds", "us_government_dividends")
 
     # ------------------------------------------------ answers
 
@@ -286,7 +287,10 @@ class Wisconsin(State):
     def tuition(self, q, fd, agi, joint, data):
         r, paid = data["tuition"], {}
         for x in self.rows(q, "tuition", "Tuition and required fees they paid to a college or technical college in Wisconsin, for themselves or a dependent child, less scholarships and other tax-free money."):
-            self.member(x.get("who"), fd, "tuition")
+            who = self.member(x.get("who"), fd, "tuition")
+            words = str(who.get("relationship") or "").lower().replace("step ", "step").replace("-", "").split()
+            if who in fd["deps"] and not (words and words[0] in CHILDREN):
+                raise InputError(f"wisconsin.tuition: {who['first']} is a {who.get('relationship')}. Wisconsin only counts tuition for them, a spouse or their own child who's a dependent. Take it out.")
             paid[x["who"]] = paid.get(x["who"], D(0)) + money(x.get("paid"), "wisconsin.tuition paid")
         total, limit = sum(min(r["each"], dollars(x)) for x in paid.values()), r["joint" if joint else "other"]
         over = min(max(0, agi - limit["over"]), limit["width"])
@@ -376,12 +380,25 @@ class Wisconsin(State):
         old = [who for who, p in fd["people"].items() if p["_born"] <= date.fromisoformat(data["born_by"]["67"])]
         most = min(limits["each"] * 2, sum(pool.values())) if len(old) == 2 else sum(min(limits["each"], pool[who]) for who in old)
 
-        def way(subtraction):
-            return self.figure(ret, fd, q, data, answers, kinds, pool, subtraction)
+        def way(subtraction, veteran=True, small=None):
+            return self.figure(ret, fd, q if veteran else dict(q, veterans_credit=False), data, answers, kinds, pool, subtraction, small)
+
+        def worth(x):
+            return x["refund"] - x["owed"]
         st = way(0)
+        if st["L"].get("34"):
+            other = way(0, veteran=False)               # that credit rules out the homestead and school property tax credits
+            if worth(other) > worth(st):
+                st = other
+                st["notes"].append("The veterans property tax credit isn't used, because Wisconsin doesn't allow it with the homestead and school property tax credits, and those are worth more here.")
+        if st["H"] and st["SB"].get("17") and st["unused"]:
+            other = way(0, veteran=bool(st["L"].get("34")), small=max(0, st["SB"]["17"] - st["unused"]))
+            if worth(other) > worth(st):
+                st = other
+                st["notes"].append("Only part of the $5,000 retirement subtraction (Schedule SB line 17) is used. Wisconsin lets people take less of it, so more of their insurance or tuition counts and the homestead credit is bigger.")
         if most:
             other = way(most)
-            saved = (other["refund"] - other["owed"]) - (st["refund"] - st["owed"])
+            saved = worth(other) - worth(st)
             if saved > 0:
                 st = other
                 st["notes"].append(f"Wisconsin's retirement income subtraction (Schedule SB line 16) is used, so the return claims no credits. That's the law's rule. This way comes out ${saved:,} better than keeping the credits.")
@@ -398,8 +415,8 @@ class Wisconsin(State):
             raise InputError('wisconsin.loss_carryover is missing. Lines 34 and 39 of last year\'s Wisconsin Schedule WD. They can differ from the federal ones. Use {"short": 0, "long": 0} if none.')
         return {k: dollars(money(x[k], f"wisconsin.loss_carryover.{k}")) for k in ("short", "long")}
 
-    def figure(self, ret, fd, q, data, answers, kinds, pool, subtraction):
-        """The whole return, with this much taken off on Schedule SB line 16. Taking any off gives up the credits."""
+    def figure(self, ret, fd, q, data, answers, kinds, pool, subtraction, small=None):
+        """The whole return, with this much taken off on Schedule SB line 16. Taking any off gives up the credits. small is the most to take on line 17."""
         F, s1, people, notes = fd["f1040"], fd["s1"] or {}, fd["people"], []
         joint = fd["status"] == "mfj"
         status = "joint" if joint else "single" if fd["status"] == "single" else "hoh"
@@ -422,6 +439,7 @@ class Wisconsin(State):
                     used = min(left, pool[who]) if p["_born"] <= date.fromisoformat(data["born_by"]["67"]) else 0
                     left -= used
                     SB["17"] += min(limits["small"], pool[who] - used)
+            SB["17"] = SB["17"] if small is None else min(SB["17"], small)
         repaid, credit = (fd["s8962"] or {}).get("29", 0), (fd["s8962"] or {}).get("26", 0)
         wanted = {"6": max(0, answers["medical"] - credit + repaid), "7": answers["care"], "8": self.tuition(q, fd, agi, joint, data)}
 
@@ -469,7 +487,7 @@ class Wisconsin(State):
         L["10c"] = L["10a"] + L["10b"]
         L["11"] = max(0, L["9"] - L["10c"])
         L["12"] = tax(L["11"], status, data)
-        st = {"L": L, "AD": AD, "SB": SB, "WD": WD, "PS": PS, "CS": CS, "CARE": None, "H": None, "older": older, "status": status, "notes": notes, "itemized": False, "claimant": None}
+        st = {"L": L, "AD": AD, "SB": SB, "WD": WD, "PS": PS, "CS": CS, "CARE": None, "H": None, "older": older, "status": status, "notes": notes, "itemized": False, "claimant": None, "unused": sum(wanted.values()) - sum(more[k] for k in wanted)}
         if not subtraction:
             self.credits(ret, fd, q, data, answers, st)
         L["21"] = sum(L.get(k, 0) for k in ("13", "14", "15b", "16a", "16b", "18"))
@@ -503,10 +521,10 @@ class Wisconsin(State):
             del L[k]
         values = {"Form 1": L, "Form 1, Schedule 1": L if L.get("13") else {}, "Form 1, Schedule 2": L if L.get("18") else {}, "Schedule AD": AD if AD["33"] else {}, "Schedule SB": SB if SB["50"] else {}, "Schedule WD": WD or {}, "Schedule WI-2441": st["CARE"] or {}, "Schedule H": st["H"] or {}}
         st["sheets"] = line_sheets(LABELS, values, ZEROS)
-        for x in CS:
-            st["sheets"][f"Schedule CS for {x['first']} {x['last']}"] = {"6": ("Put in for the year", x["6"]), "9": ("Used from earlier years", x["9"]), "10": ("Subtraction", x["10"]), "45": ("Left for next year", x["45"])}
+        for i, x in enumerate(CS, 1):
+            st["sheets"][f"Schedule CS #{i}" if len(CS) > 1 else "Schedule CS"] = {"6": (f"Put in for {x['first']} for the year", x["6"]), "9": ("Used from earlier years", x["9"]), "10": ("Subtraction", x["10"]), "45": ("Left for next year", x["45"])}
         if PS:
-            st["sheets"]["Schedule PS"] = {f"2 ({c['first']})": ("Private school tuition that counts", c["tuition"]) for c in PS["children"]}
+            st["sheets"]["Schedule PS"] = {"3": ("Private school tuition that counts", PS["3"])}
         st.update(refund=max(0, balance), owed=max(0, -balance))
         st["cover"] = [("Wisconsin income", L["7"]), ("Wisconsin tax after credits", L["22"]), ("Payments and refundable credits", L.get("39", 0))]
         return st
@@ -563,7 +581,7 @@ class Wisconsin(State):
 
         rent = self.rent(self.rows(q, "rent", "Rent they paid in 2025 for their main home, less food and services. Leave out housing that pays no property tax, such as dorms and most public housing."), "wisconsin.rent", "paid")
         if answers["property_tax"] and flag(q, "veterans_credit", KEY):
-            L["34"] = answers["property_tax"]
+            L["34"] = self.one_acre(q, answers["property_tax"])
         else:
             most = data["school_property_tax"]["most"]
             L.update({"16a_heat": rent[0], "16a_none": rent[1], "16b_paid": answers["property_tax"]})
@@ -593,6 +611,18 @@ class Wisconsin(State):
             L["30_n"], L["30_federal"], L["30_percent"] = children, F["27a"], data["earned_income_percent"][str(min(children, 3))]
             L["30"] = percent(F["27a"], L["30_percent"])
 
+    def one_acre(self, q, paid):
+        """Form 1 instructions, line 34, Worksheets 1 and 2: only the home and one acre count."""
+        x, keys = q.get("veterans_credit_land"), ("land_value", "acres", "home_value", "total_value")
+        if not isinstance(x, dict) or x and set(x) != set(keys):
+            raise InputError("wisconsin.veterans_credit_land is missing. The veterans credit only counts one acre. Use {} if the home is on an acre or less. If not, it needs land_value, acres, home_value and total_value from the tax bill.")
+        if not x:
+            return paid
+        land, acres, home, total = (money(x[k], f"wisconsin.veterans_credit_land.{k}") for k in keys)
+        if acres <= 0 or total < land + home:
+            raise InputError("wisconsin.veterans_credit_land: total_value is all the land and buildings on the bill, so it can't be less than land_value and home_value together. acres can't be 0.")
+        return dollars(paid * min(D(1), (land / max(D(1), acres) + home) / total))
+
     def homestead(self, ret, fd, q, data, st, duty, excluded, carry):
         """Schedule H. It's asked about only when the income already known is under the limit."""
         L, SB, WD, F, s1, people, r = st["L"], st["SB"], st["WD"], fd["f1040"], fd["s1"] or {}, fd["people"], data["homestead"]
@@ -600,8 +630,10 @@ class Wisconsin(State):
         if x is False or L.get("34"):
             return
         ages = {who: next((n for n in (62, 18) if p["_born"] <= date.fromisoformat(data["born_by"][str(n)])), 0) for who, p in people.items()}
-        able = [who for who, p in people.items() if ages[who] == 62 or ages[who] and not p["can_be_claimed_as_dependent"]]
         a = x if isinstance(x, dict) else {}
+        young = [who for who, p in people.items() if ages[who] == 18 and p["can_be_claimed_as_dependent"]]
+        claimed = a.get("claimed_as_dependent")
+        able = [who for who in people if ages[who] and not (who in young and who in (claimed or []))]
 
         H = {"7": L["7"], "9a": SB.get("3", 0), "9b": F["6a"], "9c": 0, "9d": 0}
         for i, p in enumerate(ret["retirement_income"], 1):
@@ -642,6 +674,8 @@ class Wisconsin(State):
                              "See references/states/wi.md for what to ask. Use false only if they don't want it, or they don't pay rent or property tax on a home.")
         if flag(a, "disqualified", "wisconsin.homestead"):
             return
+        if young and (not isinstance(claimed, list) or set(claimed) - set(people)):
+            raise InputError('wisconsin.homestead.claimed_as_dependent is missing. List who someone else\'s 2025 federal return really claims, like ["taxpayer"], or [].')
         if flag(a, "special_case", "wisconsin.homestead"):
             raise Unsupported("Their homestead credit needs a part of Schedule H that this skill doesn't do, such as a move, a marriage or divorce, separate homes, more than an acre, or Wisconsin Works payments.")
         disabled = a.get("disabled")
@@ -709,7 +743,7 @@ class Wisconsin(State):
                 if who:
                     born = people[who]["_born"]
                     v[line] = str(year - born.year + (born.month == born.day == 1))
-            answers = {"2": True, "3": people[first]["can_be_claimed_as_dependent"], "4a": False, "5": False}
+            answers = {"2": True, "3": False, "4a": False, "5": False}
             if other:
                 answers["6a"] = False
             if young:

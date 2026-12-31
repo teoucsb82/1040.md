@@ -62,7 +62,9 @@ The script asks for these when they matter.
 
 - **`married_but_lived_apart`:** for a head of household. True if they're still married. This skill stops, because Wisconsin wants the spouse's details.
 - **`homestead`:** see below.
-- **`veterans_credit`:** for homeowners. True if the Wisconsin Department of Veterans Affairs certified them for the property tax credit: a veteran with a 100% disability rating, or an unmarried surviving spouse. It pays back all the property tax they paid in 2025. If they might qualify and never applied, tell them before they file.
+- **`veterans_credit`:** for homeowners. True if the Wisconsin Department of Veterans Affairs certified them for the property tax credit: a veteran with a 100% disability rating, or an unmarried surviving spouse. It pays back all the property tax they paid in 2025 on the home and one acre. The script compares it with the homestead credit, because they can't have both.
+- **`veterans_credit_land`:** with `veterans_credit`. `{}` if the home is on an acre or less. If not, from the tax bill: `{"land_value": 100000, "acres": 5, "home_value": 150000, "total_value": 250000}`. If some of the land is farm, forest or undeveloped, use only the residential land for the first two. `total_value` is always all land and buildings.
+- **Veterans:** If they might qualify and never applied, tell them before they file.
 - **`interest_not_allowed`:** the part of their mortgage or investment interest that's for a second home outside Wisconsin, a home that's a boat, or US government securities.
 - **`medical_insurance_itemized`, `long_term_care_itemized`:** how much of `medical_expenses` in `itemized_deductions` is those premiums.
 - **`care_provider_kinds`:** a letter for each child care provider, in order. `A` is a day care, `B` one run or sponsored by an employer, `C` a relative or friend, `D` a household employee.
@@ -101,6 +103,7 @@ Up to $1,168 for renters and homeowners with household income under $24,680. The
   - They moved to or from a home they own, sold a home, or own it with someone other than a spouse
   - The home is on more than one acre, is part of a farm, or is partly rented out or used for business
   - They got Wisconsin Works or county relief for part of the year, or live in a nursing home
+- **`claimed_as_dependent`:** only if someone else can claim a person under 62. List who really is claimed on someone else's 2025 federal return: `["taxpayer"]`, or `[]`.
 - **`disabled`:** who can't work because of a disability that lasts a year or longer. Someone under 62 needs this or income from work.
 - **`property_tax_bill`:** the net tax on the bill that came in December 2025. That isn't the tax they paid in 2025.
 - **`rent_certificates`:** the rent on line 8a of each [rent certificate](https://www.revenue.wi.gov/TaxForms2025/2025-RentCertificatef.pdf). The landlord fills it in and signs it. They mail it with the return.
