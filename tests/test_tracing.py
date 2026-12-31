@@ -450,6 +450,8 @@ class RightSource(unittest.TestCase):
 
     def test_a_number_of_people_is_not_dollars(self):
         self.assertEqual(tracing.shown("rhode_island.property_tax_relief.people", 3), "3")
+        self.assertEqual(tracing.shown("delaware.itemized_split", 40), "40%")
+        self.assertEqual(tracing.shown("retirement_income[0].exempt_percent", 33.33), "33.33%")
         self.assertEqual(tracing.shown("rhode_island.property_tax_relief.rent", 900), "$900")
 
     def test_miles_and_square_feet_need_a_record(self):

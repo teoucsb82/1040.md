@@ -48,16 +48,6 @@
     "AR1000ADJ instructions": "2025 isn't on the first pages"
    }
   },
-  "DE": {
-   "name": "Delaware",
-   "plan": "blocked",
-   "why": "the site refuses automatic downloads, so the links still have to be found in a browser",
-   "agency": "Delaware Division of Revenue",
-   "proof": "https://delcode.delaware.gov/title30/c011/index.html",
-   "forms_page": "https://revenue.delaware.gov/personal-income-tax-forms/",
-   "paper_rules": "not read: site blocks curl",
-   "notes": "GAP. revenue.delaware.gov and revenuefiles.delaware.gov answer curl with \"Request Rejected\", so nothing here was opened. Web search shows these official addresses, NOT fetched and to be opened by hand in a browser: https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf , https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-RSA_2025-01_PaperInteractiveIPM.pdf . Forms to look for: PIT-RES, PIT-RSS (schedules), PIT-RSA (itemized), PIT-RSW, PIT-UND."
-  },
   "FL": {
    "name": "Florida",
    "plan": "no wage tax",

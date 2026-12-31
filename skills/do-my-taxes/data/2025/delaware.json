@@ -1,0 +1,45 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-30",
+  "sources": {
+    "instructions": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+    "pit_res": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-RES_2025-01_PaperInteractiveIPM.pdf",
+    "pit_rss": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-RSS_2025-01_PaperInteractiveIPM.pdf",
+    "pit_rsa": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-RSA_2025-01_PaperInteractiveIPM.pdf",
+    "tax_table": "https://revenuefiles.delaware.gov/2025/TY25_taxtable.pdf",
+    "rates": "https://delcode.delaware.gov/title30/c011/sc01/index.html",
+    "resident_law": "https://delcode.delaware.gov/title30/c011/sc02/index.html",
+    "return_law": "https://delcode.delaware.gov/title30/c011/sc08/index.html",
+    "depreciation_act": "https://legis.delaware.gov/SessionLaws?volume=85&chapter=231",
+    "pension_act": "https://legis.delaware.gov/BillDetail/142742",
+    "pension_act_text": "https://legis.delaware.gov/json/BillDetail/GenerateHtmlDocumentEngrossment?engrossmentId=37641&docTypeId=6",
+    "railroad_retirement": "https://www.govinfo.gov/content/pkg/USCODE-2023-title45/html/USCODE-2023-title45-chap9-subchapIV-sec231m.htm"
+  },
+  "standard_deduction": 3250,
+  "age_or_blind": {"born_before": "1961-01-01", "each": 2500},
+  "brackets": [
+    {"over": 60000, "base": 2943.5, "percent": 6.6},
+    {"over": 25000, "base": 1001, "percent": 5.55},
+    {"over": 20000, "base": 741, "percent": 5.2},
+    {"over": 10000, "base": 261, "percent": 4.8},
+    {"over": 5000, "base": 66, "percent": 3.9},
+    {"over": 2000, "base": 0, "percent": 2.2},
+    {"over": 0, "base": 0, "percent": 0}
+  ],
+  "tax_table": {"below": 60000, "row": 50},
+  "retirement": {"born_before": "1966-01-01", "pension_under_60": 2000, "military_under_60": 12500, "most_60": 12500},
+  "older_or_disabled": {"exclusion": 2000, "earned_under": 2500, "income": 10000},
+  "college_savings": {"each": 1000, "income_under": 100000},
+  "able_each": 5000,
+  "itemized": {"medical_floor_percent": 7.5, "salt_cap": 40000, "salt_cap_apart": 20000, "salt_income_apart": 250000, "mileage_cents": 26, "union_dues": 500},
+  "credits": {"personal": 110, "born_before_for_60": "1966-01-01", "firefighter": 1000, "child_care_percent": 50, "eitc_refundable_percent": 4.5, "eitc_percent": 20},
+  "estimated_tax_over": 800,
+  "mail": {"payment": ["State of Delaware", "Division of Revenue", "P.O. Box 508", "Wilmington, DE 19899-0508"], "refund": ["State of Delaware", "Division of Revenue", "P.O. Box 8710", "Wilmington, DE 19899-8710"], "zero": ["State of Delaware", "Division of Revenue", "P.O. Box 8711", "Wilmington, DE 19899-8711"]},
+  "forms": {
+    "pit-res": {"url": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-RES_2025-01_PaperInteractiveIPM.pdf", "sha256": "7b7ae51e2ede914167ced0c7278c4896e02612f40913545aa722befe078145da"},
+    "pit-rss": {"url": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-RSS_2025-01_PaperInteractiveIPM.pdf", "sha256": "21ae137e29a014c98d73afb822957d0b902ea7c38bccabc2c49c06fd882175ae"},
+    "pit-rsa": {"url": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-RSA_2025-01_PaperInteractiveIPM.pdf", "sha256": "78bef437d29f622b001f35ce5fdc4ab0eec9b4197358641601c56d761f893605"},
+    "instructions": {"url": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf", "sha256": "55ee8119348785a27eb1d1572ec184cb673f728627c91f66ca336dab991ead02", "searchable": "2025 Delaware Resident Income Tax Instructions"},
+    "tax-table": {"url": "https://revenuefiles.delaware.gov/2025/TY25_taxtable.pdf", "sha256": "d5e710def827ba5d8504e512113ff1aeb08557e685fa394a7dbaf9d0941b70ee", "searchable": "2025 Delaware income tax table"}
+  }
+}

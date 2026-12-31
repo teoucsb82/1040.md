@@ -252,7 +252,8 @@ KINDS = {"w2s": ("W-2", "employer"), "interest": ("1099-INT", "payer"), "dividen
          "ssa_1099": ("SSA-1099", "owner"), "unemployment": ("1099-G", "payer"), "tax_exempt_interest": ("Tax-exempt interest", "payer"), "businesses": ("Business", "what"),
          "hsa": ("Health savings account", "owner"), "education": ("Student", "student"), "digital_income": ("Crypto income", "what"), "dependents": ("Dependent", "first")}
 NOT_DOLLARS = re.compile(r"(?:miles(?:\[\])?|\bmonths|_months(?:\[\])?|months\.[^.]+\[\]|months_lived_with_you|months_before_october_1991|square_feet|acres|grade|days|_years|tax_year|unborn_dependents"
-                         r"|(?:^|[._])children(?:_last_year)?|(?:^|[._])people|students|_certificates|military_w2s(?:\[\])?|claimed_by_others_at_home|boxes_last_year|exemptions(?:\[\])?)$")
+                         r"|(?:^|[._])children(?:_last_year)?|(?:^|[._])people|students|_certificates|military_w2s(?:\[\])?|claimed_by_others_at_home|boxes_last_year|exemptions(?:\[\])?|_percent|itemized_split)$")
+PERCENTS = ("_percent", "itemized_split")
 RECORDS = re.compile(r"(?:miles(?:\[\])?|square_feet|acres|days)$")        # not dollars, and still something to have a record of
 MOST = 8                # inputs shown under a line that's made of other lines
 A_CELL = 12               # answers in one table cell, because a cell can't run onto the next page
@@ -285,6 +286,8 @@ def shown(place, x):
         return "yes" if x else "no"
     if not is_number(x):
         return str(x)
+    if place.endswith(PERCENTS):
+        return f"{x}%"
     if NOT_DOLLARS.search(pattern(place)):
         return str(x) if place == "tax_year" else f"{x:,}"
     return f"${x:,.2f}".replace(".00", "")
