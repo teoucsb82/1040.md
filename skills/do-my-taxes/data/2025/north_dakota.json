@@ -1,0 +1,73 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+    "tax_table": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/tax-tables-2025.pdf",
+    "nd_1": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28702-form-nd-1-2025.pdf",
+    "nd_1sa": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28710-schedule-nd-1sa-2025.pdf",
+    "nd_1tc": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28742-schedule-nd-1tc-2025.pdf",
+    "nd_1qec": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28708-schedule-nd-1qec-2025.pdf",
+    "nd_1psc": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28741-schedule-nd-1psc-2025.pdf",
+    "mcp": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28748-schedule-mcp-2025.pdf",
+    "nd_1fc": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28731-schedule-nd-1fc-2025.pdf",
+    "nd_1prv": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28756-form-nd-1prv-2025.pdf",
+    "contribution_worksheet": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28740-contribution-adjustment-worksheet-2025.pdf",
+    "underpayment": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28704-schedule-nd-1ut-2025.pdf",
+    "law": "https://ndlegis.gov/cencode/t57c38.pdf",
+    "rates": "https://www.tax.nd.gov/individual-income-tax",
+    "primary_residence_credit": "https://www.tax.nd.gov/prc",
+    "railroad_retirement": "https://www.govinfo.gov/content/pkg/USCODE-2023-title45/html/USCODE-2023-title45-chap9-subchapIV-sec231m.htm"
+  },
+  "brackets": {
+    "single": [{"over": 244825, "base": 3828.83, "percent": 2.5}, {"over": 48475, "base": 0, "percent": 1.95}, {"over": 0, "base": 0, "percent": 0}],
+    "mfj": [{"over": 298075, "base": 4233.45, "percent": 2.5}, {"over": 80975, "base": 0, "percent": 1.95}, {"over": 0, "base": 0, "percent": 0}],
+    "qss": [{"over": 298075, "base": 4233.45, "percent": 2.5}, {"over": 80975, "base": 0, "percent": 1.95}, {"over": 0, "base": 0, "percent": 0}],
+    "hoh": [{"over": 271450, "base": 4026.75, "percent": 2.5}, {"over": 64950, "base": 0, "percent": 1.95}, {"over": 0, "base": 0, "percent": 0}]
+  },
+  "tax_table": {"below": 100000, "row": 50},
+  "gain_percent": 40,
+  "dividend_percent": 40,
+  "college_save": {"mfj": 10000, "other": 5000},
+  "organ_donation": 10000,
+  "stillborn_child": 5241,
+  "marriage_credit": {"taxable_over": 81036, "income_over": 47550, "less": 15750, "most": 312},
+  "long_term_care_each": 250,
+  "family_care": {
+    "born_before": "1961-01-01", "relative_income": 20000, "relative_income_married": 35000, "most": 2000,
+    "income": {"mfj": 70000, "other": 50000},
+    "share": {"mfj": [[35000, "0.30"], [37000, "0.29"], [39000, "0.28"], [41000, "0.27"], [43000, "0.26"], [45000, "0.25"], [47000, "0.24"], [49000, "0.23"], [51000, "0.22"], [53000, "0.21"]], "other": [[25000, "0.30"], [27000, "0.29"], [29000, "0.28"], [31000, "0.27"], [33000, "0.26"], [35000, "0.25"], [37000, "0.24"], [39000, "0.23"], [41000, "0.22"], [43000, "0.21"]]},
+    "share_past_end": "0.20"
+  },
+  "endowment": {"least_gift": 5000, "most_gifts": {"mfj": 50000, "other": 25000}, "percent": 40, "years": ["2022", "2023", "2024"]},
+  "private_school": {"percent": 50, "tax_percent": 50, "most": 2500},
+  "maternity_home": {"tax_percent": 50, "most": 2500},
+  "too_small": 5,
+  "estimated_tax_from": 1000,
+  "mail": ["Office of State Tax Commissioner", "PO Box 5621", "Bismarck, ND 58506-5621"],
+  "school_districts": [
+    "01-013", "02-002", "02-007", "02-046", "03-005", "03-006", "03-009", "03-016", "03-029", "03-030", "04-001", "05-001", "05-017", "05-054", "06-001", "06-033",
+    "07-014", "07-027", "07-036", "08-001", "08-025", "08-028", "08-033", "08-035", "08-039", "08-045", "09-001", "09-002", "09-004", "09-006", "09-007", "09-017",
+    "09-085", "09-097", "10-019", "10-023", "11-040", "11-041", "12-001", "13-016", "13-037", "14-002", "15-006", "15-010", "15-015", "15-036", "16-049", "17-003",
+    "17-006", "18-001", "18-044", "18-061", "18-125", "18-127", "18-128", "18-129", "18-140", "19-018", "19-049", "20-007", "20-018", "21-001", "21-009", "22-001",
+    "23-003", "23-007", "23-008", "24-002", "24-056", "25-001", "25-014", "25-057", "25-060", "26-004", "26-009", "26-019", "27-001", "27-002", "27-014", "27-018",
+    "27-032", "27-036", "28-001", "28-004", "28-008", "28-050", "28-051", "28-072", "28-085", "29-003", "29-027", "30-001", "30-004", "30-013", "30-017", "30-039",
+    "30-048", "30-049", "31-001", "31-002", "31-003", "32-001", "32-066", "33-001", "34-006", "34-019", "34-100", "34-118", "35-005", "36-001", "36-002", "36-044",
+    "37-006", "37-019", "37-024", "38-001", "38-026", "39-008", "39-018", "39-028", "39-037", "39-042", "39-044", "40-001", "40-003", "40-004", "40-007", "40-029",
+    "41-002", "41-003", "41-006", "42-029", "43-003", "43-004", "43-008", "44-012", "45-001", "45-009", "45-013", "45-034", "46-019", "47-001", "47-003", "47-010",
+    "47-014", "47-019", "48-010", "49-003", "49-007", "49-009", "49-014", "50-005", "50-008", "50-018", "50-020", "51-001", "51-004", "51-007", "51-016", "51-028",
+    "51-041", "51-070", "51-160", "51-161", "52-025", "52-038", "53-002", "53-006", "53-007", "53-015", "53-099"
+  ],
+  "forms": {
+    "nd-1": {"url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28702-form-nd-1-2025.pdf", "sha256": "e7c35d515b7b1e101bef3ceb04cd8363d5df3e44da19654982b8f26bfeed83da"},
+    "nd-1sa": {"url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28710-schedule-nd-1sa-2025.pdf", "sha256": "b89d6e92eb61fd5f7f01441fc55b919f2fadbf12f7abd7587ee0ad04463e3c71"},
+    "nd-1tc": {"url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28742-schedule-nd-1tc-2025.pdf", "sha256": "6dbc52477179331807b7e91ee4008f8faf7ecf21cd74bd9a267f96f1a4fca8ac"},
+    "nd-1qec": {"url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28708-schedule-nd-1qec-2025.pdf", "sha256": "86f72cf0412c0ca505f8a53f409f827ba46226ace26185acb53133734f68df4e"},
+    "nd-1psc": {"url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28741-schedule-nd-1psc-2025.pdf", "sha256": "9e897c4d408aa284fca3b00c09ccdc48b0b5cf7329e79f7dd6b7fc2a9f272d6a"},
+    "mcp": {"url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28748-schedule-mcp-2025.pdf", "sha256": "cad27009abbecee0ec392f38c9a6b8dcccbe66d7637c4202a2be9b26f013f227"},
+    "nd-1fc": {"url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28731-schedule-nd-1fc-2025.pdf", "sha256": "340293b88f775a2c52d87385800efe616df21051a8c8f899fd051931881e9581"},
+    "nd-1prv": {"url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28756-form-nd-1prv-2025.pdf", "sha256": "e79fe302ff4667336e50fc81f9f07c681ad3dd87618108f1f778a56c5fe357cc"},
+    "instructions": {"url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf", "sha256": "cea20eda0416339cdd2b049c67c772ca62665eafe2f0384795204c4197b4d75b", "searchable": "2025 North Dakota Individual Income Tax Booklet"},
+    "tax-table": {"url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/tax-tables-2025.pdf", "sha256": "38bca613c723e5c2c8e6c6e89d2edc0641ef2d9cc6910970650baf80c3a80780", "searchable": "2025 North Dakota income tax table"}
+  }
+}

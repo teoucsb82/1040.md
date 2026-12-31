@@ -90,40 +90,6 @@
     "80-160 other-state tax": "2025 isn't on the first pages"
    }
   },
-  "ND": {
-   "name": "North Dakota",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "North Dakota Office of State Tax Commissioner",
-   "proof": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
-   "forms_page": "https://www.tax.nd.gov/forms",
-   "main_form": {
-    "Form ND-1": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28702-form-nd-1-2025.pdf",
-    "Form ND-EZ": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28745-nd-ez-2025.pdf"
-   },
-   "schedules": {
-    "Schedule ND-1SA (statutory adjustments)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28710-schedule-nd-1sa-2025.pdf",
-    "Schedule ND-1TC (tax credits)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28742-schedule-nd-1tc-2025.pdf",
-    "Schedule ND-1CR (tax paid to another state)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28721-schedule-nd-cr-2025.pdf",
-    "Schedule ND-1FC (family member care)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28731-schedule-nd-1fc-2025.pdf",
-    "Schedule ND-1AC (adoption credit)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28743-schedule-nd-1ac-2025.pdf",
-    "Schedule ND-1FA (farm income averaging)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28727-schedule-nd-1fa-2025.pdf",
-    "Schedule ND-1PSC (private school credit)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28741-schedule-nd-1psc-2025.pdf",
-    "Schedule ND-1QEC (endowment credit)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28708-schedule-nd-1qec-2025.pdf",
-    "Schedule ND-1PG (planned gift credit)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28705-schedule-nd-1pg-2025.pdf",
-    "Schedule ND-1UT (underpayment)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28704-schedule-nd-1ut-2025.pdf",
-    "Form ND-1PRV (voucher for paper returns)": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28756-form-nd-1prv-2025.pdf"
-   },
-   "instructions": {
-    "ND-1 booklet": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf"
-   },
-   "tax_tables": {
-    "ND-1 tax tables": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/tax-tables-2025.pdf"
-   },
-   "paper_rules": "ND-1 booklet p.30: 'Leave documents loose in envelope; do not staple them.' Nothing found on ink, commas, handwriting or substitute forms.",
-   "free_efile": "https://www.tax.nd.gov/e-file-individuals",
-   "notes": "Paper filers use the ND-1PRV voucher; ND-1V is for e-filed returns. The 2025-iit folder also holds 2026 forms (ND-1ES). Form ND-EZ is the short return."
-  },
   "NH": {
    "name": "New Hampshire",
    "plan": "no wage tax",
