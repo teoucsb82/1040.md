@@ -90,37 +90,6 @@
    "free_efile": "https://tax.idaho.gov/online-services/e-filing-your-income-taxes-for-free/",
    "notes": "Forms were reissued 03-02-2026; the date is in the file name, so older 2025 copies exist. The Form 40 and 39R PDFs also contain instructions. The booklet itself has fillable boxes. Form 51 (extension estimate) is not linked here."
   },
-  "KY": {
-   "name": "Kentucky",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "Kentucky Department of Revenue",
-   "proof": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
-   "forms_page": "https://revenue.ky.gov/Get-Help/Pages/Forms.aspx",
-   "main_form": {
-    "Form 740": "https://revenue.ky.gov/Forms/740%20(2025).pdf"
-   },
-   "schedules": {
-    "Schedule M": "https://revenue.ky.gov/Forms/Schedule%20M%20(2025).pdf",
-    "Schedule A": "https://revenue.ky.gov/Forms/740%20Schedule%20A%20(2025).pdf",
-    "Schedule ITC": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",
-    "Schedule P pension": "https://revenue.ky.gov/Forms/Schedule%20P%20(2025).pdf",
-    "Schedule KW-2 withholding": "https://revenue.ky.gov/Forms/Schedule%20KW-2%20(2025).pdf",
-    "8863-K education": "https://revenue.ky.gov/Forms/8863-K%20(2025).pdf",
-    "Schedule J farm averaging": "https://revenue.ky.gov/Forms/Schedule%20J%20(2025).pdf",
-    "2210-K underpayment": "https://revenue.ky.gov/Forms/2210-K%20(2025).pdf",
-    "740-V voucher": "https://revenue.ky.gov/Forms/740-V%20(2025).pdf"
-   },
-   "instructions": {
-    "740 packet instructions": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf"
-   },
-   "paper_rules": "p.5: approved software prints a 2-D barcode at the upper right; no ban on returns without one found. Ink, handwriting, commas: nothing found.",
-   "free_efile": "https://revenue.ky.gov/Individual/Pages/Free-Electronic-Filing.aspx",
-   "notes": "The booklet link has no year in its name: it is 2025 today and could be replaced. 8863-K fails the checker as '2026', but its header says 2025 (rev 10-25), so it is the right one. The forms page fills its list by script, so names were guessed or found by search and then fetched.",
-   "link_problems": {
-    "8863-K education": "looks like the 2026 version"
-   }
-  },
   "LA": {
    "name": "Louisiana",
    "plan": "ready",
