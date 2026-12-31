@@ -9,45 +9,6 @@
    "proof": "https://courts.alaska.gov/shc/probate/tax-matters.htm",
    "notes": "No personal income tax. The tax agency site (tax.alaska.gov) blocks curl with a 403, so the proof is the state court system page."
   },
-  "AR": {
-   "name": "Arkansas",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "Arkansas Department of Finance and Administration",
-   "proof": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
-   "forms_page": "https://www.dfa.arkansas.gov/office/taxes/income-tax-administration/individual-income-tax/forms/2025-tax-forms/",
-   "main_form": {
-    "AR1000F": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_FullYearResidentIndividualIncomeTaxReturn_1.pdf"
-   },
-   "schedules": {
-    "AR1000ADJ (adjustments)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000ADJ_AdjustmentsSchedule.pdf",
-    "AR3 (itemized deductions)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR3_ItemizedDeduction.pdf",
-    "AR4 (interest and dividends)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR4_Interest_and_Dividend.pdf",
-    "AR1000D (capital gains)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000D_CapitalGains.pdf",
-    "AR1000TC (tax credits, other state tax)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TC_Schedule_of_TaxCredits_andBusiness_IncentiveCredits.pdf",
-    "AR2441 (child and dependent care)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR2441_Child_andDependentCareExpenses.pdf",
-    "AR1075 (tuition deduction)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1075.pdf",
-    "Additional Tax Credit for Qualified Individuals": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_Final_AdditionalTaxCreditforQualifiedIndividuals_FI.pdf",
-    "AR1000TD (lump-sum distributions)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TD_LumpSumDistributionAveraging.pdf",
-    "AR2210 (estimated tax underpayment)": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR2210_Penalty_for_Underpayment_of_EstimatedTax_1.pdf",
-    "AR1000V payment voucher": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000V_IndividualIncomeTaxPaymentVoucher.pdf"
-   },
-   "instructions": {
-    "AR1000F/AR1000NR booklet": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
-    "AR1000ADJ instructions": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000ADJ_AdjustmentsSchedule_Instructions.pdf",
-    "AR1000TC instructions": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TC_Instructions.pdf",
-    "AR2441 instructions": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR2441_Instructions.pdf",
-    "AR2210 instructions": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR2210_Instructions.pdf"
-   },
-   "tax_tables": {
-    "Tax tables": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_TaxTables.pdf"
-   },
-   "paper_rules": "Booklet p.12: staple the state copy of each W-2 to the return. Nothing found on substitute forms, commas or ink.",
-   "notes": "The forms page blocks curl (403). The PDFs all opened at first, then the site began answering 403 for them too after many requests: download slowly and keep local copies. Missing links: AR-OI (other income), AR1000-CO (check-off), AR1000-DD (disability certificate), AR1055-IT (extension); the booklet names them but their links could not be read. The AR1000ADJ instructions have no year printed. AR2210 has two files; the _1 file is newer.",
-   "link_problems": {
-    "AR1000ADJ instructions": "2025 isn't on the first pages"
-   }
-  },
   "FL": {
    "name": "Florida",
    "plan": "no wage tax",
