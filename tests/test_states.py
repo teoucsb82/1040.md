@@ -148,6 +148,19 @@ class EveryState(unittest.TestCase):
                 self.assertNotIn("000-12-3456", pages[at])
 
 
+class Downloads(unittest.TestCase):
+    def test_a_site_that_only_takes_plain_curl(self):
+        """Massachusetts, Colorado and Iowa refuse curl when it calls itself a browser, and accept it under its own name."""
+        calls = []
+
+        def run(command, **_):
+            calls.append(command)
+            return mock.Mock(returncode=22 if "-A" in command else 0, stdout=b"%PDF-1.7")
+        with mock.patch.object(setup_state.shutil, "which", return_value="/usr/bin/curl"), mock.patch.object(setup_state.subprocess, "run", side_effect=run):
+            self.assertEqual(setup_state.fetch("https://example.gov/form.pdf"), b"%PDF-1.7")
+        self.assertEqual(["-A" in c for c in calls], [True, False])
+
+
 class SavedByHand(unittest.TestCase):
     """Some states' websites refuse programs, so people save the files from a browser."""
 

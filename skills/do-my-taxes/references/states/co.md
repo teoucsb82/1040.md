@@ -24,12 +24,12 @@ Amounts by person use `taxpayer` and `spouse`, and `{}` means none. There's no `
 
 ## Get the blank forms
 
-Colorado's site turns away download programs, so `setup_state.py CO` may not work. If it doesn't:
+Run `python3 scripts/setup_state.py CO`. If the state's site turns it away:
 
-1. Run `python3 scripts/setup_state.py CO`. It prints each link, and the exact path to save the file at.
+1. It prints each link, and the exact path to save the file at.
 2. Open each link in a normal browser and save the PDF at that path. Keep the file's name. The list is also at tax.colorado.gov/2025-individual-income-tax-forms.
 3. Don't open and save the PDF again in another program, because that changes the file.
-4. Run step 1 again. It says when the files are ready.
+4. Run it again. It says when the files are ready.
 
 ## Ask
 

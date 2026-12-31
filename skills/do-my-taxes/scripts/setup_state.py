@@ -41,9 +41,10 @@ def ready(year, code):
 
 def fetch(url):
     if shutil.which("curl"):
-        r = subprocess.run(["curl", "-sSfL", "-A", "Mozilla/5.0", "--max-time", "120", url], capture_output=True)
-        if r.returncode == 0:
-            return r.stdout
+        for name in (["-A", "Mozilla/5.0"], []):       # some states only take curl under its own name
+            r = subprocess.run(["curl", "-sSfL", *name, "--max-time", "120", url], capture_output=True)
+            if r.returncode == 0:
+                return r.stdout
     with urllib.request.urlopen(url, timeout=120) as r:
         return r.read()
 

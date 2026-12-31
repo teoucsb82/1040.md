@@ -29,7 +29,7 @@ Amounts by person use `taxpayer` and `spouse`, and `{}` means none.
 
 ## Get the forms
 
-mass.gov blocks automatic downloads, so `setup_state.py MA` may fail. Then:
+Run `python3 scripts/setup_state.py MA`. If the state's site turns it away:
 
 1. Open https://www.mass.gov/lists/2025-personal-income-tax-forms-and-instructions in a browser.
 2. Download these forms: Form 1, and Schedules HC, DI, X, Y, B, C, D, CB and 62-WH.

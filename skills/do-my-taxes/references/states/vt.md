@@ -23,12 +23,12 @@ Read [README.md](README.md) first. The section is `vermont`:
 
 ## Get the blank forms
 
-Vermont's site turns away download programs, so `setup_state.py VT` may not work. If it doesn't:
+Run `python3 scripts/setup_state.py VT`. If the state's site turns it away:
 
-1. Run `python3 scripts/setup_state.py VT`. It prints each link, and the exact path to save the file at.
+1. It prints each link, and the exact path to save the file at.
 2. Open each link in a normal browser and save the PDF at that path. Keep the file's name.
 3. Don't open and save the PDF again in another program, because that changes the file.
-4. Run step 1 again. It says when the files are ready.
+4. Run it again. It says when the files are ready.
 
 Vermont takes its own fillable PDF, printed and mailed. It can't process photocopies, or pages printed smaller or larger.
 
