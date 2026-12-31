@@ -1,6 +1,6 @@
 {
   "name": "do-my-taxes",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "description": "Prepare US federal tax returns and Arizona, California, Colorado, Connecticut, Georgia, Illinois, Indiana, Maryland, Massachusetts, Michigan, Minnesota, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, Utah, Virginia and Wisconsin state returns, for people (Form 1040) and small C corporations (Form 1120, Form 100, Delaware franchise tax), with tested math and a PDF to print.",
   "author": {"name": "Teo Dell'Amico", "url": "https://github.com/teoucsb82"},
   "homepage": "https://teoucsb82.github.io/1040.md/",

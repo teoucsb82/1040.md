@@ -137,9 +137,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 <summary>Recent changes</summary>
 
 <!-- auto:changelog -->
+- **0.15.1 (2026-12-31):** Fixes state tax errors that turned up while writing down the official rule behind every line. Federal numbers didn't change. **If you're listed here, make the packet again.** If you already mailed the return, the state's own amended form fixes it.
 - **0.15.0 (2026-12-30):** Adds Arizona, Colorado, Connecticut, Georgia, Indiana, Maryland, Massachusetts, Minnesota, Utah and Wisconsin, for people who lived there all of 2025.
 - **0.14.1 (2026-12-30):** - **Michigan, North Carolina, Ohio, Oregon and Virginia returns with tax-exempt interest:** the interest taxed by the state could be $1 off when the 1099s had cents, because each one was rounded before adding. Now only the total is. Most of the time the tax comes out the same. If you haven't mailed yours, make the packet again - The ten states now share the code they used to repeat, which makes the next ones quicker to add. In a comparison of 15,000 made-up returns, including ones the skill stops on, no other number changed - ROADMAP.md says what has to be done before version 1.0, and what waits for 2.0
-- **0.14.0 (2026-12-30):** Adds Michigan and North Carolina, for people who lived there all of 2025.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->
