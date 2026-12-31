@@ -505,13 +505,7 @@
    "free_efile": "https://revenue.nebraska.gov/individuals/nebfile-individuals",
    "notes": "The main individual forms page now shows 2026; use the 2025 page given here."
   },
-  "NH": {
-   "name": "New Hampshire",
-   "plan": "check",
-   "why": "likely no wage tax, but the site refused the page that would prove it",
-   "agency": "New Hampshire Department of Revenue Administration",
-   "notes": "GAP: proof only. revenue.nh.gov returns 403 to curl for pages and PDFs. Search results from the state site say the Interest and Dividends Tax is repealed for periods beginning after December 31, 2024; they don't mention wages. income_tax false is unproven here."
-  },
+  "NH": {"name": "New Hampshire", "plan": "no wage tax", "why": "no return for a person's income", "agency": "New Hampshire Department of Revenue Administration", "proof": "https://www.revenue.nh.gov/taxes-glance/interest-dividends-tax", "notes": "Never taxed wages. The interest and dividends tax is repealed for periods beginning after December 31, 2024 (TIR 2025-001). The site refuses curl, so this was read in a browser on 2026-12-31."},
   "NM": {
    "name": "New Mexico",
    "plan": "no boxes",
