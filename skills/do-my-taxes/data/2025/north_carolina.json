@@ -3,6 +3,9 @@
   "due_date": "2026-04-15",
   "sources": {
     "instructions": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+    "form_d_400": "https://www.ncdor.gov/2025-d-400-web-filled-version/open",
+    "schedule_s": "https://www.ncdor.gov/2025-d-400-schedule-s-web-fill-version/open",
+    "schedule_a": "https://www.ncdor.gov/2025-d-400-schedule-web-fill-version/open",
     "law_changed_in_2026": "https://www.ncdor.gov/important-notice-impact-recently-enacted-laws-north-carolina-individual-and-corporate-income-tax",
     "questions_about_the_change": "https://www.ncdor.gov/faqs-regarding-recent-session-law-changes",
     "deductions": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_105/GS_105-153.5.html",

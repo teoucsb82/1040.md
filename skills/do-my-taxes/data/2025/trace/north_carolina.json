@@ -1,0 +1,51 @@
+{
+  "Form D-400": {
+    "6": {"how": "[federal Form 1040:11a]", "rule": {"source": "instructions", "page": 13, "quote": "enter the federal adjusted gross income from your completed federal return"}},
+    "7": {"how": "[Form D-400 Schedule S:16]", "rule": {"source": "form_d_400", "page": 2, "quote": "From Form D-400 Schedule S, Part A, Line 16"}},
+    "8": {"how": "6 + 7", "rule": {"source": "form_d_400", "page": 2, "quote": "Add Lines 6 and 7"}},
+    "9": {"how": "[Form D-400 Schedule S:41]", "rule": {"source": "form_d_400", "page": 2, "quote": "From Form D-400 Schedule S, Part B, Line 41"}},
+    "10a": {"count": true, "say": "Children who got the federal child tax credit. It's none when the federal return got no credit", "lines": ["[federal Form 1040:19]", "[federal Form 1040:28]"], "from": ["dependents[].first", "dependents[].birth_date", "dependents[].qualifying_child"], "rule": {"source": "instructions", "page": 13, "quote": "number of qualifying children for whom you were allowed a federal child tax credit"}},
+    "10b": {"say": "Line 10a times an amount for each child, from a table that goes by income and filing status", "lines": ["10a", "6"], "from": ["filing_status"], "rule": {"source": "instructions", "page": 13, "quote": "Deduction amount per qualifying child from the “Child Deduction Table”"}},
+    "11": {"say": "The larger of the standard deduction for their filing status and North Carolina's itemized deductions", "lines": ["[Form D-400 Schedule A:10]"], "from": ["filing_status"], "rule": {"source": "instructions", "page": 14, "quote": "the larger of your NC itemized deductions or your NC standard deduction"}},
+    "12a": {"how": "9 + 10b + 11", "rule": {"source": "form_d_400", "page": 2, "quote": "Add Lines 9, 10b, and 11"}},
+    "12b": {"how": "8 - 12a", "rule": {"source": "form_d_400", "page": 2, "quote": "Subtract Line 12a from Line 8"}},
+    "14": {"how": "12b", "rule": {"source": "form_d_400", "page": 2, "quote": "Full-year residents enter the amount from Line 12b"}},
+    "15": {"say": "Line 14 times North Carolina's tax rate, or 0 when line 14 is below 0", "lines": ["14"], "rule": {"source": "form_d_400", "page": 2, "quote": "Multiply Line 14 by 4.25% (0.0425). If zero or less, enter a zero"}},
+    "17": {"how": "15", "rule": {"source": "form_d_400", "page": 3, "quote": "Subtract Line 16 from Line 15"}},
+    "18": {"say": "Tax on things bought without sales tax. It's their own amount, or the price times their county's rate less sales tax paid to another state, or the state's table by line 14 for people without records", "lines": ["14"], "from": ["north_carolina.use_tax", "north_carolina.county"], "rule": {"source": "instructions", "page": 14, "quote": "use the appropriate worksheet found on page 26"}},
+    "19": {"how": "17 + 18", "rule": {"source": "form_d_400", "page": 3, "quote": "Add Lines 17 and 18"}},
+    "20a": {"say": "North Carolina tax on the taxpayer's W-2s and 1099s, added up and then rounded", "from": ["w2s[].state[].tax", "w2s[].state[].state", "w2s[].owner", "interest[].north_carolina_withheld", "interest[].owner", "dividends[].north_carolina_withheld", "dividends[].owner", "retirement_income[].north_carolina_withheld", "retirement_income[].owner", "unemployment[].north_carolina_withheld", "unemployment[].owner"], "rule": {"source": "instructions", "page": 14, "quote": "Enter your North Carolina income tax withheld on Line 20a"}},
+    "20b": {"say": "North Carolina tax on the spouse's W-2s and 1099s, added up and then rounded", "from": ["w2s[].state[].tax", "w2s[].state[].state", "w2s[].owner", "interest[].north_carolina_withheld", "interest[].owner", "dividends[].north_carolina_withheld", "dividends[].owner", "retirement_income[].north_carolina_withheld", "retirement_income[].owner", "unemployment[].north_carolina_withheld", "unemployment[].owner"], "rule": {"source": "instructions", "page": 14, "quote": "your spouse’s North Carolina income tax withholding on Line 20b"}},
+    "21a": {"say": "Estimated payments for the year, with any of last year's refund left with the state", "from": ["estimated_payments.north_carolina"], "rule": {"source": "instructions", "page": 15, "quote": "Enter any estimated income tax payments for tax year 2025"}},
+    "21b": {"say": "Paid with Form D-410, when they asked for more time", "from": ["north_carolina.extension_payment"], "rule": {"source": "instructions", "page": 15, "quote": "enter the amount of North Carolina income tax paid with the extension"}},
+    "23": {"how": "20a + 20b + 21a + 21b", "rule": {"source": "form_d_400", "page": 3, "quote": "Add Lines 20a through 22"}},
+    "25": {"how": "23", "rule": {"source": "form_d_400", "page": 3, "quote": "Subtract Line 24 from Line 23"}},
+    "26a": {"how": "max(0, 19 - 25)", "rule": {"source": "form_d_400", "page": 3, "quote": "If Line 25 is less than Line 19, subtract Line 25 from Line 19"}},
+    "27": {"how": "26a", "rule": {"source": "form_d_400", "page": 3, "quote": "Amount Due - Add Lines 26a, 26d, and 26e"}},
+    "28": {"how": "max(0, 25 - 19)", "rule": {"source": "form_d_400", "page": 3, "quote": "If Line 25 is more than Line 19, subtract Line 19 from Line 25"}},
+    "34": {"how": "28", "rule": {"source": "form_d_400", "page": 3, "quote": "Subtract Line 33 from Line 28. This is the Amount To Be Refunded"}}
+  },
+  "Form D-400 Schedule S": {
+    "1": {"say": "Tax-exempt interest, less the part from North Carolina, Puerto Rico, Guam or the Virgin Islands", "from": ["tax_exempt_interest[].amount", "tax_exempt_interest[].north_carolina_exempt"], "rule": {"source": "instructions", "page": 17, "quote": "obligations of states and political subdivisions other than North Carolina"}},
+    "16": {"how": "1", "rule": {"source": "schedule_s", "page": 2, "quote": "Total Additions - Add Lines 1 through 15"}},
+    "17": {"how": "[federal Schedule 1:1]", "rule": {"source": "instructions", "page": 18, "quote": "any state or local income tax refund that is included in federal adjusted gross income"}},
+    "18": {"say": "Interest from US government debt, held directly or through a fund", "from": ["interest[].us_treasury", "north_carolina.us_government_dividends"], "rule": {"source": "instructions", "page": 18, "quote": "interest received from notes, bonds, and other obligations of the United States"}},
+    "19": {"say": "The Social Security the federal return taxes, and the taxed part of a railroad pension", "lines": ["[federal Form 1040:6b]"], "from": ["north_carolina.railroad_pension"], "rule": {"source": "instructions", "page": 18, "quote": "Social Security and railroad retirement benefits are not subject to state income tax"}},
+    "20": {"say": "The taxed part of a North Carolina or federal government pension, for people with enough years of service by the date in the Bailey case", "from": ["north_carolina.bailey_retirement"], "rule": {"source": "instructions", "page": 18, "quote": "claim a deduction on Line 20 for the amount of retirement benefits included"}},
+    "21": {"say": "Retired pay from the military or another uniformed service, or survivor benefits from it, that isn't already on line 20", "from": ["north_carolina.uniformed_services_retirement"], "rule": {"source": "instructions", "page": 19, "quote": "Uniformed Service retirement payments received by a retired member who served at least 20 years"}},
+    "41": {"how": "17 + 18 + 19 + 20 + 21", "rule": {"source": "instructions", "page": 20, "quote": "Total Deductions. Add Lines 17 through 22, 23f, 24f"}}
+  },
+  "Form D-400 Schedule A": {
+    "1": {"say": "Mortgage interest on Form 1098, and points that aren't on it", "from": ["itemized_deductions.mortgage_interest", "itemized_deductions.points_not_on_1098"], "rule": {"source": "instructions", "page": 20, "quote": "deduction for interest paid or accrued during tax year 2025 under section 163(h)"}},
+    "2": {"say": "Property tax on homes, up to the federal limit. The booklet's lower limit was lifted by a law from July 2026", "from": ["itemized_deductions.real_estate_tax"], "rule": {"source": "questions_about_the_change", "section": "Q16", "quote": "real estate property tax deduction was increased to the amount allowed under IRC section 164"}},
+    "3": {"how": "1 + 2", "rule": {"source": "instructions", "page": 20, "quote": "Add Lines 1 and 2 and enter the result on Line 3"}},
+    "4": {"say": "The most that mortgage interest and property tax can come to together. It's the same for every filing status this skill does", "from": ["filing_status"], "rule": {"source": "instructions", "page": 20, "quote": "real estate property taxes claimed may not exceed $20,000"}},
+    "5": {"how": "min(3, 4)", "rule": {"source": "instructions", "page": 20, "quote": "Compare Line 3 with Line 4 and enter the smaller amount"}},
+    "6": {"say": "Gifts of money, and donated things at what they'd sell for", "from": ["itemized_deductions.charity_cash", "itemized_deductions.charity_noncash"], "rule": {"source": "instructions", "page": 20, "quote": "a deduction for charitable contributions under IRC section 170"}},
+    "7a": {"say": "Medical bills they paid themselves", "from": ["itemized_deductions.medical_expenses"], "rule": {"source": "instructions", "page": 20, "quote": "the amount allowed as a deduction for medical and dental expenses"}},
+    "7b": {"how": "[Form D-400:6]", "rule": {"source": "instructions", "page": 20, "quote": "Enter the Amount from Form D-400, Line 6"}},
+    "7c": {"say": "A percentage of line 7b, or 0 when line 7b is below 0", "lines": ["7b"], "rule": {"source": "instructions", "page": 20, "quote": "Multiply Line 7b by 7.5% (0.075)"}},
+    "7d": {"how": "max(0, 7a - 7c)", "rule": {"source": "instructions", "page": 20, "quote": "Subtract Line 7c from Line 7a"}},
+    "10": {"how": "5 + 6 + 7d", "rule": {"source": "instructions", "page": 21, "quote": "Total NC Itemized Deductions. Add Lines 5, 6, 7d, 8"}}
+  }
+}
