@@ -171,46 +171,6 @@
    "proof": "https://www.revenue.nh.gov/taxes-glance/interest-dividends-tax",
    "notes": "Never taxed wages. The interest and dividends tax is repealed for periods beginning after December 31, 2024 (TIR 2025-001). The site refuses curl, so this was read in a browser on 2026-12-31."
   },
-  "NM": {
-   "name": "New Mexico",
-   "plan": "no boxes",
-   "why": "unlocked, but text has to be placed by position",
-   "agency": "New Mexico Taxation and Revenue Department",
-   "proof": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
-   "forms_page": "https://www.tax.newmexico.gov/individuals/online-services-overview/personal-income-tax-forms/",
-   "main_form": {
-    "PIT-1": "https://realfile.tax.newmexico.gov/2025pit-1.pdf"
-   },
-   "schedules": {
-    "PIT-ADJ": "https://realfile.tax.newmexico.gov/2025pit-adj.pdf",
-    "PIT-RC rebates and credits": "https://realfile.tax.newmexico.gov/2025pit-rc.pdf",
-    "PIT-S dependents": "https://realfile.tax.newmexico.gov/2025pit-s.pdf",
-    "PIT-B apportionment": "https://realfile.tax.newmexico.gov/2025pit-b.pdf",
-    "PIT-CR business credits": "https://realfile.tax.newmexico.gov/2025pit-cr.pdf",
-    "PIT-D refund donations": "https://realfile.tax.newmexico.gov/2025pit-d.pdf",
-    "PIT-PV voucher": "https://realfile.tax.newmexico.gov/2025pit-pv.pdf"
-   },
-   "instructions": {
-    "PIT-1 instructions": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
-    "PIT-ADJ instructions": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
-    "PIT-RC instructions": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
-    "PIT-B instructions": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",
-    "PIT-CR instructions": "https://realfile.tax.newmexico.gov/2025pit-cr-ins.pdf"
-   },
-   "paper_rules": "p.8: 'Always submit Personal Income Tax Returns on official state forms provided by or approved by the Department. Never submit a return with a form that has been photocopied'. 'Submit only high-quality, printed, original PIT' forms. p.21: 'Type or print using blue or black ink. Do not use a pencil.' p.36: no staples or tape. Commas: nothing found.",
-   "free_efile": "https://tap.state.nm.us/",
-   "notes": "No fillable version found: PIT-1, all schedules and the 136-page packet have zero boxes. Text would have to be drawn on, and the state wants high-quality originals. PIT-PV prints no year. Rate tables are in the PIT-1 instructions (page T-1). PIT-1 names were partly guessed, then fetched.",
-   "link_problems": {
-    "PIT-1": "no boxes to fill",
-    "PIT-ADJ": "no boxes to fill",
-    "PIT-RC rebates and credits": "no boxes to fill",
-    "PIT-S dependents": "no boxes to fill",
-    "PIT-B apportionment": "no boxes to fill",
-    "PIT-CR business credits": "no boxes to fill",
-    "PIT-D refund donations": "no boxes to fill",
-    "PIT-PV voucher": "2025 isn't on the first pages; no boxes to fill"
-   }
-  },
   "NV": {
    "name": "Nevada",
    "plan": "no wage tax",

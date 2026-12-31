@@ -6,7 +6,7 @@
     {
       "name": "do-my-taxes",
       "source": "./",
-      "description": "Prepare US federal tax returns and Alabama, Arizona, California, Colorado, Connecticut, Delaware, District of Columbia, Georgia, Hawaii, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Montana, Nebraska, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, Rhode Island, South Carolina, Utah, Vermont, Virginia and Wisconsin state returns, for people (Form 1040) and small C corporations (Form 1120, Form 100, Delaware franchise tax), with tested math and a PDF to print.",
+      "description": "Prepare US federal tax returns and Alabama, Arizona, California, Colorado, Connecticut, Delaware, District of Columbia, Georgia, Hawaii, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Montana, Nebraska, New Jersey, New Mexico, New York, North Carolina, Ohio, Oregon, Pennsylvania, Rhode Island, South Carolina, Utah, Vermont, Virginia and Wisconsin state returns, for people (Form 1040) and small C corporations (Form 1120, Form 100, Delaware franchise tax), with tested math and a PDF to print.",
       "category": "finance",
       "keywords": ["taxes", "tax-return", "form-1040", "irs", "w-2", "california", "new-york", "illinois", "form-1120", "c-corporation"]
     }

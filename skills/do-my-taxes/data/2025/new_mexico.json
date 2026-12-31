@@ -1,0 +1,91 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+    "form_pit_1": "https://realfile.tax.newmexico.gov/2025pit-1.pdf",
+    "form_pit_adj": "https://realfile.tax.newmexico.gov/2025pit-adj.pdf",
+    "adj_instructions": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+    "form_pit_rc": "https://realfile.tax.newmexico.gov/2025pit-rc.pdf",
+    "rc_instructions": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+    "tax_table": "https://realfile.tax.newmexico.gov/2025trt.pdf",
+    "outside_income_instructions": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",
+    "child_care_worksheet": "https://realfile.tax.newmexico.gov/pit-childcare.pdf",
+    "caregiver_statement": "https://realfile.tax.newmexico.gov/pit-cg.pdf",
+    "voucher": "https://realfile.tax.newmexico.gov/2025pit-pv.pdf",
+    "estimated_tax": "https://realfile.tax.newmexico.gov/2025pit-es-ins.pdf",
+    "child_credit_page": "https://www.tax.newmexico.gov/new-mexico-child-tax-credit/",
+    "rates_law_2024": "https://www.nmlegis.gov/Sessions/24%20Regular/final/HB0252.pdf",
+    "cleanup_law_2025": "https://www.nmlegis.gov/Sessions/25%20Regular/final/HB0218.pdf",
+    "working_families_law_2021": "https://www.nmlegis.gov/Sessions/21%20Regular/final/HB0291.pdf"
+  },
+  "tax": {
+    "table_to": 100000, "row": 100, "first_rows": [60, 100],
+    "brackets": {
+      "single": [[210000, 9748, 5.9], [66500, 2716.5, 4.9], [33500, 1165.5, 4.7], [16500, 434.5, 4.3], [5500, 82.5, 3.2], [0, 0, 1.5]],
+      "other": [[315000, 14624, 5.9], [100000, 4089, 4.9], [50000, 1739, 4.7], [25000, 664, 4.3], [8000, 120, 3.2], [0, 0, 1.5]]
+    },
+    "over_table": {
+      "single": [[210000, 9746, 5.9], [100000, 4356, 4.9]],
+      "other": [[315000, 14622, 5.9], [100000, 4087, 4.9]]
+    }
+  },
+  "certain_dependents": {"each": 4000, "statuses": ["mfj", "hoh"]},
+  "low_middle_exemption": {
+    "each": 2500,
+    "single": {"most": 36667, "start": 20000, "percent": 15},
+    "other": {"most": 55000, "start": 30000, "percent": 10}
+  },
+  "older_or_blind": {
+    "single": [[18000, 8000], [19500, 7000], [21000, 6000], [22500, 5000], [24000, 4000], [25500, 3000], [27000, 2000], [28500, 1000]],
+    "other": [[30000, 8000], [33000, 7000], [36000, 6000], [39000, 5000], [42000, 4000], [45000, 3000], [48000, 2000], [51000, 1000]]
+  },
+  "born_before_for_100": "1926-01-01",
+  "capital_gain": {"any": 2500, "business_percent": 40, "business_most": 1000000},
+  "medical": {"from": 28000, "exemption": 3000, "credit": 2800},
+  "organ_donation_limit": 10000,
+  "military_retirement_limit": 30000,
+  "social_security_agi": {"single": 100000, "other": 150000},
+  "teacher_supplies_limit": 1000,
+  "low_income_rebate": [
+    [1000, [224, 298, 373, 448, 522, 597]], [1500, [252, 362, 465, 580, 655, 775]], [2500, [252, 362, 465, 580, 655, 810]], [7500, [252, 362, 465, 580, 655, 839]],
+    [8000, [235, 356, 448, 568, 660, 839]], [9000, [212, 327, 431, 551, 660, 804]], [10000, [195, 287, 390, 488, 586, 764]], [11500, [166, 241, 316, 413, 511, 689]],
+    [13000, [149, 212, 270, 339, 419, 551]], [14500, [132, 195, 252, 316, 362, 448]], [16500, [120, 178, 212, 270, 327, 385]], [18000, [114, 149, 189, 241, 287, 344]],
+    [19500, [103, 132, 166, 206, 252, 298]], [21000, [91, 120, 160, 189, 212, 264]], [23000, [91, 120, 160, 189, 212, 264]], [24500, [86, 114, 137, 166, 195, 224]],
+    [26000, [74, 103, 132, 160, 178, 206]], [27500, [63, 91, 120, 149, 160, 195]], [29500, [57, 86, 114, 132, 149, 178]], [31000, [45, 63, 91, 114, 132, 149]],
+    [32500, [40, 57, 74, 91, 114, 120]], [34000, [28, 45, 57, 74, 91, 103]], [36000, [17, 40, 45, 63, 74, 86]]
+  ],
+  "extra_exemptions": {"blind": 1, "older": 2},
+  "property_tax_rebate": {
+    "rent_percent": 6, "most": 250,
+    "expected": [[1000, 20], [2000, 25], [3000, 30], [4000, 35], [5000, 40], [6000, 45], [7000, 50], [8000, 55], [9000, 60], [10000, 75], [11000, 90], [12000, 105], [13000, 120], [14000, 135], [15000, 150], [16000, 180]]
+  },
+  "county_rebate": {
+    "most": 350,
+    "counties": {"los alamos": "18 LA", "santa fe": "18 SF", "dona ana": "18 DA", "bernalillo": "18 BL"},
+    "percents": [[8000, 75], [10000, 70], [12000, 65], [14000, 60], [16000, 55], [18000, 50], [20000, 45], [22000, 40], [24000, 35]]
+  },
+  "day_care": {"income": 30160, "age_under": 15, "a_day": 8, "percent": 40, "each": 480, "most": 1200, "rows": 7},
+  "adopted_child": 1500,
+  "child_credit": {"rows": [[25000, 637], [50000, 424], [75000, 212], [100000, 106], [200000, 79], [350000, 53]], "above": 26},
+  "working_families": {"percent": 25, "born_by_for_18": "2008-01-01"},
+  "underpayment": {"from": 1000, "paid_percent": 90},
+  "smallest_refund": 1,
+  "federal_copy_over": 40000,
+  "voucher_date": "12/31/2025",
+  "mail": ["New Mexico Taxation and Revenue Department", "P.O. Box 25122", "Santa Fe, NM 87504-5122"],
+  "mail_with_payment": ["New Mexico Taxation and Revenue Department", "P.O. Box 8390", "Santa Fe, NM 87504-8390"],
+  "blank_forms": {
+    "Form PIT-PV": "https://realfile.tax.newmexico.gov/2025pit-pv.pdf",
+    "Form PIT-1": "https://realfile.tax.newmexico.gov/2025pit-1.pdf",
+    "Schedule PIT-ADJ": "https://realfile.tax.newmexico.gov/2025pit-adj.pdf",
+    "Schedule PIT-RC": "https://realfile.tax.newmexico.gov/2025pit-rc.pdf",
+    "Child Day Care Credit Worksheet": "https://realfile.tax.newmexico.gov/pit-childcare.pdf"
+  },
+  "forms": {
+    "instructions": {"url": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf", "sha256": "7d578286a047513ef579659b3683cca5818e21e64448e6b442ae217dce27067a", "searchable": "2025 New Mexico PIT-1 instructions"},
+    "adj_instructions": {"url": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf", "sha256": "91a31e36ea933398511ca95a155e84743eb7809726f7fff995c58036b47c22bb", "searchable": "2025 New Mexico PIT-ADJ instructions"},
+    "rc_instructions": {"url": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf", "sha256": "51227a32fd37c11a9ac927db639bdbd564bb5047331d6ae4c6363dd1d8f5390d", "searchable": "2025 New Mexico PIT-RC instructions"},
+    "tax_table": {"url": "https://realfile.tax.newmexico.gov/2025trt.pdf", "sha256": "f5f53d534f065836b2fc277f53d7b1eb4eb4bb78518dcd4d1160eb9e544aea9a", "searchable": "2025 New Mexico tax rate table"}
+  }
+}
