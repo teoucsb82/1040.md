@@ -33,7 +33,7 @@ Read [README.md](README.md) first. The section is `louisiana`:
 - **`start_savings` and `start_k12_savings`:** what they put into Louisiana START or START K12 accounts that they own. Other states' plans don't count.
   - `unused_from_earlier_years`: the part of each earlier year's limit they never used since they opened the account. Their old returns show it. Use 0 if they don't know, and tell them it could be more.
 - **`school_costs`:** kindergarten to grade 12, one entry for each dependent and kind of school. Only what the school requires: tuition, fees, uniforms, books and supplies.
-  - `kind` is `private`, `home` or `public`. Private school counts in full. The others count for half. The limit is $6,000 a child.
+  - `kind` is `private`, `home` or `public`. Private school counts in full. The others count for half. For `home`, only textbooks and curricula count, so put them in `books` and leave the rest at 0. The limit is $6,000 a child.
   - `private` is also a lab school run by a public college. `home` needs the state board's approval.
   - Leave out sports, clubs, trips, meals, and anything paid from a START K12 account they deducted. Pre-K only counts at a private school.
 - **`other_exemptions`:** only what fits. `{}` if none.
@@ -41,7 +41,7 @@ Read [README.md](README.md) first. The section is `louisiana`:
   - `recreation_volunteers`: `["taxpayer"]`, for 30 hours or more, with the department's letter. `volunteer_firefighters`: with 24 hours of training in the year, and on the fire marshal's roster or in the state association.
   - `total_disability_income`: `{"spouse": 6000}`, taxed pay for a permanent, total disability under R.S. 23:1221(2). Don't enter a pension here that's also on a 1099-R.
   - `home_adaptations`: changes to their home for a permanent disability, with family income of $50,000 or less. It takes a doctor's certificate and a notarized statement.
-  - `storm_retrofit_cost`: making an existing home stronger against storms, less any grants. Not repairs.
+  - `storm_retrofit_cost`: making an existing home stronger against storms, less any grants. Not repairs, and nothing that earned the fortified roof credit.
   - `foster_care_adoptions`: `["dependent 1"]`, for an adoption from foster care that became final in 2025.
   - `tribal_income`: what a tribal member who lives on their reservation earned there.
   - `road_home`, `fortify_homes_grant` and `covid_relief`: grants from those programs that the federal return taxed.
@@ -52,7 +52,7 @@ Read [README.md](README.md) first. The section is `louisiana`:
   - `stillborn_certificates`: the number of fetal death certificates from 2025 that name someone on this return as the mother. $2,000 each. Ask gently.
   - `pregnancy_funeral_costs`: what they paid for the funeral of someone who died in 2025 because of a pregnancy.
   - `firearm_safety_cost`: what they paid a Louisiana store for a gun safe, lock box or case with a lock. Up to $500.
-  - `fortified_roof`: the amount on the state's approval letter. They have to apply first, on LaTAP.
+  - `fortified_roof`: the amount on the state's approval letter. Without a letter, leave it out: the time to apply for 2025 ended on June 30, 2026. Only costs paid on or after July 1, 2025 count. Nobody can have it along with a Fortify Homes grant. With `storm_retrofit_cost` too, add `roof_costs_are_separate`: true if none of the costs are in both.
   - `scholarship_donation` and `foster_care_donation`: the amount on Form R-10604 or R-68009 that earns the credit.
   - `playground_donation` and `maternal_wellness_donation`: the whole gift. The script takes the right part.
 - **`credit_carryforwards`:** credit left from 2020 to 2024: `child_care`, `school_readiness`, `firearm_safety`, `scholarship_donation`, `foster_care_donation`. Last year's worksheets show it. Leave out anything that has run out.

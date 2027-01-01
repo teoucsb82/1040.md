@@ -273,8 +273,10 @@ class Income(Base):
         self.assertEqual(codes(pair(90000, 0, kids, school_costs=[row(1, "private", 4000), row(2, "private", 16000)])), {"17": 10000})
         self.assertEqual(codes(pair(90000, 0, kids, school_costs=[row(1, "private", 9000), row(2, "public", 1500)])), {"17": 6000, "19": 750})
         self.assertEqual(codes(pair(90000, 0, kids, school_costs=[row(1, "public", 1500), row(1, "private", 9000)])), {"19": 750, "17": 5250})
-        self.assertEqual(codes(pair(90000, 0, kids, school_costs=[row(1, "home", 13000), row(2, "home", 1001)])), {"18": 6501})
+        self.assertEqual(codes(pair(90000, 0, kids, school_costs=[dict(row(1, "home", 0), books=13000), dict(row(2, "home", 0), books=1001)])), {"18": 6501})
         self.asks(pair(90000, 0, kids, school_costs=[row(3, "home", 1)]), "school_costs")
+        for cost in ("tuition_and_fees", "uniforms", "supplies"):      # R.S. 47:297.11(A) names only textbooks and curricula for home school
+            self.asks(pair(90000, 0, kids, school_costs=[dict(row(1, "home", 0), books=500, **{cost: 90}) if cost != "tuition_and_fees" else row(1, "home", 90)]), cost)
 
     def test_other_exemptions(self):
         """Military pay up to 50,000 each. 500 for each of two volunteers, though one is both kinds. Half of a 12,000 retrofit is 6,000, and the form stops at 5,000."""
@@ -284,6 +286,26 @@ class Income(Base):
         r = pair(70000, 0, other_exemptions={"military_pay": {"spouse": 1}})
         self.asks(r, "military_pay")
         self.asks(pair(70000, other_exemptions={"nonsense": 1}), "nonsense")
+
+    def test_one_child_one_adoption(self):
+        """Booklet page 11: not both the credit and the deduction for the same child."""
+        both = dict(other_exemptions={"foster_care_adoptions": ["dependent 1"]}, credits={"infant_adoptions": ["dependent 1"]})
+        self.asks(pair(90000, 0, ("2024-02-01",), **both), "infant_adoptions")
+
+    def test_one_benefit_for_a_roof(self):
+        """R.S. 47:6044(G) and (H): no credit with a grant, and no deduction for the same costs."""
+        roof = {"fortified_roof": 900}
+        self.asks(alone(50000, credits=roof, other_exemptions={"fortify_homes_grant": 5000}), "grant")
+        other = {"storm_retrofit_cost": 4000}
+        self.asks(alone(50000, credits=roof, other_exemptions=other), "roof_costs_are_separate")
+        self.asks(alone(50000, credits=dict(roof, roof_costs_are_separate=False), other_exemptions=other), "same costs")
+        self.assertEqual(codes(alone(50000, credits=dict(roof, roof_costs_are_separate=True), other_exemptions=other)), {"16": 2000})
+
+    def test_retrofit_limit_note(self):
+        """RIB 25-020: 10,000 starts with 2026."""
+        t = notes(alone(50000, other_exemptions={"storm_retrofit_cost": 24000}))
+        self.assertIn("2026", t)
+        self.assertNotIn("ask the Department of Revenue if more counts", t)
 
     def test_disability(self):
         r = pair(40000, other_exemptions={"total_disability_income": {"taxpayer": 9000}, "home_adaptations": 7000})

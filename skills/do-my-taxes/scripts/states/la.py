@@ -18,7 +18,7 @@ CODES = {"01": "Interest and Dividends on U.S. Obligations", **{code: words for 
 SCHOOL = {"private": ("17", "1"), "home": ("18", "2"), "public": ("19", "3")}
 COSTS = {"tuition_and_fees": "Tuition and fees", "uniforms": "School uniforms", "books": "Textbooks or other materials", "supplies": "Supplies"}
 EXEMPTIONS = ("military_pay", "recreation_volunteers", "volunteer_firefighters", "total_disability_income", "home_adaptations", "storm_retrofit_cost", "foster_care_adoptions", "tribal_income", "road_home", "fortify_homes_grant", "covid_relief")
-CREDITS = ("child_care_staff", "stillborn_certificates", "pregnancy_funeral_costs", "infant_adoptions", "firearm_safety_cost", "fortified_roof", "scholarship_donation", "foster_care_donation", "playground_donation", "maternal_wellness_donation")
+CREDITS = ("child_care_staff", "stillborn_certificates", "pregnancy_funeral_costs", "infant_adoptions", "firearm_safety_cost", "fortified_roof", "scholarship_donation", "foster_care_donation", "playground_donation", "maternal_wellness_donation", "roof_costs_are_separate")
 C_CODES = {"150": "Qualified Playgrounds", "190": "Donations to Maternal Wellness Center"}
 F_CODES = {"66": "School Readiness Directors and Staff", "76": "Stillborn Child", "77": "Funeral, Pregnancy-Related Death", "78": "Adoption of Unrelated Infant"}
 J_CODES = {"466": "Louisiana Fortified Roof", "424": "Donation to School Tuition Organization", "464": "Donation to Foster Care Organization", "465": "Firearm Safety Devices"}
@@ -150,6 +150,7 @@ class Louisiana(State):
         required = self.required(fd, q, data)
         L, E, exempt, P, school, C, detail = {}, {}, [], {}, [], [], {"dates": {}, "systems": [], "payers": [], "other": []}
         credits = self.answers(q, "credits", CREDITS, "It's for credits this skill can work out.")
+        self.one_benefit(q, credits)
         if required:
             E, exempt, P, school = self.schedule_e(ret, fd, q, data, notes, detail)
             L["7"] = E["5"] if E else max(0, F["11b"])
@@ -328,6 +329,10 @@ class Louisiana(State):
             if who not in children or kind not in SCHOOL:
                 raise InputError(f"{name}: who is one of their dependents, like \"dependent 1\", and kind is private, home or public.")
             costs = [self.amount(x, f"school_costs[{i}].{k}", "It's what they paid for things the school requires.") for k in COSTS]
+            if kind == "home":
+                wrong = [k for k, n in zip(COSTS, costs) if n and k != "books"]
+                if wrong:
+                    raise InputError(f"{name}: {' and '.join(wrong)} must be 0. For home school, the law only names textbooks and curricula, and those go in books.")
             whole = sum(costs)
             if whole:
                 deduction = min(whole if kind == "private" else percent(whole, r["half_percent"]), r["most"] - used.get(who, 0))
@@ -361,7 +366,7 @@ class Louisiana(State):
             half = percent(self.amount(x, "other_exemptions.storm_retrofit_cost", ""), r["percent"])
             X["16"] = min(half, r["most"])
             if half > r["most"]:
-                notes.append(f"Louisiana's form stops the storm retrofit deduction at ${r['most']:,}. The law has a higher limit (R.S. 47:293), so ask the Department of Revenue if more counts: 855-307-3893.")
+                notes.append(f"Louisiana's form stops the storm retrofit deduction at ${r['most']:,}. That's the limit for {data['year']}. A higher one starts with 2026.")
         disability = sum(self.by_person(x, "total_disability_income", people, "It's pay for a permanent, total disability.", data["total_disability_most"]).values()) if "total_disability_income" in x else 0
         home = 0
         if "home_adaptations" in x:
@@ -372,6 +377,18 @@ class Louisiana(State):
                 notes.append(f"The deduction for adapting a home for a disability is only for families with income of ${r['income']:,} or less, so it's left out.")
         detail["other"] = [words for words, n in (("Disability income, R.S. 47:44.1(B)", disability), ("Home adaptations, R.S. 47:59.1", home)) if n]
         X["49"] = disability + home
+
+    def one_benefit(self, q, credits):
+        """Stop when the same roof or the same child is in two places."""
+        x = self.answers(q, "other_exemptions", EXEMPTIONS, "It's for a few kinds of income Louisiana doesn't tax.")
+        twice = set(map(str, credits.get("infant_adoptions") or [])) & set(map(str, x.get("foster_care_adoptions") or []))
+        if twice:
+            raise InputError(f"{KEY}: {' and '.join(sorted(twice))} is in both infant_adoptions and foster_care_adoptions. Each child only counts once: infant_adoptions for a private adoption, and foster_care_adoptions for one from foster care.")
+        if self.asked(credits, "fortified_roof"):
+            if money(x.get("fortify_homes_grant")):
+                raise InputError(f"{KEY}: they can't have both the fortified roof credit and a Fortify Homes grant. Take fortified_roof out.")
+            if money(x.get("storm_retrofit_cost")) and not flag(credits, "roof_costs_are_separate", f"{KEY}.credits"):
+                raise InputError(f"{KEY}: the fortified roof credit and the storm retrofit deduction can't be for the same costs. Take the roof out of storm_retrofit_cost, then answer true to roof_costs_are_separate.")
 
     def listed(self, x, key, allowed):
         who = x.get(key, [])
