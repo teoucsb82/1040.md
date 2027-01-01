@@ -534,5 +534,16 @@ class Paper(unittest.TestCase):
         self.assertEqual(s.forms(r, {"sc": [{"31": -38000}], "sd": {"21": 3000}}, {"data": DATA}, None, None), [(FEDERAL_COPY, None)])
 
 
+class Extension(unittest.TestCase):
+    def test_federal_extension(self):
+        """It has to be on the return, even when nothing was paid with it."""
+        for yes in (False, True):
+            r = json.loads((ROOT / "examples/states/nm.json").read_text())
+            r["new_mexico"]["federal_extension"] = yes
+            x = engine.compute(copy.deepcopy(r))
+            st = x["states"]["NM"]
+            self.assertEqual("line 6a" in str(st["fill_in"]), yes)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -37,7 +37,7 @@ def w2(owner, employer, wages, tax=0, state="AR", **more):
 
 def pair(a=0, b=0, births=(), **arkansas):
     """A couple with wages of a and b, and no gifts or interest."""
-    r = family(political_contributions={}, other_untaxed_income=0)
+    r = family(political_contributions={}, other_untaxed_income=0, filed_in_time=True)
     r["arkansas"].update(arkansas)
     kid = r["dependents"][0]
     r.update(dependents=[dict(kid, first=n, birth_date=d) for n, d in zip(("Ana", "Leo", "Rosa", "Max"), births)], interest=[], qbi_loss_carryforward=0, itemized_deductions={},
@@ -177,6 +177,27 @@ class Tax(Case):
         self.assertEqual(lines(single(30000), "29A", "34", "36", "38"), [654, 29, 5, 620])
         self.assertEqual(sheet(single(30000), TC, "6", "9"), [5, 5])
 
+    def test_late_returns_lose_the_additional_credit(self):
+        """Booklet pages 6 and 21: it's only for a return filed on time. 22,530 is 425 with no credit but the $29."""
+        r = single(25000, 600)
+        on_time = lines(r, "36", "38")
+        self.assertEqual(on_time, [60, lines(dict(r, arkansas=dict(r["arkansas"], filed_in_time=False)), "38")[0] - 60])
+        r["arkansas"]["filed_in_time"] = False
+        self.assertEqual(lines(r, "36"), [0])
+        self.assertIn("on time", notes(r))
+        del r["arkansas"]["filed_in_time"]
+        self.asks(r, "filed_in_time")
+        r = single(60000)
+        del r["arkansas"]["filed_in_time"]
+        self.assertEqual(lines(r, "36"), [0])            # no credit at stake, so no question
+
+    def test_late_couples(self):
+        """25,000 each and two children: 842 late, and 722 on time."""
+        r = pair(25000, 25000, births=["2015-02-01", "2017-02-01"])
+        self.assertEqual(lines(r, "38"), [722])
+        r["arkansas"]["filed_in_time"] = False
+        self.assertEqual(lines(r, "38"), [842])
+
     def test_low_income_table(self):
         """15,000: 47 from the low income table, or 153 on 12,530. Credits are 89."""
         r = single(15000)
@@ -222,6 +243,13 @@ class Couples(Case):
         self.assertEqual(arkansas(r)["way"], "separate")
         self.assertEqual(lines(r, "8A", "8B", "27A", "27B", "28A", "28B", "29A", "29B", "30", "34", "36", "38"), [50000, 30000, 2470, 2470, 47530, 27530, 1434, 654, 2088, 58, 5, 2025])
         self.assertIn("$424", notes(r))
+
+    def test_apart_with_the_cheaper_deduction(self):
+        """50,000 and 2,000, with 4,900 of gifts: less than two standard deductions, but most of it goes to the one with the income. 96% of it leaves 45,296: 1,345, less 58 and 60."""
+        r = pair(50000, 2000)
+        r["itemized_deductions"] = {"charity_cash": 4900}
+        st = arkansas(r)
+        self.assertEqual((st["way"], lines(r, "38")), ("separate", [1227]))
 
     def test_joint_with_one_income(self):
         r = pair(80000)
@@ -636,6 +664,13 @@ class Packet(unittest.TestCase):
             self.assertEqual([n for n in range(1, 7) if v.get(f"status{n}")], [box])
             self.assertEqual(v["spouse_died"], "2024" if box == 6 else "")
             self.assertEqual(v["child"], "Ana Sample" if r is other else "")
+
+    def test_extension_box(self):
+        """Booklet page 10: without the box on page 1, the state doesn't count the extension."""
+        for more, box in (({}, False), ({"federal_extension": False}, False), ({"federal_extension": True}, True), ({"extension_payment": 50}, True)):
+            r = pair(50000, 30000, **more)
+            x = everything(r)
+            self.assertEqual(STATES["AR"].page_one(r, x["federal"], x["states"]["AR"], {})["extended"], box)
 
 
 if __name__ == "__main__":

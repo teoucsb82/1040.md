@@ -45,6 +45,7 @@ Read [README.md](README.md) first. The section is `west_virginia`:
   ```
 
   `cities` is for a home in a city with its own 1% sales tax. The state's list is at tax.wv.gov/Documents/SUT/MunicipalitiesImposingSalesAndUseTaxes.pdf, with the date each city started. Use `[]` if theirs isn't on it. If they paid some sales tax to another state, page 43 of the booklet says what to count.
+- `federal_extension`: true if they asked the IRS for more time to file. The return then needs the date and a copy of Form 4868.
 - `extension_payment` if they made a payment to file later.
 
 ## Ask when it applies

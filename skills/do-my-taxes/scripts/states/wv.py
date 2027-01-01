@@ -96,7 +96,7 @@ class WestVirginia(State):
     BY_HAND = True
     WHY_NO_FORMS = "the state locks its forms so that programs can't fill them, and none of them has boxes to type in"
     WANTS_EMPLOYER_IDS = False
-    OPTIONAL = ("extension_payment", "us_government_dividends_spouse", "loss_carryover_owner", "student_loan_owner")
+    OPTIONAL = ("extension_payment", "federal_extension", "us_government_dividends_spouse", "loss_carryover_owner", "student_loan_owner")
 
     # ------------------------------------------------ whose income is whose
 
@@ -486,6 +486,8 @@ class WestVirginia(State):
         out = ["Form IT-140 is pages 3 and 4 of the state's booklet. Print just those two.",
                "Form IT-140, top: Social Security numbers, names, address and phone. Print the last name and Social Security number again at the top of page 2.",
                f"Form IT-140, Filing Status: check {STATUS[fd['status']]}."]
+        if self.extended(q):
+            out.append(f"Form IT-140, top of page 1: the date the extension ends, which is 10/15/{year + 1} for a federal extension.")
         if L["c"]:
             out.append("Form IT-140, box (c): each dependent's name, Social Security number and date of birth.")
         if L["d"]:
@@ -523,6 +525,8 @@ class WestVirginia(State):
         def has(*names):
             return any(f"{n} {side}" in M for n in names for side in SIDES)
         out = []
+        if self.extended(q):
+            out.append(("Send a copy of federal Form 4868,", "if the extension came from the IRS."))
         if L["15"]:
             out.append(("Send your original W-2s and 1099s.", "West Virginia won't count the tax taken out without them."))
         if has("30", "31", "32", "33"):

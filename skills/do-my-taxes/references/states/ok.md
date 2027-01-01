@@ -48,6 +48,7 @@ Read [README.md](README.md) first. The section is `oklahoma`:
 - **`adoption_expenses`:** fees, court costs, lawyers, medical costs and travel for adopting a child, if nobody paid them back.
 - **`volunteer_firefighters`**, by person, `basic` or `advanced`. They need this year's training and a signed form from the Firefighter Training Advisory Committee (405-522-5015). The form says which level.
 - **`biomedical_donations`** and **`cancer_donations`:** gifts to an Oklahoma medical or cancer research institute that qualifies. Ask the institute if they aren't sure.
+- `federal_extension`: true if they asked the IRS for more time to file. The return then needs a copy of it.
 - `extension_payment` if they paid with Form 504-I.
 
 ## Ask when it applies

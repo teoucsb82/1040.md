@@ -177,6 +177,7 @@
       "taxpayer": 25
     },
     "credit_from_last_year": 0,
+    "filed_in_time": true,
     "taxed_by_another_state": false,
     "other_adjustments": false,
     "other_credits": false

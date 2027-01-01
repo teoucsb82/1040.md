@@ -136,7 +136,7 @@ class Oklahoma(State):
     CODE, NAME, KEY, AGENCY = "OK", "Oklahoma", KEY, "Oklahoma Tax Commission"
     MAPS = MAPS
     WANTS_EMPLOYER_IDS = False
-    OPTIONAL = ("extension_payment",)
+    OPTIONAL = ("extension_payment", "federal_extension")
 
     # ------------------------------------------------ top of page 1
 
@@ -763,7 +763,9 @@ class Oklahoma(State):
         if st["school"]:
             attach.append("Add clear copies of every homeschool receipt.")
             signs.append("every Form 591-D" if len(st["school"]) > 1 else SCHOOL)
-        late = f" The sales tax relief is lost if this is mailed after April 15, {year + 1}, or after the date of your extension. If you have one, add a copy of it." if V[SALES] else ""
+        if self.extended(ret[KEY]):
+            attach.append("Add a copy of the extension: federal Form 4868, or Oklahoma's Form 504-I.")
+        late = f" The sales tax relief is lost if this is mailed after April 15, {year + 1}, or after the date of your extension." if V[SALES] else ""
         late += f" The property tax credit is lost after June 30, {year + 1}." if V[PROPERTY] else ""
         return {"write": write, "attach": attach, "sign": " and ".join([", ".join(signs[:-1]), signs[-1]] if len(signs) > 1 else signs), "stack": "Don't staple anything. Use a paper clip." + late,
                 "ssn_where": "They go at the top of every page. The children's go in the table on page 1.", "bank_where": "on Form 511, page 3" if L["38"] else "",

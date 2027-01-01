@@ -588,5 +588,17 @@ class Example(unittest.TestCase):
         self.assertEqual([L.get(k) for k in ("1", "3", "4", "6", "7", "8", "15", "21A", "23", "28")], [89602, 25240, 64362, 8000, 56362, 1893, 1850, 312, 2162, 269])
 
 
+class Extension(unittest.TestCase):
+    def test_federal_extension(self):
+        """It has to be on the return, even when nothing was paid with it."""
+        for yes in (False, True):
+            r = json.loads((ROOT / "examples/states/wv.json").read_text())
+            r["west_virginia"]["federal_extension"] = yes
+            x = engine.compute(copy.deepcopy(r))
+            st = x["states"]["WV"]
+            paper = STATES["WV"].filing(r, x["federal"], st, {})
+            self.assertEqual(("10/15/2026" in str(paper["fill_in"]), "Form 4868" in str(paper["attach"])), (yes, yes))
+
+
 if __name__ == "__main__":
     unittest.main()

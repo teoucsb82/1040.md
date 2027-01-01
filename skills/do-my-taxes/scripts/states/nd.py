@@ -109,7 +109,7 @@ class NorthDakota(State):
     MAPS = MAPS
     WANTS_EMPLOYER_IDS = False
     WRITE = staticmethod(lambda n: f"{n:,}")        # page 11 of the booklet: a minus sign, not parentheses
-    OPTIONAL = ("extension_payment", "us_government_dividends", "home_every_month")
+    OPTIONAL = ("extension_payment", "federal_extension", "us_government_dividends", "home_every_month")
 
     # ------------------------------------------------ income North Dakota leaves out
 
@@ -419,7 +419,7 @@ class NorthDakota(State):
         cover = [("Federal taxable income (line 1b)", L["1b"]), ("North Dakota taxable income (line 18)", L["18"]), ("Tax (line 20)", L["20"])]
         cover += [(name, L[k]) for name, k in (("Credits (line 24)", "24"), ("North Dakota tax withheld (line 26)", "26"), ("Other payments (line 27)", "27")) if L[k]]
         return {"refund": refund, "owed": owed, "cover": cover, "sheets": sheets, "L": {ND1: L, SA: SAs, TC: T, FC: A, QEC: E, PSC: S, MCP: H, GAIN: G, MARRIED: M},
-                "district": district, "source": source, "funds": funds, "schools": schools, "homes": homes, "care": c.get("family_care"), "extension": bool(self.extension(q))}
+                "district": district, "source": source, "funds": funds, "schools": schools, "homes": homes, "care": c.get("family_care"), "extension": self.extended(q)}
 
     def carry(self, E, left, data, notes):
         """Line 9: the oldest credit goes first, and what's left of the oldest year is gone."""

@@ -138,7 +138,7 @@ class Arkansas(State):
     MAPS = MAPS
     WANTS_EMPLOYER_IDS = False
     WRITE = staticmethod(lambda n: f"({-n})" if n < 0 else str(n))      # some boxes only hold 4 digits, so no commas
-    OPTIONAL = ("extension_payment", "stillborn_children", "loss_carryover_same", "loss_carryover_owner", "student_loan_owner", "us_government_dividends_spouse", "public_charities_only", "other_untaxed_income", "early_childhood_care",
+    OPTIONAL = ("extension_payment", "federal_extension", "filed_in_time", "stillborn_children", "loss_carryover_same", "loss_carryover_owner", "student_loan_owner", "us_government_dividends_spouse", "public_charities_only", "other_untaxed_income", "early_childhood_care",
                 "texarkana_city_limits", "unclaimed_student_loan_interest")
 
     # ------------------------------------------------ income
@@ -445,8 +445,8 @@ class Arkansas(State):
 
     # ------------------------------------------------ the return, one way
 
-    def work(self, way, claims, low, K, data):
-        """Every line, for one way to file. claims has the people who use the $6,000 exemption. low is for the low income table, which nobody can use with an exemption. K has what doesn't change."""
+    def work(self, way, claims, low, K, data, standard=False):
+        """Every line, for one way to file. standard is for the standard deduction when itemizing comes out between the two amounts below. claims has the people who use the $6,000 exemption. low is for the low income table, which nobody can use with an exemption. K has what doesn't change."""
         ret, fd, q, x = K["ret"], K["fd"], K["q"], K["income"]
         cols = "AB" if way == "separate" else "A"
         whose = {"A": ["taxpayer"], "B": ["spouse"]} if way == "separate" else {"A": list(fd["people"])}
@@ -488,7 +488,8 @@ class Arkansas(State):
         # Deduction and tax
         A, each = {}, data["standard_deduction"]
         S = self.itemized(q, K["deductions"], agi, data)
-        if not low and S["30"] > each * len(fd["people"]) and all(L[f"25{c}"] >= 0 for c in cols):
+        allowed = sum(max(0, min(L[f"25{c}"], each * len(whose[c]))) for c in cols) if way == "separate" and not standard else each * len(fd["people"])
+        if not low and S["30"] > allowed and all(L[f"25{c}"] >= 0 for c in cols):
             A = S
             L["27A"] = A["30"]
             if way == "separate":
@@ -518,7 +519,7 @@ class Arkansas(State):
         L["7A"], L["7B"] = len(boxes) * data["personal_credit"], len(fd["deps"]) * data["personal_credit"]
         L["34"] = L["7A"] + L["7B"]
         T = dict(K["credits"])
-        T["6"] = sum(up_to(data["additional_credit"], L[f"28{c}"], 0) for c in cols) * (2 if way == "joint" else 1)
+        T["6"] = sum(up_to(data["additional_credit"], L[f"28{c}"], 0) for c in cols) * (2 if way == "joint" else 1) if K["q"].get("filed_in_time") is not False else 0
         T["9"] = L["36"] = sum(T[k] for k in ("1", "5", "6", "7"))
         L["43"] = K["early"]
         L["35"] = K["care"].get("10", 0) - K["early"]
@@ -572,6 +573,10 @@ class Arkansas(State):
         if best["L"]["38"]:
             best = self.low_income(q, K, data, best)
         L, A = best["L"], best["A"]
+        if "filed_in_time" in q:
+            flag(q, "filed_in_time", KEY)
+        elif L["33"] > L["37"] - best["TC"]["6"] and best["TC"]["6"]:
+            raise InputError(f"{KEY}.filed_in_time is missing. There's a credit for lower incomes, but only on a return that's filed on time. Was it, or will it be, mailed by April 15, {data['year'] + 1}, or by November 15 with an extension? Use true or false.")
         if L["38"] and not best["low"] and best["S"]["over"] and best["S"]["could be"] > data["standard_deduction"] * len(people):
             raise InputError(f"{KEY}.public_charities_only is missing. Their gifts are more than {data['itemized']['ask_over_percent']}% of their Arkansas income, so a limit applies. Did every gift go to a public charity, such as a church, school, hospital or a group most people can give to? "
                              "It's false if any went to a private foundation, a veterans' group, a fraternal society or a cemetery.")
@@ -597,7 +602,7 @@ class Arkansas(State):
             for i, n in enumerate(row, 1):
                 CE[f"{i}{c}"] = CE.get(f"{i}{c}", 0) + n
         partial = any(best["I"].get(f"5{c}", 0) > best["I"].get(f"6{c}", 0) for c in "AB")
-        self.explain(fd, best, joint, used, inherited, data, notes)
+        self.explain(fd, q, best, joint, used, inherited, data, notes)
         cover = [("Arkansas adjusted gross income (line 25)", L["25A"] + L.get("25B", 0)), ("Arkansas net tax (line 38)", L["38"])]
         cover += [(name, n) for name, n in (("Tax withheld (lines 39A and 39B)", L["39A"] + L["39B"]), ("Estimated and extension payments (lines 40 and 41)", L["40"] + L["41"]), ("Early childhood credit (line 43)", L["43"])) if n]
         values = {MAIN: L, ADJ: best["J"] if any(best["J"].values()) else {}, OI: best["O"] if any(best["O"].values()) else {}, GAINS: G, AR3: A, AR4: AR4L, TC: best["TC"] if best["TC"]["9"] else {}, CARE: C if C.get("10") or C.get("11") else {}, TUITION: T if A else {}, TEACHER: CE,
@@ -612,7 +617,7 @@ class Arkansas(State):
                 x.missing.append(f"{KEY}.student_loan_owner is missing. Who paid the student loan interest? " + WHY_OWNER)
         if x.missing:
             raise InputError(x.missing[0])
-        ways = [w for w in (self.work("separate", c, False, K, data) for c in choices) if w["L"]["23A"] > 0 and w["L"]["23B"] > 0]
+        ways = [w for w in (self.work("separate", c, False, K, data, standard) for c in choices for standard in (False, True)) if w["L"]["23A"] > 0 and w["L"]["23B"] > 0]
         return min([joint, *ways], key=lambda w: w["L"]["38"])
 
     def low_income(self, q, K, data, best):
@@ -627,7 +632,7 @@ class Arkansas(State):
                              "Examples are VA and workers' compensation benefits, disability benefits and child support. Enter 0 if none.")
         return best if self.from_all_sources(low, K) + self.amount(q, "other_untaxed_income", "") > most else low
 
-    def explain(self, fd, best, joint, used, inherited, data, notes):
+    def explain(self, fd, q, best, joint, used, inherited, data, notes):
         L = best["L"]
         if best["way"] == "separate":
             notes.append(f"Arkansas: they file separately on the same return (filing status 4). It saves ${joint['L']['38'] - L['38']:,} over a joint return.")
@@ -648,8 +653,10 @@ class Arkansas(State):
         A = best["A"]
         if A and A["over"]:
             notes.append(f"Arkansas: ${A['over']:,} of their gifts to charity is over this year's limit there. It may count in the next five years (Form AR3, line 16). Keep a record.")
-        if best["TC"]["6"] and L["33"]:
-            notes.append("Arkansas: the additional tax credit for lower incomes is only for a return that's filed on time.")
+        if q.get("filed_in_time") is False and L["38"] and any(L.get(f"28{c}", 0) <= data["additional_credit"][-1][0] for c in ("AB" if best["way"] == "separate" else "A")):
+            notes.append("Arkansas: no additional tax credit for lower incomes, because it's only for a return that's filed on time.")
+        if A and best["way"] == "separate" and A["30"] <= data["standard_deduction"] * 2:
+            notes.append(f"Arkansas: they itemize ${A['30']:,}, which is less than two standard deductions. It's still the larger amount here, because one of them has less income than a standard deduction. Page 14 of the booklet can also be read the other way. They can ask the state at 501-682-1100.")
         rule = data["underpayment"]
         if L["38"] >= rule["from"] and L["44"] * 100 < L["38"] * rule["paid_percent"]:
             notes.append(f"Arkansas may charge a penalty, because the tax is ${rule['from']:,} or more and less than {rule['paid_percent']}% of it was paid during the year. Lines 52A and 52B are left blank, and the state can bill them. Form AR2210 shows how it's figured and who is excused.")
@@ -741,7 +748,7 @@ class Arkansas(State):
         child = ret.get("qualifying_person_name") if not any(d["qualifying_child"] for d in fd["deps"]) else ""
         if status == "qss" and child:
             number = 3          # status 6 needs a child who is a dependent. Head of household doesn't, and the tax is the same.
-        v.update({f"status{number}": True, "child": child if number == 3 else "", "spouse_died": str(ret.get("spouse_death_year") or "") if number == 6 else "", **dict.fromkeys(st["boxes"], True), "boxes": len(st["boxes"]), "extended": bool(L["41"])})
+        v.update({f"status{number}": True, "child": child if number == 3 else "", "spouse_died": str(ret.get("spouse_death_year") or "") if number == 6 else "", **dict.fromkeys(st["boxes"], True), "boxes": len(st["boxes"]), "extended": self.extended(ret[KEY])})
         numbers = private.get("dependent_ssns") or []
         for i, d in enumerate(fd["deps"], 1):
             v.update({f"kid_name{i}": f"{d['first']} {surname(d)}", f"kid_ssn{i}": numbers[i - 1] if i <= len(numbers) else "", f"kid_kin{i}": d["relationship"]})

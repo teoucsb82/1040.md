@@ -563,5 +563,16 @@ class Paper(unittest.TestCase):
         self.assertIn("ND State Tax Commissioner", how["pay"])
 
 
+class Extension(unittest.TestCase):
+    def test_federal_extension(self):
+        """It has to be on the return, even when nothing was paid with it."""
+        for yes in (False, True):
+            r = json.loads((ROOT / "examples/states/nd.json").read_text())
+            r["north_dakota"]["federal_extension"] = yes
+            x = engine.compute(copy.deepcopy(r))
+            st = x["states"]["ND"]
+            self.assertEqual(st["extension"], yes)
+
+
 if __name__ == "__main__":
     unittest.main()

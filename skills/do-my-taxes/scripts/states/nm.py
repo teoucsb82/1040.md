@@ -73,7 +73,7 @@ class NewMexico(State):
     BY_HAND = True
     WHY_NO_FORMS = "New Mexico's blank forms have no boxes to type in, and it wants its own forms and not copies"
     WANTS_EMPLOYER_IDS = False
-    OPTIONAL = ("extension_payment", "organ_donation_costs", "taxed_new_mexico_bonds")
+    OPTIONAL = ("extension_payment", "federal_extension", "organ_donation_costs", "taxed_new_mexico_bonds")
 
     # ------------------------------------------------ the questions
 
@@ -416,6 +416,8 @@ class NewMexico(State):
         for n, (who, p) in enumerate(people.items(), 1):
             marks = [f"box {n}{b}" for b, yes in (("c", p.get("blind")), ("d", who in older)) if yes]
             out.append(f"Form PIT-1, line {n}: write R in box {n}e, and {p['_born'].strftime('%m/%d/%Y')} in box {n}f." + (f" Mark {' and '.join(marks)}." if marks else ""))
+        if self.extended(ret[KEY]):
+            out.append(f"Form PIT-1, line 6a: mark the extension box. Line 6b: the date it ends, which is 10/15/{data['year'] + 1} for a federal extension.")
         out.append(f"Form PIT-1, line 7: mark {STATUS[fd['status']]}." + (f" Write {ret['qualifying_person_name']} on line 4a next to it." if fd["status"] == "hoh" and ret.get("qualifying_person_name") else ""))
         out += [f"Form PIT-1, line 8: {d['first']} {d['last']}, {d['_born'].strftime('%m/%d/%Y')}, and the Social Security number." for d in fd["deps"]]
         if not st["L"]["5"]:

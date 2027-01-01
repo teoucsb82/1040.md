@@ -76,6 +76,8 @@ The script asks for these when they matter:
 These can be left out:
 
 - `stillborn_children`: a $500 credit for each child stillborn in 2025, with the certificate of birth resulting in stillbirth. Ask gently, and only if there's a reason to.
+- `filed_in_time`: needed when the additional credit for lower incomes would cut their tax. True if the return was or will be mailed by April 15, 2026, or by November 15 with an extension. The credit is only for returns filed on time.
+- `federal_extension`: true if they asked the IRS or Arkansas for more time. It checks the box on page 1, and Arkansas doesn't count the extension without it.
 - `extension_payment`: what they paid with an extension.
 
 ## It stops for

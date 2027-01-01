@@ -203,6 +203,10 @@ class State:
     def extension(self, q):
         return dollars(money(q.get("extension_payment"), f"{self.KEY}.extension_payment"))
 
+    def extended(self, q):
+        """Did they get more time to file, from the IRS or the state?"""
+        return "federal_extension" in q and flag(q, "federal_extension", self.KEY) or bool(self.extension(q))
+
     def last_years_credit(self, q, where=""):
         """where can add the line of last year's form."""
         return self.amount(q, "credit_from_last_year", f"It's the part of last year's {self.NAME} refund they left with the state for this year.{where and ' ' + where}")

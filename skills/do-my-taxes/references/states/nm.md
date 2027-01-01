@@ -40,6 +40,7 @@ Both spouses must have lived in New Mexico all year. If only one did, the couple
 - Leave these out if there are none:
   - `taxed_new_mexico_bonds`: interest from New Mexico bonds that the federal return taxes
   - `organ_donation_costs`: travel, lodging and lost pay for donating an organ, theirs or a dependent's
+  - `federal_extension`: true if they asked the IRS for more time to file.
   - `extension_payment`
 
 ## Ask when it fits

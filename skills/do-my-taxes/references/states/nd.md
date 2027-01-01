@@ -91,6 +91,7 @@ Use `{}` if they have none of these. The first four are for gifts, and one gift 
 - `home_every_month`: when a W-2 shows Minnesota. Did they come home to North Dakota at least once a month?
 - `north_dakota_railroad` on each `ssa_1099` entry, when some of it is taxed: `true` for a Form RRB-1099 from the Railroad Retirement Board.
 - `us_government_dividends`: the part of fund dividends from US government bonds.
+- `federal_extension`: true if they asked the IRS for more time to file. It fills in the circle on page 1.
 - `extension_payment` if they paid with Form ND-1EXT.
 
 ## Good to know

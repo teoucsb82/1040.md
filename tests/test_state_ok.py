@@ -609,5 +609,16 @@ class Paper(unittest.TestCase):
             self.assertIn(want, text)
 
 
+class Extension(unittest.TestCase):
+    def test_federal_extension(self):
+        """It has to be on the return, even when nothing was paid with it."""
+        for yes in (False, True):
+            r = json.loads((ROOT / "examples/states/ok.json").read_text())
+            r["oklahoma"]["federal_extension"] = yes
+            x = engine.compute(copy.deepcopy(r))
+            st = x["states"]["OK"]
+            self.assertEqual("Form 4868" in str(STATES["OK"].filing(r, x["federal"], st, {})["attach"]), yes)
+
+
 if __name__ == "__main__":
     unittest.main()
