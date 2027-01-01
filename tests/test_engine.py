@@ -498,6 +498,7 @@ class W2Checks(unittest.TestCase):
         notes = self.notes(box2=15600)
         self.assertEqual(len(notes), 1)
         self.assertIn("box 2 is 15600", notes[0])
+        self.assertIn("part of the year", notes[0])
 
     def test_two_jobs_box_on_the_w4_is_fine(self):
         """That box withholds as if half of each bracket were used up: about $8,484 on $58,000."""

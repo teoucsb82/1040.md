@@ -6,9 +6,9 @@ Versions follow [semantic versioning](https://semver.org). A new tax year or sta
 
 Checks the return against your documents, to catch a number the AI misread or a form nobody entered. No tax number changed.
 
-- **New script, `intake.py`:** it looks for each amount in the file it came from, and lists files in the folder that aren't on the return. It changes nothing, and never prints what's inside a file
+- **New script, `intake.py`:** it looks for amounts copied straight from a form, such as W-2 boxes, in the file they came from. It also lists files in the folder that aren't on the return. It changes nothing, and never prints what's inside a file
 - **New W-2 warnings:** box 1 and box 5 don't fit together, a lot of tax was withheld, Social Security wages are over the yearly limit, or the same W-2 was entered twice. They're only warnings, and some unusual W-2s are right
-- **What it can't catch:** a real number in the wrong box, a 0 for a box that isn't blank, or a document that isn't in the folder. Scans and photos still have to be compared by hand
+- **What it can't catch:** a real number in the wrong box, a 0 for a box that isn't blank, or a document that isn't in the folder. Scans, photos, totals of several papers and business expenses still have to be compared by hand
 
 ## 0.17.0 (2026-12-31)
 

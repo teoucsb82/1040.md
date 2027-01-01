@@ -192,7 +192,8 @@ def check_w2s(w2s, fed, notes):
         # The most an employer normally withholds is for a W-4 with the two jobs box checked: half the deduction, and half of each bracket.
         most = D(federal_tax(max(0, 2 * dollars(b["box1"]) - fed["standard_deduction"]["single"]), "single", fed)) / 2
         if b["box2"] > most * 5 / 4 + 500:
-            notes.append(f"{name}: box 2 is {b['box2']}, which is a lot of tax to withhold from {b['box1']} of wages. Check both for a typo.")
+            notes.append(f"{name}: box 2 is {b['box2']}, which is a lot of tax to withhold from {b['box1']} of wages. Check both for a typo. "
+                         "It can be right if they worked only part of the year, got a bonus or asked for extra withholding.")
         base = fed["social_security_wage_base"]
         if b["box3"] + b["box7"] > base:
             notes.append(f"{name}: box 3 and box 7 come to {b['box3'] + b['box7']}, but Social Security wages stop at ${base:,}. Check for a typo.")

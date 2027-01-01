@@ -55,13 +55,14 @@
 </ul>
 <p>The script that made these comparisons isn't in the repository, so you can't repeat them yet.</p>
 <h2>Checking the return against your documents</h2>
-<p>Since version 0.18.0, a script looks for each amount in the file it came from, and lists files that aren't on the return. It also warns when a W-2's boxes don't fit together. It was tested on made-up PDFs, not on real W-2s from payroll companies. It can't catch:</p>
+<p>Since version 0.18.0, a script looks for amounts copied straight from a form, such as W-2 boxes, in the file they came from. It also lists files that aren't on the return. It also warns when a W-2's boxes don't fit together. It was tested on made-up PDFs, not on real W-2s from payroll companies. It can't catch:</p>
 <ul>
 <li>a real number in the wrong box</li>
 <li>a small number that happens to be somewhere else on the page</li>
 <li>a 0 for a box that isn't blank</li>
 <li>a document that isn't in the folder</li>
-<li>anything in a scan or photo, which you have to compare yourself</li>
+<li>anything in a scan or photo, or a total of several papers, which you have to compare yourself</li>
+<li>a wrong number that was worked out, such as a business expense</li>
 </ul>
 <h2>Privacy checks</h2>
 <p>Tests read the code and fail if anything except the state form downloader could use the network. Others feed in made-up Social Security and bank numbers, then check that they only appear in the PDF. <a href="https://github.com/teoucsb82/1040.md/blob/main/SECURITY.md">What these can't promise</a>.</p>

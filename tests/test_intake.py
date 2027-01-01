@@ -109,7 +109,7 @@ class Amounts(InAFolder):
         (self.dir / "w2.jpg").write_bytes(b"\xff\xd8\0\0")
         for name in ("w2.pdf", "w2.jpg"):
             got = self.check(single(name))
-            self.assertEqual([p.name for p, _ in got["cant_check"]], [name])
+            self.assertEqual([name for name, _, _ in got["cant_check"]], [name])
             self.assertEqual(got["not_seen"], [])
 
     def test_fillable_form(self):
@@ -117,8 +117,80 @@ class Amounts(InAFolder):
         warning = ["This is a fillable form, and what's typed in its boxes isn't shown here. Type those amounts in yourself."]
         with mock.patch.object(intake, "read", return_value=("Form W-2 wages 58000", warning)):
             got = self.check(single("w2.pdf"))
-        self.assertEqual([(p.name, why) for p, why in got["cant_check"]], [("w2.pdf", warning[0])])
+        self.assertEqual([x[:2] for x in got["cant_check"]], [("w2.pdf", warning[0])])
         self.assertEqual(got["not_seen"], [])
+
+    def test_scan_with_a_printed_footer(self):
+        from PIL import Image
+        from reportlab.lib.utils import ImageReader
+        c = canvas.Canvas(str(self.dir / "w2.pdf"))
+        c.drawImage(ImageReader(Image.new("RGB", (50, 50))), 40, 300, 400, 400)
+        c.drawString(40, 40, "Scanned with CamScanner on a phone")
+        c.save()
+        got = self.check(single("w2.pdf"))
+        self.assertEqual((got["not_seen"], len(got["cant_check"])), ([], 1))
+
+    def test_cents_drawn_in_their_own_column(self):
+        c = canvas.Canvas(str(self.dir / "w2.pdf"))
+        for i, (whole, cents) in enumerate((("58,123", "45"), ("5,200", "10"), ("3,603", "65"), ("842", "79"))):
+            c.drawString(40, 700 - 20 * i, whole)
+            c.drawString(90, 700 - 20 * i, cents)
+        c.save()
+        got = self.check(single("w2.pdf", box1=58123.45, box2=5200.10, box3=58123.45, box4=3603.65, box5=58123.45, box6=842.79))
+        self.assertEqual((got["not_seen"], len(got["matched"])), ([], 6))
+
+    def test_a_blank_page_doesnt_hide_which_box(self):
+        c = canvas.Canvas(str(self.dir / "w2.pdf"))
+        for i, line in enumerate(W2):
+            c.drawString(40, 780 - 14 * i, line)
+        c.showPage()
+        c.showPage()
+        c.save()
+        [(_, _, lost)] = self.check(single("w2.pdf", box1=40000))["cant_check"]
+        self.assertEqual(lost, ["w2s[1].box1"])
+
+    def test_more_forms_are_compared(self):
+        pdf(self.dir / "a.pdf", "1099-NEC 19,000.00", "1099-INT 640.00", "1099-G 100.00")
+        r = single()
+        r["businesses"] = [{"gross_receipts": 91000, "document": "a.pdf"}]
+        r["tax_exempt_interest"] = [{"payer": "Fund", "amount": 6400, "document": "a.pdf"}]
+        r["state_refund"] = {"amount": 999, "document": "a.pdf"}
+        self.assertEqual(sorted(self.check(r)["not_seen"]), ["businesses[1].gross_receipts", "state_refund.amount", "tax_exempt_interest[1].amount"])
+
+    def test_what_isnt_compared_is_counted(self):
+        pdf(self.dir / "a.pdf", "Supplies 75.00")
+        r = single()
+        r["businesses"] = [{"expenses": {"supplies": 750}, "employees_or_equipment": False, "document": "a.pdf"}]
+        self.assertEqual(self.check(r)["not_compared"], ["businesses[1].expenses.supplies"])
+
+    def test_total_of_two_papers(self):
+        pdf(self.dir / "a.pdf", "Form 1098 4,000.00")
+        pdf(self.dir / "b.pdf", "Form 1098 5,000.00")
+        r = single()
+        r["itemized_deductions"] = {"mortgage_interest": 9000}
+        r["documents"] = {"itemized_deductions": "a.pdf, b.pdf"}
+        got = self.check(r)
+        self.assertEqual((got["not_seen"], got["missing_file"]), ([], []))
+        [(name, why, lost)] = got["cant_check"]
+        self.assertEqual((name, lost), ("a.pdf, b.pdf", ["itemized_deductions.mortgage_interest"]))
+        self.assertIn("Add them up", why)
+        self.assertEqual(intake.unused(r, self.dir, []), [])
+
+    def test_a_comma_in_a_file_name(self):
+        pdf(self.dir / "W2, hospital.pdf", *W2)
+        self.assertEqual(len(self.check(single("W2, hospital.pdf"))["matched"]), 6)
+
+    def test_hidden_spreadsheet_column(self):
+        (self.dir / "pay.csv").write_text("Wages,Social Security tax\n58000,3596\n", encoding="utf-8")
+        got = self.check(single("pay.csv"))
+        self.assertEqual(got["not_seen"], [])
+        self.assertIn("w2s[1].box4", got["cant_check"][0][2])
+
+    def test_windows_folders(self):
+        from pathlib import PureWindowsPath
+        self.assertEqual(intake.plain(PureWindowsPath("bank/1099.pdf")), "bank/1099.pdf")
+        self.assertEqual(intake.plain("./bank/1099.pdf"), "bank/1099.pdf")
+        self.assertEqual(intake.plain("bank\\1099.pdf"), "bank/1099.pdf")
 
     def test_same_name_twice(self):
         pdf(self.dir / "a/w2.pdf", *W2)
@@ -183,7 +255,7 @@ class Files(InAFolder):
     def test_clean_run(self):
         code, out, err = self.run_it(single("w2.pdf"))
         self.assertEqual((code, err), (0, ""))
-        self.assertIn("6 amounts", out)
+        self.assertIn("came from: 6\n", out)
         self.assertIn("Read each box back to the taxpayer too.", out)
         self.assertNotIn("Not on the return", out)
 
@@ -224,6 +296,33 @@ class Files(InAFolder):
         _, out, err = self.run_it(single("w2.pdf"))
         self.assertNotIn("000-12-3456", out + err)
         self.assertIn("SSN hidden", out)
+
+    def test_unreadable_files_dont_stop_the_check(self):
+        pdf(self.dir / "bank 000-12-3456.pdf", "Form 1099-INT Interest Income")
+        real = Path.read_bytes
+
+        def locked(path):
+            if "bank" in path.name:
+                raise PermissionError(13, "Permission denied", str(path))
+            return real(path)
+        for ret in (single("w2.pdf"), dict(single("w2.pdf"), interest=[{"payer": "B", "amount": 5, "document": "bank 000-12-3456.pdf"}])):
+            with mock.patch.object(Path, "read_bytes", locked):
+                code, out, err = self.run_it(ret)
+            self.assertNotIn("000-12-3456", out + err)
+            if ret["interest"] == []:
+                self.assertEqual(code, 1, err)
+                self.assertIn("Can't be opened", out)
+
+    def test_old_returns_are_named(self):
+        """An income form can quote the same words, so nothing is left out silently."""
+        pdf(self.dir / "int.pdf", "Form 1099-INT Interest Income", "Report this on your U.S. Individual Income Tax Return")
+        _, out, _ = self.run_it(single("w2.pdf"))
+        self.assertIn("int.pdf", out)
+
+    def test_the_box_is_named_when_part_of_a_file_cant_be_read(self):
+        with mock.patch.object(intake, "read", return_value=("58000", ["Page 2 is blank."])):
+            _, out, _ = self.run_it(single("w2.pdf", box2=77))
+        self.assertIn("w2s[1].box2", out)
 
     def test_bad_input(self):
         self.assertEqual(self.run_it(single(7))[0], 2)

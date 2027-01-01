@@ -93,9 +93,10 @@ python3 scripts/prepare.py WORKING_FOLDER/return.json --check
 python3 scripts/intake.py DOCUMENTS_FOLDER WORKING_FOLDER/return.json
 ```
 
-Add `--receipts WORKING_FOLDER/receipts.json` if there is one. It looks for each amount in the file it came from, and lists files that never made it onto the return.
+Add `--receipts WORKING_FOLDER/receipts.json` if there is one. It looks for amounts copied straight from a form, such as W-2 boxes, in the file they came from. It also lists files that never made it onto the return. Answers that are worked out, such as business expenses, aren't compared, and it names those.
 
-- For an amount it didn't see, read that file again with `redact.py` and go over the box with the taxpayer. It can be right, for example a total of several papers.
+- For an amount it didn't see, read that file again with `redact.py` and go over the box with the taxpayer. It can be right, for example when the PDF's text is jumbled.
+- For a file that isn't on the return, ask what it is. Enter it only if it isn't already counted. If it's part of a total, name every file in `document`, such as `"1098-a.pdf, 1098-b.pdf"`, and add them up with the taxpayer. Some files don't belong on the return, and it's fine to leave those on the list.
 - **Never change an amount, or write `"none"`, only to make a line go away.**
 - It can't tell when a real number is in the wrong box, so still read each W-2 back.
 
