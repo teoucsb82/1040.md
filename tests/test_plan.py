@@ -62,6 +62,11 @@ def ira(amount):
     return {"ira": {"taxpayer": {"traditional": amount, "roth": 0, "covered_by_work_plan": False}}}
 
 
+def born(r, day):
+    r["taxpayer"]["birth_date"] = day
+    return r
+
+
 def money_back(r):
     return balance(engine.compute(copy.deepcopy(r)))
 
@@ -94,24 +99,41 @@ class Pricing(unittest.TestCase):
 
     def test_moved_property_tax_costs_next_year(self):
         year = lambda tax: money_back(earner(itemized_deductions={**HOUSE, "real_estate_tax": tax}))
-        got = plan.Pricer(earner(itemized_deductions={**HOUSE, "real_estate_tax": 4000}), {"property_tax": {"next_year": 2000, "already_billed": True}}).value({"property_tax": 2000})
+        got = plan.Pricer(earner(itemized_deductions={**HOUSE, "real_estate_tax": 4000}), {"property_tax": {"next_year": 2000, "already_billed": True, "paid_by_lender": False}}).value({"property_tax": 2000})
         self.assertEqual(got, year(6000) + year(2000) - 2 * year(4000))
 
     def test_business_moves(self):
         r = return_2026("reseller")
         home, car = r["businesses"][0].pop("home_office"), r["businesses"][0].pop("vehicle")
-        facts = {"home_office": {"business": 1, **home}, "vehicle": {"business": 1, "details": car}, "phone": {"business": 1, "yearly_cost": 900, "business_percent": 40}}
+        facts = {"home_office": {"business": 1, "qualifies_as": "main_place_of_business", **home}, "vehicle": {"business": 1, "details": car}, "phone": {"business": 1, "yearly_cost": 900, "business_percent": 40, "already_counted": False}}
         after = copy.deepcopy(r)
         after["businesses"][0].update(home_office=home, vehicle=car)
         after["businesses"][0]["other_expenses"].append({"description": "Phone, business share", "amount": 360})
         self.assertEqual(plan.Pricer(r, facts).value({"home_office": 1, "vehicle": 1, "phone": 360}), money_back(after) - money_back(r))
+
+    def test_found_counts_next_year_too(self):
+        """20,000 of interest is enough to itemize both years, whether it's on the return or just found. So moving a gift saves nothing."""
+        gifts = {"gifts": {"next_year": 3000}}
+        there = plan.Pricer(earner(itemized_deductions={**HOUSE, "mortgage_interest": 20000}), gifts)
+        found = plan.Pricer(earner(itemized_deductions={"mortgage_within_limits": True}), {**gifts, "found": [{"place": "itemized_deductions.mortgage_interest", "amount": 20000, "what": "Form 1098"}]})
+        self.assertEqual(found.value({"found:1": 20000, "gifts": 3000}) - found.value({"found:1": 20000}), there.value({"gifts": 3000}))
+        bill = {"property_tax": {"next_year": 4000, "already_billed": True, "paid_by_lender": False}}
+        there = plan.Pricer(earner(itemized_deductions={**HOUSE, "mortgage_interest": 14000}), bill)
+        found = plan.Pricer(earner(itemized_deductions={"mortgage_within_limits": True}), {**bill, "found": [{"place": "itemized_deductions.mortgage_interest", "amount": 14000, "what": "Form 1098"}]})
+        self.assertEqual(found.value({"found:1": 14000, "property_tax": 4000}) - found.value({"found:1": 14000}), there.value({"property_tax": 4000}))
+
+    def test_hsa_goes_to_the_right_person(self):
+        r = return_2026("family")
+        facts = {"hsa": {who: {**HSA["hsa"]["taxpayer"], "coverage_by_month": ["self"] * 12} for who in ("taxpayer", "spouse")}}
+        now, _ = plan.apply(r, facts, {"hsa:spouse": 700})
+        self.assertEqual({x["owner"]: float(x["contributions"]) for x in now["hsa"]}, {"taxpayer": 0, "spouse": 700})
 
     def test_loss_and_found(self):
         r = earner(itemized_deductions=dict(HOUSE))
         after = copy.deepcopy(r)
         after["itemized_deductions"]["charity_cash"] = 5000
         after["sales"].append({"broker": "Planned sale", "term": "long", "proceeds": 0, "cost": 3000, "on_1099b": True, "basis_reported_to_irs": True})
-        facts = {"sell_at_loss": {"loss": 3000, "long_term": True, "buying_back_within_30_days": False}, "found": [{"place": "itemized_deductions.charity_cash", "amount": 5000, "what": "Church"}]}
+        facts = {"sell_at_loss": {"loss": 3000, "long_term": True, "same_shares_within_30_days": False}, "found": [{"place": "itemized_deductions.charity_cash", "amount": 5000, "what": "Church"}]}
         self.assertEqual(plan.Pricer(r, facts).value({"sell_at_loss": 3000, "found:1": 5000}), money_back(after) - money_back(r))
 
     def test_state_that_stops_is_not_a_gain(self):
@@ -124,8 +146,12 @@ class Pricing(unittest.TestCase):
                 raise Unsupported("Made up.")
             return real(ret, *more)
         facts = {"ira": {who: {"covered_by_work_plan": False} for who in ("taxpayer", "spouse") if r.get(who)}}
+        facts["answers"] = {"retirement_savings": {who: {"full_time_student": False, "distributions": 0} for who in facts["ira"]}}
+        self.assertIsNotNone(plan.Pricer(r, facts).value({"ira:taxpayer": 1000}))
         with mock.patch.object(STATES["AZ"], "prepare", stops):
-            self.assertIsNone(plan.Pricer(r, facts).value({"ira:taxpayer": 1000}))
+            p = plan.Pricer(r, facts)
+            self.assertIsNone(p.value({"ira:taxpayer": 1000}))
+            self.assertEqual((p.why_not({"ira:taxpayer": 1000}), p.questions), ("Made up.", []))
 
     def test_missing_answer_becomes_a_question(self):
         """3,500 into an IRA on 20,000 of pay opens up the saver's credit, which has its own questions."""
@@ -155,6 +181,19 @@ class Pricing(unittest.TestCase):
         plan.Pricer(r, {**IRA, **HSA, "gifts": {"next_year": 500}}).value({"ira:taxpayer": 100, "hsa:taxpayer": 100, "gifts": 500})
         self.assertEqual(r, before)
 
+    def test_next_years_property_tax_is_at_least_this_years(self):
+        """This year's 4,000 repeats, so paying 2,000 early leaves next year 2,000, not nothing."""
+        house = {**HOUSE, "mortgage_interest": 12500}
+        year = lambda tax: money_back(earner(itemized_deductions={**house, "real_estate_tax": tax}))
+        facts = {"property_tax": {"next_year": 2000, "already_billed": True, "paid_by_lender": False}}
+        got = plan.Pricer(earner(itemized_deductions={**house, "real_estate_tax": 4000}), facts).value({"property_tax": 2000})
+        self.assertEqual(got, year(6000) + year(2000) - 2 * year(4000))
+
+    def test_sale_details_reach_the_return(self):
+        facts = {"sell_at_loss": {"description": "Fund", "loss": 1000, "long_term": True, "same_shares_within_30_days": False, "details": {"owner": "taxpayer"}}}
+        now, _ = plan.apply(earner(), facts, {"sell_at_loss": 1000})
+        self.assertEqual(now["sales"][-1]["owner"], "taxpayer")
+
 
 MARCH = date(2027, 3, 1)
 
@@ -164,6 +203,10 @@ def offered(r, facts, today=date(2026, 12, 1)):
 
 
 class Offered(unittest.TestCase):
+    def test_phone_counts_only_the_business_share(self):
+        facts = {"phone": {"business": 1, "yearly_cost": 900, "business_percent": 40, "already_counted": False}}
+        self.assertEqual(offered(return_2026("reseller"), facts)[0]["phone"], [0, 360])
+
     def test_deadlines(self):
         facts = {**IRA, "gifts": {"next_year": 500}}
         for today, want in ((date(2026, 12, 31), {"ira:taxpayer", "gifts"}), (date(2027, 1, 1), {"ira:taxpayer"}), (date(2027, 4, 15), {"ira:taxpayer"}), (date(2027, 4, 16), set())):
@@ -203,15 +246,99 @@ class Offered(unittest.TestCase):
         home, car = shop["businesses"][0].pop("home_office"), shop["businesses"][0].pop("vehicle")
         busy = return_2026("reseller")
         for r, facts, word in (
-                (earner(), {"property_tax": {"next_year": 900, "already_billed": False}}, "billed"),
-                (earner(), {"sell_at_loss": {"loss": 900, "long_term": True, "buying_back_within_30_days": True}}, "30 days"),
-                (shop, {"home_office": {"business": 1, **home, "regular_exclusive_all_year": False}}, "only for the business"),
+                (earner(), {"property_tax": {"next_year": 900, "already_billed": False, "paid_by_lender": False}}, "billed"),
+                (earner(), {"property_tax": {"next_year": 900, "already_billed": True, "paid_by_lender": True}}, "escrow"),
+                (earner(), {"sell_at_loss": {"loss": 900, "long_term": True, "same_shares_within_30_days": True}}, "30 days"),
+                (shop, {"home_office": {"business": 1, "qualifies_as": "main_place_of_business", **home, "regular_exclusive_all_year": False}}, "only for the business"),
+                (shop, {"home_office": {"business": 1, "qualifies_as": "none", **home}}, "main place"),
+                (shop, {"phone": {"business": 1, "yearly_cost": 900, "business_percent": 40, "already_counted": True}}, "already"),
                 (shop, {"vehicle": {"business": 1, "details": {**car, "has_mileage_log": False}}}, "log"),
-                (busy, {"home_office": {"business": 1, **home}}, "already"),
+                (busy, {"home_office": {"business": 1, "qualifies_as": "main_place_of_business", **home}}, "already"),
                 (busy, {"vehicle": {"business": 1, "details": car}}, "already")):
             amounts, left_out = offered(r, facts)
             self.assertEqual(amounts, {})
             self.assertIn(word, left_out[0][1])
+
+    def test_one_home_office_for_everyone(self):
+        """Schedule C instructions, line 30: the square feet limit is for all the businesses together."""
+        r = return_2026("reseller")
+        home = r["businesses"][0]["home_office"]
+        second = copy.deepcopy(r["businesses"][0])
+        del second["home_office"]
+        r["businesses"].append(dict(second, what="Repairs"))
+        amounts, left_out = offered(r, {"home_office": {"business": 2, "qualifies_as": "main_place_of_business", **home}})
+        self.assertEqual(amounts, {})
+        self.assertIn("already", left_out[0][1])
+
+    def test_found_is_all_or_nothing(self):
+        """Donated goods over 500 need Form 8283. Showing 500 of 2,000 would hide that."""
+        amounts, left_out = offered(earner(), {"found": [{"place": "itemized_deductions.charity_noncash", "amount": 2000, "what": "Sofa"}]})
+        self.assertEqual(amounts, {})
+        self.assertIn("8283", left_out[0][1])
+
+    def test_part_of_the_gifts(self):
+        """26 USC 170(p): 1,000 of cash gifts count without itemizing."""
+        self.assertEqual(best(earner(), {"gifts": {"next_year": 5000}})[0]["mix"], {"gifts": 1000})
+
+    def test_coverage_only_in_december(self):
+        """The full year's limit would need the plan to last through 2027. One month of 4,400 is safe: 367."""
+        facts = copy.deepcopy(HSA)
+        facts["hsa"]["taxpayer"]["coverage_by_month"] = ["none"] * 11 + ["self"]
+        self.assertEqual(offered(earner(), facts, MARCH)[0]["hsa:taxpayer"][-1], 367)
+
+    def test_two_spouses_over_55(self):
+        """26 USC 223(b)(3) and (5): 8,750 split between them, and 1,000 more each."""
+        r = return_2026("family")
+        for who in ("taxpayer", "spouse"):
+            r[who]["birth_date"] = "1968-03-01"
+        facts = {"hsa": {who: {**HSA["hsa"]["taxpayer"], "coverage_by_month": ["family"] * 12} for who in ("taxpayer", "spouse")}}
+        amounts = offered(r, facts, MARCH)[0]
+        self.assertEqual([amounts[f"hsa:{who}"][-1] for who in ("taxpayer", "spouse")], [5375, 5375])
+
+    def test_ira_limit_after_other_moves(self):
+        """Covered at work with 92,000: nothing is deductible. After 4,400 into an HSA, 87,600 leaves room for 2,550."""
+        facts = {"ira": {"taxpayer": {"covered_by_work_plan": True}}, **HSA}
+        self.assertIn(2550, offered(earner(92000), facts, MARCH)[0]["ira:taxpayer"])
+        self.assertEqual(best(earner(92000), facts)[0]["mix"], {"hsa:taxpayer": 4400, "ira:taxpayer": 2550})
+
+    def test_risk_of_what_was_found(self):
+        r = return_2026("reseller")
+        for place, risk in (("itemized_deductions.medical_expenses", "low"), ("businesses #1.expenses.supplies", "low"), ("businesses #1.meals", "medium"), ("businesses #1.expenses.travel", "medium"),
+                            ("businesses #1.expenses.utilities", "medium"), ("businesses #1.other_expenses", "medium")):
+            self.assertEqual(plan.risk("found:1", moves(2026), {"found": [{"place": place, "amount": 5, "what": "x"}]}), risk, place)
+            plan.check_facts(r, {"cash": 0, "found": [{"place": place, "amount": 5, "what": "x"}]})
+
+    def test_someone_who_wont_add(self):
+        r = return_2026("family")
+        for w in r["w2s"]:
+            w["box12"] = {}
+        facts = {"ira": {"taxpayer": {"covered_by_work_plan": False}, "spouse": {"covered_by_work_plan": False, "can_add": False}}}
+        plan.check_facts(r, {"cash": 0, **facts})
+        self.assertEqual(set(offered(r, facts, MARCH)[0]), {"ira:taxpayer"})
+
+    def test_facts_that_need_a_closer_look(self):
+        """Each of these would give a wrong plan if it went through quietly."""
+        couple, old, work = return_2026("family"), born(earner(), "1955-03-01"), earner()
+        work["w2s"][0]["box12"] = {"D": 5000}
+        for r, facts, word in ((couple, IRA, "spouse"), (old, HSA, "Medicare"), (work, IRA, "box 12"), (earner(), {"answers": []}, "answers"), (earner(), {"answers": {"adjustments": []}}, "adjustments")):
+            with self.assertRaises(InputError) as e:
+                plan.check_facts(r, {"cash": 0, **facts})
+            self.assertIn(word, str(e.exception))
+        facts = copy.deepcopy(HSA)
+        facts["hsa"]["taxpayer"]["no_medicare_those_months"] = True
+        plan.check_facts(old, {"cash": 0, **facts})
+        self.assertIn("hsa:taxpayer", offered(old, facts, MARCH)[0])
+        work["w2s"][0]["box12"] = {"G": 5000}           # a 457(b) doesn't count as a plan at work (26 USC 219(g)(5))
+        plan.check_facts(work, {"cash": 0, **IRA})
+
+    def test_numbers_as_text(self):
+        """Commas and cents are fine."""
+        r = earner(itemized_deductions={**HOUSE, "charity_cash": "1,000", "real_estate_tax": "4,000.40"})
+        facts = {"gifts": {"next_year": "2,999.60"}, "property_tax": {"next_year": "2,000.75", "already_billed": True, "paid_by_lender": False},
+                 "found": [{"place": "itemized_deductions.charity_cash", "amount": "99.50", "what": "Church"}]}
+        b, p = best(r, facts)
+        self.assertEqual(p.questions, [])
+        self.assertIsNotNone(p.value({"gifts": 3000, "property_tax": 2001, "found:1": 100}))
 
     def test_unclear_facts(self):
         for facts in ({"property_tax": {"next_year": 900}}, {"home_office": {"business": 3, "home_square_feet": 900, "office_square_feet": 90, "regular_exclusive_all_year": True}},
@@ -227,6 +354,23 @@ def best(r, facts, risks=("low",), cash=100000, today=date(2026, 12, 1), **more)
 
 
 class Best(unittest.TestCase):
+    def test_all_the_cash_gets_used(self):
+        """17,000 fills a family HSA and one IRA, and leaves 750 for the other IRA."""
+        r = return_2026("family")
+        for w in r["w2s"]:
+            w["box12"] = {}
+        who = {"covered_by_work_plan": False}
+        hsa = {"coverage_by_month": ["family"] * 12, "failed_testing_period": False, "funded_from_ira": False}
+        b, _ = best(r, {"ira": {"taxpayer": who, "spouse": who}, "hsa": {"taxpayer": hsa}}, cash=17000)
+        self.assertEqual(b["cash"], 17000)
+
+    def test_drops_a_move_that_adds_nothing(self):
+        """It takes all three tax bills to get past the standard deduction. The dentist bill is too small to count."""
+        found = [{"place": "itemized_deductions.real_estate_tax", "amount": 1500, "what": f"Bill {i}"} for i in (1, 2, 3)]
+        found.append({"place": "itemized_deductions.medical_expenses", "amount": 100, "what": "Dentist"})
+        b, _ = best(earner(itemized_deductions=dict(HOUSE)), {"found": found}, limit=1)
+        self.assertEqual(set(b["mix"]), {"found:1", "found:2", "found:3"})
+
     def test_moves_that_cancel_out(self):
         """3,900 of taxable income. Either account can wipe out the tax, so paying into both in full is a waste."""
         b, p = best(earner(20000), {**IRA, **HSA, **SAVER})
@@ -235,29 +379,42 @@ class Best(unittest.TestCase):
         self.assertLess(b["cash"], 7500)
 
     def test_moves_that_only_work_together(self):
-        """12,000 of interest. 2,500 more is under the 16,100 standard deduction, and 5,000 more is over it."""
-        r = earner(itemized_deductions=dict(HOUSE))
-        facts = {"property_tax": {"next_year": 2500, "already_billed": True}, "found": [{"place": "itemized_deductions.medical_expenses", "amount": 6850, "what": "Dentist"}]}
+        """12,000 of interest and 1,500 of tax. Either move alone stays under the 16,100 standard deduction. Both go over it."""
+        r = earner(itemized_deductions={**HOUSE, "real_estate_tax": 1500})
+        facts = {"property_tax": {"next_year": 1500, "already_billed": True, "paid_by_lender": False}, "found": [{"place": "itemized_deductions.medical_expenses", "amount": 6500, "what": "Dentist"}]}
         b, p = best(r, facts)
-        self.assertEqual(b["mix"], {"property_tax": 2500, "found:1": 6850})
-        self.assertGreater(b["value"], p.value({"property_tax": 2500}) + p.value({"found:1": 6850}))
+        self.assertEqual(b["mix"], {"property_tax": 1500, "found:1": 6500})
+        self.assertGreater(b["value"], p.value({"property_tax": 1500}) + p.value({"found:1": 6500}))
 
     def test_cash_limit(self):
         b, _ = best(earner(), {**IRA, **HSA}, cash=5000)
         self.assertEqual((b["mix"], b["value"]), ({"hsa:taxpayer": 4400, "ira:taxpayer": 600}, 600))      # 12% either way, and only the IRA is taxed later
         self.assertEqual(best(earner(), IRA, cash=3000)[0]["mix"], {"ira:taxpayer": 3000})
-        bill = {"property_tax": {"next_year": 2500, "already_billed": True}}
+        bill = {"property_tax": {"next_year": 2500, "already_billed": True, "paid_by_lender": False}}
         self.assertEqual(best(earner(itemized_deductions={**HOUSE, "mortgage_interest": 20000}), bill, cash=1000)[0]["mix"], {})       # a bill is all or nothing
         self.assertEqual(best(earner(), {**IRA, **HSA}, cash=0)[0]["mix"], {})
 
     def test_medium_is_separate(self):
         r = return_2026("reseller")
         home = r["businesses"][0].pop("home_office")
-        facts = {**IRA, "home_office": {"business": 1, **home}}
+        facts = {**IRA, "home_office": {"business": 1, "qualifies_as": "main_place_of_business", **home}}
         low, both = (best(r, facts, risks)[0] for risks in (("low",), ("low", "medium")))
         self.assertNotIn("home_office", low["mix"])
         self.assertIn("home_office", both["mix"])
         self.assertGreater(both["value"], low["value"])
+
+    def test_close_to_a_fine_search(self):
+        """Against every $250 step of two IRAs and an HSA, for a couple, with little cash and with plenty."""
+        r = return_2026("family")
+        r["states"] = []
+        for i, w in enumerate(r["w2s"]):
+            wages = (88000, 62000)[i % 2]
+            w.update(box1=wages, box3=wages, box4=round(wages * .062, 2), box5=wages, box6=round(wages * .0145, 2), box12={})
+        facts = {"ira": {"taxpayer": {"covered_by_work_plan": True}, "spouse": {"covered_by_work_plan": False}}, "hsa": {"taxpayer": {**HSA["hsa"]["taxpayer"], "coverage_by_month": ["family"] * 12}}}
+        for cash in (5000, 12000):
+            b, p = best(r, facts, cash=cash)
+            fine = max(p.value({"ira:taxpayer": a, "ira:spouse": s, "hsa:taxpayer": h}) or 0 for a in range(0, 7501, 500) for s in range(0, 7501, 500) for h in range(0, 8751, 500) if a + s + h <= cash)
+            self.assertGreaterEqual(b["value"], fine - 40, (cash, b))
 
     def test_each_is_what_it_adds(self):
         b, p = best(earner(), {**IRA, **HSA})
@@ -267,8 +424,8 @@ class Best(unittest.TestCase):
     def test_search_matches_trying_all(self):
         for wages in (20000, 58000, 75000):
             for cash in (3000, 12000, 50000):
-                facts = {**IRA, **HSA, **SAVER, "gifts": {"next_year": 2000}, "property_tax": {"next_year": 2500, "already_billed": True},
-                         "sell_at_loss": {"loss": 3000, "long_term": True, "buying_back_within_30_days": False}, "found": [{"place": "itemized_deductions.charity_cash", "amount": 1500, "what": "Church"}]}
+                facts = {**IRA, **HSA, **SAVER, "gifts": {"next_year": 2000}, "property_tax": {"next_year": 2500, "already_billed": True, "paid_by_lender": False},
+                         "sell_at_loss": {"loss": 3000, "long_term": True, "same_shares_within_30_days": False}, "found": [{"place": "itemized_deductions.charity_cash", "amount": 1500, "what": "Church"}]}
                 r = earner(wages, itemized_deductions=dict(HOUSE))
                 score = lambda b: b["value"] - b["cash"] / 100
                 every, quick = best(r, facts, cash=cash, limit=5000)[0], best(r, facts, cash=cash, limit=1)[0]
@@ -297,7 +454,7 @@ class Report(unittest.TestCase):
     def test_totals_and_order(self):
         r = return_2026("reseller")
         home = r["businesses"][0].pop("home_office")
-        facts = {**IRA, **HSA, "home_office": {"business": 1, **home}}
+        facts = {**IRA, **HSA, "home_office": {"business": 1, "qualifies_as": "main_place_of_business", **home}}
         text = self.report(r, facts)
         low, both = (best(r, facts, risks)[0] for risks in (("low",), ("low", "medium")))
         self.assertIn(f"Low risk: ${low['value']:,}", text)
@@ -333,6 +490,25 @@ class Report(unittest.TestCase):
         self.assertIn("Nothing yet", text)
         self.assertNotIn("Nothing found", text)
         self.assertNotIn("Answer these first", self.report(earner(), IRA))
+
+    def test_moves_that_did_not_make_it(self):
+        text = self.report(earner(), {**IRA, **HSA, "cash": 4400, "found": [{"place": "itemized_deductions.medical_expenses", "amount": 50, "what": "Dentist"}]})
+        part = text[text.index("Not in the plan"):]
+        self.assertIn("Found in their records: Dentist. It wouldn't save anything", part)
+        self.assertIn("Traditional IRA, taxpayer. It would save $900 alone", part)
+
+    def test_gift_letter(self):
+        found = lambda n: {"found": [{"place": "itemized_deductions.charity_cash", "amount": n, "what": "Church"}]}
+        self.assertIn("letter", self.report(earner(), found(250)))
+        self.assertNotIn("letter", self.report(earner(), found(249)))
+
+    def test_guide_example(self):
+        text = (SKILL / "references/planning.md").read_text()
+        facts = json.loads(re.search(r"## plan.json\n\n```json\n(.*?)```", text, re.S)[1])
+        r = return_2026("reseller")
+        for k in ("home_office", "vehicle"):
+            del r["businesses"][0][k]
+        self.assertIn("Low and medium risk", self.report(r, facts))
 
     def test_not_offered(self):
         text = self.report(earner(), {"gifts": {"next_year": 500}, **IRA}, date(2027, 2, 1))

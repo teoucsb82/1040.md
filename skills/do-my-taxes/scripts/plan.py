@@ -23,9 +23,22 @@ from common import InputError, Unsupported, day, dollars, flag, money  # noqa: E
 from savings import balance  # noqa: E402
 
 MOVED = ("gifts", "property_tax")       # these take a deduction from next year
+MEDICARE = 65                           # the age it starts (42 USC 426(a))
 STEPS, STEP_AT_LEAST, DROP = 20, 250, 0.05      # how closely to look for the amount where savings drop off. Small steps would only show tax table rounding
 FACTS = {"cash", "answers", "ira", "hsa", "gifts", "property_tax", "sell_at_loss", "found", "home_office", "phone", "vehicle"}
+WORK_PLANS = {"D", "E", "F", "H", "S", "AA", "BB", "EE"}      # box 12 codes that mean a plan at work. A 457(b), code G, doesn't count (26 USC 219(g)(5))
+OFFICE = ("main_place_of_business", "meets_customers", "separate_structure", "none")      # 26 USC 280A(c)(1)
+LOOK_CLOSER = ("meals", "other_expenses", "expenses.travel", "expenses.utilities")          # business costs the IRS often asks about
+OURS = ("can_add", "no_medicare_those_months", "business", "qualifies_as")      # facts for this script, not for the return
 BUSINESS = re.compile(r"businesses #(\d+)\.(.+)")          # the way receipts.py names a place
+
+
+def number(x):
+    return float(money(x))
+
+
+def whole(x):
+    return dollars(money(x))
 
 
 def merge(into, more):
@@ -56,18 +69,43 @@ def check_facts(ret, facts):
     if facts.get("cash") is None:
         raise InputError("plan.json: cash is missing. What's the most they could put into these moves? Use 0 if nothing.")
     money(facts["cash"], "plan.json: cash")
+    answers = facts.get("answers", {})
+    if not isinstance(answers, dict):
+        raise InputError("plan.json: answers has the same shape as return.json, so it starts with {.")
+    for k, x in answers.items():
+        if k in ret and ret[k] is not None and isinstance(ret[k], (dict, list)) and type(ret[k]) is not type(x):
+            raise InputError(f"plan.json: answers.{k} doesn't have the same shape as {k} in return.json.")
     people = [who for who in ("taxpayer", "spouse") if ret.get(who)]
     for key in {"ira", "hsa"} & set(facts):
         x = part(key, *people)
         if set(x) - set(people) or not all(isinstance(v, dict) for v in x.values()):
             raise InputError(f"plan.json: {key} is by person: {', '.join(people)}.")
+        for who, v in x.items():
+            if "can_add" in v:
+                flag(v, "can_add", f"plan.json: {key}.{who}")
+    if "ira" in facts:
+        there = (ret.get("adjustments") or {}).get("ira") or {}
+        for who in people:
+            if who not in there and who not in facts["ira"]:
+                raise InputError(f"plan.json: ira needs an entry for the {who} too, because one person's plan at work can limit the other. Add covered_by_work_plan, and can_add: false if they won't put money in.")
+        for who in people:
+            covered = flag(there.get(who) or facts["ira"][who], "covered_by_work_plan", f"plan.json: ira.{who}")
+            codes = {c for w in ret["w2s"] if w.get("owner") == who for c, n in (w.get("box12") or {}).items() if money(n)} & WORK_PLANS
+            if codes and not covered:
+                raise InputError(f"plan.json: ira.{who} says no plan at work covers them, but a W-2 has code {' and '.join(sorted(codes))} in box 12, which is money going into one. Check box 13 of that W-2.")
+    for who, v in (facts.get("hsa") or {}).items():
+        born = day(ret[who].get("birth_date"), f"{who}.birth_date")
+        if ret["tax_year"] - born.year >= MEDICARE and v.get("no_medicare_those_months") is not True:
+            raise InputError(f"plan.json: the {who} is old enough for Medicare. Nobody can add to an HSA for a month they're on it, even only Part A, which can start six months back. "
+                             "Use none for those months in coverage_by_month. Then set no_medicare_those_months to true.")
     for key in set(MOVED) & set(facts):
         amount(part(key, "next_year"), "next_year", key)
     if "property_tax" in facts:
-        flag(facts["property_tax"], "already_billed", "plan.json: property_tax")
+        for k in ("already_billed", "paid_by_lender"):
+            flag(facts["property_tax"], k, "plan.json: property_tax")
     if "sell_at_loss" in facts:
         amount(part("sell_at_loss", "loss", "long_term"), "loss", "sell_at_loss")
-        for k in ("long_term", "buying_back_within_30_days"):
+        for k in ("long_term", "same_shares_within_30_days"):
             flag(facts["sell_at_loss"], k, "plan.json: sell_at_loss")
     for key in {"home_office", "phone", "vehicle"} & set(facts):
         n = part(key, "business").get("business")
@@ -75,10 +113,13 @@ def check_facts(ret, facts):
             raise InputError(f"plan.json: {key}.business is the number of a business on the return, starting at 1.")
     if "home_office" in facts:
         flag(facts["home_office"], "regular_exclusive_all_year", "plan.json: home_office")
+        if facts["home_office"].get("qualifies_as") not in OFFICE:
+            raise InputError(f"plan.json: home_office.qualifies_as is missing. What is the space? It takes {', '.join(OFFICE)}.")
     if "phone" in facts:
         amount(facts["phone"], "yearly_cost", "phone")
         if amount(facts["phone"], "business_percent", "phone") > 100:
             raise InputError("plan.json: phone.business_percent can't be over 100.")
+        flag(facts["phone"], "already_counted", "plan.json: phone")
     if "vehicle" in facts:
         x = facts["vehicle"].get("details")
         if not isinstance(x, dict):
@@ -101,22 +142,25 @@ def check_facts(ret, facts):
 
 # ---------------------------------------------------------------- one move each
 
+def for_the_return(x):
+    return {k: copy.deepcopy(v) for k, v in x.items() if k not in OURS}
+
+
 def add_ira(r, facts, who, amount):
-    entries = r["adjustments"].setdefault("ira", {})
+    entries = r["adjustments"]["ira"] = r["adjustments"].get("ira") or {}
     for person in ("taxpayer", "spouse"):
-        if r.get(person):
-            x = entries.setdefault(person, {"traditional": 0, "roth": 0})
-            for k, answer in (facts["ira"].get(person) or {}).items():
-                x.setdefault(k, answer)
-    entries[who]["traditional"] = float(entries[who].get("traditional") or 0) + amount
+        if r.get(person) and person not in entries:
+            entries[person] = {"traditional": 0, "roth": 0, **for_the_return(facts["ira"].get(person) or {})}
+    entries[who]["traditional"] = number(entries[who].get("traditional")) + amount
 
 
 def add_hsa(r, facts, who, amount):
-    x = next((x for x in r["hsa"] if x.get("owner") == who), None)
-    if x is None:
-        x = {"owner": who, **copy.deepcopy(facts["hsa"][who])}
-        r["hsa"].append(x)
-    x["contributions"] = float(x.get("contributions") or 0) + amount
+    entries = {x.get("owner"): x for x in r["hsa"]}
+    for person, x in facts["hsa"].items():      # with two accounts, they share the family limit, and each can add the extra for their age
+        if person not in entries and (person == who or set(x.get("coverage_by_month") or []) - {"none"} and x.get("can_add") is not False):
+            entries[person] = {"owner": person, "contributions": 0, **for_the_return(x)}
+            r["hsa"].append(entries[person])
+    entries[who]["contributions"] = number(entries[who].get("contributions")) + amount
 
 
 def add_to(r, place, amount, what=""):
@@ -129,8 +173,10 @@ def add_to(r, place, amount, what=""):
         return
     *path, last = place.split(".")
     for k in path:
-        r = r.setdefault(k, {})
-    r[last] = float(r.get(last) or 0) + amount
+        if not r.get(k):
+            r[k] = {}
+        r = r[k]
+    r[last] = number(r.get(last)) + amount
 
 
 def add_gifts(r, facts, _, amount):
@@ -143,7 +189,7 @@ def add_property_tax(r, facts, _, amount):
 
 def add_loss(r, facts, _, amount):
     r["sales"].append({"broker": "Planned sale", "term": "long" if facts["sell_at_loss"]["long_term"] else "short", "proceeds": 0, "cost": amount,
-                       "on_1099b": True, "basis_reported_to_irs": True})
+                       "on_1099b": True, "basis_reported_to_irs": True, **(facts["sell_at_loss"].get("details") or {})})
 
 
 def add_found(r, facts, number, amount):
@@ -157,7 +203,7 @@ def business(r, x):
 
 def add_home_office(r, facts, _, amount):
     x = facts["home_office"]
-    business(r, x)["home_office"] = {k: v for k, v in x.items() if k != "business"}
+    business(r, x)["home_office"] = for_the_return(x)
 
 
 def add_phone(r, facts, _, amount):
@@ -177,11 +223,17 @@ def apply(ret, facts, mix):
     now = copy.deepcopy(ret)
     merge(now, facts.get("answers") or {})
     later = copy.deepcopy(now)              # next year is assumed to look like this one
-    item = later.setdefault("itemized_deductions", {})
+    for key in mix:                         # what was found counts in both years. Next year's gifts are in the facts already
+        x = facts["found"][int(key[6:]) - 1] if key.startswith("found:") and mix[key] else {"place": ""}
+        if x["place"].startswith("itemized_deductions.") and x["place"] != "itemized_deductions.charity_cash":
+            add_found(later, facts, key[6:], mix[key])
     if "gifts" in facts:
-        item["charity_cash"] = facts["gifts"]["next_year"] - mix.get("gifts", 0)
+        add_to(later, "itemized_deductions.charity_cash", 0)
+        later["itemized_deductions"]["charity_cash"] = max(0, whole(facts["gifts"]["next_year"]) - mix.get("gifts", 0))
     if "property_tax" in facts:
-        item["real_estate_tax"] = max(float(item.get("real_estate_tax") or 0), facts["property_tax"]["next_year"]) - mix.get("property_tax", 0)
+        add_to(later, "itemized_deductions.real_estate_tax", 0)
+        item, bill = later["itemized_deductions"], whole(facts["property_tax"]["next_year"])
+        item["real_estate_tax"] = max(item["real_estate_tax"], bill) - mix.get("property_tax", 0)
     for key, amount in mix.items():
         if amount:
             move, _, which = key.partition(":")
@@ -196,10 +248,10 @@ class Pricer:
 
     def __init__(self, ret, facts):
         self.ret, self.facts, self.questions, self.seen = ret, facts, [], {}
-        now, later = apply(ret, facts, {})
-        self.base = engine.compute(now)
-        x, why = self.run(later)
-        self.later = {(): balance(x) if x else why or self.questions[-1]}       # a reason here only matters to MOVED
+        start = copy.deepcopy(ret)
+        merge(start, facts.get("answers") or {})
+        self.base = engine.compute(start)       # first, so a problem with the return itself is what gets reported
+        self.later = {}
 
     def run(self, r):
         """(the result, None), or (None, why it can't be worked out). The reason is "" when it only needs an answer."""
@@ -219,19 +271,25 @@ class Pricer:
         mix = {k: n for k, n in mix.items() if n}
         key = tuple(sorted(mix.items()))
         if key not in self.seen:
-            now, later = apply(self.ret, self.facts, mix)
-            moved = tuple((k, mix[k]) for k in MOVED if k in mix)
-            if moved not in self.later:
-                x, why = self.run(later)
-                self.later[moved] = balance(x) if x else why
-            years = (self.later[moved], self.later[()]) if moved else (0, 0)
+            years = (0, 0)
+            if any(k in mix for k in MOVED):
+                found = {k: n for k, n in mix.items() if k.startswith("found:")}
+                years = self.next_year({**found, **{k: mix[k] for k in MOVED if k in mix}}), self.next_year(found)
             stuck = next((y for y in years if isinstance(y, str)), None)
-            x, why = self.run(now)
+            x, why = self.run(apply(self.ret, self.facts, mix)[0])
             if x is None or stuck is not None:
                 self.seen[key] = None, [], why or stuck or ""
             else:
                 self.seen[key] = balance(x) - balance(self.base) + years[0] - years[1], x["notes"], ""
         return self.seen[key]
+
+    def next_year(self, mix):
+        """Next year's balance after what these moves take from it, or why it can't be worked out."""
+        key = tuple(sorted(mix.items()))
+        if key not in self.later:
+            x, why = self.run(apply(self.ret, self.facts, mix)[1])
+            self.later[key] = balance(x) if x else why
+        return self.later[key]
 
     def value(self, mix):
         return self.look(mix)[0]
@@ -252,14 +310,36 @@ def last_day(move, ret, fed):
     return {"due_date": day(fed["due_date"], "due_date"), "year_end": date(ret["tax_year"], 12, 31), "none": None}[move["deadline"]]
 
 
-def most_to_try(key, facts, fed):
+def risk(key, moves, facts):
+    """low or medium. Some business costs in found get a closer look than a receipt."""
+    move, _, which = key.partition(":")
+    if move == "found":
+        m = BUSINESS.fullmatch(facts["found"][int(which) - 1]["place"])
+        return "medium" if m and m[2] in LOOK_CLOSER else "low"
+    return moves[move]["risk"]
+
+
+def safe_hsa(who, ret, facts, fed):
+    """The limit from the months they were covered. Going over it because of December only works if they keep the plan all next year (26 USC 223(b)(8))."""
+    r, x = fed["hsa"], next((x for x in ret["hsa"] if x.get("owner") == who), facts["hsa"][who])
+    months = x.get("coverage_by_month") or []
+    most = r["family"] + 2 * r["extra"]
+    if "none" not in months or not all(isinstance(m, str) for m in months):
+        return most
+    extra = r["extra"] if ret["tax_year"] - day(ret[who]["birth_date"], "birth_date").year >= r["extra_from_age"] else 0
+    limit = sum(r.get(m, 0) + extra for m in months if m in ("self", "family")) / 12
+    from_work = sum(money((w.get("box12") or {}).get("W")) for w in ret["w2s"] if w.get("owner") == who)
+    return max(0, min(most, int(limit + 0.5) - dollars(from_work + money(x.get("contributions")))))
+
+
+def most_to_try(key, ret, facts, fed):
     """Where the search for the most allowed starts."""
     move, _, which = key.partition(":")
     x = facts.get(move)
     if move == "ira":
         return fed["ira"]["limit"] + fed["ira"]["extra"]
     if move == "hsa":
-        return fed["hsa"]["family"] + 2 * fed["hsa"]["extra"]
+        return safe_hsa(which, ret, facts, fed)
     if move == "found":
         return dollars(money(x[int(which) - 1]["amount"]))
     if move == "phone":
@@ -267,9 +347,12 @@ def most_to_try(key, facts, fed):
     return dollars(money(x["loss" if move == "sell_at_loss" else "next_year"])) if move in (*MOVED, "sell_at_loss") else 1
 
 
+PART = ("ira", "hsa", "gifts", "sell_at_loss")      # the rest are all or nothing
+
+
 def amounts_to_try(key, most, pricer):
     """Nothing, the amount where the savings for each dollar drop off, and the most allowed."""
-    if key.partition(":")[0] not in ("ira", "hsa", "sell_at_loss"):
+    if key.partition(":")[0] not in PART:
         return [0, most]
     step = max(STEP_AT_LEAST, most // STEPS)
     points = [(n, pricer.value({key: n}) if n else 0) for n in range(0, most + 1, step)]
@@ -286,20 +369,28 @@ def refused(move, facts, ret):
     x = facts.get(move)
     if move == "property_tax" and not x["already_billed"]:
         return "It only counts once it's billed. Paying before there's a bill doesn't."
-    if move == "sell_at_loss" and x["buying_back_within_30_days"]:
-        return "Buying it back within 30 days cancels the loss for now (26 USC 1091)."
+    if move == "property_tax" and x["paid_by_lender"]:
+        return "The lender pays it from escrow, so paying it too would pay it twice. It counts when the lender pays."
+    if move == "sell_at_loss" and x["same_shares_within_30_days"]:
+        return "Buying the same shares within 30 days before or after cancels the loss for now (26 USC 1091)."
+    if move == "home_office" and x["qualifies_as"] == "none":
+        return "The space has to be the main place of business, a place to meet customers, or a separate building (26 USC 280A(c)(1))."
+    if move == "phone" and x["already_counted"]:
+        return "It's already on the return."
     if move == "home_office" and not x["regular_exclusive_all_year"]:
         return "The space has to be used only for the business, all year."
     if move == "vehicle" and not x["details"]["has_mileage_log"]:
         return "It needs a mileage log (26 USC 274(d))."
-    if move in ("home_office", "vehicle") and business(ret, x).get(move):
+    if move == "vehicle" and business(ret, x).get(move):
         return "It's already on the return."
+    if move == "home_office" and any(b.get(move) for b in ret["businesses"]):
+        return "There's already a home office on the return, and the limit on its size is for all the businesses together."
     return None
 
 
 def offered(ret, facts, moves, pricer, today):
     """({key: amounts to try}, [(move, why it's left out)])"""
-    fed, amounts, left_out = pricer.base["federal"]["data"], {}, []
+    fed, amounts, left_out, most, refusals = pricer.base["federal"]["data"], {}, [], {}, {}
     for move, m in moves.items():
         if move not in facts:
             continue
@@ -308,19 +399,39 @@ def offered(ret, facts, moves, pricer, today):
         if why:
             left_out.append((m["name"], why))
             continue
-        for key in [f"{move}:{who}" for who in facts[move]] if move in ("ira", "hsa") else [f"found:{i}" for i in range(1, len(facts["found"]) + 1)] if move == "found" else [move]:
-            low, high = 0, most_to_try(key, facts, fed)
-            if pricer.why_not({key: high}):
-                while high - low > 1:
-                    middle = (low + high) // 2
-                    low, high = (low, middle) if pricer.why_not({key: middle}) else (middle, high)
-            else:
-                low = high
-            if low:
-                amounts[key] = amounts_to_try(key, low, pricer)
-            elif high:
-                left_out.append((name(key, m, facts), pricer.why_not({key: high})))
+        keys = [f"{move}:{who}" for who, x in facts[move].items() if x.get("can_add") is not False] if move in ("ira", "hsa") else \
+            [f"found:{i}" for i in range(1, len(facts["found"]) + 1)] if move == "found" else [move]
+        for key in keys:
+            high = most_to_try(key, ret, facts, fed)
+            most[key] = most_allowed(key, high, pricer)
+            if high and not most[key]:
+                refusals[key] = name(key, m, facts), pricer.why_not({key: 1 if move in PART else high})      # the first dollar's reason, not the one for going over
+    more = {}
+    for key in [k for k in most if k.startswith("ira:")]:         # other moves lower income, and that can raise the limit here
+        for risks in ({"low"}, {"low", "medium"}):
+            others = {k: n for k, n in most.items() if n and not k.startswith("ira:") and k not in MOVED and risk(k, moves, facts) in risks}
+            more.setdefault(key, set()).add(most_allowed(key, most_to_try(key, ret, facts, fed), pricer, others))
+    for key, n in most.items():
+        amounts[key] = sorted({0, *(amounts_to_try(key, n, pricer) if n else []), *more.get(key, [])})
+        if amounts[key] == [0]:
+            del amounts[key]
+            if key in refusals:
+                left_out.append(refusals[key])
     return amounts, left_out
+
+
+def most_allowed(key, high, pricer, others=None):
+    """The most the return can take, along with other moves."""
+    why = lambda n: pricer.why_not({**(others or {}), key: n})
+    if not high or not why(high):
+        return high
+    if key.partition(":")[0] not in PART:
+        return 0
+    low = 0
+    while high - low > 1:
+        middle = (low + high) // 2
+        low, high = (low, middle) if why(middle) else (middle, high)
+    return low
 
 
 def name(key, m, facts):
@@ -338,10 +449,10 @@ CENT = 100                              # an extra $100 of cash has to save at l
 
 def best(amounts, pricer, cash, risks, moves, limit=TRY_ALL):
     """{"mix", "value", "cash", "each"}: the moves that save the most for the cash they have. each is what's lost without that one move."""
-    keys = [k for k in amounts if moves[k.partition(":")[0]]["risk"] in risks]
+    keys = [k for k in amounts if risk(k, moves, pricer.facts) in risks]
     spare = int(cash)
     partly = [k for k in keys if k.partition(":")[0] in ANY_AMOUNT]
-    left = {spare, *(spare - amounts[k][-1] for k in partly)}         # all the cash, or what's left after filling one of the others
+    left = {spare, *(spare - n for k in partly for n in amounts[k])}         # all the cash, or what's left after one of the others
     amounts = {k: sorted({*amounts[k], *(min(amounts[k][-1], n) for n in left if n > 0)}) if k in partly else amounts[k] for k in keys}
     needs = lambda mix: sum(n for k, n in mix.items() if k.partition(":")[0] in CASH_MOVES)
 
@@ -365,7 +476,8 @@ def best(amounts, pricer, cash, risks, moves, limit=TRY_ALL):
         mix = max((dict(zip(keys, x)) for x in product(*(amounts[k] for k in keys))), key=score)
     else:
         mix = max((climb(nothing), climb({k: amounts[k][-1] for k in keys})), key=score)
-    for k in partly:                    # put what's left of the cash to use
+    top_up = [k for k in partly if k in mix]
+    for k in top_up:                    # put what's left of the cash to use
         more = {**mix, k: min(amounts[k][-1], mix[k] + spare - needs(mix))}
         if needs(mix) < spare and score(more) > score(mix):
             mix = more
@@ -391,19 +503,21 @@ def show(title, b, moves, facts, ret, fed, shown=()):
         print(f"  - {name(key, m, facts)}{amount}, saves ${b['each'][key]:,}. " + (f"Do it by {end:%B} {end.day}, {end.year}." if end else "It already happened, so there's no deadline."))
         if key in shown:
             continue
-        print(f"    Rule: {m['rule']['cite']}. Keep: {m['records']}.")
+        x = facts["found"][int(key[6:]) - 1] if move == "found" else {"place": ""}
+        letter = " For a gift this size, they need the charity's letter before filing (26 USC 170(f)(8))." if ".charity_" in x["place"] and money(x["amount"]) >= fed["charity_letter_from"] else ""
+        print(f"    Rule: {m['rule']['cite']}. Keep: {m['records']}.{letter}")
         if m.get("later"):
             print(f"    Later: {m['later']}")
         if move in MOVED:
             print("    Counted over two years, because it takes the deduction away from next year. That assumes next year looks like this one.")
-        if m["risk"] == "medium":
+        if risk(key, moves, facts) == "medium":
             print("    Medium risk: only if the facts are true. The IRS may ask for proof.")
 
 
 def report(ret, facts, today):
     check_facts(ret, facts)
     pricer = Pricer(ret, facts)
-    fed, cash = pricer.base["federal"]["data"], money(facts["cash"])
+    fed, cash = pricer.base["federal"]["data"], whole(facts["cash"])
     moves = engine.load(ret["tax_year"], "moves")
     amounts, left_out = offered(ret, facts, moves, pricer, today)
     low, both = (best(amounts, pricer, cash, risks, moves) for risks in ({"low"}, {"low", "medium"}))
@@ -419,7 +533,7 @@ def report(ret, facts, today):
             print(f"  - {q}")
     if both["mix"]:
         show("Low risk", low, moves, facts, ret, fed)
-        if any(moves[k.partition(":")[0]]["risk"] == "medium" for k in both["mix"]):
+        if any(risk(k, moves, facts) == "medium" for k in both["mix"]):
             show("Low and medium risk", both, moves, facts, ret, fed, low["mix"])
         else:
             print("\nNo medium-risk move adds anything.")
@@ -430,6 +544,14 @@ def report(ret, facts, today):
         print("\nThese would be new on the return:")
         for n in new:
             print(f"  - {n}")
+    unused = [k for k in amounts if k not in both["mix"]]
+    if unused:
+        print("\nNot in the plan:")
+    for key in unused:
+        alone = [pricer.value({key: n}) for n in amounts[key][1:]]
+        most = max((n for n in alone if n is not None), default=None)
+        why = "It needs an answer first" if most is None else "It wouldn't save anything" if most < 1 else f"It would save ${most:,} alone, but it doesn't fit the cash or adds nothing to the moves above"
+        print(f"  - {name(key, moves[key.partition(':')[0]], facts)}. {why}.")
     if left_out:
         print("\nNot offered:")
         for what, why in left_out:
