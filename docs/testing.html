@@ -18,7 +18,7 @@
 <main>
 <nav><a href="./">Home</a><a href="install.html">Install</a><a href="guide.html">Guide</a><a href="faq.html">FAQ</a><a href="donate.html">Donate</a><a href="https://github.com/teoucsb82/1040.md">GitHub</a></nav>
 <h1>How it's tested, and what isn't proven</h1>
-<p class="lead">You're trusting software with a legal document. Here's what has been checked, what the checks found, and what's still open. This describes version 0.16.0, from December 31, 2026.</p>
+<p class="lead">You're trusting software with a legal document. Here's what has been checked, what the checks found, and what's still open. This describes version 0.17.0.</p>
 <h2>Not proven yet</h2>
 <ul>
 <li><strong>No tax professional has reviewed it.</strong></li>
@@ -30,9 +30,9 @@
 <p>The professional review, accepted returns and the TurboTax test are on the <a href="https://github.com/teoucsb82/1040.md/blob/main/ROADMAP.md">list for version 1.0</a>.</p>
 <h2>Printed tax tables</h2>
 <p>The tests compare the code with every row of three printed 2025 tables: the federal Tax Table, the federal Earned Income Credit table and California's tax table. A wrong bracket or rounding rule would show up here.</p>
-<p>What about the other states? The release notes say New York, New Jersey, Ohio, Oregon, Pennsylvania and Virginia matched every row of their tables or rates when they were added. For 0.15.0, every row of the printed tax tables was compared for Colorado, Maryland, Massachusetts, Minnesota and Wisconsin. Connecticut's table was compared too. It can be $1 or $2 away from the state's own rate schedule, which the code uses, and the state takes either. The tests keep a sample of numbers for each state, not the whole table.</p>
+<p>What about the other states? The release notes say New York, New Jersey, Ohio, Oregon, Pennsylvania and Virginia matched every row of their tables or rates when they were added. For 0.15.0, every row of the printed tax tables was compared for Colorado, Maryland, Massachusetts, Minnesota and Wisconsin. Connecticut's table was compared too. It can be $1 or $2 away from the state's own rate schedule, which the code uses, and the state takes either. For 0.17.0, every row was compared for Alabama, Arkansas, Delaware, the District of Columbia, Hawaii, Kansas, Maine, Nebraska, New Mexico, North Dakota, Oklahoma, Rhode Island, South Carolina, Vermont and West Virginia. The other seven states added then were checked against the rates in their instructions. For most states, the tests keep a sample of numbers, not the whole table.</p>
 <h2>Checking each line against its rule</h2>
-<p>For versions 0.15.1 and 0.16.0, the official rule behind every state line was looked up again and compared with the code. That found wrong numbers in most of the 20 states, usually in uncommon situations, such as a couple where someone else could claim one spouse. The <a href="https://github.com/teoucsb82/1040.md/blob/main/CHANGELOG.md">release notes</a> list who was affected. One AI did both the looking up and the coding, so a rule it misread could still be wrong.</p>
+<p>For versions 0.15.1 and 0.16.0, the official rule behind every state line was looked up again and compared with the code. That found wrong numbers in most of the 20 states, usually in uncommon situations, such as a couple where someone else could claim one spouse. The <a href="https://github.com/teoucsb82/1040.md/blob/main/CHANGELOG.md">release notes</a> list who was affected. The 22 states added in 0.17.0 had this check before they came out. One AI did both the looking up and the coding, so a rule it misread could still be wrong.</p>
 
 <h2>A second tax program</h2>
 <p><a href="https://opentaxsolver.sourceforge.net/">OpenTaxSolver</a> is a separate free program. Made-up returns with random numbers went through both:</p>
@@ -48,6 +48,7 @@
 <ul>
 <li>Illinois. OpenTaxSolver doesn't do it, so its numbers were checked by hand.</li>
 <li>Colorado, Connecticut, Georgia, Indiana, Maryland, Minnesota, Utah and Wisconsin. OpenTaxSolver doesn't do their 2025 returns. Each was compared with a second calculation on at least 700 random returns, but the same AI wrote both. If it misread a rule, both would be wrong.</li>
+<li>The 22 states added in 0.17.0, from Alabama to West Virginia. None was compared with an outside program. Each had a second calculation on at least 480 made-up returns, written by the same AI. Then a separate AI reviewer, which wrote none of the code, compared each state with its official rules.</li>
 <li>Minnesota has a web page about which federal changes it follows, and it couldn't be opened. The 2026 law and the state's own schedule were used instead.</li>
 <li>Returns that mix stock and crypto sales, because OpenTaxSolver drops one of the two.</li>
 <li>Retirement income, health savings accounts, college, child care, Marketplace insurance and the C corporation skill have tests, but their release notes don't record an outside comparison.</li>

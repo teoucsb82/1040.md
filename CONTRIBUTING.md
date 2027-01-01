@@ -117,3 +117,5 @@ What went wrong so far:
 - A link without a year in it can hold next year's form by now. Open it and read the year.
 - Check what the federal side stops on before building a form. Mississippi's page for a fifth dependent could never be used.
 - Don't edit files while the whole test suite is running. The results mix old and new code.
+- Read each credit for "filed on time" or its own last day. Arkansas and Oklahoma both paid credits on late returns until a reviewer caught it.
+- Look for the box or paper that an extension needs. Five states ask for it even when nothing was paid.

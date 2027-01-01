@@ -2,6 +2,19 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.17.0 (2026-12-31)
+
+Adds the last 22 states. There's now a full-year 2025 return for every state that taxes wages, and for the District of Columbia.
+
+- **Printed on the state's own forms:** Arkansas, Delaware, District of Columbia, Idaho, Iowa, Kentucky, Louisiana, Maine, Mississippi, Missouri, Nebraska, North Dakota, Oklahoma, Rhode Island and Vermont
+- **Numbers to copy, because the forms are locked or have no boxes:** Alabama, Hawaii, Kansas, Montana, New Mexico, South Carolina and West Virginia
+- Maine and Delaware block automatic downloads. Their guides say how to save the blank forms from a browser
+- Each one comes with its list of where every line comes from
+- Blank forms for Colorado and Massachusetts download by themselves now
+- In the record of where numbers came from, percentages, car years and counts of people no longer print as dollars
+- **Not checked against another program.** For all 22, the second calculation came from the same AI that wrote the code. A separate AI reviewer then compared each state with its official rules
+- Still not covered: living in one state and working in another that taxes the pay, and moving between states
+
 ## 0.16.1 (2026-12-31)
 
 Fixes a Colorado credit, and a stop that came too early. **If this is you, make the packet again.** No other number changed.

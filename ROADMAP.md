@@ -30,26 +30,25 @@ Personal returns, in waves. After each wave, the shared parts get rebuilt from w
 2. ~~Move California onto the base the other two share~~ Done
 3. ~~Pennsylvania, Ohio, New Jersey, Virginia and Oregon~~ Done, in 0.13.0
 4. ~~North Carolina and Michigan, as numbers to copy, because both lock their forms~~ Done, in 0.14.0. The shared parts were rebuilt from all ten states in 0.14.1
-5. ~~Massachusetts, Colorado, Maryland, Georgia, Minnesota, Arizona, Connecticut, Utah, Wisconsin and Indiana~~ Done, in 0.15.0. Then came tracing every number (below). Next are the last states, in waves 6 and 7, and then the savings planner (part 4)
-6. District of Columbia, South Carolina, Kansas, Hawaii, Vermont, Rhode Island, Alabama, Maine and Nebraska, then another update
-7. Montana, Iowa, Kentucky, Louisiana, Delaware, Idaho, New Mexico, Arkansas, North Dakota, Mississippi and West Virginia, then Oklahoma and Missouri
+5. ~~Massachusetts, Colorado, Maryland, Georgia, Minnesota, Arizona, Connecticut, Utah, Wisconsin and Indiana~~ Done, in 0.15.0. Then came tracing every number (below).
+6. ~~The last 22: Alabama, Arkansas, Delaware, District of Columbia, Hawaii, Idaho, Iowa, Kansas, Kentucky, Louisiana, Maine, Mississippi, Missouri, Montana, Nebraska, New Mexico, North Dakota, Oklahoma, Rhode Island, South Carolina, Vermont and West Virginia~~ Done, in 0.17.0. That's every state that taxes wages
 
 ~~Trace every number~~ Done, in 0.16.0, for the federal return and all 20 states. Each line shows the document and box it came from, how it was worked out, and the rule behind it. Anything you only said out loud is marked "no document". No new state ships without it.
 
-The order goes by population and by the share of adults with a college degree, counted equally ([2025 population](https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/) and [2024 education](https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/1YRData/) from the Census Bureau). Texas, Florida, Washington, New Hampshire and the other states without a tax on wages don't need a return for them.
+Texas, Florida, Washington, New Hampshire and the other states without a tax on wages don't need a return for them.
 
-A state only ships after its printed tax tables or worked examples match. Once the states are in, these come next, in every one of them:
+A state only ships after its printed tax tables or worked examples match. Full-year returns are in for all of them, so these come next:
 
 - Part-year residents, and people with income in two states. That includes living in Pennsylvania and working in New Jersey, Ohio or another state it has an agreement with
 - Amended state returns
 - City and school district returns, such as Detroit's and Ohio's
 - California's earned income credit (CalEITC)
 
-Want yours sooner? [Open an issue](https://github.com/teoucsb82/1040.md/issues/new/choose) and ask for it.
+Want one of these sooner? [Open an issue](https://github.com/teoucsb82/1040.md/issues/new/choose) and ask for it.
 
 ## 4. A savings planner
 
-Hand over everything in one folder, in any format: bank exports, 1099s, receipts, photos, old returns. It comes after the last states. The skill already sorts tax documents, asks questions and looks for missed savings. This joins those steps and adds a planner, `plan.py`.
+Hand over everything in one folder, in any format: bank exports, 1099s, receipts, photos, old returns. This comes next. The skill already sorts tax documents, asks questions and looks for missed savings. This joins those steps and adds a planner, `plan.py`.
 
 1. **Read it all.** List every file and what was found in it. Say which ones couldn't be read, instead of skipping them.
 2. **Interview.** Confirm what it saw, then ask only about what's missing or doesn't match.

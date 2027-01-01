@@ -51,7 +51,7 @@ Then say **"do my taxes"**. New to this? Start with the [install steps](https://
 ## What it can do today
 
 - Federal Form 1040 for 2025, ready to file. For 2026 it makes drafts until the IRS posts the final forms.
-- State returns for 2025, if you lived there all year: **Alabama**, **Arizona**, **Arkansas**, **California** (income over $32,900), **Colorado**, **Connecticut**, **Delaware**, **District of Columbia**, **Georgia**, **Hawaii**, **Idaho**, **Illinois**, **Indiana**, **Iowa**, **Kansas**, **Kentucky**, **Louisiana**, **Maine**, **Maryland**, **Massachusetts**, **Michigan**, **Minnesota**, **Mississippi**, **Missouri**, **Montana**, **Nebraska**, **New Jersey**, **New Mexico**, **New York** (with New York City and Yonkers tax), **North Carolina**, **North Dakota**, **Ohio**, **Oklahoma**, **Oregon**, **Pennsylvania**, **Rhode Island**, **South Carolina**, **Utah**, **Vermont**, **Virginia**, **West Virginia** and **Wisconsin**. Alabama, Connecticut, Georgia, Hawaii, Kansas, Michigan, Montana, New Mexico, North Carolina, South Carolina and West Virginia have forms a program can't fill, so for those you get a list of what goes on each line. Delaware and Maine block automatic downloads, so you save their blank forms from your browser. Other city and school district taxes aren't included. More states are on the way.
+- State returns for 2025 in every state that taxes wages, if you lived there all year: **Alabama**, **Arizona**, **Arkansas**, **California** (income over $32,900), **Colorado**, **Connecticut**, **Delaware**, **District of Columbia**, **Georgia**, **Hawaii**, **Idaho**, **Illinois**, **Indiana**, **Iowa**, **Kansas**, **Kentucky**, **Louisiana**, **Maine**, **Maryland**, **Massachusetts**, **Michigan**, **Minnesota**, **Mississippi**, **Missouri**, **Montana**, **Nebraska**, **New Jersey**, **New Mexico**, **New York** (with New York City and Yonkers tax), **North Carolina**, **North Dakota**, **Ohio**, **Oklahoma**, **Oregon**, **Pennsylvania**, **Rhode Island**, **South Carolina**, **Utah**, **Vermont**, **Virginia**, **West Virginia** and **Wisconsin**. Alabama, Connecticut, Georgia, Hawaii, Kansas, Michigan, Montana, New Mexico, North Carolina, South Carolina and West Virginia have forms a program can't fill, so for those you get a list of what goes on each line. Delaware and Maine block automatic downloads, so you save their blank forms from your browser. Other city and school district taxes aren't included. More states are on the way.
 - Income from W-2 jobs, gig work, freelancing, stocks, crypto, retirement, Social Security and unemployment
 - Standard or itemized deductions, and the new ones for tips and overtime
 - Credits for kids, child care, college, Marketplace insurance and lower incomes
@@ -90,7 +90,7 @@ It doesn't do LLC returns with more than one owner yet. If your return needs som
 
 </details>
 
-**Coming next:** filing for 2026, then the last 22 states, then a savings planner and LLCs. The [roadmap](ROADMAP.md) lists everything left before version 1.0.
+**Coming next:** filing for 2026, then a savings planner and LLCs. The [roadmap](ROADMAP.md) lists everything left before version 1.0.
 
 ## Where the numbers come from
 
@@ -139,9 +139,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 <summary>Recent changes</summary>
 
 <!-- auto:changelog -->
+- **0.17.0 (2026-12-31):** Adds the last 22 states. There's now a full-year 2025 return for every state that taxes wages, and for the District of Columbia.
 - **0.16.1 (2026-12-31):** Fixes a Colorado credit, and a stop that came too early. **If this is you, make the packet again.** No other number changed.
 - **0.16.0 (2026-12-31):** Adds `2025-where-numbers-came-from.pdf`, for your own records. It isn't part of what you mail.
-- **0.15.1 (2026-12-31):** Fixes state tax errors that turned up while writing down the official rule behind every line. Federal numbers didn't change, but one federal stop did. **If you're listed here, make the packet again.** If you already mailed the return, the state's own amended form fixes it.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->
