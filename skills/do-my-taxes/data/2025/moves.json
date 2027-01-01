@@ -1,0 +1,103 @@
+{
+  "ira": {
+    "name": "Traditional IRA",
+    "risk": "low",
+    "deadline": "due_date",
+    "rule": {
+      "section": "219",
+      "cite": "26 USC 219(f)(3)",
+      "quote": "not later than the time prescribed by law for filing the return for such taxable year (not including extensions thereof)"
+    },
+    "records": "The bank's confirmation that names the tax year, then Form 5498",
+    "later": "It's taxed when it comes out."
+  },
+  "hsa": {
+    "name": "Health savings account",
+    "risk": "low",
+    "deadline": "due_date",
+    "rule": {
+      "section": "223",
+      "cite": "26 USC 223(d)(4)(B)",
+      "quote": "Section 219(f)(3) (relating to time when contributions deemed made)"
+    },
+    "records": "The bank's confirmation that names the tax year, then Form 5498-SA. Proof of the high-deductible health plan"
+  },
+  "gifts": {
+    "name": "Next year's gifts to charity, given this year",
+    "risk": "low",
+    "deadline": "year_end",
+    "rule": {
+      "section": "170",
+      "cite": "26 USC 170(a)(1)",
+      "quote": "payment of which is made within the taxable year"
+    },
+    "records": "A bank record or receipt for each gift, and the charity's letter for larger ones"
+  },
+  "property_tax": {
+    "name": "Next property tax bill, paid this year",
+    "risk": "low",
+    "deadline": "year_end",
+    "rule": {
+      "section": "164",
+      "cite": "26 USC 164(a)",
+      "quote": "taxable year within which paid or accrued"
+    },
+    "records": "The bill, with its date, and proof of payment"
+  },
+  "sell_at_loss": {
+    "name": "Selling an investment at a loss",
+    "risk": "low",
+    "deadline": "year_end",
+    "rule": {
+      "section": "1091",
+      "cite": "26 USC 1091(a) and 1211(b)",
+      "quote": "within a period beginning 30 days before the date of such sale"
+    },
+    "records": "Form 1099-B, and a record of no repurchase within 30 days",
+    "later": "Buying it again later at the lower price can mean a bigger gain then."
+  },
+  "found": {
+    "name": "Found in their records",
+    "risk": "low",
+    "deadline": "none",
+    "rule": {
+      "section": "6001",
+      "cite": "26 USC 6001",
+      "quote": "shall keep such records"
+    },
+    "records": "The receipt or bank record"
+  },
+  "home_office": {
+    "name": "Home office",
+    "risk": "medium",
+    "deadline": "none",
+    "rule": {
+      "section": "280A",
+      "cite": "26 USC 280A(c)(1)",
+      "quote": "exclusively used on a regular basis"
+    },
+    "records": "Measurements, photos, and what the space was used for"
+  },
+  "phone": {
+    "name": "Business share of a phone",
+    "risk": "medium",
+    "deadline": "none",
+    "rule": {
+      "section": "162",
+      "cite": "26 USC 162(a)",
+      "quote": "ordinary and necessary expenses"
+    },
+    "records": "The bills, and how the business share was worked out"
+  },
+  "vehicle": {
+    "name": "Business miles",
+    "risk": "medium",
+    "deadline": "none",
+    "rule": {
+      "section": "274",
+      "cite": "26 USC 274(d)",
+      "quote": "adequate records"
+    },
+    "records": "A written log with the date, miles and reason for each trip"
+  }
+}
