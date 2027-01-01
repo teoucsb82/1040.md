@@ -609,7 +609,8 @@ class DistrictOfColumbia(State):
             attach.append("Staple a copy of every W-2 and 1099 that shows DC tax withheld to the front of Form D-40, where it says so on the left edge. Don't cover the bar code.")
         pay = (f"Pay online at MyTax.DC.gov. Or make a check or money order out to \"DC Treasurer\". Write your Social Security number, daytime phone number, \"{year}\" and \"Form D-40\" on it. Cut out one of the two D-40P vouchers, staple the payment to it, "
                "and put it in the envelope without attaching it to the return.")
-        warning = "Don't mail a copy of your federal return. DC doesn't want one on paper."
+        over = st["data"]["federal_copy_over"]
+        warning = f"Don't mail a copy of your federal return. DC doesn't want one on paper. If gross income, before any expenses, was over ${over['single']:,} (${over['mfj']:,} for a couple), DC sends a letter about uploading a copy at MyTax.DC.gov."
         where = "They go at the top of all three pages of Form D-40, and at the top of each schedule." + (" The children's numbers go on Schedule S." if fd["deps"] else "") + " Write them without dashes."
         return {"warning": warning, "sign": "Form D-40, page 3", "ssn_where": where, "bank_where": "on Form D-40, page 3" if st["refund"] else "", "write": write, "attach": attach,
                 "print": "Use plain white letter paper and black ink, one side only, at full size.", "stack": "Staple the schedules behind Form D-40, in the upper left corner. The voucher stays loose." if st["owed"] else "Staple the schedules behind Form D-40, in the upper left corner.",

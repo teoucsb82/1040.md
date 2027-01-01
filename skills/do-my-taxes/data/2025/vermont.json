@@ -51,6 +51,7 @@
   "college_savings": {"percent": 10, "most": {"mfj": 5000, "other": 2500}},
   "underpayment_note_from": 500,
   "housing": {"household_income_limit": 115400, "most_credit": 8000, "homestead_due": "April 15, 2026", "late_after": "October 15, 2026", "credit_last_day": "March 15, 2027", "late_fee": 150, "renter_last_day": "October 15, 2026", "renter_months": 6},
+  "late_filing": {"from": "2026-06-15", "fee": 50},
   "mail": {"no_payment": ["Vermont Department of Taxes", "PO Box 1881", "Montpelier, VT 05601-1881"], "with_payment": ["Vermont Department of Taxes", "PO Box 1779", "Montpelier, VT 05601-1779"]},
   "forms": {
     "in-111": {"url": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-2025.pdf", "sha256": "728c6d2a4f14d9a6c6fd5939e72a954c8c727db42daef4fd74568de6306827fc"},

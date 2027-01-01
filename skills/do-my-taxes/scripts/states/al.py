@@ -497,6 +497,7 @@ class Alabama(State):
             "pay": f"You can pay from a bank account for free at myalabamataxes.alabama.gov. Then you don't need a voucher. To pay by mail, get Form 40V at revenue.alabama.gov/forms. Make the check out to \"Alabama Department of Revenue\". Write your Social Security number, phone number and \"{year} Form 40\" on it. "
                    "Put the check and Form 40V in the envelope loose. After the due date the state adds interest and 1% a month.",
             "address": st["data"]["mail"]["refund" if back else "payment" if owed else "neither"],
+            "address_from": (f"{year + 2}-01-01", st["data"]["mail"]["prior_year"]),      # the booklet doesn't say which day a year becomes a prior one
             "online": "You can file online for free at myalabamataxes.alabama.gov and type in these same numbers there."
                       + (" For direct deposit on a paper return, type your bank details into the state's form if it asks for them. Otherwise the refund comes as a check." if back else ""),
         }

@@ -136,6 +136,8 @@ class Nebraska(State):
         S, detail = self.schedule_i(ret, fd, q, data, notes)
         L = {"4a": int(not people["taxpayer"]["can_be_claimed_as_dependent"]), "4b": int("spouse" in people and not people["spouse"]["can_be_claimed_as_dependent"]), "4c": len(deps), "5": F["11a"]}
         L["4"] = L["4a"] + L["4b"] + L["4c"]
+        if L["4a"] + L["4b"] < len(people):
+            notes.append(f"Nebraska: no ${data['exemption_credit']} exemption credit for someone who can be claimed by somebody else. That's what the form says. Page 12 of the booklet says it only matters if they are claimed, so if nobody did, they can ask the state.")
         count = sum(map(sum, boxes.values()))
         L["6"] = standard_deduction(count, status, data)
         if fd["claimed"]:

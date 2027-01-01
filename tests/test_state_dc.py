@@ -15,6 +15,7 @@ import packet  # noqa: E402
 import pdfkit  # noqa: E402
 import prepare  # noqa: E402
 import setup_state  # noqa: E402
+from states import STATES  # noqa: E402
 
 KEY = "district_of_columbia"
 DATA = json.loads((ROOT / f"skills/do-my-taxes/data/2025/{KEY}.json").read_text())
@@ -460,6 +461,14 @@ class Paper(unittest.TestCase):
     def test_voucher(self):
         self.assertIn("D-40P (payment voucher)", self.forms(single(58000)))
         self.assertNotIn("D-40P (payment voucher)", self.forms(single(58000, 9000)))
+
+
+class FederalCopy(unittest.TestCase):
+    def test_large_gross_income(self):
+        """D-40 booklet page 9: DC asks for an electronic copy of the federal return over these amounts of gross income."""
+        r = json.loads((ROOT / "examples/states/dc.json").read_text())
+        x = engine.compute(copy.deepcopy(r))
+        self.assertIn("$500,000", STATES["DC"].filing(r, x["federal"], x["states"]["DC"], {})["warning"])
 
 
 if __name__ == "__main__":

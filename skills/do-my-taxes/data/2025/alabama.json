@@ -50,7 +50,8 @@
   "mail": {
     "refund": ["Alabama Department of Revenue", "P.O. Box 154", "Montgomery, AL 36135-0001"],
     "payment": ["Alabama Department of Revenue", "P.O. Box 2401", "Montgomery, AL 36140-0001"],
-    "neither": ["Alabama Department of Revenue", "P.O. Box 327469", "Montgomery, AL 36132-7469"]
+    "neither": ["Alabama Department of Revenue", "P.O. Box 327469", "Montgomery, AL 36132-7469"],
+    "prior_year": ["Alabama Department of Revenue", "Income Tax Administration Division", "P.O. Box 327464", "Montgomery, AL 36132-7464"]
   },
   "blank_forms": {
     "Form 40": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40.pdf",

@@ -201,7 +201,7 @@ class Kansas(State):
             claims.append(f"Form K-40PT: {low['percent']}% of the property tax, for people 65 or older with household income up to ${low['income']:,}.")
         claims.append(f"Form K-40SVR: the rise in property tax since their first year in the program, for household income up to ${sr['income']:,}. It's for people who were 65 or older all year, disabled veterans, and some surviving spouses.")
         notes.append(f"Kansas may also refund part of their property tax. That's a separate claim, this skill doesn't work it out, and a household can only file one claim. The home can't be worth more than ${r['home_value']:,}. The ones that could fit: "
-                     + " ".join(claims) + f" It's due {r['due']}. Kansas may take a late one for up to {r['late_years']} years if there's good cause, like illness. Enclose an explanation. Homestead WebFile on ksrevenue.gov is free.")
+                     + " ".join(claims) + f" The claim was due {r['due']}. Kansas may take a late one for up to {r['late_years']} years if there's good cause, like illness. Enclose an explanation. Homestead WebFile on ksrevenue.gov is free.")
 
     # ------------------------------------------------ Form K-40
 

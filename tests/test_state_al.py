@@ -442,6 +442,15 @@ class Payments(Base):
             x, st = run(r)
             self.assertEqual(s.filing(r, x["federal"], st, {})["address"][1], f"P.O. Box {box}")
 
+    def test_address_from_2027(self):
+        """Booklet page 12: a prior year's return goes to another P.O. box."""
+        r = one(20000, 800)
+        x, st = run(r)
+        for today, box in ((date(2026, 12, 31), "P.O. Box 154"), (date(2027, 1, 1), "P.O. Box 327464")):
+            page = packet.mailing(r, x["federal"], "AL", st, "1", [], prepare.clean_private({"taxpayer_ssn": "000-12-3456"}, []), today)[0].extract_text()
+            self.assertIn(box, page)
+            self.assertEqual("P.O. Box 154" in page, today.year == 2026)
+
 
 class Stops(Base):
     def test_answers(self):

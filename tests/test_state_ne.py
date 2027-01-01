@@ -222,6 +222,7 @@ class Dependent(Nebraska):
         r = pair(60000)
         r["spouse"]["can_be_claimed_as_dependent"] = True
         self.assertEqual(lines(r, "4a", "4b", "4", "18", "6"), [1, 0, 1, 171, 17200])
+        self.assertIn("$171", notes(r))             # the form says "can be claimed" and the booklet says "are claimed"
 
     def test_blind(self):
         """Federal: 1,350 + 2,000 = 3,350, with no pay. Nebraska's chart says 10,600."""

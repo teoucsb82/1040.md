@@ -22,7 +22,7 @@ There's no `use_tax` question. Montana has no general sales tax.
 ## Ask
 
 - **`college_savings`:** what they put in 529 plans in 2025, from any state. The account has to belong to them, their spouse, or a child or stepchild who lives in Montana. Prepaid tuition plans and Coverdell accounts don't count. The script applies the limit: $4,500, or $9,000 on a joint return.
-- **`able_savings`:** the same for ABLE accounts, up to $3,000, or $6,000 on a joint return. The state's website also allows accounts of a grandchild, parent, brother or sister. The law doesn't, so leave those out and tell them to ask the state.
+- **`able_savings`:** the same for ABLE accounts, up to $3,000, or $6,000 on a joint return. Page 20 of the booklet also allows accounts of a parent, grandparent, brother or sister. The law doesn't, so leave those out and tell them to ask the state.
 - **`medical_savings`**, by person: a Montana medical savings account. It isn't a federal HSA. `{}` if nobody has one. Each person needs all of these:
 
   ```json

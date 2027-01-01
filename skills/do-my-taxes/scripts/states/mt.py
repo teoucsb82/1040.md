@@ -174,6 +174,8 @@ class Montana(State):
         S["15"] = self.amount(q, "homebuyer_savings_earnings", "It's what a Montana first-time homebuyer account earned this year, if it's on the federal return. Those accounts closed to new money after 2023.")
         S["16"] = min(self.amount(q, "college_savings", "It's what they put in 529 plans this year, for accounts that they, their spouse, or a child who lives in Montana owns."), by_status(data["college_savings_limit"], status))
         S["17"] = min(self.amount(q, "able_savings", "It's what they put in ABLE accounts this year, for accounts that they, their spouse, or a child who lives in Montana owns."), by_status(data["able_savings_limit"], status))
+        if S["17"]:
+            notes.append("Montana: page 20 of the booklet also lets them count deposits to an ABLE account that a parent, grandparent, brother or sister owns. The law doesn't list those, so they're left out. They can ask the state.")
         S["22"] = self.railroad_benefits(ret, F)
         S["24"] = sum(S[k] for k in ("8", "9", "12", "13", "14", "15", "16", "17", "22", "23"))
         return S, B, W

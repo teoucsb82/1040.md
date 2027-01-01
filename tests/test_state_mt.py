@@ -233,6 +233,7 @@ class Subtractions(unittest.TestCase):
         for status, college, able in (("single", 4500, 3000), ("hoh", 4500, 3000), ("qss", 4500, 3000), ("mfj", 9000, 6000)):
             S = lines(one(status=status, montana={"college_savings": 20000, "able_savings": 20000}), S1)
             self.assertEqual((S["16"], S["17"], S["24"]), (college, able, college + able))
+        self.assertIn("ABLE", notes(one(montana={"able_savings": 100})))
 
     def test_railroad(self):
         r = one(retirement_income=[pension(6000, "railroad")], ssa_1099=[{"owner": "taxpayer", "box5": 12000, "montana_railroad": True, "includes_earlier_years": False}, {"owner": "taxpayer", "box5": 6000, "montana_railroad": False, "includes_earlier_years": False}], born="1955-05-01")

@@ -85,6 +85,7 @@ class State:
 
     def filing(self, ret, fd, st, private):
         """What the mailing page says: sign, ssn_where, address, and optionally print, bank_where, write, attach, stack, pay, online, warning, mail_step.
+        address_from is (a day, another address) for a return mailed on that day or later. late_from is (a day, a warning) shown from then on.
         A step in write or attach is text, or (the part in bold, the rest). ssn_where can be that too, for a state that doesn't take handwritten numbers.
         mail_step replaces the step about Certified Mail. With BY_HAND, forms_step replaces "Print the forms", for a state that only takes forms it printed.
         With PRINTS = False also fill_in: what to put in the boxes that don't hold an amount, one step each."""

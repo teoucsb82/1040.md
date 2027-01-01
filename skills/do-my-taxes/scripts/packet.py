@@ -579,13 +579,16 @@ def mailing(ret, fd, code, st, pages, names, private, today):
     s.append(f"<b>Stack the forms in this order:</b> {', '.join(names)}. {escape(x.get('stack') or '')}")
     if st["owed"]:
         s.append(f"<b>Pay {usd(st['owed'])}.</b> {escape(x['pay'])}")
+    address = next((lines for day, lines in [x.get("address_from") or ("9999-12-31", None)] if today >= date.fromisoformat(day)), x["address"])
     s += ["<b>Make a copy</b> for yourself.", bold(x.get("mail_step") or ("Mail it separately from your federal return,", "with USPS Certified Mail so you can prove the date."))]
     story = [para(f"How to file your {state.NAME} return by mail", H1), para(f"Tax year {year}. {state.AGENCY}.", SMALL), Spacer(1, 8)]
     if x.get("warning"):
         story += [para(escape(x["warning"])), Spacer(1, 8)]
     if today > due:
         story += [para(late_note(due, "state")), Spacer(1, 8)]
-    story += [steps(s), para("Mail to", H2), address_box(x["address"])]
+    if x.get("late_from") and today >= date.fromisoformat(x["late_from"][0]):
+        story += [para(escape(x["late_from"][1])), Spacer(1, 8)]
+    story += [steps(s), para("Mail to", H2), address_box(address)]
     if x.get("online"):
         story += [Spacer(1, 9), para(escape(x["online"]), SMALL)]
     return make_pdf(story, "Instructions. Do not mail this page.")

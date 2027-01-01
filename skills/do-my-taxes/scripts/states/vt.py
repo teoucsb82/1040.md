@@ -276,8 +276,7 @@ class Vermont(State):
                          f"If everyone in the home made ${h['household_income_limit']:,} or less together, add Schedule HI-144 and ask for the property tax credit, up to ${h['most_credit']:,}. The state takes credit claims until {h['credit_last_day']}, "
                          f"less ${h['late_fee']} after {h['late_after']}. Both are free at myVTax.vermont.gov, and they need the property tax bill.")
         elif q["housing"] == "rent" and not fd["claimed"]:
-            notes.append(f"Vermont: if they rented there for {h['renter_months']} months or more, they may get a renter credit with Form RCC-146. The income limit depends on the county and the size of the household. This skill doesn't make that form. "
-                         f"It's free at myVTax.vermont.gov, and the last day for 2025 is {h['renter_last_day']}.")
+            notes.append(f"The last day to claim Vermont's renter credit for 2025 was {h['renter_last_day']}. It was for people who rented there for {h['renter_months']} months or more. If they sent Form RCC-146 by then, nothing else is needed.")
 
     def compute(self, ret, fd, q, data, notes):
         F, status, people, deps = fd["f1040"], fd["status"], fd["people"], fd["deps"]
@@ -413,5 +412,6 @@ class Vermont(State):
                 "write": write, "attach": attach, "sign": "Form IN-111, page 2",
                 "ssn_where": "They go at the top of both pages of Form IN-111, on page 1 of each schedule, and beside each child on Schedule IN-112.",
                 "pay": "The easiest way is myVTax.vermont.gov. It's free from a bank account, and then you leave out Form IN-116. To pay by check, make it out to \"Vermont Department of Taxes\" and attach it to the lower left side of the return, with Form IN-116.",
+                "late_from": (data["late_filing"]["from"], f"Vermont charges ${data['late_filing']['fee']} for filing this late, even with a refund, unless they have an extension that hasn't ended. It isn't in this packet. Vermont sends a bill."),
                 "address": data["mail"]["with_payment" if V[MAIN]["32"] else "no_payment"],
                 "online": "Vermont sends refunds of paper returns by check. It also has free e-filing through software companies, for people who qualify: tax.vermont.gov/free-file."}

@@ -490,6 +490,7 @@ class TaxesAndPayments(Stops):
     def test_housing_notes(self):
         self.assertIn("HS-122", notes(single(40000, housing="own")))
         self.assertIn("RCC-146", notes(single(40000, housing="rent")))
+        self.assertIn("The last day to claim Vermont's renter credit for 2025 was October 15, 2026.", notes(single(40000, housing="rent")))
         x = notes(single(40000))
         self.assertTrue("HS-122" not in x and "RCC-146" not in x)
         r = single(40000, housing="rent")
@@ -561,6 +562,16 @@ class Packet(unittest.TestCase):
         """The schedule has room for three."""
         t = self.pages(pair(60000, births=["2019-02-01", "2020-02-01", "2021-02-01", "2022-02-01"]))
         self.assertIn("fourth child", t[0])
+
+
+class LateFee(unittest.TestCase):
+    def test_from_the_61st_day(self):
+        """IN-111 instructions page 3: $50 for filing more than 60 days late, even with a refund. April 15 and 61 days is June 15."""
+        r = single(40000)
+        x = everything(r)
+        for today, late in ((date(2026, 6, 14), False), (date(2026, 6, 15), True)):
+            page = packet.mailing(r, x["federal"], "VT", x["states"]["VT"], "1", [], prepare.clean_private({"taxpayer_ssn": "000-12-3456"}, []), today)[0].extract_text()
+            self.assertEqual("$50" in page, late)
 
 
 if __name__ == "__main__":

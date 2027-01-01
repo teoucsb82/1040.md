@@ -50,6 +50,7 @@
   "child_tax_credit": {"each": 420, "under_age": 6, "most_children": 3, "lose_each": 20, "for_each": 1000, "income": {"mfj": 240000, "other": 160000}},
   "health": {"agi": 34743, "gross_income": {"single": 15000, "hoh": 22500, "mfj": 30000, "qss": 30000}},
   "underpayment_note_from": 100,
+  "federal_copy_over": {"single": 500000, "mfj": 1000000},
   "mail": {"refund": ["Office of Tax and Revenue", "PO Box 96145", "Washington, DC 20090-6145"], "payment": ["Office of Tax and Revenue", "PO Box 96169", "Washington, DC 20090-6169"]},
   "forms": {
     "d-40": {"url": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Form_0002_030526.pdf", "sha256": "bb8898a4fc8fb3895e24b34343dc604dd880e40ca77f35bc9366994b5ab2698e"},

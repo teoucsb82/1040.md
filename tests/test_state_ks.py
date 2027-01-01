@@ -350,6 +350,7 @@ class PropertyTaxRefunds(unittest.TestCase):
         text = self.claims(25380, "1950-01-01")[1]
         for words in ("April 15, 2026", "good cause", "one claim"):
             self.assertIn(words, text)
+        self.assertIn("The claim was due April 15, 2026", text)
 
     def test_the_question(self):
         """Only asked when Kansas income is low enough for one of them."""
