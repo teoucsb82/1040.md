@@ -25,6 +25,7 @@ from states.md import Maryland
 from states.me import Maine
 from states.mi import Michigan
 from states.mn import Minnesota
+from states.mo import Missouri
 from states.ms import Mississippi
 from states.mt import Montana
 from states.nc import NorthCarolina
@@ -45,4 +46,4 @@ from states.vt import Vermont
 from states.wi import Wisconsin
 from states.wv import WestVirginia
 
-STATES = {s.CODE: s() for s in (Alabama, Arizona, Arkansas, California, Colorado, Connecticut, Delaware, DistrictOfColumbia, Georgia, Hawaii, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Montana, Nebraska, NewJersey, NewMexico, NewYork, NorthCarolina, NorthDakota, Ohio, Oklahoma, Oregon, Pennsylvania, RhodeIsland, SouthCarolina, Utah, Vermont, Virginia, WestVirginia, Wisconsin)}
+STATES = {s.CODE: s() for s in (Alabama, Arizona, Arkansas, California, Colorado, Connecticut, Delaware, DistrictOfColumbia, Georgia, Hawaii, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, Nebraska, NewJersey, NewMexico, NewYork, NorthCarolina, NorthDakota, Ohio, Oklahoma, Oregon, Pennsylvania, RhodeIsland, SouthCarolina, Utah, Vermont, Virginia, WestVirginia, Wisconsin)}

@@ -17,50 +17,6 @@
    "proof": "https://floridarevenue.com/Forms_library/current/brochure/gt800025.pdf",
    "notes": "No personal income tax (brochure GT-800025 says so)."
   },
-  "MO": {
-   "name": "Missouri",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "Missouri Department of Revenue",
-   "proof": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-   "forms_page": "https://dor.mo.gov/forms/",
-   "main_form": {
-    "MO-1040 (named Print Only, but has unlocked boxes)": "https://dor.mo.gov/forms/MO-1040%20Print%20Only_2025.pdf",
-    "MO-1040 (calculating, locked)": "https://dor.mo.gov/forms/MO-1040%20Fillable%20Calculating_2025.pdf"
-   },
-   "schedules": {
-    "MO-A adjustments, itemized, pension": "https://dor.mo.gov/forms/MO-A_2025.pdf",
-    "MO-CR other-state tax": "https://dor.mo.gov/forms/MO-CR_2025.pdf",
-    "MO-TC credits": "https://dor.mo.gov/forms/MO-TC_2025.pdf",
-    "MO-WFTC working family credit": "https://dor.mo.gov/forms/MO-WFTC_2025.pdf",
-    "MO-PTS property tax credit": "https://dor.mo.gov/forms/MO-PTS_2025.pdf",
-    "MO-PTC property tax claim, no return (print only)": "https://dor.mo.gov/forms/MO-PTC%20Print%20Only_2025.pdf",
-    "MO-PTC (calculating, locked)": "https://dor.mo.gov/forms/MO-PTC%20Fillable%20Calculating_2025.pdf",
-    "MO-CRP rent paid": "https://dor.mo.gov/forms/MO-CRP_2025.pdf",
-    "MO-1040A short form (print only)": "https://dor.mo.gov/forms/MO-1040A%20Print%20Only_2025.pdf",
-    "MO-1040A short form (calculating, locked)": "https://dor.mo.gov/forms/MO-1040A%20Fillable%20Calculating_2025.pdf",
-    "MO-2210 underpayment": "https://dor.mo.gov/forms/MO-2210_2025.pdf",
-    "MO-1040V voucher": "https://dor.mo.gov/forms/MO-1040V_2025.pdf"
-   },
-   "instructions": {
-    "MO-1040 instructions": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-    "MO-1040A instructions": "https://dor.mo.gov/forms/MO-1040A%20Instructions_2025.pdf",
-    "MO-PTC instructions": "https://dor.mo.gov/forms/MO-PTC%20Instructions_2025.pdf"
-   },
-   "tax_tables": {
-    "2025 Tax Chart": "https://dor.mo.gov/forms/2025%20Tax%20Chart_2025.pdf",
-    "MO-PTC claim chart": "https://dor.mo.gov/forms/MO-PTC%20Claim%20Chart_2025.pdf"
-   },
-   "paper_rules": "p.22 (form): 'Print in BLACK ink only and DO NOT STAPLE.' p.4: 'Rounding is required on your tax return.' p.2: 2-D barcode returns go to a different PO box. Substitute forms, commas: nothing found.",
-   "free_efile": "https://dor.mo.gov/taxation/individual/tax-types/income/efile.html",
-   "notes": "The 'Fillable Calculating' MO-1040, MO-1040A and MO-PTC are locked against changes. The 'Print Only' versions are not locked and MO-1040 and MO-1040A do have boxes: use those. MO-PTC Print Only has no boxes, so that form has no unlocked fillable version. Links have spaces (%20). The forms page also lists 2026 files.",
-   "link_problems": {
-    "MO-1040 (calculating, locked)": "locked against changes",
-    "MO-PTC property tax claim, no return (print only)": "no boxes to fill",
-    "MO-PTC (calculating, locked)": "locked against changes",
-    "MO-1040A short form (calculating, locked)": "locked against changes"
-   }
-  },
   "NH": {
    "name": "New Hampshire",
    "plan": "no wage tax",

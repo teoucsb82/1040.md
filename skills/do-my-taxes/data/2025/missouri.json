@@ -1,0 +1,161 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "instructions": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+    "mo1040_form": "https://dor.mo.gov/forms/MO-1040%20Print%20Only_2025.pdf",
+    "mo_a_form": "https://dor.mo.gov/forms/MO-A_2025.pdf",
+    "mo_pts_form": "https://dor.mo.gov/forms/MO-PTS_2025.pdf",
+    "mo_crp_form": "https://dor.mo.gov/forms/MO-CRP_2025.pdf",
+    "mo_wftc_form": "https://dor.mo.gov/forms/MO-WFTC_2025.pdf",
+    "tax_chart": "https://dor.mo.gov/forms/2025%20Tax%20Chart_2025.pdf",
+    "property_tax_credit_chart": "https://dor.mo.gov/forms/MO-PTC%20Claim%20Chart_2025.pdf",
+    "property_tax_credit_instructions": "https://dor.mo.gov/forms/MO-PTC%20Instructions_2025.pdf",
+    "other_state_credit_form": "https://dor.mo.gov/forms/MO-CR_2025.pdf",
+    "other_credits_form": "https://dor.mo.gov/forms/MO-TC_2025.pdf",
+    "underpayment_form": "https://dor.mo.gov/forms/MO-2210_2025.pdf",
+    "payment_voucher": "https://dor.mo.gov/forms/MO-1040V_2025.pdf",
+    "capital_gain_questions": "https://dor.mo.gov/faq/taxation/individual/capital-gains-subtraction.html",
+    "pension_questions": "https://dor.mo.gov/faq/taxation/individual/pension.html",
+    "property_tax_credit_questions": "https://dor.mo.gov/faq/taxation/individual/property-tax-credit-claim.html",
+    "working_family_questions": "https://dor.mo.gov/faq/taxation/individual/missouri-working-family-tax-credit.html",
+    "negative_income_questions": "https://dor.mo.gov/faq/taxation/individual/negative-federal-adjusted-gross-income.html",
+    "adjusted_gross_income_law": "https://revisor.mo.gov/main/OneSection.aspx?section=143.121",
+    "tax_rate_law": "https://revisor.mo.gov/main/OneSection.aspx?section=143.011",
+    "federal_tax_law": "https://revisor.mo.gov/main/OneSection.aspx?section=143.171",
+    "standard_deduction_law": "https://revisor.mo.gov/main/OneSection.aspx?section=143.131",
+    "itemized_law": "https://revisor.mo.gov/main/OneSection.aspx?section=143.141",
+    "head_of_household_law": "https://revisor.mo.gov/main/OneSection.aspx?section=143.161",
+    "pension_law": "https://revisor.mo.gov/main/OneSection.aspx?section=143.124",
+    "social_security_law": "https://revisor.mo.gov/main/OneSection.aspx?section=143.125",
+    "military_pay_law": "https://revisor.mo.gov/main/OneSection.aspx?section=143.174",
+    "reserve_pay_law": "https://revisor.mo.gov/main/OneSection.aspx?section=143.175",
+    "business_income_law": "https://revisor.mo.gov/main/OneSection.aspx?section=143.022",
+    "working_family_law": "https://revisor.mo.gov/main/OneSection.aspx?section=143.177",
+    "college_savings_law": "https://revisor.mo.gov/main/OneSection.aspx?section=166.435",
+    "property_tax_credit_definitions": "https://revisor.mo.gov/main/OneSection.aspx?section=135.010",
+    "property_tax_credit_law": "https://revisor.mo.gov/main/OneSection.aspx?section=135.030"
+  },
+  "tax_chart": [
+    {"over": 0, "base": 0, "percent": 0},
+    {"over": 1313, "base": 0, "percent": 2.0},
+    {"over": 2626, "base": 26, "percent": 2.5},
+    {"over": 3939, "base": 59, "percent": 3.0},
+    {"over": 5252, "base": 98, "percent": 3.5},
+    {"over": 6565, "base": 144, "percent": 4.0},
+    {"over": 7878, "base": 197, "percent": 4.5},
+    {"over": 9191, "base": 256, "percent": 4.7}
+  ],
+  "federal_tax": {
+    "percent": [
+      [25000, 35],
+      [50000, 25],
+      [100000, 15],
+      [125000, 5]
+    ],
+    "percent_above": 0,
+    "most": {
+      "mfj": 10000,
+      "other": 5000
+    }
+  },
+  "head_of_household": 1400,
+  "savings_limit": {
+    "529": 8000,
+    "able": 8000
+  },
+  "business_percent": 20,
+  "itemized": {
+    "social_security_tax": 10918,
+    "tier_2_tax": 6409,
+    "worksheet_over": 40000,
+    "worksheet_income_over": 500000
+  },
+  "retirement": {
+    "public": 47633,
+    "private": 6000,
+    "private_income": {
+      "mfj": 32000,
+      "other": 25000
+    },
+    "social_security_age": 62
+  },
+  "working_family": {
+    "percent": 20,
+    "investment_limit": 4400,
+    "children": 3
+  },
+  "property_tax": {
+    "age": 65,
+    "survivor_age": 60,
+    "couple": 2000,
+    "couple_owner": 4000,
+    "most_income": 27200,
+    "most_income_law": 27500,
+    "most_income_owner": 30000,
+    "tax": 1100,
+    "rent": 750,
+    "rent_percent": 20,
+    "low_income_rent_percent": 40,
+    "kinds": {
+      "apartment": ["A", 100],
+      "mobile_home_lot": ["B", 100],
+      "boarding_home": ["C", 50],
+      "nursing_home": ["D", 45],
+      "hotel": ["E", 100],
+      "hotel_with_meals": ["E", 50],
+      "low_income": ["F", 100]
+    },
+    "sharing": {
+      "1": 50,
+      "2": 33,
+      "3": 25
+    },
+    "chart": {
+      "all_up_to": 14300,
+      "income_step": 300,
+      "tax_step": 25,
+      "sixteenths_per_step": 1
+    }
+  },
+  "earnings_tax_percent": 1,
+  "use_tax_over": 2000,
+  "underpayment": {
+    "from": 500,
+    "paid_percent": 90
+  },
+  "mail": {
+    "refund": ["Missouri Department of Revenue", "P.O. Box 500", "Jefferson City, MO 65105-0500"],
+    "owed": ["Missouri Department of Revenue", "P.O. Box 329", "Jefferson City, MO 65105-0329"],
+    "property_tax_credit": ["Missouri Department of Revenue", "P.O. Box 2800", "Jefferson City, MO 65105-2800"]
+  },
+  "forms": {
+    "mo-1040": {
+      "url": "https://dor.mo.gov/forms/MO-1040%20Print%20Only_2025.pdf",
+      "sha256": "c92027c7f6245b67ecee1b626163b3e51a8fea03562d08d5342aaad4491fa6d6",
+      "file": "MO-1040_2025.pdf"
+    },
+    "mo-a": {
+      "url": "https://dor.mo.gov/forms/MO-A_2025.pdf",
+      "sha256": "2d52de8d4b29c28f0b9f2228a22ae644fb3b23bc1117e23e154f7090c61a481a"
+    },
+    "mo-pts": {
+      "url": "https://dor.mo.gov/forms/MO-PTS_2025.pdf",
+      "sha256": "5fc09e242071a39bb6faf9ba8c91e370db6f32cb2610ca96c1c6c5cb567a7927"
+    },
+    "mo-crp": {
+      "url": "https://dor.mo.gov/forms/MO-CRP_2025.pdf",
+      "sha256": "9fb5ca8d0231a6d846fbd61016f33281ff30ff6c029837019eef59ba1e422fac"
+    },
+    "mo-wftc": {
+      "url": "https://dor.mo.gov/forms/MO-WFTC_2025.pdf",
+      "sha256": "ba3e734f74517386cbbac1c3447d389ad975f27ea342475305350275f183c9e4"
+    },
+    "booklet": {
+      "url": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sha256": "99b1d607e1c9c7623ecf3cd7a8f6fba2a732861dcb54164cc7e7e3a82c5df540",
+      "searchable": "2025 Missouri MO-1040 instructions",
+      "file": "MO-1040_Instructions_2025.pdf"
+    }
+  }
+}

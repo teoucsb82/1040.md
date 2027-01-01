@@ -251,7 +251,7 @@ def back_to(lists, section, form, line, seen=(), done=None, only=None):
 KINDS = {"w2s": ("W-2", "employer"), "interest": ("1099-INT", "payer"), "dividends": ("1099-DIV", "payer"), "sales": ("Sale", "description"), "retirement_income": ("1099-R", "payer"),
          "ssa_1099": ("SSA-1099", "owner"), "unemployment": ("1099-G", "payer"), "tax_exempt_interest": ("Tax-exempt interest", "payer"), "businesses": ("Business", "what"),
          "hsa": ("Health savings account", "owner"), "education": ("Student", "student"), "digital_income": ("Crypto income", "what"), "dependents": ("Dependent", "first")}
-NOT_DOLLARS = re.compile(r"(?:miles(?:\[\])?|\bmonths|_months(?:\[\])?|months\.[^.]+\[\]|months_lived_with_you|months_before_october_1991|square_feet|acres|grade|days|_years|tax_year|model_year|child_care_stars\.[^.]+|child_care_staff\.[^.]+|unborn_dependents"
+NOT_DOLLARS = re.compile(r"(?:miles(?:\[\])?|\bmonths|_months(?:\[\])?|months\.[^.]+\[\]|months_lived_with_you|months_before_october_1991|square_feet|acres|grade|days|_years|tax_year|model_year|child_care_stars\.[^.]+|child_care_staff\.[^.]+|unborn_dependents|others_sharing|expenses(?:\[\d*\])?\.type"
                          r"|(?:^|[._])children(?:_last_year)?|(?:^|[._])people|students|_certificates|military_w2s(?:\[\])?|claimed_by_others_at_home|boxes_last_year|exemptions(?:\[\])?|_percent|itemized_split)$")
 PERCENTS = ("_percent", "itemized_split")
 RECORDS = re.compile(r"(?:miles(?:\[\])?|square_feet|acres|days)$")        # not dollars, and still something to have a record of
