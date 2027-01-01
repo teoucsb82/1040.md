@@ -462,5 +462,57 @@ class Stops(unittest.TestCase):
                 e.compute(r)
 
 
+class W2Checks(unittest.TestCase):
+    """Warnings about boxes that don't fit together. They never change a number."""
+    def notes(self, *more, **boxes):
+        r = example("single")
+        r["w2s"][0].update(boxes)
+        r["w2s"] += more
+        return e.compute(r)["notes"]
+
+    def test_clean_w2_has_no_notes(self):
+        self.assertEqual(self.notes(), [])
+
+    def test_box1_too_low(self):
+        notes = self.notes(box1=40000)
+        self.assertEqual(len(notes), 1)
+        self.assertIn("box 1 is 40000", notes[0])
+        self.assertIn("box 5", notes[0])
+
+    def test_box1_too_high(self):
+        self.assertIn("box 1 is 85000", " ".join(self.notes(box1=85000, box2=9000)))
+
+    def test_401k_explains_the_gap(self):
+        self.assertEqual(self.notes(box1=40000, box12={"D": 18000}), [])
+
+    def test_roth_401k_does_not(self):
+        self.assertEqual(len(self.notes(box1=40000, box12={"AA": 18000})), 1)
+
+    def test_pension_reason_is_named(self):
+        self.assertIn("box 14", self.notes(box1=55000)[0])
+
+    def test_box5_zero_is_skipped(self):
+        self.assertEqual(self.notes(box3=0, box4=0, box5=0, box6=0), [])
+
+    def test_withholding_too_high(self):
+        notes = self.notes(box2=15600)
+        self.assertEqual(len(notes), 1)
+        self.assertIn("box 2 is 15600", notes[0])
+
+    def test_two_jobs_box_on_the_w4_is_fine(self):
+        """That box withholds as if half of each bracket were used up: about $8,484 on $58,000."""
+        self.assertEqual(self.notes(box2=8484), [])
+
+    def test_same_w2_twice(self):
+        notes = self.notes(example("single")["w2s"][0])
+        self.assertEqual(len([n for n in notes if "entered twice" in n]), 1)
+
+    def test_over_the_wage_base(self):
+        base = FED["social_security_wage_base"]
+        most = {"box1": base + 1000, "box2": 0, "box3": base + 1000, "box4": round(base * .062, 2), "box5": base + 1000, "box6": round((base + 1000) * .0145, 2)}
+        self.assertEqual(len([n for n in self.notes(**most) if "box 3" in n and f"{base:,}" in n]), 1)
+        self.assertEqual([n for n in self.notes(**{**most, "box3": base}) if f"{base:,}" in n], [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -166,7 +166,13 @@ def check_input(ret, fed):
     return status, people, deps, w2s
 
 
+# Box 12 codes for pay that went into a retirement plan before tax. It's in box 5 but not box 1.
+BEFORE_TAX = ("D", "E", "G", "S")
+
+
 def check_w2s(w2s, fed, notes):
+    """Warn about boxes that don't fit together, which usually means one was misread."""
+    seen = {}
     for i, w in enumerate(w2s, 1):
         name = f"W-2 #{i} ({w['employer']})"
         b = {k: money(w.get(k), f"{name} {k}") for k in ("box1", "box2", "box3", "box4", "box5", "box6", "box7")}
@@ -179,6 +185,21 @@ def check_w2s(w2s, fed, notes):
             notes.append(f"{name}: box 6 is {b['box6']}, but Medicare tax on box 5 should be {want6:.2f}. Check for a typo.")
         if b["box2"] > b["box1"]:
             raise InputError(f"{name}: tax withheld (box 2) is more than wages (box 1).")
+        want1 = b["box5"] - sum(money((w.get("box12") or {}).get(c)) for c in BEFORE_TAX)
+        if b["box5"] and abs(want1 - b["box1"]) > max(D(100), b["box5"] / 100):
+            notes.append(f"{name}: box 1 is {b['box1']}, but box 5 less the retirement savings in box 12 is {want1}. Check all three for a typo. "
+                         "It can be right, for example if box 14 shows pension contributions.")
+        # The most an employer normally withholds is for a W-4 with the two jobs box checked: half the deduction, and half of each bracket.
+        most = D(federal_tax(max(0, 2 * dollars(b["box1"]) - fed["standard_deduction"]["single"]), "single", fed)) / 2
+        if b["box2"] > most * 5 / 4 + 500:
+            notes.append(f"{name}: box 2 is {b['box2']}, which is a lot of tax to withhold from {b['box1']} of wages. Check both for a typo.")
+        base = fed["social_security_wage_base"]
+        if b["box3"] + b["box7"] > base:
+            notes.append(f"{name}: box 3 and box 7 come to {b['box3'] + b['box7']}, but Social Security wages stop at ${base:,}. Check for a typo.")
+        same = (w["owner"], w["employer"].strip().lower(), *(b[f"box{n}"] for n in range(1, 7)))
+        if same in seen:
+            notes.append(f"{name}: it has the same owner, employer and amounts as W-2 #{seen[same]}. Check that one W-2 wasn't entered twice.")
+        seen.setdefault(same, i)
 
 
 # ---------------------------------------------------------------- federal return
