@@ -412,6 +412,6 @@ class Vermont(State):
                 "write": write, "attach": attach, "sign": "Form IN-111, page 2",
                 "ssn_where": "They go at the top of both pages of Form IN-111, on page 1 of each schedule, and beside each child on Schedule IN-112.",
                 "pay": "The easiest way is myVTax.vermont.gov. It's free from a bank account, and then you leave out Form IN-116. To pay by check, make it out to \"Vermont Department of Taxes\" and attach it to the lower left side of the return, with Form IN-116.",
-                "late_from": (data["late_filing"]["from"], f"Vermont charges ${data['late_filing']['fee']} for filing this late, even with a refund, unless they have an extension that hasn't ended. It isn't in this packet. Vermont sends a bill."),
+                "late_from": (data["late_filing"]["from"], f"Vermont charges ${data['late_filing']['fee']} for filing this late, even with a refund, unless you have an extension that hasn't ended. It isn't in this packet. Vermont sends a bill."),
                 "address": data["mail"]["with_payment" if V[MAIN]["32"] else "no_payment"],
                 "online": "Vermont sends refunds of paper returns by check. It also has free e-filing through software companies, for people who qualify: tax.vermont.gov/free-file."}
