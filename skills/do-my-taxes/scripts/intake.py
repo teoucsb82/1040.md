@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Compare return.json with the documents it came from. Changes nothing, writes nothing.
 
-It looks for each amount in the file named in "document". It never prints what's inside a file.
+  python3 intake.py FOLDER return.json
+  python3 intake.py FOLDER return.json --receipts receipts.json
+
+It looks for each amount in the file named in "document", then lists files in the folder that no answer names.
+It never prints what's inside a file. Exits 1 if something needs a look.
 
 What it can't catch:
   - an amount in the wrong box, when both numbers are on the page
@@ -9,17 +13,21 @@ What it can't catch:
   - a 0 for a box that isn't blank
   - a document that isn't in the folder
 """
+import argparse
+import hashlib
+import json
 import re
 import sys
 import unicodedata
+from collections import Counter
 from decimal import Decimal as D
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tracing  # noqa: E402
-from common import dollars, money  # noqa: E402
-from redact import CantRead, read  # noqa: E402
-from sort_documents import files  # noqa: E402
+from common import InputError, dollars, money  # noqa: E402
+from redact import CantRead, read, redact  # noqa: E402
+from sort_documents import OTHERS, files, look  # noqa: E402
 
 # Answers that should be on the form exactly as entered. The rest are yes or no, or worked out from several papers.
 PRINTED = re.compile("|".join((
@@ -95,3 +103,80 @@ def check_amounts(ret, folder):
         else:
             out["not_seen"] += lost
     return out
+
+
+def unused(ret, folder, receipts):
+    """[(file, what it seems to be)] for every file no answer or receipt names. Old returns and transcripts are never a source."""
+    names = [*tracing.named(ret).values(), *(r.get("source") for r in receipts)]
+    used = {p for name in names if name for p in find(folder, name)}
+    marks = {hashlib.sha256(p.read_bytes()).digest() for p in used}
+    out = []
+    for path in files(folder):
+        if path in used or hashlib.sha256(path.read_bytes()).digest() in marks:
+            continue
+        forms, lines = look(path, ret["tax_year"], {})
+        if not {name for _, name, _ in OTHERS} & set(forms):
+            out.append((path, lines))
+    return out
+
+
+def report(ret, folder, receipts):
+    """Print what needs a look. True if anything does."""
+    tracing.check_documents(ret)
+    got, answers, problems = check_amounts(ret, folder), tracing.inputs(ret), False
+
+    def show(title, lines):
+        nonlocal problems
+        if lines:
+            problems = True
+            print(title)
+            for line in lines:
+                print(f"  - {line}")
+            print()
+
+    def short(path):
+        return redact(str(path.relative_to(folder)))
+
+    show("Not seen in the document. Look at it again with redact.py, and read the box back to the taxpayer:",
+         [f"{place}: the return says {money(answers[place]):,}, from {redact(tracing.document(ret, place))}" for place in got["not_seen"]])
+    show("Named as a document, but not in the folder:", [redact(name) for name in got["missing_file"]])
+    show("More than one file has this name. Write its folder too, such as bank/1099.pdf:", [redact(name) for name in got["ambiguous"]])
+    show("Not on the return. Nothing says it came from these files:",
+         [f"{short(path)}: {' '.join(lines)}" for path, lines in unused(ret, folder, receipts)])
+    show("Can't be checked. The taxpayer compares these with the return:", [f"{short(path)}: {why}" for path, why in got["cant_check"]])
+    show("No document. Ask for the paper, or confirm the amounts with the taxpayer:",
+         [f"{entry}: {n} amount{'s' if n > 1 else ''}" for entry, n in Counter(place.split(".")[0] for place in got["no_document"]).items()])
+    print(f"{len(got['matched'])} amounts are in the document they came from.")
+    print("A match only means the number is somewhere in the file. Read each box back to the taxpayer too.")
+    return problems
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("folder")
+    ap.add_argument("return_file")
+    ap.add_argument("--receipts", metavar="RECEIPTS_JSON")
+    a = ap.parse_args()
+    try:
+        from prepare import stop_if_private
+        if not Path(a.folder).is_dir():
+            raise InputError("That folder doesn't exist.")
+        ret = json.loads(Path(a.return_file).read_text(encoding="utf-8"))
+        stop_if_private(ret)
+        receipts = json.loads(Path(a.receipts).read_text(encoding="utf-8")) if a.receipts else []
+        if not isinstance(receipts, list) or not all(isinstance(r, dict) for r in receipts):
+            raise InputError("The receipts file should be a list, as in references/receipts.md.")
+        return 1 if report(ret, Path(a.folder), receipts) else 0
+    except json.JSONDecodeError as e:
+        print(f"The file isn't valid JSON: {e}", file=sys.stderr)
+        return 2
+    except (InputError, OSError) as e:
+        print(f"Needs fixing: {e}", file=sys.stderr)
+        return 2
+    except ImportError as e:
+        print(f"A Python package is missing ({e.name}). Run: python3 -m pip install pypdf 'reportlab<5'", file=sys.stderr)
+        return 5
+
+
+if __name__ == "__main__":
+    sys.exit(main())

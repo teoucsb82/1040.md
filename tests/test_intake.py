@@ -1,5 +1,7 @@
 """intake.py: the return against the documents it came from. Every document here is made up."""
+import contextlib
 import copy
+import io
 import json
 import shutil
 import sys
@@ -133,6 +135,103 @@ class Amounts(InAFolder):
         before = copy.deepcopy(r)
         self.check(r)
         self.assertEqual(r, before)
+
+
+class Files(InAFolder):
+    def setUp(self):
+        super().setUp()
+        pdf(self.dir / "w2.pdf", *W2)
+        self.work = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.work)
+
+    def run_it(self, ret, *args):
+        path = self.work / "return.json"
+        path.write_text(json.dumps(ret), encoding="utf-8")
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(sys, "argv", ["intake.py", str(self.dir), str(path), *args]), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = intake.main()
+        return code, out.getvalue(), err.getvalue()
+
+    def unused(self, ret, receipts=()):
+        return [p.name for p, _ in intake.unused(ret, self.dir, receipts)]
+
+    def test_unused_form(self):
+        pdf(self.dir / "bank.pdf", "Form 1099-INT Interest Income 2025", "1 Interest 640.00")
+        [(path, lines)] = intake.unused(single("w2.pdf"), self.dir, [])
+        self.assertEqual(path.name, "bank.pdf")
+        self.assertIn("1099-INT", lines[0])
+
+    def test_receipt_source_counts_as_used(self):
+        pdf(self.dir / "gift.pdf", "Food bank 300.00")
+        self.assertEqual(self.unused(single("w2.pdf")), ["gift.pdf"])
+        self.assertEqual(self.unused(single("w2.pdf"), [{"source": "gift.pdf"}, {"source": "bank export"}]), [])
+
+    def test_copy_of_a_used_file_is_not_listed(self):
+        shutil.copy(self.dir / "w2.pdf", self.dir / "w2 copy.pdf")
+        self.assertEqual(self.unused(single("w2.pdf")), [])
+
+    def test_old_returns_and_transcripts_are_not_listed(self):
+        pdf(self.dir / "old.pdf", "Form 1040 U.S. Individual Income Tax Return 2024")
+        pdf(self.dir / "irs.pdf", "Form 1040 Tax Return Transcript 2024")
+        self.assertEqual(self.unused(single("w2.pdf")), [])
+
+    def test_one_file_for_several_entries(self):
+        pdf(self.dir / "w2.pdf", *W2, "Form 1099-INT Interest Income", "640.00")
+        code, out, _ = self.run_it(dict(single("w2.pdf"), interest=[{"payer": "Bank", "amount": 640, "document": "w2.pdf"}]))
+        self.assertEqual(code, 0, out)
+
+    def test_clean_run(self):
+        code, out, err = self.run_it(single("w2.pdf"))
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("6 amounts", out)
+        self.assertIn("Read each box back to the taxpayer too.", out)
+        self.assertNotIn("Not on the return", out)
+
+    def test_problem(self):
+        code, out, _ = self.run_it(single("w2.pdf", box1=40000))
+        self.assertEqual(code, 1)
+        self.assertIn("w2s[1].box1", out)
+        self.assertIn("40,000", out)
+        self.assertIn("w2.pdf", out)
+
+    def test_each_kind_of_problem_needs_a_look(self):
+        for name in ("nope.pdf", "none", None):
+            self.assertEqual(self.run_it(single(name))[0], 1, name)
+        pdf(self.dir / "bank.pdf", "Form 1099-INT Interest Income 2025")
+        self.assertEqual(self.run_it(single("w2.pdf"))[0], 1)
+
+    def test_no_document_is_one_line_for_each_entry(self):
+        _, out, _ = self.run_it(single())
+        self.assertIn("  - w2s[1]: 6 amounts\n", out)
+        self.assertNotIn("w2s[1].box1", out)
+
+    def test_receipts_file(self):
+        pdf(self.dir / "gift.pdf", "Food bank 300.00")
+        path = self.work / "receipts.json"
+        path.write_text(json.dumps([{"source": "gift.pdf"}]), encoding="utf-8")
+        self.assertEqual(self.run_it(single("w2.pdf"), "--receipts", str(path))[0], 0)
+        path.write_text('{"source": "gift.pdf"}', encoding="utf-8")
+        self.assertEqual(self.run_it(single("w2.pdf"), "--receipts", str(path))[0], 2)
+
+    def test_never_prints_what_is_in_a_file(self):
+        pdf(self.dir / "w2.pdf", *W2[:1], "Employee SSN 000-12-3456", "12 Invented Street", "1 Wages 58,123.45")
+        _, out, err = self.run_it(single("w2.pdf", box1=40000))
+        for secret in ("000-12-3456", "Invented", "58,123", "58123"):
+            self.assertNotIn(secret, out + err)
+
+    def test_private_number_in_a_file_name_is_hidden(self):
+        pdf(self.dir / "w2 000-12-3456.pdf", "Something else")
+        _, out, err = self.run_it(single("w2.pdf"))
+        self.assertNotIn("000-12-3456", out + err)
+        self.assertIn("SSN hidden", out)
+
+    def test_bad_input(self):
+        self.assertEqual(self.run_it(single(7))[0], 2)
+        shutil.rmtree(self.dir)
+        code, _, err = self.run_it(single("w2.pdf"))
+        self.dir.mkdir()
+        self.assertEqual(code, 2)
+        self.assertIn("folder", err)
 
 
 if __name__ == "__main__":
