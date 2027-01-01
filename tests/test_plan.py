@@ -1,8 +1,11 @@
 """plan.py. Every person and number here is made up."""
+import contextlib
 import copy
+import io
 import json
 import re
 import sys
+import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
@@ -241,8 +244,10 @@ class Best(unittest.TestCase):
 
     def test_cash_limit(self):
         b, _ = best(earner(), {**IRA, **HSA}, cash=5000)
-        self.assertEqual(b["mix"], {"hsa:taxpayer": 4400})
-        self.assertEqual(b["cash"], 4400)
+        self.assertEqual((b["mix"], b["value"]), ({"hsa:taxpayer": 4400, "ira:taxpayer": 600}, 600))      # 12% either way, and only the IRA is taxed later
+        self.assertEqual(best(earner(), IRA, cash=3000)[0]["mix"], {"ira:taxpayer": 3000})
+        bill = {"property_tax": {"next_year": 2500, "already_billed": True}}
+        self.assertEqual(best(earner(itemized_deductions={**HOUSE, "mortgage_interest": 20000}), bill, cash=1000)[0]["mix"], {})       # a bill is all or nothing
         self.assertEqual(best(earner(), {**IRA, **HSA}, cash=0)[0]["mix"], {})
 
     def test_medium_is_separate(self):
@@ -268,6 +273,95 @@ class Best(unittest.TestCase):
                 score = lambda b: b["value"] - b["cash"] / 100
                 every, quick = best(r, facts, cash=cash, limit=5000)[0], best(r, facts, cash=cash, limit=1)[0]
                 self.assertLessEqual(score(every) - score(quick), 5, (wages, cash, every, quick))
+
+
+class Report(unittest.TestCase):
+    def report(self, r, facts, today=date(2026, 12, 1)):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            plan.report(r, {"cash": 100000, **facts}, today)
+        return out.getvalue()
+
+    def command(self, r, facts):
+        out, err = io.StringIO(), io.StringIO()
+        with tempfile.TemporaryDirectory() as folder:
+            files = [Path(folder) / n for n in ("return.json", "plan.json")]
+            for f, x in zip(files, (r, facts)):
+                f.write_text(json.dumps(x))
+            with mock.patch.object(sys, "argv", ["plan.py", *map(str, files)]), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = plan.main()
+            self.assertEqual(json.loads(files[0].read_text()), json.loads(json.dumps(r)))
+            self.assertEqual(len(list(Path(folder).iterdir())), 2)
+        return code, out.getvalue() + err.getvalue()
+
+    def test_totals_and_order(self):
+        r = return_2026("reseller")
+        home = r["businesses"][0].pop("home_office")
+        facts = {**IRA, **HSA, "home_office": {"business": 1, **home}}
+        text = self.report(r, facts)
+        low, both = (best(r, facts, risks)[0] for risks in (("low",), ("low", "medium")))
+        self.assertIn(f"Low risk: ${low['value']:,}", text)
+        self.assertIn(f"Low and medium risk: ${both['value']:,}", text)
+        self.assertLess(text.index("Low risk:"), text.index("Low and medium risk:"))
+        self.assertIn("ESTIMATE", text)
+        self.assertIn("April 15, 2027", text)
+        self.assertIn("26 USC 280A(c)(1)", text)
+        self.assertIn("The IRS may ask for proof", text)
+        part = text[text.index("Low risk:"):text.index("Low and medium risk:")]
+        saves = [int(n.replace(",", "")) for n in re.findall(r"saves \$([\d,]+)", part)]
+        self.assertEqual(saves, sorted(low["each"].values(), reverse=True))
+
+    def test_no_medium(self):
+        self.assertIn("No medium-risk move adds anything", self.report(earner(), IRA))
+
+    def test_moved_deductions_say_how_they_were_priced(self):
+        r = earner(itemized_deductions={**HOUSE, "mortgage_interest": 15000, "charity_cash": 3000})
+        self.assertIn("Counted over two years", self.report(r, {"gifts": {"next_year": 3000}}))
+
+    def test_state_not_counted(self):
+        r = json.loads((ROOT / "examples/states/az.json").read_text())
+        facts = {"found": [{"place": "itemized_deductions.charity_cash", "amount": 500, "what": "Church"}]}
+        self.assertNotIn("leave it out", self.report(r, facts))
+        self.assertIn("Arizona's 2026 forms and amounts aren't in this skill yet", self.report(earner(states=[{"state": "AZ", "residency": "full_year"}], arizona={}), facts))
+
+    def test_question_is_printed(self):
+        text = self.report(earner(20000), IRA)
+        self.assertIn("Answer these first", text)
+        self.assertIn("retirement_savings", text)
+        r = json.loads((ROOT / "examples/states/de.json").read_text())       # itemizing in Delaware asks for volunteer miles
+        text = self.report(r, {"found": [{"place": "itemized_deductions.charity_cash", "amount": 3000, "what": "Church"}]})
+        self.assertIn("Nothing yet", text)
+        self.assertNotIn("Nothing found", text)
+        self.assertNotIn("Answer these first", self.report(earner(), IRA))
+
+    def test_not_offered(self):
+        text = self.report(earner(), {"gifts": {"next_year": 500}, **IRA}, date(2027, 2, 1))
+        self.assertIn("Too late for 2026", text[text.index("Not offered"):])
+
+    def test_next_years_gifts_too_big(self):
+        """A problem with next year's gifts only takes out that move."""
+        text = self.report(earner(), {"gifts": {"next_year": 30000}, **IRA})
+        self.assertIn("Low risk: $900", text)
+        self.assertIn("Publication 526", text[text.index("Not offered"):])
+
+    def test_private_number_is_refused(self):
+        code, text = self.command(earner(), {"cash": 0, "found": [{"place": "itemized_deductions.charity_cash", "amount": 5, "what": "000-12-3456"}]})
+        self.assertEqual(code, 2)
+        self.assertNotIn("000-12-3456", text)
+
+    def test_unknown_fact(self):
+        code, text = self.command(earner(), {"cash": 0, "irra": {}})
+        self.assertEqual(code, 2)
+        self.assertIn("irra", text)
+
+    def test_no_moves(self):
+        code, text = self.command(earner(), {"cash": 0})
+        self.assertEqual(code, 0)
+        self.assertIn("Nothing found", text)
+        self.assertIn("Nothing was added to the return", text)
+
+    def test_return_that_stops(self):
+        self.assertEqual(self.command(earner(900000), {"cash": 0})[0], 4)
 
 
 if __name__ == "__main__":

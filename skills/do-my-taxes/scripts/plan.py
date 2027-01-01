@@ -6,7 +6,9 @@
 plan.json holds facts the taxpayer has confirmed, such as the cash they can spare. The format is in references/planning.md.
 It runs the real tax math on a copy of the return for each mix. It never adds anything to the return.
 """
+import argparse
 import copy
+import json
 import re
 import sys
 from datetime import date
@@ -196,7 +198,8 @@ class Pricer:
         self.ret, self.facts, self.questions, self.seen = ret, facts, [], {}
         now, later = apply(ret, facts, {})
         self.base = engine.compute(now)
-        self.later = {(): balance(engine.compute(later))}
+        x, why = self.run(later)
+        self.later = {(): balance(x) if x else why or self.questions[-1]}       # a reason here only matters to MOVED
 
     def run(self, r):
         """(the result, None), or (None, why it can't be worked out). The reason is "" when it only needs an answer."""
@@ -221,12 +224,13 @@ class Pricer:
             if moved not in self.later:
                 x, why = self.run(later)
                 self.later[moved] = balance(x) if x else why
-            next_year = self.later[moved]
+            years = (self.later[moved], self.later[()]) if moved else (0, 0)
+            stuck = next((y for y in years if isinstance(y, str)), None)
             x, why = self.run(now)
-            if x is None or isinstance(next_year, str):
-                self.seen[key] = None, [], why or (next_year if isinstance(next_year, str) else "")
+            if x is None or stuck is not None:
+                self.seen[key] = None, [], why or stuck or ""
             else:
-                self.seen[key] = balance(x) - balance(self.base) + next_year - self.later[()], x["notes"], ""
+                self.seen[key] = balance(x) - balance(self.base) + years[0] - years[1], x["notes"], ""
         return self.seen[key]
 
     def value(self, mix):
@@ -327,6 +331,7 @@ def name(key, m, facts):
 # ---------------------------------------------------------------- the best mix
 
 CASH_MOVES = ("ira", "hsa", *MOVED)
+ANY_AMOUNT = ("ira", "hsa", "gifts")    # a property tax bill is all or nothing
 TRY_ALL = 500                           # up to this many mixes, try every one
 CENT = 100                              # an extra $100 of cash has to save at least $1
 
@@ -334,11 +339,15 @@ CENT = 100                              # an extra $100 of cash has to save at l
 def best(amounts, pricer, cash, risks, moves, limit=TRY_ALL):
     """{"mix", "value", "cash", "each"}: the moves that save the most for the cash they have. each is what's lost without that one move."""
     keys = [k for k in amounts if moves[k.partition(":")[0]]["risk"] in risks]
+    spare = int(cash)
+    partly = [k for k in keys if k.partition(":")[0] in ANY_AMOUNT]
+    left = {spare, *(spare - amounts[k][-1] for k in partly)}         # all the cash, or what's left after filling one of the others
+    amounts = {k: sorted({*amounts[k], *(min(amounts[k][-1], n) for n in left if n > 0)}) if k in partly else amounts[k] for k in keys}
     needs = lambda mix: sum(n for k, n in mix.items() if k.partition(":")[0] in CASH_MOVES)
 
     def score(mix):
         value, over = pricer.value(mix), needs(mix) - cash
-        return (0, -over) if over > 0 else (1, float("-inf")) if value is None else (1, value - needs(mix) / CENT)
+        return (0, -over) if over > 0 else (1, float("-inf")) if value is None else (1, value - needs(mix) / CENT - sum(n for k, n in mix.items() if moves[k.partition(":")[0]].get("later")) / (10 * CENT))      # on a tie, less tax later
 
     def climb(mix):
         """Change one move at a time as long as it helps, then two at a time."""
@@ -356,6 +365,10 @@ def best(amounts, pricer, cash, risks, moves, limit=TRY_ALL):
         mix = max((dict(zip(keys, x)) for x in product(*(amounts[k] for k in keys))), key=score)
     else:
         mix = max((climb(nothing), climb({k: amounts[k][-1] for k in keys})), key=score)
+    for k in partly:                    # put what's left of the cash to use
+        more = {**mix, k: min(amounts[k][-1], mix[k] + spare - needs(mix))}
+        if needs(mix) < spare and score(more) > score(mix):
+            mix = more
     mix = {k: n for k, n in mix.items() if n}
     while True:
         whole = pricer.value(mix)
@@ -364,3 +377,90 @@ def best(amounts, pricer, cash, risks, moves, limit=TRY_ALL):
         if not useless:
             return {"mix": mix, "value": whole, "cash": needs(mix), "each": each}
         del mix[min(useless, key=each.get)]
+
+
+# ---------------------------------------------------------------- the report
+
+def show(title, b, moves, facts, ret, fed, shown=()):
+    """shown has the moves the reader has already seen in full."""
+    print(f"\n{title}: ${b['value']:,}" + (f", with ${b['cash']:,} of cash" if b["cash"] else ""))
+    for key in sorted(b["mix"], key=b["each"].get, reverse=True):
+        move = key.partition(":")[0]
+        m, end = moves[move], last_day(moves[move], ret, fed)
+        amount = "" if move in ("home_office", "vehicle") else f": ${b['mix'][key]:,}"
+        print(f"  - {name(key, m, facts)}{amount}, saves ${b['each'][key]:,}. " + (f"Do it by {end:%B} {end.day}, {end.year}." if end else "It already happened, so there's no deadline."))
+        if key in shown:
+            continue
+        print(f"    Rule: {m['rule']['cite']}. Keep: {m['records']}.")
+        if m.get("later"):
+            print(f"    Later: {m['later']}")
+        if move in MOVED:
+            print("    Counted over two years, because it takes the deduction away from next year. That assumes next year looks like this one.")
+        if m["risk"] == "medium":
+            print("    Medium risk: only if the facts are true. The IRS may ask for proof.")
+
+
+def report(ret, facts, today):
+    check_facts(ret, facts)
+    pricer = Pricer(ret, facts)
+    fed, cash = pricer.base["federal"]["data"], money(facts["cash"])
+    moves = engine.load(ret["tax_year"], "moves")
+    amounts, left_out = offered(ret, facts, moves, pricer, today)
+    low, both = (best(amounts, pricer, cash, risks, moves) for risks in ({"low"}, {"low", "medium"}))
+
+    if fed.get("estimate_only"):
+        print(f"ESTIMATE for {ret['tax_year']}. {fed['estimate_only']['why']}")
+    for s in ret["states"]:
+        if s["state"] not in pricer.base["states"]:
+            print(f"{pricer.base['state_stops'].get(s['state'], s['state'])} These savings leave it out.")
+    if pricer.questions:
+        print("\nAnswer these first. They go in answers, and the totals may go up:")
+        for q in pricer.questions:
+            print(f"  - {q}")
+    if both["mix"]:
+        show("Low risk", low, moves, facts, ret, fed)
+        if any(moves[k.partition(":")[0]]["risk"] == "medium" for k in both["mix"]):
+            show("Low and medium risk", both, moves, facts, ret, fed, low["mix"])
+        else:
+            print("\nNo medium-risk move adds anything.")
+    else:
+        print("\nNothing yet. Answer the questions above, then run this again." if pricer.questions else "\nNothing found that would save money.")
+    new = dict.fromkeys(pricer.notes(low["mix"]) + pricer.notes(both["mix"]))
+    if new:
+        print("\nThese would be new on the return:")
+        for n in new:
+            print(f"  - {n}")
+    if left_out:
+        print("\nNot offered:")
+        for what, why in left_out:
+            print(f"  - {what}. {why}")
+    if len(both["mix"]) > 1:
+        print("\nThe separate amounts can add up to more or less than the total, because moves affect each other.")
+    print("\nNothing was added to the return. This list isn't complete.")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("return_file")
+    ap.add_argument("plan_file")
+    a = ap.parse_args()
+    try:
+        from prepare import stop_if_private
+        ret, facts = (json.loads(Path(f).read_text(encoding="utf-8")) for f in (a.return_file, a.plan_file))
+        for x in (ret, facts):
+            stop_if_private(x)
+        report(ret, facts, date.today())
+        return 0
+    except json.JSONDecodeError as e:
+        print(f"The file isn't valid JSON: {e}", file=sys.stderr)
+        return 2
+    except (InputError, OSError) as e:
+        print(f"Needs fixing: {e}", file=sys.stderr)
+        return 2
+    except Unsupported as e:
+        print(f"STOP. {e}", file=sys.stderr)
+        return 4
+
+
+if __name__ == "__main__":
+    sys.exit(main())
