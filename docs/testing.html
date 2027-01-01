@@ -54,6 +54,14 @@
 <li>Retirement income, health savings accounts, college, child care, Marketplace insurance and the C corporation skill have tests, but their release notes don't record an outside comparison.</li>
 </ul>
 <p>The script that made these comparisons isn't in the repository, so you can't repeat them yet.</p>
+<h2>The savings planner</h2>
+<p>Since version 0.19.0, a script tries mixes of nine savings moves and ranks them. It prices each mix by running the same tax math as the return, so it has the same limits. A separate AI reviewer found 19 problems in the first version, and each one now has a test. What to know:</p>
+<ul>
+<li>It only knows nine moves, so its list isn't complete</li>
+<li>For 2026 it leaves out state tax, because the states' 2026 amounts aren't in yet</li>
+<li>Moving a gift or a property tax payment into this year is counted over two years, and that assumes next year looks like this one</li>
+<li>No tax professional has reviewed its advice, and the risk levels are mine, not the IRS's</li>
+</ul>
 <h2>Checking the return against your documents</h2>
 <p>Since version 0.18.0, a script looks for amounts copied straight from a form, such as W-2 boxes, in the file they came from. It also lists files that aren't on the return. It also warns when a W-2's boxes don't fit together. It was tested on made-up PDFs, not on real W-2s from payroll companies. It can't catch:</p>
 <ul>

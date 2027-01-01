@@ -4,7 +4,7 @@ description: Prepares a US federal tax return (Form 1040) and state returns for 
 license: MIT
 compatibility: Needs Python 3.9 or later with pypdf and reportlab. Works offline, except for one download of state forms.
 metadata:
-  version: "0.18.0"
+  version: "0.19.0"
   tax-years: "2025, 2026 (draft only)"
 ---
 
@@ -21,6 +21,7 @@ Paths below are relative to this skill's folder. Tax years covered: **2025** (re
 | "Do my taxes", "for this year" | The steps below. "This year" and "last year" can mean the year they earned the money or the year they file, so name the tax year and get a yes |
 | "Review these taxes", "did I miss anything", "did I do anything illegal" | [references/check-or-amend.md](references/check-or-amend.md), checking part |
 | "Help me amend last year's taxes" | The same guide. Check first, then amend. Tax year 2025 only |
+| "What could I still do to pay less?", "find every deduction", "what if I put money in an IRA?" | Finish steps 1 to 5, then follow [references/planning.md](references/planning.md) |
 | "Check my tax setup" | Run `python3 scripts/check_setup.py` and say what it found |
 | A tax question | "Answering tax questions" at the end |
 
@@ -105,6 +106,8 @@ Add `--receipts WORKING_FOLDER/receipts.json` if there is one. It looks for amou
 ```bash
 python3 scripts/savings.py WORKING_FOLDER/return.json
 ```
+
+To see which moves would save the most together, such as an IRA or HSA payment or a home office, follow [references/planning.md](references/planning.md). Offer it when they ask how to pay less, or when `savings.py` lists something they could still do. It uses `scripts/plan.py`.
 
 Then show a short summary: income, deductions, tax, withholding, refund or amount owed. Ask if anything looks wrong, and explain any big change from last year. If you imported a transcript, add `--compare WORKING_FOLDER/prior-year.json` to see both side by side.
 

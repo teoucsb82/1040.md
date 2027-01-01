@@ -56,6 +56,7 @@ Then say **"do my taxes"**. New to this? Start with the [install steps](https://
 - Standard or itemized deductions, and the new ones for tips and overtime
 - Credits for kids, child care, college, Marketplace insurance and lower incomes
 - Sort a folder of tax PDFs, add up receipts, and look for savings you missed
+- Plan what to do before the deadline: it tries mixes of moves, such as an IRA payment or a home office, and ranks them by savings and risk
 - Compare the return with your documents, to catch a misread number or a form nobody entered
 - Show where every number came from: the document, the math and the official rule, in a separate PDF for your records
 - Check a 2025 return you already filed, and prepare a federal amendment (Form 1040-X)
@@ -91,7 +92,7 @@ It doesn't do LLC returns with more than one owner yet. If your return needs som
 
 </details>
 
-**Coming next:** filing for 2026, then a savings planner and LLCs. The [roadmap](ROADMAP.md) lists everything left before version 1.0.
+**Coming next:** filing for 2026, then reading a whole folder of bank exports into the savings planner, and LLCs. The [roadmap](ROADMAP.md) lists everything left before version 1.0.
 
 ## Where the numbers come from
 
@@ -140,9 +141,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 <summary>Recent changes</summary>
 
 <!-- auto:changelog -->
+- **0.19.0 (2026-12-31):** Adds a savings planner: tell it what you could still do, and it finds the mix that saves the most. No tax number changed.
 - **0.18.0 (2026-12-31):** Checks the return against your documents, to catch a number the AI misread or a form nobody entered. No tax number changed.
 - **0.17.0 (2026-12-31):** Adds the last 22 states. There's now a full-year 2025 return for every state that taxes wages, and for the District of Columbia.
-- **0.16.1 (2026-12-31):** Fixes a Colorado credit, and a stop that came too early. **If this is you, make the packet again.** No other number changed.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->

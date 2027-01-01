@@ -2,6 +2,15 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
+## 0.19.0 (2026-12-31)
+
+Adds a savings planner: tell it what you could still do, and it finds the mix that saves the most. No tax number changed.
+
+- **New script, `plan.py`:** it tries nine moves on a copy of the return, alone and together: an IRA payment, an HSA payment, next year's gifts or property tax paid early, a sale at a loss, deductions found in your records, a home office, business miles, and the business share of a phone
+- **Ranked by risk:** the best plan with low-risk moves only, then the best with medium-risk ones too. Each move shows what it saves, its cash, its deadline, the rule, and the records to keep. Moves the rules don't allow are listed with the reason
+- It asks before it counts on a fact, and it never changes the return
+- **What it can't do:** it knows only those nine moves, and it doesn't read bank exports yet. 2026 plans leave out state tax until the states' amounts are in
+
 ## 0.18.0 (2026-12-31)
 
 Checks the return against your documents, to catch a number the AI misread or a form nobody entered. No tax number changed.

@@ -48,7 +48,7 @@ Want one of these sooner? [Open an issue](https://github.com/teoucsb82/1040.md/i
 
 ## 4. A savings planner
 
-Hand over everything in one folder, in any format: bank exports, 1099s, receipts, photos, old returns. This comes next. The skill already sorts tax documents, asks questions and looks for missed savings. This joins those steps and adds a planner, `plan.py`.
+Hand over everything in one folder, in any format: bank exports, 1099s, receipts, photos, old returns. ~~The planner itself, `plan.py`~~ is done, in 0.19.0. It covers steps 3 and 4 below for nine moves, using facts you've confirmed. Steps 1 and 2 come next: today the AI asks about each move, and nothing reads a bank export for you.
 
 1. **Read it all.** List every file and what was found in it. Say which ones couldn't be read, instead of skipping them.
 2. **Interview.** Confirm what it saw, then ask only about what's missing or doesn't match.
