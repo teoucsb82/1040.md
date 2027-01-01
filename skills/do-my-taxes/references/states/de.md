@@ -69,7 +69,7 @@ The script asks for these when they matter.
   - `charity_miles`: miles they drove as a volunteer. Delaware adds 26 cents a mile.
   - `union_dues`: by person, up to $500 each counts. Leave out insurance, retirement, politics and legal costs.
   - `other_income_tax_not_delaware`: the part of `other_state_income_tax` that didn't go to Delaware.
-  - `itemized_split`: for couples, the percent the spouse paid, like `"40%"`. Use `"by_income"` only if they can't tell who paid what.
+  - `itemized_split`: for couples, the percent the spouse paid, like `"40%"`. Use `"by_income"` only if they can't tell who paid what. Real estate tax is different: they can divide it any way they like, so the script finds the split that costs the least.
 - `loss_carryover_owner` and `student_loan_owner`: `taxpayer`, `spouse` or `joint`.
 
 ## Couples

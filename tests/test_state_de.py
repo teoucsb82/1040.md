@@ -334,7 +334,7 @@ class Itemized(unittest.TestCase):
     def test_apart(self):
         """70,000 and 30,000, so 30% of 14,000 is the spouse's: 4,200 and 9,800. Tax 1,045 (25,800) and 2,955 (60,200 x schedule)."""
         r = pair(70000, 30000, charity_miles=0, union_dues={}, itemized_split="by_income")
-        r["itemized_deductions"] = {**HOUSE, "charity_cash": 2000}
+        r["itemized_deductions"] = {**HOUSE, "mortgage_interest": 12000, "real_estate_tax": 0, "charity_cash": 2000}
         st = de(r)
         self.assertEqual((st["status"], st["L"]["A"]["20"], st["L"]["B"]["20"]), ("4", 4200, 9800))
         self.assertEqual((st["L"]["A"]["24"], st["L"]["B"]["24"]), (1047, 2957))     # 1,001 + 825 x 5.55% = 1,046.79, and 2,943.50 + 200 x 6.6% = 2,956.70
@@ -347,7 +347,20 @@ class Itemized(unittest.TestCase):
         r = pair(160000, 40000, charity_miles=0, union_dues={}, itemized_split="by_income")
         r["itemized_deductions"] = {"real_estate_tax": 30000}
         st = de(r)
-        self.assertEqual((st["L"]["A"]["20"], st["L"]["B"]["20"], st["A"]["5f"]), (10000, 20000, 30000))
+        self.assertEqual((st["L"]["A"]["20"] + st["L"]["B"]["20"], st["A"]["5f"]), (30000, 30000))
+        self.assertTrue(19950 <= st["L"]["B"]["20"] <= 20000)       # the tax table goes up in steps, so a few dollars less can cost the same or less
+
+    def test_real_estate_tax_goes_where_it_saves_most(self):
+        """Page 12: they can divide real estate tax as they like. 90,000 and 18,000, with 8,000 of it and 10,000 of mortgage interest split in half.
+        All 8,000 for the one with more income: 90,000 - 5,000 - 8,000 = 77,000 (4,066), and 18,000 - 5,000 = 13,000 (406). Half each would cost 81 more."""
+        r = pair(90000, 18000, charity_miles=0, union_dues={}, itemized_split="50%")
+        r["dependents"] = []
+        r["itemized_deductions"] = {"real_estate_tax": 8000, "mortgage_interest": 10000, "mortgage_within_limits": True}
+        st = de(r)
+        self.assertEqual(st["L"]["A"]["20"] + st["L"]["B"]["20"], 18000)
+        self.assertLessEqual(st["L"]["A"]["20"], 5050)
+        self.assertLessEqual(st["L"]["A"]["24"] + st["L"]["B"]["24"], 4066 + 406)
+        self.assertIn("real estate tax", " ".join(engine.compute(copy.deepcopy(r))["notes"]))
 
     def test_both_the_same_way(self):
         st = de(example())

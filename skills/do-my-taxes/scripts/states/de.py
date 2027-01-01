@@ -286,8 +286,9 @@ class Delaware(State):
             notes.append("What they paid for state family or disability leave isn't in Delaware's itemized deductions. The booklet doesn't say if it counts.")
         return A, {"miles": miles, "dues": dues}
 
-    def apart(self, q, A, extra, agi, data):
-        """PIT-RSA line 17b and the parts of line 15, when each spouse has a column. {} if it can't be done."""
+    def apart(self, q, A, extra, agi, data, home=None):
+        """PIT-RSA line 17b and the parts of line 15, when each spouse has a column. {} if it can't be done.
+        home is the spouse's dollars of real estate tax. Page 12 lets them divide it any way they like. Without it, it's the part they paid."""
         r, how = data["itemized"], q.get("itemized_split")
         if how is None:
             raise InputError(f"{KEY}.itemized_split is missing. Which part of the itemized deductions did the spouse pay? Give a percent, such as \"40%\", or \"by_income\" if they can't tell. Delaware then divides them by income.")
@@ -298,14 +299,12 @@ class Delaware(State):
             share = money(str(how).rstrip("% "), f"{KEY}.itemized_split") / 100
             if share > 1:
                 raise InputError(f"{KEY}.itemized_split is a percent, so it can't be over 100.")
-        cap, taxes, homes = r["salt_cap_apart"], {}, {}
-        taxes["spouse"], homes["spouse"] = dollars(A["5e"] * share), dollars(A["5c"] * share)
-        taxes["taxpayer"], homes["taxpayer"] = A["5e"] - taxes["spouse"], A["5c"] - homes["spouse"]
+        cap, paid = r["salt_cap_apart"], dollars(A["5c"] * share)
+        home = paid if home is None else home
+        taxes = {"spouse": dollars(A["5e"] * share) - paid + home}
+        taxes["taxpayer"] = A["5e"] - taxes["spouse"]
         if A["5e"] and any(agi[who] > r["salt_income_apart"] and taxes[who] for who in agi):
             return {}                           # the limit shrinks there, and the booklet doesn't say how on a form with two columns
-        for who, other in (("spouse", "taxpayer"), ("taxpayer", "spouse")):
-            moved = max(0, min(taxes[who] - cap, homes[who], cap - taxes[other]))       # page 12: they can divide real estate tax any way they like
-            taxes[who], taxes[other] = taxes[who] - moved, taxes[other] + moved
         taxes = {who: min(cap, n) for who, n in taxes.items()}
         B = dict(A, **{"5f": sum(taxes.values())})
         B["7"] = B["5f"] + B["6"]
@@ -313,6 +312,7 @@ class Delaware(State):
         rest = B["17a"] - B["5f"]
         B["17b spouse"] = taxes["spouse"] + dollars(rest * share)
         B["17b you"] = B["17a"] - B["17b spouse"]
+        B["home"], B["moved"] = home, home - paid
         miles = D(extra["miles"]) * r["mileage_cents"] / 100
         B["15 A"] = dollars(miles * share)
         B["15 B"] = dollars(miles) - B["15 A"]
@@ -386,6 +386,11 @@ class Delaware(State):
             L["41"], L["42"] = max(0, L["33"] - L["34"] - L["40"]), max(0, L["34"] + L["40"] - L["33"])
         return E
 
+    @staticmethod
+    def homes(A):
+        """What the spouse could deduct of the real estate tax: first the part they paid, then from nothing to all of it."""
+        return [None] + sorted({A["5c"] * i // 20 for i in range(21)})
+
     def ways(self, facts, q, data, A, extra):
         """Every way they can file: [(net cost, filing status, columns, schedule II, PIT-RSA)], the simplest first."""
         people, n, out = facts["people"], facts["dependents"], []
@@ -396,12 +401,24 @@ class Delaware(State):
         for sheet in ({}, A) if A else ({},):
             add(facts["status"], [("B", list(people), n)], sheet)
             if len(people) == 2:
-                apart = self.apart(q, A, extra, facts["by_person"]["agi"], data) if sheet else {}
-                if sheet and not apart:
-                    facts["skipped"] = True
-                    continue
+                homes, found = self.homes(A) if sheet else [None], False
                 for k in range(n + 1):
-                    add("4", [("A", ["spouse"], k), ("B", ["taxpayer"], n - k)], apart)
+                    def attempt(home):
+                        apart = self.apart(q, A, extra, facts["by_person"]["agi"], data, home) if sheet else {}
+                        if sheet and not apart:
+                            return None
+                        add("4", [("A", ["spouse"], k), ("B", ["taxpayer"], n - k)], apart)
+                        return out.pop()
+                    tried = [w for w in map(attempt, homes) if w]
+                    if not tried:
+                        continue
+                    found, best, step = True, min(tried, key=lambda w: w[0]), A["5c"] // 20 if sheet else 0
+                    while step > 1 and best[4]:             # look closer around the best one
+                        step = max(1, step // 4)
+                        near = (best[4]["home"] + i * step for i in range(-4, 5) if i)
+                        best = min([best, *(w for w in map(attempt, (h for h in near if 0 <= h <= A["5c"])) if w)], key=lambda w: w[0])
+                    out.append(best)
+                facts["skipped"] = facts["skipped"] or not found
         return out
 
     # ------------------------------------------------ the return
@@ -454,7 +471,7 @@ class Delaware(State):
         A, extra = self.schedule_a(ret, fd, q, data, notes)
         ways = self.ways(facts, q, data, A, extra)
         cost, status, cols, E, A = min(ways, key=lambda w: w[0])
-        self.explain(facts, ways, cost, status, E, data, notes)
+        self.explain(facts, ways, cost, status, E, A, data, notes)
 
         net = sum(L["41"] - L["42"] for L in cols.values())
         owed, refund = max(0, net), max(0, -net)
@@ -471,12 +488,14 @@ class Delaware(State):
         return {"refund": refund, "owed": owed, "cover": cover, "sheets": sheets, "status": status, "L": cols, "A": A, "E": E, "exclusion": {who: w["4"] for who, w in exclusion.items()},
                 "military": military, "companies": companies, "listed": listed, "sixty": facts["sixty"], "older": facts["older"], "spent": spent}
 
-    def explain(self, facts, ways, cost, status, E, data, notes):
+    def explain(self, facts, ways, cost, status, E, A, data, notes):
         people = facts["people"]
         if len(people) == 2:
             other = min((w[0] for w in ways if (w[1] == "4") != (status == "4")), default=cost)
             if status == "4":
                 notes.append(f"Delaware lets a couple work out their tax apart on one form (filing status 4), even with a joint federal return. It saves ${other - cost:,} here. The spouse is column A.")
+            if A.get("moved"):
+                notes.append(f"Delaware lets a couple divide their real estate tax any way they like. This return puts ${A['home']:,} of it with the spouse and ${A['5c'] - A['home']:,} with the taxpayer, because that costs the least.")
             if facts["skipped"]:
                 notes.append("They could also itemize apart in Delaware, but one of them has more than $250,000 of income and the booklet doesn't say how the limit on state and local taxes works then. This return uses the best of the other ways. Ask the Division of Revenue if it could cost less.".replace("$250,000", f"${data['itemized']['salt_income_apart']:,}"))
         if E.get("odd"):
