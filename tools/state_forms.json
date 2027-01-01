@@ -77,36 +77,6 @@
    "proof": "https://tax.nv.gov/about-nevada-department-of-taxation/income-tax-in-nevada/",
    "notes": "Page says residents 'do not pay state tax on income earned from salaries, wages, or similar compensation.'"
   },
-  "OK": {
-   "name": "Oklahoma",
-   "plan": "ready",
-   "why": "unlocked forms with boxes, and no rule found against filling them in",
-   "agency": "Oklahoma Tax Commission",
-   "proof": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf",
-   "forms_page": "https://oklahoma.gov/tax/forms.html",
-   "main_form": {
-    "Form 511 (inside the 511 packet)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf"
-   },
-   "schedules": {
-    "511-CR (other credits)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-CR-2025.pdf",
-    "511-EIC (earned income credit)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-EIC-2025.pdf",
-    "511-TX (tax paid to another state)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-TX-2025.pdf",
-    "538-S (sales tax relief credit)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-S-2025.pdf",
-    "538-H (property tax credit)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-H-2025.pdf",
-    "561 (capital gain deduction)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/561-2025.pdf",
-    "573 (farm income averaging)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/573-2025.pdf",
-    "574 (allocation of refund)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/574-2025.pdf",
-    "511-NOL (net operating loss)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NOL-2025.pdf",
-    "OW-8-P (underpayment)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/OW-8-P-2025.pdf",
-    "511-V (payment voucher)": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-V-2025.pdf"
-   },
-   "instructions": {
-    "511 packet": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf"
-   },
-   "paper_rules": "511 packet p.3: 'round all amounts to the nearest whole dollar'. p.26: 'Do not staple your return. Use a paper clip if necessary.' Nothing found on ink, commas, handwriting or substitute forms.",
-   "free_efile": "https://oktap.tax.ok.gov/oktap/Web?link=okiit",
-   "notes": "Form 511 has no file of its own in the 2025 folder: it is inside the 511 packet from about PDF page 42, with the fill-in boxes there (318 in the file). 538-S is in the packet and also separate. The forms page lists nothing to curl (it is built by script). /individuals/current/ already holds 2026; use /past-year/2025/. No 511-W for 2025 was found there."
-  },
   "SD": {
    "name": "South Dakota",
    "plan": "no wage tax",

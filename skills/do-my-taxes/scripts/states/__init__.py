@@ -34,6 +34,7 @@ from states.nj import NewJersey
 from states.nm import NewMexico
 from states.ny import NewYork
 from states.oh import Ohio
+from states.ok import Oklahoma
 from states.or_ import Oregon
 from states.pa import Pennsylvania
 from states.ri import RhodeIsland
@@ -44,4 +45,4 @@ from states.vt import Vermont
 from states.wi import Wisconsin
 from states.wv import WestVirginia
 
-STATES = {s.CODE: s() for s in (Alabama, Arizona, Arkansas, California, Colorado, Connecticut, Delaware, DistrictOfColumbia, Georgia, Hawaii, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Montana, Nebraska, NewJersey, NewMexico, NewYork, NorthCarolina, NorthDakota, Ohio, Oregon, Pennsylvania, RhodeIsland, SouthCarolina, Utah, Vermont, Virginia, WestVirginia, Wisconsin)}
+STATES = {s.CODE: s() for s in (Alabama, Arizona, Arkansas, California, Colorado, Connecticut, Delaware, DistrictOfColumbia, Georgia, Hawaii, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Montana, Nebraska, NewJersey, NewMexico, NewYork, NorthCarolina, NorthDakota, Ohio, Oklahoma, Oregon, Pennsylvania, RhodeIsland, SouthCarolina, Utah, Vermont, Virginia, WestVirginia, Wisconsin)}

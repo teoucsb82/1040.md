@@ -1,0 +1,69 @@
+{
+  "year": 2025,
+  "due_date": "2026-04-15",
+  "sources": {
+    "packet": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf",
+    "form_511_eic": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-EIC-2025.pdf",
+    "form_511_cr": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-CR-2025.pdf",
+    "form_538_s": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-S-2025.pdf",
+    "form_538_h": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-H-2025.pdf",
+    "form_561": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/561-2025.pdf",
+    "form_591_d": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/591-D-2025.pdf",
+    "form_511_v": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-V-2025.pdf",
+    "underpayment": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/OW-8-P-2025.pdf",
+    "income_tax_rules": "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2025/Chapter_50-Income_Tax-2025.pdf",
+    "law_title_68": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf",
+    "federal_2020_earned_income_credit": "https://www.irs.gov/pub/irs-drop/rp-19-44.pdf",
+    "questions": "https://oklahoma.gov/tax/helpcenter/income-tax.html"
+  },
+  "standard_deduction": {"single": 6350, "mfj": 12700, "hoh": 9350, "qss": 12700},
+  "itemized_limit": 17000,
+  "exemption": 1000,
+  "special_exemption_agi": {"single": 15000, "mfj": 25000, "hoh": 19000},
+  "tax": {
+    "row": 50, "table_below": 100000, "top_percent": 4.75,
+    "single": {"steps": [[0, 0.25], [1000, 0.75], [2500, 1.75], [3750, 2.75], [4900, 3.75], [7200, 4.75]], "at_top": 4562},
+    "other": {"steps": [[0, 0.25], [2000, 0.75], [5000, 1.75], [7500, 2.75], [9800, 3.75], [14400, 4.75]], "at_top": 4373}
+  },
+  "use_tax": {
+    "rows": [[2090, 1], [4670, 2], [6420, 3], [8170, 4], [9920, 5], [11795, 6], [13545, 7], [15295, 8], [17170, 9], [18920, 10], [20670, 11], [22420, 12], [24295, 13], [26045, 14], [27795, 15], [29670, 16], [31420, 17], [33170, 18],
+             [34920, 19], [36795, 20], [38545, 21], [40295, 22], [42170, 23], [43920, 24], [45670, 25], [47420, 26], [49295, 27], [51045, 28], [52795, 29], [54670, 30]],
+    "percent_above": 0.056
+  },
+  "retirement_exclusion": 10000,
+  "savings_limit": {"mfj": 20000, "other": 10000},
+  "savings_carry_years": 5,
+  "foster_care": {"most": 5000, "months": 6},
+  "capital_gain": {"years": 2, "rows": 3},
+  "child_credit": {"agi_limit": 100000, "care_percent": 20, "child_percent": 5},
+  "earned_income_credit": {
+    "percent": 5,
+    "investment_income_limit": 3650,
+    "agi_test": {"mfj": [14700, 25250, 25250, 25250], "other": [8800, 19350, 19350, 19350]},
+    "rate": [7.65, 34, 40, 45], "phaseout_rate": [7.65, 15.98, 21.06, 21.06],
+    "earned_income_amount": [7030, 10540, 14800, 14800], "maximum": [538, 3584, 5920, 6660],
+    "phaseout_starts": {"mfj": [14680, 25220, 25220, 25220], "other": [8790, 19330, 19330, 19330]},
+    "limits": {"mfj": [21710, 47646, 53330, 56844], "other": [15820, 41756, 47440, 50954]}
+  },
+  "credits": {
+    "adoption": {"percent": 10, "most": {"mfj": 4000, "other": 2000}},
+    "firefighter": {"basic": 300, "advanced": 600},
+    "research": {"percent": 50, "most": {"mfj": 2000, "other": 1000}, "carry_years": 4}
+  },
+  "sales_tax_relief": {"each": 40, "income": 20000, "income_with_more": 50000},
+  "property_tax_relief": {"income": 12000, "percent": 1, "most": 200},
+  "homeschool": {"most": 1000, "rows": 10},
+  "underpayment": {"tax_from": 1000, "owed_from": 500, "paid_percent": 70},
+  "smallest_check": 10,
+  "mail": ["Oklahoma Tax Commission", "PO Box 26800", "Oklahoma City, OK 73126-0800"],
+  "forms": {
+    "511": {"url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf", "sha256": "c90cf30381cca6262ec94050acde8db1ee58885360f0af4ec21e045d1cc5a572"},
+    "511-eic": {"url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-EIC-2025.pdf", "sha256": "bed4b07232f6bcdcd76284fbb1f8a46545f6ec8a6a991b1a319e3c0760cc13f9"},
+    "511-cr": {"url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-CR-2025.pdf", "sha256": "ed0f0c911ef99db1e893f424380a968a2e529be389623193774d1d54b88a2e6e"},
+    "538-s": {"url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-S-2025.pdf", "sha256": "852498bda11dd04d1f8298753d8199fb1b5768d9e6671df689bb8d52a0d7e5d2"},
+    "538-h": {"url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-H-2025.pdf", "sha256": "03d5bfc2ec5cbcbf5df22af49e37b902709aed85e21bb9e69af5b01da01b03d4"},
+    "561": {"url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/561-2025.pdf", "sha256": "6ef1f00ffe6ffc02f0eba5befce0da43faf09b667aad7e682f10f37289d3336f"},
+    "591-d": {"url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/591-D-2025.pdf", "sha256": "65edb9cc8c483b3198ed7712b000ed602a61ac518897fa99520d943b96e90cd3"},
+    "packet": {"url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf", "sha256": "c90cf30381cca6262ec94050acde8db1ee58885360f0af4ec21e045d1cc5a572", "searchable": "2025 Oklahoma Form 511 packet"}
+  }
+}

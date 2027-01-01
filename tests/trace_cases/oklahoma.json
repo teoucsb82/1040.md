@@ -1,0 +1,790 @@
+[
+ {
+  "like": "states/ok",
+  "change": {
+   "taxpayer": {
+    "birth_date": "1955-04-12"
+   },
+   "w2s": [
+    {
+     "owner": "spouse",
+     "employer": "Example Shop",
+     "box1": 4000,
+     "box2": 0,
+     "box3": 4000,
+     "box4": 248.0,
+     "box5": 4000,
+     "box6": 58.0,
+     "state": [
+      {
+       "state": "OK",
+       "wages": 4000,
+       "tax": 50
+      }
+     ]
+    }
+   ],
+   "retirement_income": [
+    {
+     "payer": "Sample Plan",
+     "owner": "taxpayer",
+     "kind": "pension",
+     "code": "7",
+     "box1": 900,
+     "box2a": 900,
+     "rolled_over": 0,
+     "oklahoma_kind": "railroad",
+     "oklahoma_withheld": 20
+    }
+   ],
+   "interest": [
+    {
+     "payer": "Bank",
+     "owner": "taxpayer",
+     "amount": 50
+    }
+   ],
+   "dividends": [
+    {
+     "payer": "Fund",
+     "owner": "taxpayer",
+     "ordinary": 90,
+     "qualified": 0,
+     "capital_gain_distributions": 30
+    }
+   ],
+   "ssa_1099": [
+    {
+     "owner": "taxpayer",
+     "box5": 1500,
+     "includes_earlier_years": false,
+     "oklahoma_railroad": false
+    }
+   ],
+   "unemployment": [
+    {
+     "owner": "taxpayer",
+     "amount": 350
+    }
+   ],
+   "oklahoma": {
+    "last_year_income": {
+     "wages": 16000,
+     "self_employment": 1000,
+     "half_se_tax": 71,
+     "agi": 16929
+    },
+    "sales_tax_relief": {
+     "left_out": [],
+     "disability": false,
+     "filed_in_time": true
+    },
+    "property_tax_relief": {
+     "paid": 700,
+     "disabled": false,
+     "filed_in_time": true
+    },
+    "household": {
+     "nontaxable_pay": 200,
+     "alimony": 300,
+     "eic_received": 400,
+     "nontaxable_income": 500,
+     "nontaxable_from": "child support",
+     "others_income": 600,
+     "others_from": "a cousin",
+     "dependents_income": [
+      150,
+      0
+     ]
+    },
+    "us_government_dividends": 40
+   }
+  }
+ },
+ {
+  "like": "states/ok",
+  "change": {
+   "taxpayer": {
+    "birth_date": "1955-04-12"
+   },
+   "spouse": {
+    "birth_date": "1957-04-12"
+   },
+   "w2s": [
+    {
+     "owner": "taxpayer",
+     "employer": "Example Shop",
+     "box1": 90000,
+     "box2": 0,
+     "box3": 90000,
+     "box4": 5580.0,
+     "box5": 90000,
+     "box6": 1305.0,
+     "state": [
+      {
+       "state": "OK",
+       "wages": 90000,
+       "tax": 3000
+      }
+     ]
+    }
+   ],
+   "retirement_income": [
+    {
+     "payer": "Sample Plan",
+     "owner": "taxpayer",
+     "kind": "pension",
+     "code": "7",
+     "box1": 9000,
+     "box2a": 9000,
+     "rolled_over": 0,
+     "oklahoma_kind": "civil_service",
+     "oklahoma_withheld": 20,
+     "oklahoma_part": 6000
+    },
+    {
+     "payer": "Sample Plan",
+     "owner": "taxpayer",
+     "kind": "pension",
+     "code": "7",
+     "box1": 2000,
+     "box2a": 2000,
+     "rolled_over": 0,
+     "oklahoma_kind": "public",
+     "oklahoma_withheld": 20
+    },
+    {
+     "payer": "Sample Plan",
+     "owner": "spouse",
+     "kind": "pension",
+     "code": "7",
+     "box1": 14000,
+     "box2a": 14000,
+     "rolled_over": 0,
+     "oklahoma_kind": "other",
+     "oklahoma_withheld": 20
+    },
+    {
+     "payer": "Sample Plan",
+     "owner": "spouse",
+     "kind": "pension",
+     "code": "7",
+     "box1": 5000,
+     "box2a": 5000,
+     "rolled_over": 0,
+     "oklahoma_kind": "military",
+     "oklahoma_withheld": 20
+    },
+    {
+     "payer": "Sample Plan",
+     "owner": "spouse",
+     "kind": "pension",
+     "code": "7",
+     "box1": 4000,
+     "box2a": 4000,
+     "rolled_over": 0,
+     "oklahoma_kind": "railroad",
+     "oklahoma_withheld": 20
+    }
+   ],
+   "ssa_1099": [
+    {
+     "owner": "taxpayer",
+     "box5": 15000,
+     "includes_earlier_years": false,
+     "oklahoma_railroad": false
+    },
+    {
+     "owner": "spouse",
+     "box5": 9000,
+     "includes_earlier_years": false,
+     "oklahoma_railroad": true
+    }
+   ],
+   "tax_exempt_interest": [
+    {
+     "payer": "Muni",
+     "amount": 1200,
+     "private_activity": 0,
+     "oklahoma_exempt": 300
+    }
+   ],
+   "state_refund": {
+    "amount": 300,
+    "itemized_last_year": true,
+    "deducted_income_tax_last_year": true,
+    "unusual": false,
+    "line_5a": 3000,
+    "line_5d": 5000,
+    "line_5e": 5000,
+    "line_17": 45000,
+    "filing_status_last_year": "mfj",
+    "age_or_blind_boxes_last_year": 0
+   },
+   "oklahoma": {
+    "military_pay": {
+     "taxpayer": 3000
+    },
+    "college_savings": 2500,
+    "able_savings": 900,
+    "foster_care": {
+     "spent": 3000,
+     "months": 4
+    },
+    "adoption_expenses": 9000,
+    "volunteer_firefighters": {
+     "taxpayer": "basic",
+     "spouse": "advanced"
+    },
+    "biomedical_donations": 700,
+    "cancer_donations": 900,
+    "homeschool": [
+     {
+      "student": {
+       "first": "Kid1",
+       "last": "Sample",
+       "birth_date": "2014-02-01"
+      },
+      "you_are": "legal_guardian",
+      "public_school_age": true,
+      "expenses": [
+       {
+        "type": 3,
+        "vendor": "Sample Books",
+        "what": "Books",
+        "date": "2025-03-03",
+        "amount": 390
+       }
+      ]
+     },
+     {
+      "student": {
+       "first": "Kid2",
+       "last": "Sample",
+       "birth_date": "2014-02-01"
+      },
+      "you_are": "legal_guardian",
+      "public_school_age": true,
+      "expenses": [
+       {
+        "type": 3,
+        "vendor": "Sample Books",
+        "what": "Books",
+        "date": "2025-03-03",
+        "amount": 480
+       }
+      ]
+     },
+     {
+      "student": {
+       "first": "Kid3",
+       "last": "Sample",
+       "birth_date": "2014-02-01"
+      },
+      "you_are": "legal_guardian",
+      "public_school_age": true,
+      "expenses": [
+       {
+        "type": 3,
+        "vendor": "Sample Books",
+        "what": "Books",
+        "date": "2025-03-03",
+        "amount": 570
+       }
+      ]
+     },
+     {
+      "student": {
+       "first": "Kid4",
+       "last": "Sample",
+       "birth_date": "2014-02-01"
+      },
+      "you_are": "legal_guardian",
+      "public_school_age": true,
+      "expenses": [
+       {
+        "type": 3,
+        "vendor": "Sample Books",
+        "what": "Books",
+        "date": "2025-03-03",
+        "amount": 660
+       }
+      ]
+     },
+     {
+      "student": {
+       "first": "Kid5",
+       "last": "Sample",
+       "birth_date": "2014-02-01"
+      },
+      "you_are": "legal_guardian",
+      "public_school_age": true,
+      "expenses": [
+       {
+        "type": 3,
+        "vendor": "Sample Books",
+        "what": "Books",
+        "date": "2025-03-03",
+        "amount": 750
+       }
+      ]
+     },
+     {
+      "student": {
+       "first": "Kid6",
+       "last": "Sample",
+       "birth_date": "2014-02-01"
+      },
+      "you_are": "legal_guardian",
+      "public_school_age": true,
+      "expenses": [
+       {
+        "type": 3,
+        "vendor": "Sample Books",
+        "what": "Books",
+        "date": "2025-03-03",
+        "amount": 840
+       }
+      ]
+     },
+     {
+      "student": {
+       "first": "Kid7",
+       "last": "Sample",
+       "birth_date": "2014-02-01"
+      },
+      "you_are": "legal_guardian",
+      "public_school_age": true,
+      "expenses": [
+       {
+        "type": 3,
+        "vendor": "Sample Books",
+        "what": "Books",
+        "date": "2025-03-03",
+        "amount": 930
+       }
+      ]
+     },
+     {
+      "student": {
+       "first": "Kid8",
+       "last": "Sample",
+       "birth_date": "2014-02-01"
+      },
+      "you_are": "legal_guardian",
+      "public_school_age": true,
+      "expenses": [
+       {
+        "type": 3,
+        "vendor": "Sample Books",
+        "what": "Books",
+        "date": "2025-03-03",
+        "amount": 1020
+       }
+      ]
+     }
+    ],
+    "extension_payment": 60,
+    "credit_from_last_year": 45,
+    "use_tax": 30
+   }
+  }
+ },
+ {
+  "like": "states/ok",
+  "change": {
+   "w2s": [
+    {
+     "owner": "taxpayer",
+     "employer": "Example Shop",
+     "box1": 150000,
+     "box2": 0,
+     "box3": 150000,
+     "box4": 9300.0,
+     "box5": 150000,
+     "box6": 2175.0,
+     "state": [
+      {
+       "state": "OK",
+       "wages": 150000,
+       "tax": 4000
+      }
+     ]
+    }
+   ],
+   "itemized_deductions": {
+    "mortgage_interest": 22000,
+    "mortgage_within_limits": true,
+    "real_estate_tax": 3000,
+    "charity_cash": 4000,
+    "medical_expenses": 30000
+   },
+   "capital_loss_carryover": {
+    "short": 200,
+    "long": 900
+   },
+   "sales": [
+    {
+     "broker": "Sample",
+     "description": "Oklahoma stock",
+     "term": "long",
+     "proceeds": 20000,
+     "cost": 9000,
+     "on_1099b": true,
+     "basis_reported_to_irs": true,
+     "oklahoma_company": {
+      "kind": "stock",
+      "bought": "2019-03-03",
+      "sold": "2025-05-05"
+     }
+    },
+    {
+     "broker": "Sample",
+     "description": "Other",
+     "term": "short",
+     "proceeds": 3000,
+     "cost": 4500,
+     "on_1099b": true,
+     "basis_reported_to_irs": true
+    }
+   ],
+   "oklahoma": {
+    "company_loss_carryover": 300,
+    "us_government_dividends": 0
+   }
+  }
+ },
+ {
+  "like": "states/ok",
+  "change": {
+   "w2s": [
+    {
+     "owner": "taxpayer",
+     "employer": "Example Shop",
+     "box1": 45000,
+     "box2": 0,
+     "box3": 45000,
+     "box4": 2790.0,
+     "box5": 45000,
+     "box6": 652.5,
+     "state": [
+      {
+       "state": "OK",
+       "wages": 45000,
+       "tax": 900
+      }
+     ]
+    },
+    {
+     "owner": "spouse",
+     "employer": "Example Shop",
+     "box1": 40000,
+     "box2": 0,
+     "box3": 40000,
+     "box4": 2480.0,
+     "box5": 40000,
+     "box6": 580.0,
+     "state": [
+      {
+       "state": "OK",
+       "wages": 40000,
+       "tax": 900
+      }
+     ]
+    }
+   ],
+   "itemized_deductions": {
+    "mortgage_interest": 4000,
+    "mortgage_within_limits": true,
+    "real_estate_tax": 1000,
+    "charity_cash": 9000,
+    "medical_expenses": 30000
+   },
+   "care": {
+    "providers": [
+     {
+      "name": "Sample Care",
+      "address": "1 Example Road, Tulsa, OK 74103",
+      "paid": 3000,
+      "household_employee": false,
+      "relative_who_cannot_count": false,
+      "tax_exempt": false
+     }
+    ],
+    "people": [
+     {
+      "who": "dependent 1",
+      "expenses": 3000,
+      "cannot_care_for_self": false
+     }
+    ]
+   },
+   "oklahoma": {}
+  }
+ },
+ {
+  "like": "states/ok",
+  "change": {
+   "w2s": [
+    {
+     "owner": "spouse",
+     "employer": "Example Shop",
+     "box1": 9000,
+     "box2": 0,
+     "box3": 9000,
+     "box4": 558.0,
+     "box5": 9000,
+     "box6": 130.5,
+     "state": [
+      {
+       "state": "OK",
+       "wages": 9000,
+       "tax": 80
+      }
+     ]
+    }
+   ],
+   "retirement_income": [],
+   "interest": [
+    {
+     "payer": "Bank",
+     "owner": "taxpayer",
+     "amount": 900
+    }
+   ],
+   "businesses": [
+    {
+     "owner": "taxpayer",
+     "what": "Online trading card sales",
+     "code": "459999",
+     "name": "",
+     "started_this_year": false,
+     "cash_method": true,
+     "materially_participates": true,
+     "all_at_risk": true,
+     "employees_or_equipment": false,
+     "paid_contractors_600": false,
+     "gross_receipts": 18400,
+     "returns": 220,
+     "other_income": 0,
+     "expenses": {
+      "commissions_and_fees": 2390.4,
+      "supplies": 310.25,
+      "office": 95
+     },
+     "meals": 0,
+     "other_expenses": [
+      {
+       "description": "Shipping and postage",
+       "amount": 1875.6
+      },
+      {
+       "description": "Card grading",
+       "amount": 420
+      }
+     ],
+     "inventory": {
+      "start": 2100,
+      "purchases": 6900,
+      "end": 2600
+     },
+     "vehicle": {
+      "business_miles": [
+       640
+      ],
+      "commuting_miles": 0,
+      "other_miles": 7200,
+      "in_service": "2022-03-15",
+      "personal_use_off_duty": true,
+      "another_vehicle": false,
+      "has_mileage_log": true,
+      "log_is_written": true,
+      "standard_mileage_not_allowed": false
+     },
+     "home_office": {
+      "home_square_feet": 900,
+      "office_square_feet": 120,
+      "regular_exclusive_all_year": true
+     }
+    }
+   ],
+   "qbi_loss_carryforward": 0,
+   "oklahoma": {
+    "last_year_income": false,
+    "sales_tax_relief": {
+     "left_out": [
+      "dependent 1"
+     ],
+     "disability": false,
+     "filed_in_time": true
+    },
+    "property_tax_relief": false,
+    "household": {
+     "nontaxable_pay": 200,
+     "alimony": 300,
+     "eic_received": 400,
+     "nontaxable_income": 500,
+     "nontaxable_from": "child support",
+     "others_income": 600,
+     "others_from": "a cousin",
+     "dependents_income": [
+      0,
+      0
+     ]
+    },
+    "use_tax": "table"
+   }
+  }
+ },
+ {
+  "like": "states/ok",
+  "change": {
+   "w2s": [
+    {
+     "owner": "spouse",
+     "employer": "Example Shop",
+     "box1": 9000,
+     "box2": 0,
+     "box3": 9000,
+     "box4": 558.0,
+     "box5": 9000,
+     "box6": 130.5,
+     "state": [
+      {
+       "state": "OK",
+       "wages": 9000,
+       "tax": 80
+      }
+     ]
+    }
+   ],
+   "retirement_income": [
+    {
+     "payer": "Sample Plan",
+     "owner": "taxpayer",
+     "kind": "pension",
+     "code": "7",
+     "box1": 18000,
+     "box2a": 18000,
+     "rolled_over": 0,
+     "oklahoma_kind": "other",
+     "oklahoma_withheld": 20
+    }
+   ],
+   "oklahoma": {
+    "last_year_income": {
+     "wages": 14000,
+     "self_employment": 0,
+     "half_se_tax": 0,
+     "agi": 27000
+    },
+    "sales_tax_relief": {
+     "left_out": [],
+     "disability": false,
+     "filed_in_time": true
+    },
+    "property_tax_relief": false,
+    "household": {
+     "nontaxable_pay": 200,
+     "alimony": 300,
+     "eic_received": 400,
+     "nontaxable_income": 500,
+     "nontaxable_from": "child support",
+     "others_income": 600,
+     "others_from": "a cousin",
+     "dependents_income": [
+      0,
+      0
+     ]
+    }
+   }
+  }
+ },
+ {
+  "like": "states/ok",
+  "change": {
+   "w2s": [
+    {
+     "owner": "spouse",
+     "employer": "Example Shop",
+     "box1": 4000,
+     "box2": 0,
+     "box3": 4000,
+     "box4": 248.0,
+     "box5": 4000,
+     "box6": 58.0,
+     "state": [
+      {
+       "state": "OK",
+       "wages": 4000,
+       "tax": 80
+      }
+     ]
+    }
+   ],
+   "retirement_income": [
+    {
+     "payer": "Sample Plan",
+     "owner": "taxpayer",
+     "kind": "pension",
+     "code": "7",
+     "box1": 900,
+     "box2a": 900,
+     "rolled_over": 0,
+     "oklahoma_kind": "other",
+     "oklahoma_withheld": 20
+    }
+   ],
+   "businesses": [
+    {
+     "owner": "taxpayer",
+     "what": "Online trading card sales",
+     "code": "459999",
+     "name": "",
+     "started_this_year": false,
+     "cash_method": true,
+     "materially_participates": true,
+     "all_at_risk": true,
+     "employees_or_equipment": false,
+     "paid_contractors_600": false,
+     "gross_receipts": 900,
+     "returns": 0,
+     "other_income": 0,
+     "expenses": {
+      "supplies": 600
+     },
+     "meals": 0,
+     "other_expenses": []
+    }
+   ],
+   "qbi_loss_carryforward": 0,
+   "interest": [],
+   "oklahoma": {
+    "last_year_income": false,
+    "sales_tax_relief": {
+     "left_out": [],
+     "disability": false,
+     "filed_in_time": true
+    },
+    "property_tax_relief": {
+     "paid": 500,
+     "disabled": true,
+     "filed_in_time": true
+    },
+    "household": {
+     "nontaxable_pay": 200,
+     "alimony": 300,
+     "eic_received": 400,
+     "nontaxable_income": 500,
+     "nontaxable_from": "child support",
+     "others_income": 600,
+     "others_from": "a cousin",
+     "dependents_income": [
+      0,
+      0
+     ]
+    }
+   }
+  }
+ }
+]
