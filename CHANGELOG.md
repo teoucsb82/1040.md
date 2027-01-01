@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org). A new tax year or state raises the minor version. A fix to a wrong number always gets its own release, and says who was affected.
 
-## 0.19.0 (2026-12-31)
+## 0.19.0 (2027-01-01)
 
 Adds a savings planner: tell it what you could still do, and it finds the mix that saves the most. No tax number changed.
 

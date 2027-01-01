@@ -141,7 +141,7 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 <summary>Recent changes</summary>
 
 <!-- auto:changelog -->
-- **0.19.0 (2026-12-31):** Adds a savings planner: tell it what you could still do, and it finds the mix that saves the most. No tax number changed.
+- **0.19.0 (2027-01-01):** Adds a savings planner: tell it what you could still do, and it finds the mix that saves the most. No tax number changed.
 - **0.18.0 (2026-12-31):** Checks the return against your documents, to catch a number the AI misread or a form nobody entered. No tax number changed.
 - **0.17.0 (2026-12-31):** Adds the last 22 states. There's now a full-year 2025 return for every state that taxes wages, and for the District of Columbia.
 
