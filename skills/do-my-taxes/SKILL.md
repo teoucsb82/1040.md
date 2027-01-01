@@ -4,7 +4,7 @@ description: Prepares a US federal tax return (Form 1040) and state returns for 
 license: MIT
 compatibility: Needs Python 3.9 or later with pypdf and reportlab. Works offline, except for one download of state forms.
 metadata:
-  version: "0.17.0"
+  version: "0.18.0"
   tax-years: "2025, 2026 (draft only)"
 ---
 
@@ -67,7 +67,7 @@ If the taxpayer has a pile of documents, or an app with their finances, read [re
 
 Follow the rest of the interview guide. Write the answers to `return.json` in the working folder, using [references/return-format.md](references/return-format.md). Read each W-2 back box by box and get a yes.
 
-Record where every number came from as you go: the file's name in `document`, or `"none"` when they only said it. The format guide shows how.
+Always record where a number came from as you go: the file's name in `document`, or `"none"` when they only said it. Without it, step 5 can't check the number. The format guide shows how.
 
 Never open a W-2, 1099 or old return directly. Read it through this, which masks private numbers:
 
@@ -86,6 +86,18 @@ python3 scripts/prepare.py WORKING_FOLDER/return.json --check
 - `Needs fixing` means an answer is missing or inconsistent. Ask the taxpayer. If it says the file seems to hold a private number, take that out.
 - `STOP` means the return isn't covered. Explain why. Don't change an answer to get past it.
 - `Note` lines matter. Read them to the taxpayer, especially likely W-2 typos.
+
+**Check it against the documents.** Once `--check` runs cleanly, and every time:
+
+```bash
+python3 scripts/intake.py DOCUMENTS_FOLDER WORKING_FOLDER/return.json
+```
+
+Add `--receipts WORKING_FOLDER/receipts.json` if there is one. It looks for each amount in the file it came from, and lists files that never made it onto the return.
+
+- For an amount it didn't see, read that file again with `redact.py` and go over the box with the taxpayer. It can be right, for example a total of several papers.
+- **Never change an amount, or write `"none"`, only to make a line go away.**
+- It can't tell when a real number is in the wrong box, so still read each W-2 back.
 
 **Look for savings.** Run this, and ask what it lists before you call the return done:
 

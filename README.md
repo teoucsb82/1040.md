@@ -56,6 +56,7 @@ Then say **"do my taxes"**. New to this? Start with the [install steps](https://
 - Standard or itemized deductions, and the new ones for tips and overtime
 - Credits for kids, child care, college, Marketplace insurance and lower incomes
 - Sort a folder of tax PDFs, add up receipts, and look for savings you missed
+- Compare the return with your documents, to catch a misread number or a form nobody entered
 - Show where every number came from: the document, the math and the official rule, in a separate PDF for your records
 - Check a 2025 return you already filed, and prepare a federal amendment (Form 1040-X)
 
@@ -139,9 +140,9 @@ Found a wrong number? [Open an issue](https://github.com/teoucsb82/1040.md/issue
 <summary>Recent changes</summary>
 
 <!-- auto:changelog -->
+- **0.18.0 (2026-12-31):** Checks the return against your documents, to catch a number the AI misread or a form nobody entered. No tax number changed.
 - **0.17.0 (2026-12-31):** Adds the last 22 states. There's now a full-year 2025 return for every state that taxes wages, and for the District of Columbia.
 - **0.16.1 (2026-12-31):** Fixes a Colorado credit, and a stop that came too early. **If this is you, make the packet again.** No other number changed.
-- **0.16.0 (2026-12-31):** Adds `2025-where-numbers-came-from.pdf`, for your own records. It isn't part of what you mail.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 <!-- /auto:changelog -->

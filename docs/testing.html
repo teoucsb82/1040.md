@@ -18,13 +18,13 @@
 <main>
 <nav><a href="./">Home</a><a href="install.html">Install</a><a href="guide.html">Guide</a><a href="faq.html">FAQ</a><a href="donate.html">Donate</a><a href="https://github.com/teoucsb82/1040.md">GitHub</a></nav>
 <h1>How it's tested, and what isn't proven</h1>
-<p class="lead">You're trusting software with a legal document. Here's what has been checked, what the checks found, and what's still open. This describes version 0.17.0.</p>
+<p class="lead">You're trusting software with a legal document. Here's what has been checked, what the checks found, and what's still open. This describes version 0.18.0.</p>
 <h2>Not proven yet</h2>
 <ul>
 <li><strong>No tax professional has reviewed it.</strong></li>
 <li>Nobody has reported mailing a return made with it and having it accepted.</li>
 <li>Full returns have only been done in Claude Code. In the other AI tools, only the install was checked.</li>
-<li>The tests cover the math, not the conversation. If the AI misreads a W-2 or you forget a 1099, you get a carefully calculated wrong return.</li>
+<li>The tests cover the math, not the conversation. If the AI misreads a W-2 or you forget a 1099, you can get a carefully calculated wrong return. A script catches some of this (below), but not all of it.</li>
 <li>The TurboTax import file hasn't been opened in TurboTax.</li>
 </ul>
 <p>The professional review, accepted returns and the TurboTax test are on the <a href="https://github.com/teoucsb82/1040.md/blob/main/ROADMAP.md">list for version 1.0</a>.</p>
@@ -54,6 +54,15 @@
 <li>Retirement income, health savings accounts, college, child care, Marketplace insurance and the C corporation skill have tests, but their release notes don't record an outside comparison.</li>
 </ul>
 <p>The script that made these comparisons isn't in the repository, so you can't repeat them yet.</p>
+<h2>Checking the return against your documents</h2>
+<p>Since version 0.18.0, a script looks for each amount in the file it came from, and lists files that aren't on the return. It also warns when a W-2's boxes don't fit together. It was tested on made-up PDFs, not on real W-2s from payroll companies. It can't catch:</p>
+<ul>
+<li>a real number in the wrong box</li>
+<li>a small number that happens to be somewhere else on the page</li>
+<li>a 0 for a box that isn't blank</li>
+<li>a document that isn't in the folder</li>
+<li>anything in a scan or photo, which you have to compare yourself</li>
+</ul>
 <h2>Privacy checks</h2>
 <p>Tests read the code and fail if anything except the state form downloader could use the network. Others feed in made-up Social Security and bank numbers, then check that they only appear in the PDF. <a href="https://github.com/teoucsb82/1040.md/blob/main/SECURITY.md">What these can't promise</a>.</p>
 <h2>Run the tests yourself</h2>

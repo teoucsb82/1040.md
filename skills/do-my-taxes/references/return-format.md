@@ -75,9 +75,9 @@ Notes:
 - `tax_year`: 2025, or 2026 for a draft. The extra answers 2026 needs are in [year-2026.md](year-2026.md).
 - `states`: required. One entry for each state return they want, or `[]` for none. `residency` is `full_year`, `part_year` or `nonresident`. A split year is two `part_year` entries. Alabama, Arizona, Arkansas, California, Colorado, Connecticut, Delaware, District of Columbia, Georgia, Hawaii, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, Nebraska, New Jersey, New Mexico, New York, North Carolina, North Dakota, Ohio, Oklahoma, Oregon, Pennsylvania, Rhode Island, South Carolina, Utah, Vermont, Virginia, West Virginia and Wisconsin are prepared for the full year, and the rest are listed as not prepared. Each has its own section, such as `california`, described in [states/](states/README.md).
 - `w2s`: boxes 1 to 6 are required. Enter 0 for an empty box. Also enter boxes 8, 10 and 11 if they have amounts. Leave out empty `interest`, `dividends` and `car_loans` entries.
-- `document`: the file a number came from. Add it to any entry in a list, such as `"document": "w2-hospital.pdf"` in a W-2, and it covers everything in that entry.
+- `document`: the file a number came from. If two files share a name, write the folder too, such as `bank/1099.pdf`. Add it to any entry in a list, such as `"document": "w2-hospital.pdf"` in a W-2, and it covers everything in that entry.
   - For answers that aren't in a list, use `documents` at the top level: `"documents": {"utah.use_tax": "receipts.pdf", "adjustments": "1098-e.pdf"}`. Name the place the way this file does, and count lists from 1, like `w2s[1]`. The closest name wins.
-  - Write `"none"` when they only said it, with no paper behind it. Leave it out only if you don't know.
+  - Write `"none"` when they only said it, with no paper behind it. Leave it out only if you don't know, because then `intake.py` can't check the amount.
   - It never changes the tax. It shows up in the file that says where every number came from. Never put a private number in it.
 - `screening`: every key from [interview.md](interview.md), each answered.
 - Each dependent: `first`, `last`, `relationship`, `birth_date`, `qualifying_child`, `lived_with_you_over_half_year`, `in_us`, `full_time_student`, `disabled`.

@@ -18,7 +18,7 @@ Describe differences as facts: "line 2b is $640 lower than your 1099-INT". Don't
 
 1. Read the other return through `python3 scripts/redact.py RETURN.pdf`. Never open it directly.
 2. Build `return.json` from the **documents**: W-2s, 1099s, 1098s and receipts. Follow the interview as if no return existed. Copying answers from the old return would only repeat its mistakes.
-3. Write the old return's lines to `filed.json`, in whole dollars. Read them back and get a yes.
+3. Run `python3 scripts/intake.py DOCUMENTS_FOLDER WORKING_FOLDER/return.json` and settle what it lists. Otherwise a misread document looks like a mistake on the old return. Then write the old return's lines to `filed.json`, in whole dollars. Read them back and get a yes.
 4. Compare:
 
 ```bash

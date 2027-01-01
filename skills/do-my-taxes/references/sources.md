@@ -20,6 +20,7 @@ Leave out `--prior` if last year wasn't imported. The script lists what each fil
 4. Pictures and scans of tax forms can't be masked. The taxpayer covers the private numbers, or types the amounts in.
 5. Read the amounts back and get a yes before they go in `return.json`. Put the file's name in `document`, so they can see later where each number came from.
 6. Ask what's missing. A form that hasn't arrived isn't a zero.
+7. When everything is entered, run `python3 scripts/intake.py FOLDER WORKING_FOLDER/return.json`. It finds amounts that don't match their file, and files nobody used.
 
 Receipts are different, and photos of them are fine: see [receipts.md](receipts.md).
 
